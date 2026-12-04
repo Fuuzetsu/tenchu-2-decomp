@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,014 distinct game C sources, six assembly sources and their shared headers
+all 1,023 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -38,6 +38,17 @@ Required `./dev.sh ./Build check-all` passes all thirteen exact image comparison
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
 
+Ledge and grapple control now name valid/effect-bearing grips, grapple phases,
+flight/pull speeds, trail capacity and concealment states. Original ledge retries,
+trial effect ordering, in-place launch rotation, attachment countdown and rope
+color/trail quirks remain unchanged. Seventeen owners add 40 file bytes and
+1,232 external BSS bytes for item/grapple context, trace/aim/pull vectors, both
+64-record trails and GAME resurrection position. All thirteen exact images,
+51 build-tool tests and Ruff lint/format for 302 Python files pass. Evidence and
+the refreshed gap inventory are .build/grapple-ledge-humanisation-20261205/.
+This reviews traversal/item-state interfaces; other controllers, standalone code,
+remaining data boundaries and the three explicit source-form debts remain open.
+
 Actor activation now names its 30-tick update, packet budget, active/suspended
 partitions and trial policies. Separate action selection remains exact; original
 selection and distance/yaw reuse preserve allocation. The 36-pointer local group
@@ -51,8 +62,7 @@ link extents remain enforced. Two build-tool tests cover the new data boundaries
 and retained instruction restrictions. Evidence is in
 .build/actor-activation-humanisation-20261205/. All thirteen exact images,
 51 build-tool tests and Ruff lint/format for 302 Python files pass.
-Continue AI/controller source
-review and unresolved array/data boundaries; the two menu source forms and
+Continue AI/controller source review and unresolved array/data boundaries; the two menu source forms and
 trial discarded radar read are still open.
 
 The radar review names radar outcomes separately from its signed distance

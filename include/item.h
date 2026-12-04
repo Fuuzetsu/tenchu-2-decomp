@@ -107,6 +107,23 @@ typedef struct GrappleScreenPoint {
     int depth;
 } GrappleScreenPoint;
 
+/* The grapple uses ItemObject.ticks as this status, not elapsed time. Its
+ * state field holds flight speed, becoming zero during the attachment wait. */
+enum GrappleStatus {
+    GRAPPLE_ABSENT = -1,
+    GRAPPLE_PENDING = 0,
+    GRAPPLE_PULLING = 1,
+    GRAPPLE_RELEASED = 2
+};
+
+enum {
+    GRAPPLE_FLIGHT_SPEED = 600,
+    GRAPPLE_PULL_SPEED = 400,
+    GRAPPLE_ATTACH_WAIT = 4,
+    GRAPPLE_TRAIL_CAPACITY = 64,
+    GRAPPLE_TRAIL_STOP_COUNT = GRAPPLE_TRAIL_CAPACITY - 1
+};
+
 extern ItemSlot *ItemStorage, ItemList;
 extern ItemSlot *ItemFreeSlots[ITEM_SLOT_COUNT], **ItemFreeCursor;
 extern short ItemResetPending;

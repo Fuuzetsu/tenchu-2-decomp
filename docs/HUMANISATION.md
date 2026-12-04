@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,014 distinct game C files and six distinct assembly
+The manifest currently owns 1,023 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -192,6 +192,18 @@ the review scope, not completed humanisation.
   in seven units. A standalone halfword owner now covers each visible count;
   adjacent string bytes and padding are left untouched. This reviews activation
   and these resource/state interfaces, not all controllers or actor-array bounds.
+
+- Ledge/grapple/concealment interfaces: ledge results distinguish valid grips
+  from trial terrain-effect reports, which trigger the faster recheck. Grapple
+  status is separate from its flight-speed field and shared countdown. Launch
+  keeps its in-place X/Z rotation, attachment keeps its postdecrement delay, and
+  rope drawing keeps its hand-depth blue channel and write-before-cap behavior.
+  The normal controller stops the trail at 63; the 64-record backing array does
+  not gain an extra safety slot. Concealment names casting, invisible and
+  resurrecting states while preserving ordered sight tests and exact input
+  gating. Seventeen definitions own 40 file bytes and 1,232 BSS bytes, including
+  trace/aim/pull vectors and resurrection position. Other item controllers and
+  the unidentified terrain transition categories remain separately reviewable.
 
 ## Known source-recovery debt
 

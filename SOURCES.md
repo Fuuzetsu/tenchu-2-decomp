@@ -1,5 +1,102 @@
 # Provenance
 
+## Ledge, grapple and concealment interfaces (2026-12-05)
+
+Starting at 4ef256c, ControlCurrentActorLedge names NONE/VALID/TERRAIN_EFFECT
+results without changing its short return type. Trial reports the effect result
+for an existing hang only when GetTerrainEffect returns nonnegative; that call
+still occurs before material/height/transition rejection. UpdateCurrentActorLedge
+checks such a grip every five ticks and other grips every thirty. New catches
+return VALID in both builds. Three initial samples and the fifteen-step edge
+search now have named bounds.
+
+GAME retains diagonal sampling and its cardinal retry, including the discarded
+center pointer, two-valid-sample flat-node exception and final side-height check.
+Trial retains cardinal-only sampling, effect-class allowance and its additional
+farther-floor test. Height/width narrowing, signed coordinate division in the
+mission-23 secret trigger, shared LedgeCheckResult and the unbounded release
+probe loop are unchanged. The separate shimmy-release branch can still overwrite
+a failed-grip fall with hang. No T1 return-state convention is imported.
+
+GrappleStatus names absent (-1), pending (0), pulling (1) and released (2). The
+item's ticks word carries that phase; its state word holds flight speed until
+attachment makes it zero. Pool initialization supplies the initial pending
+state. The standing and water callers still wait on pending, enter pull on one
+and retain their distinct recovery paths for other values. Pull release now
+spells its existing blocker/terrain/floor/solid contact bits explicitly.
+
+Launch keeps the 600-unit flight speed and integer distance-derived countdown.
+Its flight-time adjustment uses the nonnegative angle before alternating
+the angle's sign. The Z rotation uses the already-updated X component. Homing
+keeps the current countdown as its velocity weight, decrements before movement
+completion and snaps to ItemAimPosition only below zero. Attachment installs a
+countdown of four; the postdecrement <= 0 test gives five wait updates. Pull
+movement and remaining distance decrease by 400, without clamping the last
+movement. A positive pull-direction Y advances straight from pending to released.
+The retained velocity pad remains unchanged; this handler does not use the
+common item-motion gravity update.
+
+Rope projection and settling use PlayerActor's hand. The hook endpoint's blue
+component retains the hand depth while its red/green use hook depth. Settling
+interpolation divides by the full point count and leaves the last point fixed.
+UpdateGrappleTrail stores before testing the 64 cap; the controller releases at
+63, but a direct append at count 64 still reaches the following ItemAimPosition.
+The initial color read remains even at count zero. New launches reset the count
+without clearing old trail contents. The 512-byte interval in both images agrees
+with 64 eight-byte records and the explicit count cap; no extra record is added.
+
+TraceGrappleAim keeps normalized/explicit-step modes, its postdecrement sample
+count, the independent upper material-transition categories, steep-slope test,
+attachment-height constraints and half-step X/Z retreat. GAME rejects the full
+terrain class nibble at its target; trial rejects only the blocker/water bits.
+These category numbers are not assigned speculative terrain names. TraceItemAim
+retains its separate cell-exit stepping, signed short count and final retreat.
+Their work vectors now have ordinary typed storage rather than linker-only
+references.
+
+Concealment names NONE/CASTING/INVISIBLE/RESURRECTING (0/1/2/3). Casting already
+suppresses detection counting and other truth-value consumers, while the ordered
+sight checks begin at invisible and retain the special high actor-kind exception.
+Resurrecting suppresses that exception; dispatch only clears camera-actor input
+for exact value three. Invisibility still enables at tick 60, ends its trail at
+70 and uses the original postincrement lifetime test. Its removal path still
+falls through, retaining the later trail/render/state operations. Resurrection
+retains its separate position lock, phases and final concealment reset.
+
+Seventeen new owners cover these original addresses:
+
+| Object | GAME | TRIAL | Bytes per owner |
+| --- | --- | --- | ---: |
+| Active grapple/concealment/trail-count/countdown/held model | 8008e970 | 80083e0c | 20 |
+| ItemAimTracePosition | 800c62e0 | 800b9f98 | 16 |
+| GrappleAimTracePosition | 800c62f0 | 800b9fa8 | 16 |
+| GrapplePosition | 800c6430 | 800ba0d8 | 16 |
+| ItemAim | 800c6440 | 800ba0e8 | 16 |
+| GrapplePoints | 800c6768 | 800ba450 | 512 |
+| ItemAimPosition | 800c6968 | 800ba650 | 16 |
+| GrapplePullDirection | 800c6a10 | 800ba708 | 16 |
+| ResurrectionPosition | 800c6420 | absent | 16 |
+
+The initialized context adds 40 file bytes; the remaining objects add 1232 BSS
+bytes. Compile-only layout constants confirm point size eight, depth offset four,
+VECTOR size sixteen and trail extent 512. The resurrection vector's pad remains
+unaccessed; its full extent follows the existing VECTOR type and adjacent object.
+Nine new files bring the distinct game C review scope to 1023. Matching-function
+counts are unchanged.
+
+Read-only ../tenchu-decomp/src/main.exe/ITEM.C (ProcKaginawa) and MOTION.C
+(HangCheck) at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supply comparison context.
+T1's hook uses a camera-lock/item-disposal path rather than this projectile/trail
+state machine. Its ledge check has different probes and returns -1 for a new
+grab. No T1 implementation, layout or status values are imported. T2 callers,
+instructions, data intervals and full byte comparisons support this increment.
+
+.build/grapple-ledge-humanisation-20261205/ records linked owners, source hashes,
+compiled layout constants, refreshed file gaps and required logs. All thirteen
+exact images, 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+The three explicit source-form debts and other controllers/data boundaries remain
+open. No runtime checks run.
+
 ## Actor activation, texture cursor and scalar owners (2026-12-05)
 
 Starting at 71f751c, the shared GAME/TRIAL activation implementation now names

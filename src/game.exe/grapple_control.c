@@ -14,7 +14,7 @@ void ControlGrapple(ItemSlot *slot)
     ItemObject *object = &slot->object;
     int count;
 
-    if (object->ticks == 0) {
+    if (object->ticks == GRAPPLE_PENDING) {
         if (object->state == 0) {
             memset(&zero, 0, sizeof(zero));
             SetEffectTransform(GetModelWorldPoint(&PlayerActor->model->parts[11].coord, 0), 0);
@@ -57,20 +57,20 @@ void ControlGrapple(ItemSlot *slot)
                 object->state = 0;
                 SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
                 PlayActorSound((VECTOR *)object->part.coord.coord.t, 49);
-                GrappleTicks = 4;
+                GrappleTicks = GRAPPLE_ATTACH_WAIT;
             }
             SetEffectTransform((VECTOR *)object->part.coord.coord.t, 0);
             memset(&zero, 0, sizeof(zero));
             screen.depth = RotTransPers(&zero, (long *)&screen, 0, 0) >> 2;
-            if (UpdateGrappleTrail(&screen) >= 63)
-                object->ticks = 2;
+            if (UpdateGrappleTrail(&screen) >= GRAPPLE_TRAIL_STOP_COUNT)
+                object->ticks = GRAPPLE_RELEASED;
         }
-    } else if (object->ticks == 1) {
+    } else if (object->ticks == GRAPPLE_PULLING) {
         DrawGrappleRope(object);
-        GrapplePosition.vx += (GrapplePullDirection.vx * 400) >> 12;
-        GrapplePosition.vy += (GrapplePullDirection.vy * 400) >> 12;
-        GrapplePosition.vz += (GrapplePullDirection.vz * 400) >> 12;
-        GrapplePullDirection.pad -= 400;
+        GrapplePosition.vx += (GrapplePullDirection.vx * GRAPPLE_PULL_SPEED) >> 12;
+        GrapplePosition.vy += (GrapplePullDirection.vy * GRAPPLE_PULL_SPEED) >> 12;
+        GrapplePosition.vz += (GrapplePullDirection.vz * GRAPPLE_PULL_SPEED) >> 12;
+        GrapplePullDirection.pad -= GRAPPLE_PULL_SPEED;
         if (GrapplePullDirection.pad <= 0)
             object->ticks++;
     } else {

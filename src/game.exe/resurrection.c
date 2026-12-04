@@ -76,7 +76,7 @@ void *ResurrectActor(Actor *actor, Actor *attacker)
     face = model->header->faces;
     for (i = 0; i < model->header->face_count; i++)
         face[i].texture_page |= 0x60;
-    ConcealmentMode = 3;
+    ConcealmentMode = CONCEALMENT_RESURRECTING;
     CurrentActorRotation = PlayerActor->rotation;
     CurrentActor = PlayerActor;
     CurrentActorMotion = &PlayerActor->motion;
@@ -146,7 +146,7 @@ void ControlResurrection(ItemSlot *slot)
         } else {
             DrawPatternedScreenBlend((unsigned short)object->ticks * 4 + 255, 0, 1, 4);
             if (object->ticks < -63) {
-                ConcealmentMode = 0;
+                ConcealmentMode = CONCEALMENT_NONE;
                 RemoveItem(slot);
                 ResurrectionVoiceTicks = 0;
             }

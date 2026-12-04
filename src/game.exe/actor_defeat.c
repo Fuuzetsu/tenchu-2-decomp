@@ -26,7 +26,7 @@ void RecordActorDefeat(Actor *victim, Actor *killer)
                 else
                 {
                     MissionStats->stealth_kills++;
-                    ConcealmentMode = 0;
+                    ConcealmentMode = CONCEALMENT_NONE;
                 }
             }
         }

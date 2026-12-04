@@ -8,11 +8,12 @@ void *memset(void *destination, int value, unsigned int size);
 
 short ControlCurrentActorLedge(void)
 {
+    enum { LEDGE_SAMPLE_COUNT = 3, LEDGE_EDGE_SEARCH_STEPS = 15 };
     /* Trial uses this record for existing-hang terrain effects. Both builds
      * retain its declaration and the original stack layout. */
     TerrainProbe probe;
     SVECTOR offset;
-    int floors[3];
+    int floors[LEDGE_SAMPLE_COUNT];
     int width = (short)CurrentActor->width / 4;
     TerrainNode *center = 0;
     int sample_y, floor, reach, angle, valid, i;
@@ -20,18 +21,18 @@ short ControlCurrentActorLedge(void)
     if (CurrentActor->health <= 0 || CurrentActor->state == ACTOR_STATE_HURT ||
         CurrentAction == ACTOR_ACTION_JUMP_WALL_REBOUND ||
         CurrentAction == ACTOR_ACTION_JUMP_BACKWARD)
-        return 0;
+        return LEDGE_GRIP_NONE;
     if (CurrentActor->terrain.height < (short)CurrentActor->height)
-        return 0;
+        return LEDGE_GRIP_NONE;
     if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
         CurrentActor->kind == ACTOR_KIND_KIKU || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
-        return 0;
+        return LEDGE_GRIP_NONE;
 
     sample_y = CurrentActorPosition->vy - 2300;
     floor = GetTerrainHeight(CurrentActorPosition->vx, sample_y,
                              CurrentActorPosition->vz, TERRAIN_HEIGHT_UNCACHED);
     if (floor == TERRAIN_MISSING || floor <= CurrentActorPosition->vy)
-        return 0;
+        return LEDGE_GRIP_NONE;
     reach = 2000;
 #if TRIAL_LEDGE_ENTRY
     /* Trial only grabs cardinal ledges; there is no diagonal retry. */
@@ -45,7 +46,7 @@ short ControlCurrentActorLedge(void)
 
     if (CurrentActor->state != ACTOR_STATE_LEDGE)
     {
-        for (i = 0; i < 3; i++)
+        for (i = 0; i < LEDGE_SAMPLE_COUNT; i++)
         {
 #if TRIAL_LEDGE_ENTRY
             GetMoveSpeed(&offset, width * (i == 1 ? 7 : 9), 0,
@@ -74,16 +75,16 @@ short ControlCurrentActorLedge(void)
                 center = TerrainCurrentNode;
         }
 #if TRIAL_LEDGE_ENTRY
-        if (valid != 3)
-            return 0;
+        if (valid != LEDGE_SAMPLE_COUNT)
+            return LEDGE_GRIP_NONE;
 #else
-        if (valid != 3 && (angle & 0x200))
+        if (valid != LEDGE_SAMPLE_COUNT && (angle & 0x200))
         {
             center = 0;
             valid = 0;
             angle = (CurrentActorRotation->vy + 512) & 0xc00;
             /* The cardinal retry deliberately discards the centre node. */
-            for (i = 0; i < 3; i++)
+            for (i = 0; i < LEDGE_SAMPLE_COUNT; i++)
             {
                 SVECTOR *sample_offset = &offset;
 
@@ -104,10 +105,10 @@ short ControlCurrentActorLedge(void)
                  (floors[0] > CurrentActorPosition->vy || floors[2] > CurrentActorPosition->vy) &&
                  center->division == -1 && center->x2 - center->x1 >= 200 &&
                  center->z2 - center->z1 >= 200)
-            valid = 3;
+            valid = LEDGE_SAMPLE_COUNT;
 
-        if (floors[1] == TERRAIN_MISSING || valid != 3)
-            return 0;
+        if (floors[1] == TERRAIN_MISSING || valid != LEDGE_SAMPLE_COUNT)
+            return LEDGE_GRIP_NONE;
 #endif
         if (center)
         {
@@ -116,16 +117,16 @@ short ControlCurrentActorLedge(void)
             {
             case TERRAIN_SLOPE_X:
                 if (!valid)
-                    return 0;
+                    return LEDGE_GRIP_NONE;
                 break;
             case TERRAIN_SLOPE_Z:
                 if (valid)
-                    return 0;
+                    return LEDGE_GRIP_NONE;
                 break;
             }
         }
         else if (floors[0] != floors[2])
-            return 0;
+            return LEDGE_GRIP_NONE;
     }
     else
     {
@@ -135,18 +136,18 @@ short ControlCurrentActorLedge(void)
                                  TERRAIN_HEIGHT_UNCACHED);
 #if TRIAL_LEDGE_ENTRY
         if (floor == TERRAIN_MISSING)
-            return 0;
+            return LEDGE_GRIP_NONE;
         memset(&probe, 0, sizeof(probe));
         probe.floor = CurrentActorPosition->vy;
         probe.height = (short)CurrentActor->height;
         probe.material = TerrainMaterial;
         /* Existing hangs report an effect before testing material eligibility. */
-        valid = GetTerrainEffect(&probe) >= 0 ? 2 : 1;
+        valid = GetTerrainEffect(&probe) >= 0 ? LEDGE_GRIP_TERRAIN_EFFECT : LEDGE_GRIP_VALID;
         if (abs(floor - (CurrentActorPosition->vy - reach)) > 400 ||
             ((TerrainMaterial & TERRAIN_CLASS_MASK) && (TerrainMaterial & TERRAIN_CLASS_MASK) != TERRAIN_EFFECT) ||
             TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                     ((CurrentActor->terrain.material >> 10) & 12)])
-            return 0;
+            return LEDGE_GRIP_NONE;
         CurrentActorPosition->vy = floor + (short)CurrentActor->height;
         return valid;
 #else
@@ -155,13 +156,13 @@ short ControlCurrentActorLedge(void)
             (TerrainMaterial & TERRAIN_CLASS_MASK) ||
             TerrainLedgeTransitions[((TerrainMaterial >> 12) & 3) +
                                     ((CurrentActor->terrain.material >> 10) & 12)])
-            return 0;
+            return LEDGE_GRIP_NONE;
         CurrentActorPosition->vy = floor + (short)CurrentActor->height;
-        return 1;
+        return LEDGE_GRIP_VALID;
 #endif
     }
 
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < LEDGE_EDGE_SEARCH_STEPS; i++)
     {
         GetMoveSpeed(&offset, width * (i + 2), 0, angle);
         floor = GetTerrainHeight(CurrentActorPosition->vx + offset.vx, sample_y,
@@ -170,9 +171,9 @@ short ControlCurrentActorLedge(void)
         if (floor == TERRAIN_MISSING || floor < CurrentActorPosition->vy)
             break;
     }
-    if (i >= 15 || floor == TERRAIN_MISSING ||
+    if (i >= LEDGE_EDGE_SEARCH_STEPS || floor == TERRAIN_MISSING ||
         floor + (short)CurrentActor->height >= CurrentActorPosition->vy)
-        return 0;
+        return LEDGE_GRIP_NONE;
 
 #if TRIAL_LEDGE_ENTRY
     /* A farther probe must be present and no lower than the first edge. */
@@ -180,7 +181,7 @@ short ControlCurrentActorLedge(void)
                                 CurrentActorPosition->vz + offset.vz * 2,
                                 TERRAIN_HEIGHT_UNCACHED);
     if (sample_y == TERRAIN_MISSING || sample_y > floor)
-        return 0;
+        return LEDGE_GRIP_NONE;
 #endif
     CurrentActorRotation->vy = angle;
     GetMoveSpeed(&offset, width * (i - 2), 0, angle);
@@ -201,5 +202,5 @@ short ControlCurrentActorLedge(void)
         PlayActorSound(0, 1);
     }
 #endif
-    return 1;
+    return LEDGE_GRIP_VALID;
 }

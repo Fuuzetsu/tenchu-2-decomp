@@ -28,7 +28,7 @@ void ControlInvisibility(ItemSlot *slot)
         if (object->trail)
             UpdateWeaponTrail(object->trail, 0);
         RemoveItem(slot);
-        ConcealmentMode = 0;
+        ConcealmentMode = CONCEALMENT_NONE;
     }
     if (object->ticks == 70) {
         if (object->trail) {
@@ -62,7 +62,7 @@ void ControlInvisibility(ItemSlot *slot)
         face = model->header->faces;
         for (i = 0; i < model->header->face_count; i++)
             face[i].texture_page |= 0x60;
-        ConcealmentMode = 2;
+        ConcealmentMode = CONCEALMENT_INVISIBLE;
     }
 }
 

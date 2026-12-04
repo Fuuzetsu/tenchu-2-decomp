@@ -19,6 +19,6 @@ void *UseActorInvisibility(Actor *actor)
     object->owner = actor;
     object->target.model = actor->model;
     object->trail = CreateWeaponTrail();
-    ConcealmentMode = 1;
+    ConcealmentMode = CONCEALMENT_CASTING;
     return object;
 }

@@ -105,7 +105,7 @@ void InitMissionItems(void)
     ItemModels[ITEM_UNLOCK_BOX] = CreateModelInstance(LoadFile(ItemBoxModelPath));
     ItemModels[ITEM_HEALING_RICE] = CreateModelInstance(LoadFile(ItemHealingRiceModelPath));
 #endif
-    ConcealmentMode = 0;
+    ConcealmentMode = CONCEALMENT_NONE;
 #if TRIAL_ITEM_RESOURCES
     for (i = TRIAL_OBJECTIVE_ITEM_COUNT - 1; i >= 0; i--)
         TrialItemCarriers[i] = 0;

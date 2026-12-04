@@ -201,7 +201,7 @@ short UpdateCurrentActorInput(void)
     }
     if (!LOCAL_ALERT_ACTOR(CurrentActor))
     {
-        if (ConcealmentMode >= 3 || (ConcealmentMode >= 2 && (CurrentActor->kind & 0xe0) != 0xe0))
+        if (ConcealmentMode >= CONCEALMENT_RESURRECTING || (ConcealmentMode >= CONCEALMENT_INVISIBLE && (CurrentActor->kind & 0xe0) != 0xe0))
             ActorVisibility = ACTOR_SIGHT_LOST;
         else if (ActorAlertTimer)
         {

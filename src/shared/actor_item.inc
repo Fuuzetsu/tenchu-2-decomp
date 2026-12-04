@@ -93,9 +93,9 @@ void ControlCurrentActorItem(void)
             }
             switch (value = GetGrappleStatus())
             {
-            case 0:
+            case GRAPPLE_PENDING:
                 return;
-            case 1:
+            case GRAPPLE_PULLING:
                 direction = ItemAim;
                 value = SquareRoot0(direction.vx * direction.vx + direction.vz * direction.vz);
                 part = &CurrentActor->model->parts[0];
@@ -119,7 +119,9 @@ void ControlCurrentActorItem(void)
         }
         break;
     case ACTOR_ACTION_GRAPPLE_PULL - ACTOR_ACTION_ITEM_BASE:
-        if (GetGrappleStatus() != 1 || (CurrentActor->flags & 0x5c000))
+        if (GetGrappleStatus() != GRAPPLE_PULLING ||
+            (CurrentActor->flags & (ACTOR_BLOCKER_CONTACT | ACTOR_TERRAIN_BLOCKED |
+                                   ACTOR_FLOOR_CONTACT | ACTOR_SOLID_CONTACT)))
         {
             ReleaseGrapple();
             direction = ItemAim;

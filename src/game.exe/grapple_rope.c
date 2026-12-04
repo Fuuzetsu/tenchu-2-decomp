@@ -22,6 +22,7 @@ void DrawGrappleRope(ItemObject *object)
     setRGB0(&line, red, green, blue);
     red = ClampInt(0, 255, 224 - (depth[1] >> 2));
     green = ClampInt(0, 255, 192 - (depth[1] >> 2));
+    /* The hook endpoint blue component still uses the hand depth. */
     blue = ClampInt(0, 255, 96 - (depth[0] >> 2));
     setRGB1(&line, red, green, blue);
     DrawGouraudLine(&line, 0, depth[0] >> 2);
@@ -34,8 +35,10 @@ int UpdateGrappleTrail(GrappleScreenPoint *point)
     unsigned char red, green, blue;
 
     if (point) {
+        /* The store precedes the cap check. The controller normally stops at
+         * 63, but a direct call at count 64 still writes beyond this array. */
         GrapplePoints[GrapplePointCount] = *point;
-        if (GrapplePointCount < 64)
+        if (GrapplePointCount < GRAPPLE_TRAIL_CAPACITY)
             GrapplePointCount++;
     }
     red = ClampInt(0, 255, 224 - (GrapplePoints[0].depth >> 2));

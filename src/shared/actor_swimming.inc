@@ -240,9 +240,9 @@ void ControlCurrentActorSwimming(void)
             }
             switch (i = GetGrappleStatus())
             {
-            case 0:
+            case GRAPPLE_PENDING:
                 return;
-            case 1:
+            case GRAPPLE_PULLING:
                 direction = ItemAim;
                 i = SquareRoot0(direction.vx * direction.vx + direction.vz * direction.vz);
                 part = &CurrentActor->model->parts[0];

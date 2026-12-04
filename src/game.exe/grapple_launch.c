@@ -24,7 +24,7 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
     RegisterItem(slot);
     object->part.coord.coord = IdentityMatrix;
     *(VECTOR *)object->part.coord.coord.t = *position;
-    GrappleTicks = ItemAimPosition.pad / 600;
+    GrappleTicks = ItemAimPosition.pad / GRAPPLE_FLIGHT_SPEED;
     drop = GrappleTicks * GrappleTicks * 16;
     along = *direction;
     along.vy -= drop >> 3;
@@ -37,6 +37,7 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
     sine = rsin(angle);
     cosine = rcos(angle);
     along.vx = (along.vx * cosine - along.vz * sine) >> 12;
+    /* The Z update deliberately uses the already rotated X component. */
     along.vz = (along.vx * sine + along.vz * cosine) >> 12;
     VectorNormal(&along, &object->velocity);
     object->velocity.pad = 4;
@@ -59,7 +60,7 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
     object->part.coord.coord.m[0][2] = -object->velocity.vx;
     object->part.coord.coord.m[1][2] = -object->velocity.vy;
     object->part.coord.coord.m[2][2] = -object->velocity.vz;
-    object->state = 600;
+    object->state = GRAPPLE_FLIGHT_SPEED;
     GrapplePosition = *GetModelWorldPoint(&actor->model->parts[1].coord, 0);
     GrapplePointCount = 0;
     return object;
@@ -68,15 +69,15 @@ void *LaunchActorGrapple(Actor *actor, VECTOR *direction)
 int GetGrappleStatus(void)
 {
     if (!ActiveGrapple)
-        return -1;
+        return GRAPPLE_ABSENT;
     return ActiveGrapple->ticks;
 }
 
 int ReleaseGrapple(void)
 {
     if (!ActiveGrapple)
-        return -1;
-    return ActiveGrapple->ticks = 2;
+        return GRAPPLE_ABSENT;
+    return ActiveGrapple->ticks = GRAPPLE_RELEASED;
 }
 
 VECTOR *GetGrapplePosition(void)

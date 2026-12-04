@@ -43,7 +43,7 @@ void UpdateCurrentActorLedge(void)
         }
         break;
     case ACTOR_ACTION_LEDGE_HANG:
-        step = LedgeCheckResult == 2 ? 5 : 30;
+        step = LedgeCheckResult == LEDGE_GRIP_TERRAIN_EFFECT ? 5 : 30;
         if (GameTick % step == 0)
         {
             LedgeCheckResult = ControlCurrentActorLedge();

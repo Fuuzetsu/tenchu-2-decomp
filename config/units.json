@@ -5770,6 +5770,86 @@
         "start": "0x7cfe8",
         "size": 12
       }
+    },
+    {
+      "source": "src/game.exe/item_control_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d170",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/item_trace_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c62e0",
+        "size": 16,
+        "symbol": "ItemAimTracePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_trace_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c62f0",
+        "size": 16,
+        "symbol": "GrappleAimTracePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6430",
+        "size": 16,
+        "symbol": "GrapplePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/item_aim_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6440",
+        "size": 16,
+        "symbol": "ItemAim"
+      }
+    },
+    {
+      "source": "src/game.exe/item_aim_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6968",
+        "size": 16,
+        "symbol": "ItemAimPosition"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_pull_direction.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a10",
+        "size": 16,
+        "symbol": "GrapplePullDirection"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_points.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6768",
+        "size": 512,
+        "symbol": "GrapplePoints"
+      }
+    },
+    {
+      "source": "src/game.exe/resurrection_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6420",
+        "size": 16,
+        "symbol": "ResurrectionPosition"
+      }
     }
   ],
   "game/event.bin": [
@@ -12045,6 +12125,77 @@
       "sdata": {
         "start": "0x725c0",
         "size": 14
+      }
+    },
+    {
+      "source": "src/game.exe/item_control_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7260c",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/item_trace_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9f98",
+        "size": 16,
+        "symbol": "ItemAimTracePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_trace_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9fa8",
+        "size": 16,
+        "symbol": "GrappleAimTracePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba0d8",
+        "size": 16,
+        "symbol": "GrapplePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/item_aim_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba0e8",
+        "size": 16,
+        "symbol": "ItemAim"
+      }
+    },
+    {
+      "source": "src/game.exe/item_aim_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba650",
+        "size": 16,
+        "symbol": "ItemAimPosition"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_pull_direction.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba708",
+        "size": 16,
+        "symbol": "GrapplePullDirection"
+      }
+    },
+    {
+      "source": "src/game.exe/grapple_points.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba450",
+        "size": 512,
+        "symbol": "GrapplePoints"
       }
     }
   ],

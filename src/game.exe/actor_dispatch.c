@@ -61,7 +61,7 @@ int DispatchCurrentActorState(void)
     }
     if (CurrentActor == CameraActor)
     {
-        if (ConcealmentMode == 3)
+        if (ConcealmentMode == CONCEALMENT_RESURRECTING)
             CurrentInput = 0;
         if (CameraMode == CAMERA_ITEM_AIM || CameraMode == CAMERA_LOOK)
             CurrentInput &= ~PAD_DIRECTIONS;

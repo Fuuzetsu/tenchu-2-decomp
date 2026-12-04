@@ -55,6 +55,22 @@ extern VECTOR StealthAttackOrigin;
 
 extern short CurrentInput;
 extern short CurrentActionSpeed;
+
+enum ActorLedgeResult {
+    LEDGE_GRIP_NONE = 0,
+    LEDGE_GRIP_VALID = 1,
+    LEDGE_GRIP_TERRAIN_EFFECT = 2
+};
+
+/* These states also control sight, detection scoring and player input. Keep
+ * the existing ordered comparisons: resurrection suppresses more than invisibility. */
+enum ActorConcealmentMode {
+    CONCEALMENT_NONE = 0,
+    CONCEALMENT_CASTING = 1,
+    CONCEALMENT_INVISIBLE = 2,
+    CONCEALMENT_RESURRECTING = 3
+};
+
 extern int GameTick, ConcealmentMode;
 extern short StoryState, GameDifficulty;
 extern short LedgeCheckResult;
