@@ -505,6 +505,16 @@ the review scope, not completed humanisation.
   No storage is added. The trial radar self-assignment is still explicitly
   unresolved; this read-through does not certify that source form as humanised.
 
+- Actor search and perception: 29 C instances in nineteen sources cover
+  pursuit/wait, corpse response/notice, bait setup/control/restoration, fleeing,
+  confusion, sight/surroundings, distance/radar/alert and movement/combo input.
+  Pursuit/confusion states, sight cadence/cones/ray steps and search timing now
+  have names. Signed flag/cursor narrowing, corpse timeout without phase advance,
+  borrowed bait pointers, per-call geometry versus staggered visibility and
+  TRIAL-specific retargeting remain. Cue 9's broader SEARCH name accounts for
+  both lost-target and corpse-search use. No storage is added; the input
+  dispatchers receive only that interface refinement in this pass.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -525,6 +535,7 @@ the review scope, not completed humanisation.
 | Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Global actor-array/error-buffer capacities and unused stack intervals remain explicit; other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
 | Wall/ledge/body-drag control and grapple launch/status/flight/rope/aim trace | 26 C instances in 11 distinct sources; 22,756 matching text bytes | Other actor/item input and storage remain separate; unidentified terrain transitions and stack intervals stay explicit. Earlier grapple/ledge interface reviews overlap. |
 | Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source-form debt remains open. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
+| Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -543,8 +554,9 @@ The per-function notes and source hashes are recorded in
 `.build/actor-movement-humanisation-20261205/function-review.json`,
 `.build/actor-combat-humanisation-20261205/function-review.json`,
 `.build/actor-resources-humanisation-20261205/function-review.json`,
-`.build/actor-wall-ledge-humanisation-20261205/function-review.json` and
-`.build/actor-input-humanisation-20261205/function-review.json`; source
+`.build/actor-wall-ledge-humanisation-20261205/function-review.json`,
+`.build/actor-input-humanisation-20261205/function-review.json` and
+`.build/actor-search-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

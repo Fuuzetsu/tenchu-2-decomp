@@ -2,6 +2,13 @@
 
 int abs(int value);
 
+enum {
+    BAIT_ARRIVAL_RANGE = 300,
+    BAIT_NEAR_RANGE = 4000,
+    BAIT_NEAR_HEIGHT_LIMIT = 2000,
+    BAIT_SIGHT_HEIGHT_LIMIT = 5000
+};
+
 short ThinkActorBait(void)
 {
     VECTOR position;
@@ -27,7 +34,7 @@ short ThinkActorBait(void)
     if (!CurrentActor->thinking.bait)
         return ThinkActorLookAround();
     ActorVisibility = ACTOR_SIGHT_UNSEEN;
-    if (!((GameTick + CurrentActorThinking->id) & 31))
+    if (!((GameTick + CurrentActorThinking->id) & (ACTOR_SIGHT_SCAN_PERIOD - 1)))
     {
         x = PlayerActor->position->vx - CurrentActorPosition->vx;
         z = PlayerActor->position->vz - CurrentActorPosition->vz;
@@ -58,10 +65,10 @@ short ThinkActorBait(void)
             skip = 1;
         }
         else if (abs(y) >= vertical_limit ||
-                 abs(y) > 4999 ||
+                 abs(y) > BAIT_SIGHT_HEIGHT_LIMIT - 1 ||
                  distance >= ActorSightRanges[crouched].forget ||
-                 ActorFacingAngle >= 700 ||
-                 (ActorFacingAngle >= 350 && crouched))
+                 ActorFacingAngle >= ACTOR_SIGHT_STANDING_HALF_ANGLE ||
+                 (ActorFacingAngle >= ACTOR_SIGHT_CROUCHING_HALF_ANGLE && crouched))
         {
             ActorVisibility = ACTOR_SIGHT_LOST;
             skip = 1;
@@ -86,7 +93,9 @@ short ThinkActorBait(void)
                 step.vy = y;
                 step.vz = z;
                 count = 1;
-                while (abs(step.vx) > 100 || abs(step.vy) > 100 || abs(step.vz) > 100)
+                while (abs(step.vx) > ACTOR_SIGHT_RAY_MAX_STEP ||
+                       abs(step.vy) > ACTOR_SIGHT_RAY_MAX_STEP ||
+                       abs(step.vz) > ACTOR_SIGHT_RAY_MAX_STEP)
                 {
                     count <<= 1;
                     step.vx >>= 1;
@@ -103,9 +112,9 @@ short ThinkActorBait(void)
                 if (distance < ActorSightRanges[crouched].recognize)
                 {
                     placement = &ActorPlacements[CurrentActorThinking->id];
-                    for (index = 0; (placement->thinking & 15) != ActorThinkingRegistrations[index].code; index++)
+                    for (index = 0; (placement->thinking & ACTOR_THINK_IDLE_MASK) != ActorThinkingRegistrations[index].code; index++)
                         ;
-                    CurrentActorThinking->functions[0] = ActorThinkingRegistrations[index].function;
+                    CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE] = ActorThinkingRegistrations[index].function;
                     CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                         CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
                     CurrentActorThinking->idle_wait = 0;
@@ -120,10 +129,10 @@ short ThinkActorBait(void)
     x = CurrentActorThinking->bait->vx - CurrentActorPosition->vx;
     z = CurrentActorThinking->bait->vz - CurrentActorPosition->vz;
     distance = SquareRoot0(x * x + z * z);
-    if (distance < 300)
+    if (distance < BAIT_ARRIVAL_RANGE)
         return 0;
-    if (distance < 4000 &&
-        abs(CurrentActorThinking->bait->vy - CurrentActorPosition->vy) > 2000)
+    if (distance < BAIT_NEAR_RANGE &&
+        abs(CurrentActorThinking->bait->vy - CurrentActorPosition->vy) > BAIT_NEAR_HEIGHT_LIMIT)
         return ThinkActorLookAround();
     return GetActorMovementInput(x, z);
 }

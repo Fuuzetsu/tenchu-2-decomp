@@ -24,6 +24,18 @@ all 1,286 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The search/perception pass records 29 C instances in nineteen sources, retaining
+19,864 text bytes: sixteen GAME functions and thirteen trial actor-module
+functions. Pursuit and confusion states, scan cadence, sight cones, ray steps
+and search timing have names. The signed flag snapshot, corpse observer cursor,
+borrowed bait pointer, narrowed rays and original RNG/counter order remain.
+The shared cue 9 is now named SEARCH because both lost-target and corpse-search
+callers use it. Evidence is .build/actor-search-humanisation-20261205/. All
+thirteen images compare exactly; 51 build-tool tests and Ruff lint/format for
+302 Python files pass. No storage is added. Continue remaining actor item-use,
+feedback/render helpers, broader engine/storage review and the three trial
+source-form debts.
+
 The input/idle/patrol pass records 26 C instances in seventeen sources, retaining
 23,412 text bytes: thirteen GAME functions and thirteen trial actor-module
 functions. Wander phases, route turns, input timing, probe distances and two

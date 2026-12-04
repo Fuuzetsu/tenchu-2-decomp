@@ -5,6 +5,7 @@ int rand(void);
 short ThinkActorCorpse(void)
 {
     enum { CORPSE_APPROACH, CORPSE_LOOK_AROUND };
+    enum { CORPSE_APPROACH_RANGE = 2000, CORPSE_APPROACH_TIMEOUT = 300 };
     int x, z;
     short input;
 
@@ -22,15 +23,15 @@ short ThinkActorCorpse(void)
             input |= PAD_UP;
         else if (ActorFacingAngle < 300)
             input |= PAD_UP;
-        if (SquareRoot0(x * x + z * z) < 2000)
+        if (SquareRoot0(x * x + z * z) < CORPSE_APPROACH_RANGE)
         {
             if (
 #if !TRIAL_ACTOR_CONTROLS
                 (unsigned)(CurrentActor->kind - 0x6a) >= 5 &&
 #endif
-                (CurrentActor->kind & 0xf0) != 0x10)
+                (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0x10)
                 SetActorAlert(ACTOR_ALERT_FULL_DURATION);
-            PlayActorVoice(CurrentActor, 9);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_SEARCH);
             CurrentActorThinking->phase = CORPSE_LOOK_AROUND;
             CurrentActor->home = *CurrentActorPosition;
 #if TRIAL_ACTOR_CONTROLS
@@ -40,7 +41,8 @@ short ThinkActorCorpse(void)
                 (rand() & 1) ? ThinkActorWander : ThinkActorLookAround;
 #endif
         }
-        else if (CurrentActorThinking->idle_wait >= 300)
+        /* Timeout changes home/idle behavior without advancing this phase. */
+        else if (CurrentActorThinking->idle_wait >= CORPSE_APPROACH_TIMEOUT)
         {
             CurrentActor->home = *CurrentActorPosition;
 #if TRIAL_ACTOR_CONTROLS

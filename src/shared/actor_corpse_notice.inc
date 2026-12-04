@@ -19,8 +19,10 @@ int NoticeCurrentActorCorpse(void)
 #if !TRIAL_ACTOR_CONTROLS
         (unsigned)(CurrentActor->kind - 0x6a) < 5 ||
 #endif
-        (CurrentActor->kind & 0xf0) == 0x10 || (CurrentActor->flags & ACTOR_ALERT_MARKER))
+        (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0x10 || (CurrentActor->flags & ACTOR_ALERT_MARKER))
         return result;
+    /* One global, signed-short cursor is shared by all corpses. Preserve the
+     * increment/narrowing before modulo and the unchecked actor count. */
     CorpseObserverIndex++;
     observer = Actors[(short)(CorpseObserverIndex % ActorCount)];
     CorpseObserverIndex %= ActorCount;
@@ -30,19 +32,19 @@ int NoticeCurrentActorCorpse(void)
 #if !TRIAL_ACTOR_CONTROLS
         (unsigned)(observer->kind - 0x6a) < 5 ||
 #endif
-        (observer->kind & 0xf0) == 0x10 ||
+        (observer->kind & ACTOR_KIND_GROUP_MASK) == 0x10 ||
         GameDifficulty == 3)
         return result;
     delta.vx = CurrentActor->position->vx - observer->position->vx;
     delta.vy = CurrentActor->position->vy - observer->position->vy;
     delta.vz = CurrentActor->position->vz - observer->position->vz;
-    if (abs(GetDirection(delta.vx, delta.vz, observer->rotation->vy)) >= 700)
+    if (abs(GetDirection(delta.vx, delta.vz, observer->rotation->vy)) >= ACTOR_SIGHT_STANDING_HALF_ANGLE)
         return result;
-    if (abs(delta.vx) >= 32767 || abs(delta.vz) >= 32767)
+    if (abs(delta.vx) >= ACTOR_SIGHT_AXIS_LIMIT || abs(delta.vz) >= ACTOR_SIGHT_AXIS_LIMIT)
         distance = 0x7fffffff;
     else
         distance = SquareRoot0(delta.vx * delta.vx + delta.vy * delta.vy + delta.vz * delta.vz);
-    if (distance > ActorSightRanges[0].notice)
+    if (distance > ActorSightRanges[ACTOR_SIGHT_STANDING].notice)
         return result;
     vertical_limit = distance * 3 / 5;
     if (abs(delta.vy) >= vertical_limit)
@@ -54,7 +56,9 @@ int NoticeCurrentActorCorpse(void)
     step.vy = delta.vy;
     step.vz = delta.vz;
     count = 1;
-    while (abs(step.vx) > 100 || abs(step.vy) > 100 || abs(step.vz) > 100)
+    while (abs(step.vx) > ACTOR_SIGHT_RAY_MAX_STEP ||
+           abs(step.vy) > ACTOR_SIGHT_RAY_MAX_STEP ||
+           abs(step.vz) > ACTOR_SIGHT_RAY_MAX_STEP)
     {
         count <<= 1;
         step.vx >>= 1;
@@ -65,7 +69,7 @@ int NoticeCurrentActorCorpse(void)
     if (TraceTerrainRay(&position, &step, count))
         return result;
     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
-    PlayActorVoice(observer, 7);
+    PlayActorVoice(observer, ACTOR_VOICE_SUSPICIOUS);
     CurrentActor->flags |= ACTOR_ALERT_MARKER;
     observer->flags = (observer->flags & ~ACTOR_AWARENESS_MASK) |
                       ACTOR_AWARENESS_SUSPICIOUS | ACTOR_ALERT_MARKER;

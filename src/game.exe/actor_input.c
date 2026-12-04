@@ -388,7 +388,7 @@ short UpdateCurrentActorInput(void)
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             CurrentActorThinking->idle_wait = 0;
             if ((rand() & 1) && !ConcealmentMode)
-                PlayActorVoice(CurrentActor, ACTOR_VOICE_LOST_TARGET);
+                PlayActorVoice(CurrentActor, ACTOR_VOICE_SEARCH);
         }
         if (CurrentActorThinking->forced_input)
             goto forced;

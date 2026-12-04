@@ -1,5 +1,39 @@
 # Provenance
 
+## Actor search, perception and response helpers (2026-12-05)
+
+Starting at 620cd59, this pass reviews 29 C instances in nineteen sources:
+sixteen GAME functions (10,960 text bytes) and thirteen trial actor-module
+functions (8,904 bytes). Scope includes pursuit/wait, corpse response/notice,
+bait setup/control/restoration, fleeing/confusion, sight/surroundings,
+player distance, radar, alert and movement/combo input. The original JP images
+pinned in config/images.json and matching T2 source/callers remain authoritative.
+Per-function notes and hashes are in .build/actor-search-humanisation-20261205/.
+Earlier AI/perception interfaces overlap; these are not additive humanisation
+totals. The two input-dispatcher edits only refine the shared voice-cue name.
+
+Pursuit names its approach, two accepted detour states, look-around and wait;
+it still finishes the current scan after selecting wait. Confusion names its
+three steps while keeping their byte storage in pause_ticks. Wait retains its
+signed-halfword flag snapshot and TRIAL's objective retargeting. Corpse timeout
+still replaces the idle callback without advancing phase; notification keeps
+the shared signed-short observer cursor and always-zero return. Borrowed bait
+positions, unchecked registration search, per-call angle/distance refresh,
+staggered sight tests, mutable notice ranges, global actor checks and narrowed
+rays retain their original roles. Cue 9 is named SEARCH from both lost-target
+and corpse-search callers, refining the previous narrower name.
+
+Read-only T1 context used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/main.exe/THINK.C::Think3escape and ::Think4abandon. The fleeing orientation
+and wait-state transitions are related, but T1's escape range/turn duration,
+flag representation and boss behavior differ. No T1 implementation is imported.
+
+No new storage, SDK implementation or game asset is added. All thirteen image
+comparisons and 51 build-tool tests pass, along with Ruff lint/format for 302
+Python files. No game runtime checks were run. The three trial source-form
+debts, remaining engine reviews and broader data ownership remain open.
+
 ## Actor input, idle behavior and patrol control (2026-12-05)
 
 Starting at 94cac08, this pass reviews 26 C instances in seventeen sources:

@@ -6,6 +6,8 @@ int abs(int value);
 short ThinkActorWait(void)
 {
     short input = 0;
+    /* The original search snapshot narrows to a signed halfword before any
+     * publication back to the full flag word. */
     short flags = ActorThinkingFlags & (0xffff & ~(ACTOR_AWARENESS_MASK | ACTOR_ALERT_MARKER));
 
     if (ActorAlertTimer)
@@ -20,7 +22,7 @@ short ThinkActorWait(void)
         }
         else if (!CurrentActor->pad.buttons)
         {
-            if (CurrentActorThinking->target_distance > 4000)
+            if (CurrentActorThinking->target_distance > ACTOR_SEARCH_FAR_DISTANCE)
             {
                 if (CurrentActor->motion.loop > 0)
                 {
@@ -36,7 +38,7 @@ short ThinkActorWait(void)
             }
             else if (CurrentActor->motion.loop > 0)
             {
-                if (abs(CurrentActorThinking->target_angle) > 200 && (rand() & 1))
+                if (abs(CurrentActorThinking->target_angle) > ACTOR_SEARCH_TURN_ANGLE && (rand() & 1))
                 {
                     input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->input_ticks =
@@ -47,10 +49,10 @@ short ThinkActorWait(void)
                     input = CurrentActorThinking->target_angle > 0 ? PAD_RIGHT : PAD_LEFT;
                     CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 }
-                if (CurrentActorThinking->target_distance < 2000 && (rand() & 1))
+                if (CurrentActorThinking->target_distance < ACTOR_SEARCH_NEAR_DISTANCE && (rand() & 1))
                 {
                     input = PAD_UP;
-                    CurrentActorThinking->input_ticks = 31;
+                    CurrentActorThinking->input_ticks = ACTOR_SEARCH_ADVANCE_TICKS;
                 }
             }
         }
@@ -61,13 +63,13 @@ short ThinkActorWait(void)
         if (CurrentActorThinking->functions[ACTOR_AWARENESS_SEARCH] == ThinkActorWait)
         {
             input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
-            if (CurrentActorThinking->pause_ticks++ < 250)
+            if (CurrentActorThinking->pause_ticks++ < ACTOR_SEARCH_FOCUS_TICKS)
             {
                 if (input)
                     return input;
             }
             else
-                CurrentActorThinking->pause_ticks = 250;
+                CurrentActorThinking->pause_ticks = ACTOR_SEARCH_FOCUS_TICKS;
         }
         switch (ActorVisibility)
         {
@@ -87,7 +89,7 @@ short ThinkActorWait(void)
             }
             if (((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ESCORT ||
                  (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_PROTECT) &&
-                (CurrentActor->kind & 0xf0) != 0x60)
+                (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0x60)
                 CurrentActor->target = Actors[1];
             break;
         case ACTOR_SIGHT_RECOGNIZED:

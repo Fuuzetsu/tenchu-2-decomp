@@ -24,7 +24,7 @@ int CheckActorSight(Actor *actor)
     delta.vx = target->position->vx - position.vx;
     delta.vy = target->position->vy - position.vy;
     delta.vz = target->position->vz - position.vz;
-    if (abs(delta.vx) >= 32767 || abs(delta.vz) >= 32767)
+    if (abs(delta.vx) >= ACTOR_SIGHT_AXIS_LIMIT || abs(delta.vz) >= ACTOR_SIGHT_AXIS_LIMIT)
         thinking->target_distance = 0x7fffffff;
     else
         thinking->target_distance = SquareRoot0(delta.vx * delta.vx +
@@ -35,7 +35,10 @@ int CheckActorSight(Actor *actor)
     player_delta.vy = actor->position->vy - PlayerActor->position->vy;
     player_delta.vz = actor->position->vz - PlayerActor->position->vz;
     thinking->player_angle = GetDirection(player_delta.vx, player_delta.vz, PlayerActor->rotation->vy);
-    if ((GameTick + thinking->id) & 31)
+    /* Distance and both angles refresh every call; visibility tests are
+     * staggered by actor ID. Keep the global CurrentActor checks below even
+     * when the caller supplies a copied actor for a different target. */
+    if ((GameTick + thinking->id) & (ACTOR_SIGHT_SCAN_PERIOD - 1))
         return ACTOR_SIGHT_UNCHANGED;
     if (CurrentActor->state == ACTOR_STATE_LEDGE || target->motion.action == ACTOR_ACTION_GRAPPLE_PULL ||
         target->motion.action == ACTOR_ACTION_LEDGE_CATCH ||
@@ -55,9 +58,9 @@ int CheckActorSight(Actor *actor)
     }
     if (thinking->target_distance >= ActorSightRanges[crouched].forget)
         return ACTOR_SIGHT_LOST;
-    if (ActorFacingAngle < 700)
+    if (ActorFacingAngle < ACTOR_SIGHT_STANDING_HALF_ANGLE)
     {
-        if (ActorFacingAngle >= 350 && crouched)
+        if (ActorFacingAngle >= ACTOR_SIGHT_CROUCHING_HALF_ANGLE && crouched)
             return ACTOR_SIGHT_UNSEEN;
         if (target->motion.action == ACTOR_ACTION_WATER_HIDE && actor->state != ACTOR_STATE_WATER)
             return ACTOR_SIGHT_LOST;
@@ -89,7 +92,10 @@ int CheckActorSight(Actor *actor)
         step.vy = delta.vy;
         step.vz = delta.vz;
         count = 1;
-        while (abs(step.vx) > 100 || abs(step.vy) > 100 || abs(step.vz) > 100)
+        /* Narrow before halving, retaining the original signed short ray. */
+        while (abs(step.vx) > ACTOR_SIGHT_RAY_MAX_STEP ||
+               abs(step.vy) > ACTOR_SIGHT_RAY_MAX_STEP ||
+               abs(step.vz) > ACTOR_SIGHT_RAY_MAX_STEP)
         {
             count <<= 1;
             step.vx >>= 1;

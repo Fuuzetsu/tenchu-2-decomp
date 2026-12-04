@@ -21,6 +21,14 @@ enum ActorSightPosture {
     ACTOR_SIGHT_POSTURE_COUNT = 2
 };
 
+enum {
+    ACTOR_SIGHT_SCAN_PERIOD = 32,
+    ACTOR_SIGHT_AXIS_LIMIT = 32767,
+    ACTOR_SIGHT_STANDING_HALF_ANGLE = 700,
+    ACTOR_SIGHT_CROUCHING_HALF_ANGLE = 350,
+    ACTOR_SIGHT_RAY_MAX_STEP = 100
+};
+
 /* Fractions of the difficulty-indexed duration. Negative short arguments to
  * SetActorAlert instead supply an explicit, negated tick count. Other values
  * retain the original full-duration fallback. */
@@ -92,6 +100,15 @@ enum ActorCombatItemChoice {
 enum ActorMeleePhase {
     ACTOR_MELEE_CHASE = 0,
     ACTOR_MELEE_ENGAGE = 1
+};
+
+/* Shared distances/timing in the wait and pursuit search callbacks. */
+enum {
+    ACTOR_SEARCH_NEAR_DISTANCE = 2000,
+    ACTOR_SEARCH_FAR_DISTANCE = 4000,
+    ACTOR_SEARCH_TURN_ANGLE = 200,
+    ACTOR_SEARCH_ADVANCE_TICKS = 31,
+    ACTOR_SEARCH_FOCUS_TICKS = 250
 };
 
 enum ActorCombatRange {
