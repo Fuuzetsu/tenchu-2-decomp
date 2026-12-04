@@ -1,5 +1,76 @@
 # Provenance
 
+## Mission-edit count and preset-title draft recovery (2026-12-04)
+
+Starting at e66081d, nonmatching/trial/menulay.bin/edit_list.c now emits 5,076
+bytes for UpdateTrialMissionEditList at 800cdbf0/5072, with the original 128-byte
+frame. Primary evidence is the hash-checked Japanese trial/menulay.bin in
+config/images.json, SHA-256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266.
+The original function text hashes to
+859145c7d273cea85f8cb14073a177a7cd1bf4721bad6bb4efdae9ea04503173.
+The source remains outside config/units.json; this is a draft improvement,
+not a complete match or new source ownership.
+
+The display count keeps its 16-bit representation in a separate word local,
+with signed-short interpretation for the display status and ordinary-list
+bound. The preset loop retains the earlier count local. Its first RGB update
+is a complete statement operation; other color setters remain ordinary inline
+calls. These source forms preserve the original two signed promotions and
+recover raw count S6, the later row bound at SP+0x54, sprite FP and rematerialized
+layout address. The RGB operation contains the three actual stores, with no
+empty barrier, dummy work, fixed registers or additional storage.
+
+The first 604 bytes now compare exactly. Before the main drawing section at
+800ce8f0, six words differ: the LUI pair at 800cde4c/800cde54, the three-word
+schedule at 800ce2e4..800ce2ec, and the jump at 800ce86c to an epilogue shifted
+by four bytes. The former draft had 807 differing offsets in this region.
+Over the full common span, differing words decrease from 1,231 to 412, with
+four extra bytes instead of thirty-six missing bytes. These are positional
+comparisons, not similarity scores: three formerly equal offsets move with
+their instruction sequences. Font/table lifetimes and scheduling remain
+unresolved, so the complete 5,072-byte match is still absent.
+
+The adopted source SHA-256 is
+eec2f1d469da7a894ea6d155c915c88eff3358cad666ec8c2218a8e094493b42;
+compiled text SHA-256 is
+6b07cba02e6f226216812d47aa52f720eedf8c2cc681fff642c5b30bb59043ac.
+The ordinary and diagnostic objects are identical, SHA-256
+732491aeb5b8acbf4b03c7e4728a71502e197efaec17b3183bb81332b7e7152a.
+Ignored .build/edit-preset-title-scope-20261204/evidence.json records all four
+individual probes, the tracked-source comparison and the previous baseline;
+the directory also contains complete compiler dumps and required-check logs.
+
+The compiler trace isolates the remaining font allocation. In the adopted
+source, first-font pseudo 1210 receives S0 locally. CSE represents the loop
+font initialization as a copy from it, scheduled after the selected-title call;
+loop pseudo 1272 inherits preference 16. It has thirteen weighted references
+over 102 instructions, while gray pseudo 1271 has thirteen over 134. The
+result keeps the first base across the call and assigns font S0/gray S2,
+opposite the original loop's S2/S0. The original first RGB base is A0. Continue
+the CSE/copy lifetime investigation rather than treating each register word
+as an independent discrepancy.
+
+Grouping the whole selected preset title, including its draw call, emits
+5,040 bytes/frame 128 but moves required row setup after that call and gives
+the raw count S4. A typed pointer-to-pointer helper for the first RGB update
+emits 5,092 bytes/frame 144 and spills the raw count at SP+0x58 again. Both are
+rejected. Calling the ordinary inline color helper inside the preset-color
+operation emits the same 5,076 text bytes as the direct three-store operation;
+it supplies no further improvement.
+
+Read-only ../tenchu-decomp/docs/compiler-facts.md supplies allocation context
+at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its
+src/main.exe/{font.h,initialise_font.c} were searched for a font-accessor
+precedent, without finding a transferable one. No sibling code or type is
+imported. Cached GCC 2.8.1 allocation/CSE sources
+retain their previously recorded archive provenance. No compiler profile or
+SDK implementation changes. ./dev.sh ./Build check-all passes all thirteen
+exact image comparisons. ./dev.sh ./Build test passes 43 build-tool tests and
+Ruff lint/format checks for 302 Python files. No game runtime checks run.
+Coverage remains 1,466 matching game C instances, 34 drafts and 20 separately
+reviewed handwritten game functions; humanisation and data ownership remain open.
+
 ## Record padding and loader radius allocation follow-up (2026-12-04)
 
 Starting at e9218ca, three individual source/compiler comparisons remain

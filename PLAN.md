@@ -24,11 +24,39 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | SelectMenuFont | TRIAL, MENU, SAVE (3) | Stack/frame layout |
 | main | GAME (1) | Stack/frame layout |
 | BuildTrialTerrainChunk | TRIAL (1) | Sixteen-byte frame interval; non-stack instructions and corner data agree |
-| UpdateTrialMissionEditList | trial/menulay (1) | Count promotion, drawing lifetimes and scheduling |
+| UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 | BuildTrialRecordCode | trial/menulay (1) | Fourteen words around record-input loads and the common name-pointer join; packing and complete suffix agree |
 
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList are already matching and are not in this queue.
+
+UpdateTrialMissionEditList now retains a stronger 5,076-byte draft, replacing
+the former 5,036-byte source. A separate 16-bit display-count snapshot and a
+complete preset-title RGB operation recover the raw count in S6, the second
+signed promotion, the row bound at SP+0x54, the sprite in FP and layout-address
+rematerialization. The 128-byte frame is unchanged. The first 604 bytes are
+exact; only six words differ before the main drawing section, versus 807
+positional differences in the old draft. Five are scheduling differences and
+one is a jump to the shifted epilogue. The complete comparison still has 412
+differing words at common offsets and four extra bytes, so this adds no match.
+Offset counts are not similarity scores; three formerly equal offsets move
+with their instruction sequences. Evidence, compiler dumps and checks are in
+.build/edit-preset-title-scope-20261204/.
+
+The remaining drawing constraint is the first font-address lifetime. CSE copies
+it into the loop font base after the selected-title call. Local allocation keeps
+the first base in S0 across that call and gives the loop base the same preference;
+the original uses A0 for the first RGB update, then S2 for the loop font base
+and S0 for gray. Grouping the whole title call delays required row setup, while
+a pointer-to-pointer font helper spills the raw count again. Neither is adopted.
+Continue from the current 5,076-byte source and these allocation constraints;
+the older edit-list notes below describe its predecessors and rejected probes.
+
+For this draft increment, ./dev.sh ./Build check-all passes all thirteen exact
+image comparisons, and ./dev.sh ./Build test passes 43 build-tool tests and
+Ruff lint/format checks for 302 Python files. The retained assembly still owns
+the nonmatching function. No runtime checks or new matching/humanisation coverage
+are introduced.
 
 Thirty-one instances now have exact **ignored diagnostic candidates**, using
 T1's explicit unused-local convention. This includes every stack-only family:

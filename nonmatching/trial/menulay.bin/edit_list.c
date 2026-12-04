@@ -22,6 +22,13 @@ static inline void SetEditMissionReadBuffer(void)
     MenuCardTransferBytes = MENU_SAVE_BLOCK_BYTES;
 }
 
+/* Complete the preset title's RGB update before positioning its rows. */
+#define SetPresetTitleColor() do { \
+    MenuFontSprite->r = 128; \
+    MenuFontSprite->g = 128; \
+    MenuFontSprite->b = 128; \
+} while (0)
+
 int UpdateTrialMissionEditList(void)
 {
     char message[64];
@@ -33,6 +40,7 @@ int UpdateTrialMissionEditList(void)
     TrialMenuImageLayout *layout = TrialMenuEditListLayout;
     TrialMenuMissionSettings *settings;
     int choice, port;
+    int display_count;
 
     sprite->x = -140;
     sprite->attribute |= 0x40000000;
@@ -297,10 +305,12 @@ process_transfers:
     else
         TrialMenuEditListLayout[6].flags = 0;
     DrawTrialMenuImageLayout(layout);
-    if (count > 0) {
+    /* Preserve the 16-bit snapshot, including signed card-error values. */
+    display_count = (unsigned short)count;
+    if ((short)display_count > 0) {
         settings = &TrialMenuMissionLists[TrialMenuEditListIndex][TrialMenuEditListSelection];
         if (TrialMenuEditListIndex == 1) {
-            SetEditListTextColor(128);
+            SetPresetTitleColor();
             DrawTrialMenuTextSpan(settings->title, -120,
                                  (TrialMenuEditListSelection - TrialMenuEditListFirst) * 18 - 50, 32);
             for (choice = 0; choice < 4; choice++) {
@@ -323,7 +333,7 @@ process_transfers:
                                  (TrialMenuEditListSelection - TrialMenuEditListFirst) * 18 - 50, 32);
             SetEditListTextColor(64);
             for (choice = 0; choice < 4; choice++) {
-                if (TrialMenuEditListFirst + choice >= count)
+                if (TrialMenuEditListFirst + choice >= (short)display_count)
                     break;
                 DrawTrialMenuTextSpan(TrialMenuMissionLists[TrialMenuEditListIndex]
                     [TrialMenuEditListFirst + choice].title, -120, choice * 18 - 50, 32);
@@ -367,13 +377,13 @@ process_transfers:
             }
         }
         SetEditListTextColor(128);
-    } else if (count == 0) {
+    } else if ((short)display_count == 0) {
         SetEditListTextColor(128);
         if (TrialMenuEditListIndex == 0)
             DrawCenteredTrialMenuText(TrialMenuFileMessages[0], 0, -40, -1);
         else
             DrawCenteredTrialMenuText(TrialMenuFileMessages[2], 0, -40, -1);
-    } else if (count == -1) {
+    } else if ((short)display_count == -1) {
         SetEditListTextColor(128);
         sprintf(message, TrialMenuCardMessages[3], TrialMenuDigitNames[TrialMenuEditListIndex - 1]);
         DrawCenteredTrialMenuText(message, 0, -40, -1);
@@ -381,7 +391,7 @@ process_transfers:
             sprintf(message, TrialMenuCardMessages[4], TrialMenuDigitNames[TrialMenuEditListIndex - 1]);
             DrawCenteredTrialMenuText(message, 0, -20, -1);
         }
-    } else if (count == -2) {
+    } else if ((short)display_count == -2) {
         SetEditListTextColor(128);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED], 0, -40, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, -20, -1);
