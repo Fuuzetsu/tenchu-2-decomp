@@ -9946,7 +9946,7 @@
         "MapObjectModelCount",
         "TrialTerrainModelArchive",
         "TrialObjectModelArchive",
-        "TrialTerrainWorkspace",
+        "TrialTerrainLighting",
         "TrialLayoutObjectCount"
       ]
     },
@@ -9962,7 +9962,7 @@
         "MapObjectModelCount",
         "TrialTerrainModelArchive",
         "TrialObjectModelArchive",
-        "TrialTerrainWorkspace",
+        "TrialTerrainLighting",
         "TrialCollisionNodes"
       ]
     },
@@ -9978,7 +9978,7 @@
         "MapObjectModelCount",
         "TrialTerrainModelArchive",
         "TrialObjectModelArchive",
-        "TrialTerrainWorkspace"
+        "TrialTerrainLighting"
       ]
     },
     {
@@ -10013,7 +10013,7 @@
       ],
       "gp_externs": [
         "TrialTerrainMergeFaces",
-        "TrialTerrainWorkspace"
+        "TrialTerrainLighting"
       ]
     },
     {
@@ -10062,7 +10062,7 @@
         "UpdateTrialTerrainLighting"
       ],
       "gp_externs": [
-        "TrialTerrainWorkspace"
+        "TrialTerrainLighting"
       ]
     },
     {
@@ -12965,6 +12965,80 @@
       "sdata": {
         "start": "0x72678",
         "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_lighting_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72674",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_counts.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72684",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/map_placement_counts.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7267c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_merge_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7268a",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_chunk_count.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72690",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial.exe/map_model_archives.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72ae8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_screen_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72af0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_header_template.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c0080",
+        "size": 32,
+        "symbol": "TrialTerrainHeaderTemplate"
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_chunks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c00a0",
+        "size": 64,
+        "symbol": "TrialTerrainChunks"
       }
     }
   ],

@@ -17,7 +17,7 @@ void DecodeTrialMap(const TrialPackedCell *packed)
         cell->object_rotation = packed->object >> 6;
         cell->heights = TrialTerrainDefinitions[cell->terrain].heights;
         cell->action = TrialTerrainDefinitions[cell->terrain].action;
-        FindTrialTerrainVariant(cell->terrain, &cell->terrain_model,
+        FindTrialTerrainVariant(cell->terrain, &cell->terrain_group,
                                 &cell->terrain_variant);
         cell->placement = 255;
         cell->unknown9 = 0;
@@ -41,7 +41,7 @@ void DecodeTrialMap(const TrialPackedCell *packed)
             if (object_height >= 6 ||
                 (cell->action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH ||
                 !(cell->action & 0x431)) {
-                cell->terrain_model = 0;
+                cell->terrain_group = 0;
                 cell->terrain_variant = 0;
                 cell->terrain = TrialTerrainGroups[0].tiles[0];
                 cell->heights = TrialTerrainDefinitions[cell->terrain].heights;

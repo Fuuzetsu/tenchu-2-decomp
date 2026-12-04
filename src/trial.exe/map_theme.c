@@ -70,11 +70,13 @@ void LoadTrialMapTheme(short theme, short keep_layout)
         TrialTerrainHeaderTemplate.parts[0].parent = -1;
         TrialLayoutObjectCount = 0;
     }
-    TrialTerrainWorkspace = valloc(33 * 33 * 12);
-    memset(TrialTerrainWorkspace, 0, 33 * 33 * 12);
+    TrialTerrainLighting = valloc(TRIAL_TERRAIN_LIGHT_COLUMNS * TRIAL_TERRAIN_LIGHT_ROWS *
+        sizeof(*TrialTerrainLighting));
+    memset(TrialTerrainLighting, 0, TRIAL_TERRAIN_LIGHT_COLUMNS * TRIAL_TERRAIN_LIGHT_ROWS *
+        sizeof(*TrialTerrainLighting));
     if (!keep_layout)
         DecodeTrialMap(TrialPackedMap);
-    for (row = 0; row < 32; row++)
-        for (column = 0; column < 32; column++)
+    for (row = 0; row < TRIAL_MAP_ROWS; row++)
+        for (column = 0; column < TRIAL_MAP_COLUMNS; column++)
             UpdateTrialTerrainLighting(column, row, 0);
 }

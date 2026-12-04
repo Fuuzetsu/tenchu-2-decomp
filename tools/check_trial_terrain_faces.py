@@ -102,9 +102,7 @@ class Expected(lighting.Expected):
         column, row, count, mode = map(short, (column, row, count, mode))
         s, state = self.s, self.state
         cell = s["TrialMapLayout"] + (row * 32 + column) * 12
-        samples = (
-            self.value(s["TrialTerrainWorkspace"], "<I") + (row * 33 + column) * 12
-        )
+        samples = self.value(s["TrialTerrainLighting"], "<I") + (row * 33 + column) * 12
 
         def field(offset, fmt="<H", at=cell):
             return self.value(at + offset, fmt)
@@ -241,7 +239,7 @@ class Expected(lighting.Expected):
             for column in range(4):
                 self.emit("chunk", column * 8, row * 8)
                 model = models[row * 4 + column]
-                word(state, s["TrialTerrainModels"] + (row * 4 + column) * 4, model)
+                word(state, s["TrialTerrainChunks"] + (row * 4 + column) * 4, model)
                 for offset, change in (
                     (28, (column * 8 - 12) * 2000),
                     (36, (12 - row * 8) * 2000),
@@ -266,7 +264,7 @@ class Expected(lighting.Expected):
         self.emit("objects", signed(self.value(s["ModelDepthLimit"], "<I") << 4))
         half(state, s["ModelDrawMode"], 3)
         for i in range(16):
-            model = self.value(s["TrialTerrainModels"] + i * 4, "<I")
+            model = self.value(s["TrialTerrainChunks"] + i * 4, "<I")
             header = self.value(model, "<I")
             if self.value(header, "<I"):
                 self.emit("draw", model)
@@ -398,7 +396,7 @@ def edge_checks(machines, component, s):
         half(state, cell + 6, 2)
         half(state, s["TrialTerrainMergeFaces"], 1)
         if alias == "samples":
-            word(state, s["TrialTerrainWorkspace"], at - (17 * 33 + 17) * 12)
+            word(state, s["TrialTerrainLighting"], at - (17 * 33 + 17) * 12)
         oracle = Expected(machines, component, s, state)
         if alias == "live":
             oracle.mutations = {
@@ -413,7 +411,7 @@ def edge_checks(machines, component, s):
                 ("face", 2): [
                     (s["TrialTerrainMergeFaces"], b"\0\0"),
                     (
-                        s["TrialTerrainWorkspace"],
+                        s["TrialTerrainLighting"],
                         struct.pack("<I", lighting.CACHE + 12),
                     ),
                 ],
@@ -442,7 +440,7 @@ def lifecycle_checks(machines, component, s):
             # Owned stand-ins are the chunk-builder boundary, not mesh evidence.
             resources.add_chunks(oracle, 16, scratch=False)
             models = [
-                oracle.value(s["TrialTerrainModels"] + i * 4, "<I") for i in range(16)
+                oracle.value(s["TrialTerrainChunks"] + i * 4, "<I") for i in range(16)
             ]
             for machine in machines:
                 machine.chunk_models = models
@@ -480,7 +478,7 @@ def lifecycle_checks(machines, component, s):
                     ],
                     ("objects", 0): [(s["ModelDrawMode"], struct.pack("<h", 19))],
                     ("draw", 0): [
-                        (s["TrialTerrainModels"] + 15 * 4, struct.pack("<I", models[0]))
+                        (s["TrialTerrainChunks"] + 15 * 4, struct.pack("<I", models[0]))
                     ],
                     ("rng", 3): [
                         (
@@ -495,7 +493,7 @@ def lifecycle_checks(machines, component, s):
             oracle.check("DrawTrialTerrain")
             counts["draw"] += 1
             # Restore the deliberately aliased draw slot before ownership cleanup.
-            word(state, s["TrialTerrainModels"] + 15 * 4, models[15])
+            word(state, s["TrialTerrainChunks"] + 15 * 4, models[15])
             half(state, s["TrialTerrainChunkCount"], 16)
             oracle.mutations = {}
             oracle.install()

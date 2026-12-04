@@ -178,7 +178,7 @@ def initial_state(s, *, heap=False):
     )
     patch(state, 0, bytes(16))
     word(state, SEED, 0)
-    word(state, s["TrialTerrainWorkspace"], CACHE)
+    word(state, s["TrialTerrainLighting"], CACHE)
     for name, values, fmt in (
         ("TrialTerrainLightHeights", LEVELS, "h"),
         ("TrialTerrainLightMaskOffsets", MASKS, "h"),
@@ -246,7 +246,7 @@ class Expected(resources.Expected):
             ((0, 1, 3, 4), (1, 2, 4, 5), (3, 4, 6, 7), (4, 5, 7, 8))
         ):
             output = (
-                self.value(s["TrialTerrainWorkspace"], "<I")
+                self.value(s["TrialTerrainLighting"], "<I")
                 + ((row + corner // 2) * 33 + column + corner % 2) * 12
             )
             for i in range(11):
@@ -426,7 +426,7 @@ def lighting_checks(machines, component, s):
             ]
         if seed == 19:
             oracle.mutations[("clamp", 0)] = [
-                (s["TrialTerrainWorkspace"], struct.pack("<I", CACHE + 12))
+                (s["TrialTerrainLighting"], struct.pack("<I", CACHE + 12))
             ]
         variation = (0, 1, 65536, -1)[seed % 4]
         oracle.install()
@@ -477,7 +477,7 @@ def integrated_checks(machines, component, s):
                 cell = s["TrialMapLayout"] + (17 * 32 + 17) * 12
                 half(state, FACE + 2, (kind << 9) | 0x3000)
                 samples = (
-                    oracle.value(s["TrialTerrainWorkspace"], "<I") + (17 * 33 + 17) * 12
+                    oracle.value(s["TrialTerrainLighting"], "<I") + (17 * 33 + 17) * 12
                 )
                 oracle.install()
                 oracle.face(cell, FACE, samples)

@@ -5,12 +5,51 @@
 #include "terrain.h"
 #include "file.h"
 
+enum {
+    TRIAL_MAP_COLUMNS = 32,
+    TRIAL_MAP_ROWS = 32,
+    TRIAL_TERRAIN_CHUNK_SIZE = 8,
+    TRIAL_TERRAIN_CHUNK_COLUMNS = TRIAL_MAP_COLUMNS / TRIAL_TERRAIN_CHUNK_SIZE,
+    TRIAL_TERRAIN_CHUNK_ROWS = TRIAL_MAP_ROWS / TRIAL_TERRAIN_CHUNK_SIZE,
+    TRIAL_TERRAIN_CHUNK_COUNT = TRIAL_TERRAIN_CHUNK_COLUMNS * TRIAL_TERRAIN_CHUNK_ROWS,
+    TRIAL_TERRAIN_LIGHT_COLUMNS = TRIAL_MAP_COLUMNS + 1,
+    TRIAL_TERRAIN_LIGHT_ROWS = TRIAL_MAP_ROWS + 1,
+    TRIAL_TERRAIN_LIGHT_CHANNELS = 11,
+    TRIAL_TERRAIN_FACE_CAPACITY = 44
+};
+
+/* One height level is 1000 world-coordinate units. Callers retain both exact
+ * action comparisons and partial bit tests; other terrain actions are separate. */
+enum TrialTerrainSlope {
+    TRIAL_TERRAIN_SLOPE_ONE_LEVEL = 2,
+    TRIAL_TERRAIN_SLOPE_TWO_LEVELS = 4
+};
+
+/* Source terrain models store face metadata above the GPU texture-page bits.
+ * Cardinal sides are local to the tile and rotate with terrain_rotation. */
+enum TrialTerrainFaceKind {
+    TRIAL_TERRAIN_FACE_NORTH = 0,
+    TRIAL_TERRAIN_FACE_EAST = 1,
+    TRIAL_TERRAIN_FACE_SOUTH = 2,
+    TRIAL_TERRAIN_FACE_WEST = 3,
+    TRIAL_TERRAIN_FACE_TOP = 4,
+    TRIAL_TERRAIN_FACE_UNDERSIDE = 5
+};
+
+enum {
+    TRIAL_TERRAIN_FACE_KIND_SHIFT = 9,
+    TRIAL_TERRAIN_FACE_LEVEL_SHIFT = 12,
+    TRIAL_TERRAIN_FACE_BANK_SHIFT = 15,
+    TRIAL_TERRAIN_FACE_LOWER_BANK = 0x8000
+};
+
 /* The trial/editor grid is distinct from the campaign's file-layout rows. */
 typedef struct TrialMapCell {
     unsigned char terrain, terrain_rotation, object, object_rotation;
     unsigned short heights; /* The high byte is the placed object's height. */
     short action;
-    unsigned char terrain_variant, unknown9, terrain_model, placement;
+    unsigned char terrain_variant, unknown9;
+    unsigned char terrain_group, placement; /* Group index, not a source-model ID. */
 } TrialMapCell;
 
 /* High-nibble tags in TrialMapCell.action identify a switch or its remote
@@ -39,8 +78,8 @@ typedef struct TrialTerrainDefinition {
 } TrialTerrainDefinition;
 
 typedef struct TrialTerrainLightSamples {
-    unsigned char shade[11];
-    unsigned char unknownb;
+    unsigned char shade[TRIAL_TERRAIN_LIGHT_CHANNELS];
+    unsigned char unknownb; /* Cleared with the cache; no channel consumer known. */
 } TrialTerrainLightSamples;
 
 typedef struct TrialTerrainBounds {
@@ -92,17 +131,17 @@ typedef struct TrialCollisionMapStorage {
     TerrainCell extra_cells[TRIAL_COLLISION_CELLS - 1];
 } TrialCollisionMapStorage;
 
-extern TrialMapCell TrialMapLayout[32][32];
+extern TrialMapCell TrialMapLayout[TRIAL_MAP_ROWS][TRIAL_MAP_COLUMNS];
 extern TrialObjectDefinition TrialObjectDefinitions[];
 /* Rotation-indexed X/Z offsets: collision units and world units, respectively. */
 extern short TrialTrapProbeOffsets[4][2], TrialTrapActionOffsets[4][2];
 extern unsigned short TrialFootprintNeighborTests[], TrialFootprintNeighborMasks[];
 extern short TrialRectangularFootprints[];
-extern ModelInstance *TrialTerrainModels[16];
+extern ModelInstance *TrialTerrainChunks[TRIAL_TERRAIN_CHUNK_COUNT];
 extern ModelInstance *TrialTerrainSourceModels[];
 extern TrialTerrainGroup TrialTerrainGroups[];
 extern TrialTerrainDefinition TrialTerrainDefinitions[];
-extern TrialPackedCell TrialPackedMap[32 * 32];
+extern TrialPackedCell TrialPackedMap[TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS];
 extern TrialMapPlacement TrialMapPlacements[20];
 extern ModelHeader TrialTerrainHeaderTemplate;
 extern const TrialTerrainBounds TrialTerrainChunkBounds;
@@ -110,12 +149,13 @@ extern short TrialTerrainScreenLimits[6][2];
 extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCount;
 extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
-extern TrialTerrainLightSamples *TrialTerrainWorkspace;
+/* A 33-by-33 corner grid: eleven height channels and one retained byte. */
+extern TrialTerrainLightSamples *TrialTerrainLighting;
 /* Cells retain pointers into this allocated node array until FreeTrialMap. */
 extern TerrainNode *TrialCollisionNodes;
 extern TrialCollisionMapStorage TrialCollisionMap;
-extern short TrialTerrainLightHeights[11], TrialTerrainLightMaskOffsets[16];
-extern unsigned char TrialTerrainLightBase[11];
+extern short TrialTerrainLightHeights[TRIAL_TERRAIN_LIGHT_CHANNELS], TrialTerrainLightMaskOffsets[16];
+extern unsigned char TrialTerrainLightBase[TRIAL_TERRAIN_LIGHT_CHANNELS];
 extern short TrialTerrainSlopeShadeCorners[2][4][3];
 extern short TrialTerrainShadeCorners[2][6][4]; /* Bank, face kind, corner. */
 extern short TrialTerrainShadeLevels[2][8];
@@ -130,7 +170,7 @@ void LoadTrialMapTheme(short theme, short keep_layout);
 void FreeTrialMap(void);
 void FreeTrialMapTheme(void);
 void FreeTrialTerrainModels(void);
-void FindTrialTerrainVariant(short terrain, unsigned char *model,
+void FindTrialTerrainVariant(short terrain, unsigned char *group_index,
                              unsigned char *variant);
 void DecodeTrialMap(const TrialPackedCell *packed);
 void GetTrialTerrainLightHeights(TrialMapCell *cell, short heights[2]);

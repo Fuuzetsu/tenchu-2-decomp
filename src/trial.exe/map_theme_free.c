@@ -1,7 +1,7 @@
 #include "trial_map.h"
 #include "memory.h"
 
-/* The editor's theme-only teardown leaves generated chunks and build scratch. */
+/* The editor's theme-only teardown leaves generated chunks and collision nodes. */
 void FreeTrialMapTheme(void)
 {
     int i;
@@ -18,6 +18,6 @@ void FreeTrialMapTheme(void)
         }
         FreePointerBundle(TrialObjectModelArchive);
     }
-    vfree(TrialTerrainWorkspace);
-    TrialTerrainWorkspace = 0;
+    vfree(TrialTerrainLighting);
+    TrialTerrainLighting = 0;
 }

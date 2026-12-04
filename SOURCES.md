@@ -1,5 +1,91 @@
 # Provenance
 
+## Trial terrain rendering, resource identities and retained storage (2026-12-05)
+
+Starting at 24acd08, T2 callers and model metadata establish three distinct
+identities: TrialTerrainLighting is the 33-by-33 corner cache, TrialTerrainChunks
+contains sixteen generated models, and TrialMapCell.terrain_group is the editor
+group index at offset ten. The source model ID remains cell.terrain. The new
+names propagate through shared headers, linker bindings, manifest GP references
+and editor consumers. Seven legacy Python scripts receive identifier changes
+and required formatting only; none is executed.
+
+The 32-by-32 map divides into sixteen 8-by-8 chunks. The lighting allocation is
+13068 bytes: 1089 twelve-byte records with eleven shade channels and an otherwise
+unidentified cleared byte. Cell updates rewrite shared corners in row-major
+order; upper/lower channel selection, height-gated neighbor action reads, mask
+biases, conditional RNG calls and clamping remain intact. Face shading preserves
+its unmasked first top/underside rotation index and retained fourth slope shade.
+No bounds, null checks or height-index clamps are introduced.
+
+Source texture-page bits 9..11 encode local side/top/underside, bits 12..14 the
+height level, and bit 15 the bank. T2 neighbor tests and vertex positions/winding
+in all twelve shipped model archives support these names. Side directions rotate
+with the tile. Action values two/four describe one/two-level slopes, while all
+original exact comparisons and partial bit tests remain distinct. Face handling
+retains the east-side occupancy asymmetry, otherwise unread occupancy writes,
+unchecked relative merge indices, shade/UV copy order and animated texture flips.
+Observed source faces use kinds 0..5; the local 44-face capacity is not reduced
+to the shipped maximum of 39 or given a new clamp.
+
+Chunk construction retains its 64 temporary tile allocations, signed short
+capacity sums, source pad values, keep/drop/index reuse and left-then-above
+sharing. An above match can replace the left link while the former left vertex
+remains retained. Vertex counts round up to a multiple of three. All-zero vertex
+offsets remove a face; the builder's triangle check is exactly fourth offset -1.
+Compaction, all temporary frees, final realloc/GC and the 32-byte template copy
+keep their original order. Visibility uses header.signature and visits all
+sixteen slots regardless of the live count. Distance-band selection, short
+coordinate narrowing and the 36 projected XY samples remain unchanged. Drawing
+is row-major, followed by eight one-call RNG color updates.
+
+Theme loading always reads both model archives but releases the object archive
+only when its model count is nonzero. Theme-only teardown frees lighting and
+source instances while retaining generated chunks and collision nodes; full
+teardown releases those too. The template resets only when layout is discarded.
+Caller pointer-reset behavior and the retained count values are unchanged.
+
+Read-only disc parsing through tools/disc.py confirms TRIAL.EXE SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e and the twelve
+TRIAL/STAGE/stageNN resource groups. Their LST counts are (terrain models,
+object models, terrain groups): (30,7,18), (36,12,24), (43,12,27), (63,11,28),
+(62,10,29), (60,11,30), (39,10,35), (62,9,26), (60,10,31), (58,11,29),
+(63,10,29), (41,9,23). UIT and terrain/object archive counts agree with their
+corresponding LST counts. File hashes and decoded metadata remain ignored under
+.build/trial-terrain-render-humanisation-20261205/; no assets are committed.
+
+FindTrialTerrainVariant searches TrialTerrainModelCount even though the loader
+copies only TrialTerrainGroupCount rows without clearing the remainder. A miss
+can inspect stale trailing rows. At group index 36, its twenty-byte stride
+reaches TrialTerrainDefinitions at 800bff80. The original bound is preserved;
+this establishes a possible miss path, not that shipped maps necessarily take
+it. Maximum shipped counts do not prove the full declarations or padding for
+TrialTerrainGroups, TrialTerrainDefinitions or TrialTerrainSourceModels. Those
+arrays, the object-model capacity and TrialMapResourcePath remain unresolved.
+
+Nine new owners define 28 originally zero file bytes and 96 BSS bytes:
+TrialTerrainLighting (80083e74/4), layout/placement counts (80083e7c/4), terrain
+group/model counts (80083e84/4), merge flag (80083e8a/2), chunk count (80083e90/2),
+model archive pointers (800842e8/8), screen limits (800842f0/4), header template
+(800c0080/32 BSS) and chunk pointers (800c00a0/64 BSS). The fixed sixteen-slot
+loops and complete template memset/copy establish these two BSS extents. Linked
+symbols are real source definitions at the original addresses, not absolute
+fallback bindings. Adjacent unresolved storage is left separate.
+
+Read-only ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied
+comparison context from src/trial.exe/BuildTrialTerrainModel.c,
+terrain_geometry.h, LoadTrialEditorTheme.c and DrawTrialTerrainChunks.c. T1 uses
+procedural/TMD geometry, separate allocations and ornaments, sorted chunks and
+different theme lifetimes. No T1 code, types or debug-symbol identity is imported.
+
+Evidence in .build/trial-terrain-render-humanisation-20261205/ records source and
+metadata hashes, exact linked owner spans, remaining-span inventory and required
+logs. All thirteen images compare exactly; 51 build-tool tests and Ruff
+lint/format for 302 Python files pass. Nine C files bring review scope to 1,097;
+no function matches are added. The broader trial/editor catalog/controllers,
+standalone review, other ownership boundaries and three source-form debts remain
+open. SDK implementation recovery and game runtime checks remain excluded.
+
 ## Terrain queries, masks and persistent trial nodes (2026-12-05)
 
 Starting at d46cb6d, TerrainNode.division is renamed coverage_mask. The height

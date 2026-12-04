@@ -17,9 +17,9 @@ void FreeTrialMap(void)
         }
         FreePointerBundle(TrialObjectModelArchive);
     }
-    if (TrialTerrainWorkspace) {
-        vfree(TrialTerrainWorkspace);
-        TrialTerrainWorkspace = 0;
+    if (TrialTerrainLighting) {
+        vfree(TrialTerrainLighting);
+        TrialTerrainLighting = 0;
     }
     if (TrialCollisionNodes) {
         vfree(TrialCollisionNodes);

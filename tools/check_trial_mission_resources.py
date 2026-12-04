@@ -98,12 +98,12 @@ DRAFTS = (
     (
         "trial.exe/terrain_faces",
         "PrepareTrialTerrainFaces",
-        ("TrialTerrainWorkspace", "TrialTerrainMergeFaces"),
+        ("TrialTerrainLighting", "TrialTerrainMergeFaces"),
     ),
     (
         "trial.exe/terrain_lighting",
         "UpdateTrialTerrainLighting",
-        ("TrialTerrainWorkspace",),
+        ("TrialTerrainLighting",),
     ),
     ("trial.exe/terrain_face_shade", "ShadeTrialTerrainFace", ()),
     ("trial.exe/terrain_nodes", "BuildTrialTerrainNodes", ()),
@@ -250,7 +250,7 @@ def initial_state(machine, theme, objective):
     # One action-controlled object and one decoration consume real source models.
     for row, column, kind in ((4, 5, 0), (23, 20, 1)):
         patch(state, s["TrialPackedMap"] + (row * 32 + column) * 2 + 1, bytes((kind,)))
-    for name in ("TrialTerrainWorkspace", "TrialCollisionNodes", "CurrentTerrain"):
+    for name in ("TrialTerrainLighting", "TrialCollisionNodes", "CurrentTerrain"):
         word(state, s[name], 0)
     for name in ("TrialTerrainChunkCount", "TrialTerrainMergeFaces"):
         half(state, s[name], 0)
@@ -398,7 +398,7 @@ def ready_resources(machine):
     ):
         raise ValueError("collision publication did not retain all allocated nodes")
     chunks = tuple(
-        read(machine, s["TrialTerrainModels"] + i * 4, "<I") for i in range(16)
+        read(machine, s["TrialTerrainChunks"] + i * 4, "<I") for i in range(16)
     )
     headers = tuple(read(machine, model, "<I") for model in chunks)
     if len(set(headers)) != 16 or any(
@@ -418,7 +418,7 @@ def ready_resources(machine):
         *chunks,
         *headers,
         *models,
-        value("TrialTerrainWorkspace"),
+        value("TrialTerrainLighting"),
         nodes,
         value("TrialTerrainModelArchive"),
         value("TrialObjectModelArchive"),
@@ -528,7 +528,7 @@ def main():
         if read(machines[0], s["TrialTerrainChunkCount"], "<h") or any(
             read(machines[0], s[name], "<I")
             for name in (
-                "TrialTerrainWorkspace",
+                "TrialTerrainLighting",
                 "TrialCollisionNodes",
                 "LastAllocation",
             )

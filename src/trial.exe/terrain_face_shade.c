@@ -14,11 +14,11 @@ void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
     short bank, height_index, face_kind;
 
     memset(height_offsets, 0, sizeof(height_offsets));
-    bank = (face->texture_page & 0x8000) != 0;
-    height_index = (face->texture_page >> 12) & 7;
-    face_kind = (face->texture_page >> 9) & 7;
-    if (face_kind == 4 || face_kind == 5) {
-        if (cell->action & 2) {
+    bank = (face->texture_page & TRIAL_TERRAIN_FACE_LOWER_BANK) != 0;
+    height_index = (face->texture_page >> TRIAL_TERRAIN_FACE_LEVEL_SHIFT) & 7;
+    face_kind = (face->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & 7;
+    if (face_kind == TRIAL_TERRAIN_FACE_TOP || face_kind == TRIAL_TERRAIN_FACE_UNDERSIDE) {
+        if (cell->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) {
             height_offsets[0] = height_offsets[1] = 0;
             height_offsets[2] = height_offsets[3] = -1;
         }
@@ -36,9 +36,11 @@ void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
             TrialTerrainShadeCorners[0][face_kind][(cell->terrain_rotation + 2) & 3],
             height_index + height_offsets[3]);
     } else if (!bank) {
-        if ((cell->action & 2) && (face_kind == 1 || face_kind == 3) &&
+        if ((cell->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) &&
+            (face_kind == TRIAL_TERRAIN_FACE_EAST ||
+             face_kind == TRIAL_TERRAIN_FACE_WEST) &&
             (cell->heights >> 8) == height_index) {
-            short slope_set = face_kind != 1;
+            short slope_set = face_kind != TRIAL_TERRAIN_FACE_EAST;
             /* This slope writes three vertices; the fourth shade is retained. */
             face->shade[0][0] = SAMPLE_SHADE(
                 TrialTerrainSlopeShadeCorners[slope_set]

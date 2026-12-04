@@ -39,7 +39,7 @@ THEME_GP = (
     "MapObjectModelCount",
     "TrialTerrainModelArchive",
     "TrialObjectModelArchive",
-    "TrialTerrainWorkspace",
+    "TrialTerrainLighting",
     "TrialLayoutObjectCount",
 )
 NAMES = {
@@ -163,7 +163,7 @@ def initial_state(s):
         (),
         (
             (s["TrialPackedMap"] - 8, 0x5600),
-            (s["TrialTerrainWorkspace"] - 8, 48),
+            (s["TrialTerrainLighting"] - 8, 48),
             (s["TrialTerrainModelArchive"] - 8, 24),
             (s["LastAllocation"] - 8, 72),
             (s["DiscFile"] - 8, 32),
@@ -184,7 +184,7 @@ def initial_state(s):
     for name in (
         "PackedFiles",
         "FilePackSize",
-        "TrialTerrainWorkspace",
+        "TrialTerrainLighting",
         "TrialCollisionNodes",
     ):
         word(state, s[name], 0)
@@ -371,7 +371,7 @@ class Expected:
         self.emit("chunks")
         i = 0
         while i < self.value(self.s["TrialTerrainChunkCount"]):
-            slot = self.s["TrialTerrainModels"] + i * 4
+            slot = self.s["TrialTerrainChunks"] + i * 4
             self.leaf("vfree", self.value(self.value(slot, "<I"), "<I"))
             self.leaf("FreeModelInstance", self.value(slot, "<I"))
             word(self.state, slot, 0)
@@ -398,9 +398,9 @@ class Expected:
                 i += 1
             self.bundle_free(self.value(s[archive], "<I"))
         for name in (
-            ("TrialTerrainWorkspace", "TrialCollisionNodes")
+            ("TrialTerrainLighting", "TrialCollisionNodes")
             if full
-            else ("TrialTerrainWorkspace",)
+            else ("TrialTerrainLighting",)
         ):
             value = self.value(s[name], "<I")
             if value or not full:
@@ -510,7 +510,7 @@ class Expected:
             half(state, s["TrialTerrainHeaderTemplate"] + 22, -1)
             half(state, s["TrialLayoutObjectCount"], 0)
         workspace = self.leaf("valloc", 0x330C)
-        word(state, s["TrialTerrainWorkspace"], workspace)
+        word(state, s["TrialTerrainLighting"], workspace)
         self.clear(workspace, 0x330C)
         if not short(keep):
             self.decode(s["TrialPackedMap"])
@@ -646,7 +646,7 @@ def add_chunks(oracle, count=2, scratch=True):
         header = oracle.leaf("valloc", len(data))
         patch(oracle.state, header, data)
         model = oracle.leaf("CreateModelInstance", header)
-        word(oracle.state, s["TrialTerrainModels"] + i * 4, model)
+        word(oracle.state, s["TrialTerrainChunks"] + i * 4, model)
     if scratch:
         word(oracle.state, s["TrialCollisionNodes"], oracle.leaf("valloc", 384))
 
@@ -729,9 +729,9 @@ def edge_checks(machines, component, s):
         add_chunks(oracle, count)
         if count == 3:
             # Header release can replace the model pointer and terminate the loop.
-            replacement = oracle.value(s["TrialTerrainModels"] + 4, "<I")
+            replacement = oracle.value(s["TrialTerrainChunks"] + 4, "<I")
             oracle.mutations[("free", 0)] = [
-                (s["TrialTerrainModels"], struct.pack("<I", replacement)),
+                (s["TrialTerrainChunks"], struct.pack("<I", replacement)),
                 (s["TrialTerrainChunkCount"], b"\x01\0"),
             ]
         oracle.install()

@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,088 distinct game C sources, six assembly sources and their shared headers
+all 1,097 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -38,6 +38,21 @@ Required `./dev.sh ./Build check-all` passes all thirteen exact image comparison
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
 
+Trial terrain rendering now names generated chunks, the corner-lighting cache,
+slope levels, local face metadata and the editor group index separately from
+source model IDs. Construction/sharing, face culling/merging, shading, visibility,
+drawing and theme lifetimes retain their original order and edge behavior.
+Nine owners add 28 initialized bytes and 96 BSS bytes for counters, archive/cache
+pointers, screen limits, the one-part header template and sixteen chunk pointers.
+Static reads of all twelve themes confirm model/group counts differ; variant
+lookup still searches the model count and can reach neighboring state on a miss.
+The source-model/group/definition arrays and resource-path capacity remain
+unresolved. Evidence is .build/trial-terrain-render-humanisation-20261205/.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass. No runtime checks run and no new function matches are
+claimed. Continue the broader trial/editor catalog and controllers, standalone
+flows, remaining storage and the three source-form debts.
+
 Terrain queries now expose the signed 4-by-4 coverage mask, flat versus masked
 rectangle behavior and the wall-rebound probe option. Height/cache early returns,
 partial water tests, ray step counts, trial footprint processing and allocated
@@ -46,8 +61,9 @@ scratch name because published cells retain the allocation until map teardown.
 Three owners add eight initialized bytes for that pointer and the two terrain
 effect gates. Evidence is .build/terrain-query-humanisation-20261205/. All thirteen
 exact images, 51 build-tool tests and Ruff lint/format for 302 Python files pass.
-Terrain rendering, the full trial/editor catalog, other controllers, standalone
-flows, remaining storage and the three source-form debts still need review.
+The rendering/resource follow-up is recorded above. The full trial/editor
+catalog, other controllers, standalone flows, remaining storage and the three
+source-form debts still need review.
 
 Campaign/mission flow now uses the established phase, actor, item and AI names,
 and carried equipment flags have shared meanings across selection, missions,

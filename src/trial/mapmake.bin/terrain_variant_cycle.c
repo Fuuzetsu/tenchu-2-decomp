@@ -2,7 +2,7 @@
 
 int CycleTrialTerrainVariant(TrialMapCell *cell, short reverse)
 {
-    TrialTerrainGroup *group = &TrialTerrainGroups[cell->terrain_model];
+    TrialTerrainGroup *group = &TrialTerrainGroups[cell->terrain_group];
     unsigned char variant;
 
     if (!reverse) {

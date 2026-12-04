@@ -96,7 +96,7 @@ short RunTrialMapEditor(void)
                                 TrialLayoutObjectCount--;
                             }
                             if ((cell->heights >> 8) == 6 || !(cell->action & 0x431)) {
-                                cell->terrain_model = 0;
+                                cell->terrain_group = 0;
                                 cell->terrain_variant = 0;
                                 cell->terrain = TrialTerrainGroups[0].tiles[0];
                                 cell->heights = TrialTerrainDefinitions[cell->terrain].heights;

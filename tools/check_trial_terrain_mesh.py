@@ -72,7 +72,7 @@ class MeshMachine(faces.FaceMachine):
 
 def initial_state(s):
     state = faces.initial_state(s, heap=True)
-    base = s["TrialTerrainWorkspace"] - 8
+    base = s["TrialTerrainLighting"] - 8
     state[base].extend(b"\xa5" * 16)
     base = s["TrialMapPackFormat"] - 8
     state[base].extend(
@@ -316,7 +316,7 @@ class Expected(faces.Expected):
         for row in range(4):
             for column in range(4):
                 model = self.chunk(column * 8, row * 8)
-                word(state, s["TrialTerrainModels"] + (row * 4 + column) * 4, model)
+                word(state, s["TrialTerrainChunks"] + (row * 4 + column) * 4, model)
                 for offset, delta in (
                     (28, (column * 8 - 12) * 2000),
                     (36, (12 - row * 8) * 2000),
@@ -435,7 +435,7 @@ def helper_checks(machines, component, s):
         result = oracle.chunk(*origin)
         oracle.check("BuildTrialTerrainChunk", *origin, result=result)
         # Carry the actual returned model/header through generated-chunk cleanup.
-        word(state, s["TrialTerrainModels"], result)
+        word(state, s["TrialTerrainChunks"], result)
         half(state, s["TrialTerrainChunkCount"], 1)
         oracle.install()
         oracle.chunks()
@@ -521,7 +521,7 @@ def edge_checks(machines, component, s):
             oracle.check("BuildTrialTerrainChunk", 8, 8, result=result)
         except ValueError as error:
             raise ValueError(f"mesh edge case {case}") from error
-        word(state, s["TrialTerrainModels"], result)
+        word(state, s["TrialTerrainChunks"], result)
         half(state, s["TrialTerrainChunkCount"], 1)
         oracle.mutations = {}
         oracle.install()
@@ -576,7 +576,7 @@ def lifecycle_checks(
             oracle.check("BuildTrialTerrainModels")
             counts["maps"] += 1
             for i in range(16):
-                model = oracle.value(s["TrialTerrainModels"] + i * 4, "<I")
+                model = oracle.value(s["TrialTerrainChunks"] + i * 4, "<I")
                 header = oracle.value(model, "<I")
                 word(state, header, i % 3)
             word(state, s["ModelDepthLimit"], 2047)

@@ -19,20 +19,20 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
     short direction;
     ModelFace *base_faces = faces, *other;
 
-    if (cell->action & 2)
+    if (cell->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL)
         slope = 1;
     else
         slope = (cell->action >> 1) & 2;
-    samples = &TrialTerrainWorkspace[column + row * 33];
+    samples = &TrialTerrainLighting[column + row * TRIAL_TERRAIN_LIGHT_COLUMNS];
     if (row != 0) {
         if (slope && cell->terrain_rotation != 0)
             adjustment[0] = -slope;
         else
             adjustment[0] = 0;
         neighbor = &TrialMapLayout[row - 1][column];
-        if ((neighbor->action & 2) && neighbor->terrain_rotation != 2)
+        if ((neighbor->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && neighbor->terrain_rotation != 2)
             adjustment[1] = -1;
-        else if ((neighbor->action & 4) && neighbor->terrain_rotation != 2)
+        else if ((neighbor->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) && neighbor->terrain_rotation != 2)
             adjustment[1] = -2;
         else
             adjustment[1] = 0;
@@ -56,15 +56,15 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
             sides |= 1;
         }
     }
-    if (row != 31) {
+    if (row != TRIAL_MAP_ROWS - 1) {
         if (slope && cell->terrain_rotation != 2)
             adjustment[0] = -slope;
         else
             adjustment[0] = 0;
         neighbor = &TrialMapLayout[row + 1][column];
-        if ((neighbor->action & 2) && neighbor->terrain_rotation != 0)
+        if ((neighbor->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && neighbor->terrain_rotation != 0)
             adjustment[1] = -1;
-        else if ((neighbor->action & 4) && neighbor->terrain_rotation != 0)
+        else if ((neighbor->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) && neighbor->terrain_rotation != 0)
             adjustment[1] = -2;
         else
             adjustment[1] = 0;
@@ -94,9 +94,9 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         else
             adjustment[0] = 0;
         neighbor = &TrialMapLayout[row][column - 1];
-        if ((neighbor->action & 2) && neighbor->terrain_rotation != 1)
+        if ((neighbor->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && neighbor->terrain_rotation != 1)
             adjustment[1] = -1;
-        else if ((neighbor->action & 4) && neighbor->terrain_rotation != 1)
+        else if ((neighbor->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) && neighbor->terrain_rotation != 1)
             adjustment[1] = -2;
         else
             adjustment[1] = 0;
@@ -120,15 +120,15 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
             sides |= 8;
         }
     }
-    if (column != 31) {
+    if (column != TRIAL_MAP_COLUMNS - 1) {
         if (slope && cell->terrain_rotation != 1)
             adjustment[0] = -slope;
         else
             adjustment[0] = 0;
         neighbor = &TrialMapLayout[row][column + 1];
-        if ((neighbor->action & 2) && neighbor->terrain_rotation != 3)
+        if ((neighbor->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && neighbor->terrain_rotation != 3)
             adjustment[1] = -1;
-        else if ((neighbor->action & 4) && neighbor->terrain_rotation != 3)
+        else if ((neighbor->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) && neighbor->terrain_rotation != 3)
             adjustment[1] = -2;
         else
             adjustment[1] = 0;
@@ -163,10 +163,10 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         ShadeTrialTerrainFace(cell, &faces[i], samples);
 
     for (i = 0; i < count; i++, faces++) {
-        bank = (faces->texture_page >> 15) & 1;
-        kind = (faces->texture_page >> 9) & 7;
-        level = (faces->texture_page >> 12) & 7;
-        if (level == 0 && kind == 4 &&
+        bank = (faces->texture_page >> TRIAL_TERRAIN_FACE_BANK_SHIFT) & 1;
+        kind = (faces->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & 7;
+        level = (faces->texture_page >> TRIAL_TERRAIN_FACE_LEVEL_SHIFT) & 7;
+        if (level == 0 && kind == TRIAL_TERRAIN_FACE_TOP &&
             (cell->action == 8 || cell->action == 128) && ((GameTick >> 5) & 1)) {
             faces->uv[0][0] += 63;
             faces->uv[1][0] -= 63;
@@ -182,32 +182,32 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         } else {
             faces->texture_page &= 0xff9f;
         }
-        if (kind >= 4)
+        if (kind >= TRIAL_TERRAIN_FACE_TOP)
             continue;
         direction = (kind + cell->terrain_rotation) & 3;
-        if (((sides & 1) && direction == 0 && limit[bank][0] >= level) ||
-            ((sides & 2) && direction == 1 && limit[bank][1] >= level) ||
-            ((sides & 4) && direction == 2 && limit[bank][2] >= level) ||
-            ((sides & 8) && direction == 3 && limit[bank][3] >= level) ||
-            (((column == 0 && direction == 3) ||
-              (column == 31 && direction == 1) ||
-              (row == 0 && direction == 0) ||
-              (row == 31 && direction == 2)) && bank)) {
+        if (((sides & 1) && direction == TRIAL_TERRAIN_FACE_NORTH && limit[bank][0] >= level) ||
+            ((sides & 2) && direction == TRIAL_TERRAIN_FACE_EAST && limit[bank][1] >= level) ||
+            ((sides & 4) && direction == TRIAL_TERRAIN_FACE_SOUTH && limit[bank][2] >= level) ||
+            ((sides & 8) && direction == TRIAL_TERRAIN_FACE_WEST && limit[bank][3] >= level) ||
+            (((column == 0 && direction == TRIAL_TERRAIN_FACE_WEST) ||
+              (column == TRIAL_MAP_COLUMNS - 1 && direction == TRIAL_TERRAIN_FACE_EAST) ||
+              (row == 0 && direction == TRIAL_TERRAIN_FACE_NORTH) ||
+              (row == TRIAL_MAP_ROWS - 1 && direction == TRIAL_TERRAIN_FACE_SOUTH)) && bank)) {
             faces->vertex_offset[0] = faces->vertex_offset[1] =
                 faces->vertex_offset[2] = faces->vertex_offset[3] = 0;
             continue;
         }
         if (!TrialTerrainMergeFaces)
             continue;
-        kind = (faces->texture_page >> 9) & 7;
+        kind = (faces->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & 7;
         if (!bank && (level == 1 || level == 3) &&
             (cell->heights >> 8) != level) {
-            if (cell->action == 4 && ((cell->heights >> 8) != 4 || level != 1))
+            if (cell->action == TRIAL_TERRAIN_SLOPE_TWO_LEVELS && ((cell->heights >> 8) != 4 || level != 1))
                 continue;
-            if (cell->action == 2 && level == (cell->heights >> 8) - 1) {
-                if (kind == 2)
+            if (cell->action == TRIAL_TERRAIN_SLOPE_ONE_LEVEL && level == (cell->heights >> 8) - 1) {
+                if (kind == TRIAL_TERRAIN_FACE_SOUTH)
                     continue;
-                if (kind == 0) {
+                if (kind == TRIAL_TERRAIN_FACE_NORTH) {
                     other = &base_faces[i - 3];
                     other->shade[2][0] = faces->shade[2][0];
                     other->shade[3][0] = faces->shade[3][0];
@@ -219,12 +219,12 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
                         faces->vertex_offset[2] = faces->vertex_offset[3] = 0;
                     continue;
                 }
-                if (kind == 1) {
+                if (kind == TRIAL_TERRAIN_FACE_EAST) {
                     other = &base_faces[i - 3];
                     faces->shade[1][0] = other->shade[0][0];
                     faces->vertex_offset[1] = other->vertex_offset[0];
                     faces->uv[1][1] -= 32;
-                } else if (kind == 3) {
+                } else if (kind == TRIAL_TERRAIN_FACE_WEST) {
                     other = (ModelFace *)((unsigned char *)base_faces +
                                           (i - 4) * (int)sizeof(ModelFace));
                     faces->shade[0][0] = other->shade[0][0];

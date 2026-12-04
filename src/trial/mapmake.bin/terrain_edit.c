@@ -8,7 +8,7 @@ void EditTrialTerrain(TrialMapCell *cell)
         if (TrialEditorRawPressedInput == 0x1000) {
             if (cell->object == 63) {
                 cell->terrain_rotation = (cell->terrain_rotation + 1) & 3;
-                if (TrialEditorTerrainBrush.terrain_model == cell->terrain_model)
+                if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group)
                     TrialEditorTerrainBrush.terrain_rotation = cell->terrain_rotation;
             } else {
                 cell->object_rotation = (cell->object_rotation + 1) & 3;
@@ -20,7 +20,7 @@ void EditTrialTerrain(TrialMapCell *cell)
         } else if (TrialEditorRawPressedInput == 0x8000) {
             if (cell->object == 63) {
                 cell->terrain_rotation = (cell->terrain_rotation - 1) & 3;
-                if (TrialEditorTerrainBrush.terrain_model == cell->terrain_model)
+                if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group)
                     TrialEditorTerrainBrush.terrain_rotation = cell->terrain_rotation;
             } else {
                 cell->object_rotation = (cell->object_rotation - 1) & 3;
@@ -35,7 +35,7 @@ void EditTrialTerrain(TrialMapCell *cell)
             PlaySoundEffect(6, 127);
         else {
             TrialEditorTerrainChanged = 1;
-            if (TrialEditorTerrainBrush.terrain_model == cell->terrain_model) {
+            if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group) {
                 TrialEditorTerrainBrush.terrain_variant = cell->terrain_variant;
                 TrialEditorTerrainBrush.terrain = cell->terrain;
                 TrialEditorTerrainBrush.heights = cell->heights;
@@ -47,7 +47,7 @@ void EditTrialTerrain(TrialMapCell *cell)
             PlaySoundEffect(6, 127);
         else {
             TrialEditorTerrainChanged = 1;
-            if (TrialEditorTerrainBrush.terrain_model == cell->terrain_model) {
+            if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group) {
                 TrialEditorTerrainBrush.terrain_variant = cell->terrain_variant;
                 TrialEditorTerrainBrush.terrain = cell->terrain;
                 TrialEditorTerrainBrush.heights = cell->heights;
@@ -63,21 +63,21 @@ void EditTrialTerrain(TrialMapCell *cell)
         if (TrialEditorTerrainColumn < 4)
             TrialEditorTerrainColumn++;
         TrialEditorTerrainPreview.unknown9 = 0;
-        if (TrialEditorTerrainBrush.terrain_model != TrialEditorTerrainGroupIndex) {
+        if (TrialEditorTerrainBrush.terrain_group != TrialEditorTerrainGroupIndex) {
             TrialEditorTerrainBrush.terrain_variant = 0;
             TrialEditorTerrainBrush.terrain_rotation = 0;
             TrialEditorTerrainBrush.object_rotation = 0;
-            TrialEditorTerrainBrush.terrain_model = TrialEditorTerrainGroupIndex;
+            TrialEditorTerrainBrush.terrain_group = TrialEditorTerrainGroupIndex;
             if (TrialTerrainGroups[TrialEditorTerrainGroupIndex].kind == 64) {
                 TrialEditorTerrainBrush.object =
-                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_model].tiles[0];
+                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_group].tiles[0];
                 TrialEditorTerrainBrush.heights =
                     TrialObjectDefinitions[TrialEditorTerrainBrush.object].heights.packed;
                 TrialEditorTerrainBrush.action =
                     TrialObjectDefinitions[TrialEditorTerrainBrush.object].flags;
             } else {
                 TrialEditorTerrainBrush.terrain =
-                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_model].tiles[0];
+                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_group].tiles[0];
                 TrialEditorTerrainBrush.heights =
                     TrialTerrainDefinitions[TrialEditorTerrainBrush.terrain].heights;
                 TrialEditorTerrainBrush.action =
@@ -94,21 +94,21 @@ void EditTrialTerrain(TrialMapCell *cell)
         if (TrialEditorTerrainColumn > 0)
             TrialEditorTerrainColumn--;
         TrialEditorTerrainPreview.unknown9 = 0;
-        if (TrialEditorTerrainBrush.terrain_model != TrialEditorTerrainGroupIndex) {
+        if (TrialEditorTerrainBrush.terrain_group != TrialEditorTerrainGroupIndex) {
             TrialEditorTerrainBrush.terrain_variant = 0;
             TrialEditorTerrainBrush.terrain_rotation = 0;
             TrialEditorTerrainBrush.object_rotation = 0;
-            TrialEditorTerrainBrush.terrain_model = TrialEditorTerrainGroupIndex;
+            TrialEditorTerrainBrush.terrain_group = TrialEditorTerrainGroupIndex;
             if (TrialTerrainGroups[TrialEditorTerrainGroupIndex].kind == 64) {
                 TrialEditorTerrainBrush.object =
-                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_model].tiles[0];
+                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_group].tiles[0];
                 TrialEditorTerrainBrush.heights =
                     TrialObjectDefinitions[TrialEditorTerrainBrush.object].heights.packed;
                 TrialEditorTerrainBrush.action =
                     TrialObjectDefinitions[TrialEditorTerrainBrush.object].flags;
             } else {
                 TrialEditorTerrainBrush.terrain =
-                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_model].tiles[0];
+                    TrialTerrainGroups[TrialEditorTerrainBrush.terrain_group].tiles[0];
                 TrialEditorTerrainBrush.heights =
                     TrialTerrainDefinitions[TrialEditorTerrainBrush.terrain].heights;
                 TrialEditorTerrainBrush.action =
@@ -140,11 +140,11 @@ void EditTrialTerrain(TrialMapCell *cell)
                 } else
                     PlaySoundEffect(6, 127);
             } else {
-                cell->terrain_model = TrialEditorTerrainBrush.terrain_model;
+                cell->terrain_group = TrialEditorTerrainBrush.terrain_group;
                 cell->terrain_variant = TrialEditorTerrainBrush.terrain_variant;
                 cell->terrain_rotation = TrialEditorTerrainBrush.terrain_rotation;
                 ApplyTrialTerrainVariant(cell,
-                    &TrialTerrainGroups[cell->terrain_model]);
+                    &TrialTerrainGroups[cell->terrain_group]);
                 if (cell->object != 63) {
                     if ((TrialObjectDefinitions[cell->object].flags & 0xf000) == 0x1000 &&
                         !(cell->action & 0x40)) {
@@ -171,9 +171,9 @@ void EditTrialTerrain(TrialMapCell *cell)
             cell->object = 63;
             PlaySoundEffect(3, 127);
         } else {
-            if (cell->terrain_model != 0 || cell->terrain_variant != 0)
+            if (cell->terrain_group != 0 || cell->terrain_variant != 0)
                 PlaySoundEffect(3, 127);
-            cell->terrain_model = 0;
+            cell->terrain_group = 0;
             cell->terrain_variant = 0;
             ApplyTrialTerrainVariant(cell, TrialTerrainGroups);
             TrialEditorTerrainChanged = 1;

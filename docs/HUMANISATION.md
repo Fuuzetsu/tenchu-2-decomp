@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,088 distinct game C files and six distinct assembly
+The manifest currently owns 1,097 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -296,6 +296,21 @@ the review scope, not completed humanisation.
   eight initialized bytes for its pointer and both terrain-effect gates. This
   reviews common queries and the coverage/construction interface, not all trial
   terrain rendering, catalog entries or actor controllers.
+
+- Trial terrain rendering and resources: generated chunks, corner lighting,
+  slope levels and local face metadata have distinct names. The editor stores a
+  group index separately from the source terrain model ID. Vertex sharing keeps
+  left-then-above replacement, marker/index reuse and three-vertex rounding;
+  face merging retains unchecked relative indices and asymmetric occupancy
+  writes. Lighting preserves shared-corner overwrite/RNG order and untouched
+  channels; visibility visits all sixteen slots, and drawing remains row-major.
+  Theme-only teardown retains chunks/collision nodes. Nine owners add 28 file
+  bytes and 96 BSS bytes for counters, pointers, limits, the header template and
+  generated chunks. Twelve shipped themes confirm differing model/group counts:
+  the variant search's original model-count bound can reach neighboring state
+  on a miss and is retained. Source array/resource-path capacities remain open.
+  This covers the terrain rendering/resource path and group-index consumers;
+  it does not complete the broader editor, catalog or controller review.
 
 ## Known source-recovery debt
 

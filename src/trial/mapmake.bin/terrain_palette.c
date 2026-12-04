@@ -59,9 +59,9 @@ void DrawTrialEditorTerrainPalette(void)
     brush = &TrialEditorTerrainBrush;
     if (brush->action & 0x800) {
         preview = *TrialMapObjectModels[
-            TrialTerrainGroups[brush->terrain_model].tiles[0]];
+            TrialTerrainGroups[brush->terrain_group].tiles[0]];
         index = GetTrialEditorHeightIndex(TrialObjectDefinitions[
-            TrialTerrainGroups[brush->terrain_model].tiles[0]].heights.packed);
+            TrialTerrainGroups[brush->terrain_group].tiles[0]].heights.packed);
         TrialEditorHeightIcons[index]->y = -53;
         DrawSprite(TrialEditorHeightIcons[index], 5);
         TrialEditorHeightBackdrop->y = -53;
@@ -71,10 +71,10 @@ void DrawTrialEditorTerrainPalette(void)
         DrawSprite(TrialEditorHeightBackdrop, 6);
     } else {
         preview = *TrialTerrainSourceModels[
-            TrialTerrainGroups[brush->terrain_model].tiles[brush->terrain_variant]];
-        for (i = 0; i < TrialTerrainGroups[brush->terrain_model].count; i++) {
+            TrialTerrainGroups[brush->terrain_group].tiles[brush->terrain_variant]];
+        for (i = 0; i < TrialTerrainGroups[brush->terrain_group].count; i++) {
             index = GetTrialEditorHeightIndex(TrialTerrainDefinitions[
-                TrialTerrainGroups[brush->terrain_model].tiles[i]].heights);
+                TrialTerrainGroups[brush->terrain_group].tiles[i]].heights);
             if (index >= 6 && brush->action != 64) {
                 TrialEditorHeightBackdrop->r = 68;
                 TrialEditorHeightBackdrop->g = 66;
@@ -84,12 +84,12 @@ void DrawTrialEditorTerrainPalette(void)
             } else {
                 int next;
                 TrialEditorHeightIcons[index]->y =
-                    (TrialTerrainGroups[brush->terrain_model].count - (next = i + 1)) * 11 - 53;
+                    (TrialTerrainGroups[brush->terrain_group].count - (next = i + 1)) * 11 - 53;
                 TrialEditorHeightBackdrop->r = 80;
                 TrialEditorHeightBackdrop->g = 72;
                 TrialEditorHeightBackdrop->b = 40;
                 TrialEditorHeightBackdrop->y =
-                    (TrialTerrainGroups[brush->terrain_model].count - next) * 11 - 53;
+                    (TrialTerrainGroups[brush->terrain_group].count - next) * 11 - 53;
             }
             DrawSprite(TrialEditorHeightIcons[index], 5);
             DrawSprite(TrialEditorHeightBackdrop, 6);
@@ -114,7 +114,7 @@ void DrawTrialEditorTerrainPalette(void)
     SdkBuildEulerMatrix(&preview.parts[0].rotation, &matrix);
     TransMatrix(&matrix, (VECTOR *)preview.parts[0].coord.coord.t);
     if (brush->action & 0x800) {
-        if ((short)(TrialObjectDefinitions[TrialTerrainGroups[brush->terrain_model].tiles[0]]
+        if ((short)(TrialObjectDefinitions[TrialTerrainGroups[brush->terrain_group].tiles[0]]
                 .heights.packed >> 8) < 5)
             ScaleMatrix(&matrix, &TrialEditorLowObjectPreviewScale);
         else

@@ -8,10 +8,15 @@ typedef struct TrialTerrainVertex {
     struct TrialTerrainVertex *shared;
 } TrialTerrainVertex;
 
+/* Before compaction, unshared vertices carry these decisions in position.pad.
+ * Kept vertices replace the marker with their packed output index. */
+enum { TERRAIN_VERTEX_DROP = 1, TERRAIN_VERTEX_KEEP = 2 };
+
 ModelInstance *BuildTrialTerrainChunk(short column, short row)
 {
-    ModelFace faces[44];
-    TrialTerrainVertex *tiles[64], *vertex, *other;
+    ModelFace faces[TRIAL_TERRAIN_FACE_CAPACITY];
+    TrialTerrainVertex *tiles[TRIAL_TERRAIN_CHUNK_SIZE * TRIAL_TERRAIN_CHUNK_SIZE];
+    TrialTerrainVertex *vertex, *other;
     TrialMapCell *cell, *neighbor;
     SVECTOR *scratch_vertex = (SVECTOR *)0x1f800000;
     ModelFace *scratch_face = (ModelFace *)0x1f800008;
@@ -28,15 +33,15 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
     ModelHeader *header;
 
     /* Rotate the four X/Z corners, keeping each source height and pad word. */
-    for (z = 0; z < 8; z++) {
+    for (z = 0; z < TRIAL_TERRAIN_CHUNK_SIZE; z++) {
         cell = &TrialMapLayout[z + row][column];
-        for (x = 0; x < 8; x++) {
+        for (x = 0; x < TRIAL_TERRAIN_CHUNK_SIZE; x++) {
             vertex_capacity += TrialTerrainSourceModels[cell->terrain]->header->vertex_count;
             face_capacity += TrialTerrainSourceModels[cell->terrain]->header->face_count;
             size = TrialTerrainSourceModels[cell->terrain]->header->vertex_count *
                 sizeof(TrialTerrainVertex);
             vertex = valloc(size);
-            tiles[z * 8 + x] = vertex;
+            tiles[z * TRIAL_TERRAIN_CHUNK_SIZE + x] = vertex;
             memset(vertex, 0, size);
             for (i = 0; i < (int)TrialTerrainSourceModels[cell->terrain]->header->parts[0].vertex_count;
                  i++) {
@@ -77,11 +82,11 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
 
     /* The above search still runs after a left match. It may replace the link,
      * leaving the previously selected left vertex marked for retention. */
-    for (z = 0; z < 8; z++) {
+    for (z = 0; z < TRIAL_TERRAIN_CHUNK_SIZE; z++) {
         cell = &TrialMapLayout[z + row][column];
-        for (x = 0; x < 8; x++) {
+        for (x = 0; x < TRIAL_TERRAIN_CHUNK_SIZE; x++) {
             if (x == 0 && z == 0) {
-                vertex = tiles[z * 8 + x];
+                vertex = tiles[z * TRIAL_TERRAIN_CHUNK_SIZE + x];
                 /* Seed the first tile before either sharing direction exists.
                  * Keep geometry rejection separate from the two slope cases. */
                 for (i = 0; i < (int)TrialTerrainSourceModels[cell->terrain]->header->parts[0].vertex_count;
@@ -92,27 +97,28 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                          (vertex->position.vy == -3000 && (cell->heights >> 8) != 3)) &&
                         vertex->position.vx != bounds.min_x &&
                         vertex->position.vz != bounds.max_z))
-                        vertex->position.pad = 2;
-                    else if (cell->action == 2 &&
+                        vertex->position.pad = TERRAIN_VERTEX_KEEP;
+                    else if (cell->action == TRIAL_TERRAIN_SLOPE_ONE_LEVEL &&
                              (((cell->heights >> 8) == 2 && vertex->position.vy == -1000) ||
                               ((cell->heights >> 8) == 4 && vertex->position.vy == -3000)))
-                        vertex->position.pad = 2;
-                    else if (!(cell->action == 4 && (cell->heights >> 8) == 3 &&
+                        vertex->position.pad = TERRAIN_VERTEX_KEEP;
+                    else if (!(cell->action == TRIAL_TERRAIN_SLOPE_TWO_LEVELS &&
+                               (cell->heights >> 8) == 3 &&
                                vertex->position.vy == -1000))
-                        vertex->position.pad = 1;
+                        vertex->position.pad = TERRAIN_VERTEX_DROP;
                     else
-                        vertex->position.pad = 2;
+                        vertex->position.pad = TERRAIN_VERTEX_KEEP;
                     vertex++;
                 }
             } else {
-                vertex = tiles[z * 8 + x];
+                vertex = tiles[z * TRIAL_TERRAIN_CHUNK_SIZE + x];
                 for (i = 0; i < (int)TrialTerrainSourceModels[cell->terrain]->header->parts[0].vertex_count;
                      i++) {
                     found = 0;
                     if (x != 0) {
                         int left_column = column - 1;
                         neighbor = &TrialMapLayout[z + row][x + left_column];
-                        other = tiles[z * 8 + x - 1];
+                        other = tiles[z * TRIAL_TERRAIN_CHUNK_SIZE + x - 1];
                         for (j = 0; j < (int)TrialTerrainSourceModels[neighbor->terrain]->header->parts[0].vertex_count;
                              j++) {
                             if (*(int *)&vertex->position == *(int *)&other->position &&
@@ -121,7 +127,7 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                                     vertex->shared = other->shared;
                                 else {
                                     vertex->shared = other;
-                                    other->position.pad = 2;
+                                    other->position.pad = TERRAIN_VERTEX_KEEP;
                                 }
                                 found = 1;
                                 break;
@@ -132,7 +138,7 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                     if (z != 0) {
                         int above_row = row - 1;
                         neighbor = &TrialMapLayout[z + above_row][x + column];
-                        other = tiles[(z - 1) * 8 + x];
+                        other = tiles[(z - 1) * TRIAL_TERRAIN_CHUNK_SIZE + x];
                         for (j = 0; j < (int)TrialTerrainSourceModels[neighbor->terrain]->header->parts[0].vertex_count;
                              j++) {
                             if (*(int *)&vertex->position == *(int *)&other->position &&
@@ -141,7 +147,7 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                                     vertex->shared = other->shared;
                                 else {
                                     vertex->shared = other;
-                                    other->position.pad = 2;
+                                    other->position.pad = TERRAIN_VERTEX_KEEP;
                                 }
                                 found = 1;
                                 break;
@@ -155,19 +161,20 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                              (vertex->position.vy == -1000 && (cell->heights >> 8) != 1) ||
                              (vertex->position.vy == -3000 && (cell->heights >> 8) != 3)) &&
                             !(x == 0 && vertex->position.vx == bounds.min_x) &&
-                            !(x == 7 && vertex->position.vx == bounds.max_x) &&
+                            !(x == TRIAL_TERRAIN_CHUNK_SIZE - 1 && vertex->position.vx == bounds.max_x) &&
                             !(z == 0 && vertex->position.vz == bounds.max_z) &&
-                            !(z == 7 && vertex->position.vz == bounds.min_z)))
-                            vertex->position.pad = 2;
-                        else if (cell->action == 2 &&
+                            !(z == TRIAL_TERRAIN_CHUNK_SIZE - 1 && vertex->position.vz == bounds.min_z)))
+                            vertex->position.pad = TERRAIN_VERTEX_KEEP;
+                        else if (cell->action == TRIAL_TERRAIN_SLOPE_ONE_LEVEL &&
                                  (((cell->heights >> 8) == 2 && vertex->position.vy == -1000) ||
                                   ((cell->heights >> 8) == 4 && vertex->position.vy == -3000)))
-                            vertex->position.pad = 2;
-                        else if (!(cell->action == 4 && (cell->heights >> 8) == 3 &&
+                            vertex->position.pad = TERRAIN_VERTEX_KEEP;
+                        else if (!(cell->action == TRIAL_TERRAIN_SLOPE_TWO_LEVELS &&
+                                   (cell->heights >> 8) == 3 &&
                                    vertex->position.vy == -1000))
-                            vertex->position.pad = 1;
+                            vertex->position.pad = TERRAIN_VERTEX_DROP;
                         else
-                            vertex->position.pad = 2;
+                            vertex->position.pad = TERRAIN_VERTEX_KEEP;
                     }
                     vertex++;
                 }
@@ -178,13 +185,13 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
 
     vertex_count = 0;
     output_vertex = (SVECTOR *)(header + 1);
-    for (z = 0; z < 8; z++) {
+    for (z = 0; z < TRIAL_TERRAIN_CHUNK_SIZE; z++) {
         cell = &TrialMapLayout[z + row][column];
-        for (x = 0; x < 8; x++) {
-            vertex = tiles[z * 8 + x];
+        for (x = 0; x < TRIAL_TERRAIN_CHUNK_SIZE; x++) {
+            vertex = tiles[z * TRIAL_TERRAIN_CHUNK_SIZE + x];
             for (i = 0; i < (int)TrialTerrainSourceModels[cell->terrain]->header->parts[0].vertex_count;
                  i++) {
-                if (vertex->position.pad == 2) {
+                if (vertex->position.pad == TERRAIN_VERTEX_KEEP) {
                     vertex->position.pad = vertex_count;
                     vertex_count++;
                     *scratch_vertex = vertex->position;
@@ -200,10 +207,10 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
     if (remainder)
         vertex_count += 3 - remainder;
     output_face = (ModelFace *)((SVECTOR *)(header + 1) + vertex_count);
-    for (z = 0; z < 8; z++) {
+    for (z = 0; z < TRIAL_TERRAIN_CHUNK_SIZE; z++) {
         cell = &TrialMapLayout[z + row][column];
-        for (x = 0; x < 8; x++) {
-            vertex = tiles[z * 8 + x];
+        for (x = 0; x < TRIAL_TERRAIN_CHUNK_SIZE; x++) {
+            vertex = tiles[z * TRIAL_TERRAIN_CHUNK_SIZE + x];
             for (i = 0; i < TrialTerrainSourceModels[cell->terrain]->header->face_count; i++)
                 faces[i] = TrialTerrainSourceModels[cell->terrain]->header->faces[i];
             PrepareTrialTerrainFaces(faces, column + x, z + row,
@@ -238,7 +245,7 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
             cell++;
         }
     }
-    for (x = 0; x < 64; x++)
+    for (x = 0; x < TRIAL_TERRAIN_CHUNK_SIZE * TRIAL_TERRAIN_CHUNK_SIZE; x++)
         vfree(tiles[x]);
     header = vmemoryGC(vrealloc(header, sizeof(ModelHeader) +
         vertex_count * sizeof(SVECTOR) + face_count * sizeof(ModelFace)));

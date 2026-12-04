@@ -199,9 +199,9 @@ void InitTrialEditor(short map)
     TrialEditorFogImageData = LoadFile(TrialEditorResourcePath);
 
     TrialEditorTerrainBrush = TrialMapLayout[0][0];
-    TrialEditorTerrainPreview.terrain_model = 255;
+    TrialEditorTerrainPreview.terrain_group = 255;
     TrialEditorTerrainPreview.unknown9 = 0;
-    TrialEditorTerrainGroupIndex = TrialEditorTerrainBrush.terrain_model;
+    TrialEditorTerrainGroupIndex = TrialEditorTerrainBrush.terrain_group;
     CameraReferenceView.rz = 0;
     CameraReferenceView.super = 0;
     CameraReferenceView.vrx = TrialEditorTarget.vx;

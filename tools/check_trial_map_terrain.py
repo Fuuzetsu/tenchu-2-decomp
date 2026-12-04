@@ -91,7 +91,7 @@ def initial_state(s, heap=False):
             (),
             (
                 (s["TrialFootprintNeighborTests"] - 8, 136),
-                (s["TrialTerrainModels"] - 8, 80),
+                (s["TrialTerrainChunks"] - 8, 80),
                 (TERRAIN_MODELS - 8, 16 * 256 + 16),
                 (TERRAIN_HEADERS - 8, 16 * 64 + 16),
                 (FACES - 8, 16 * 8 * 28 + 16),
@@ -108,7 +108,7 @@ def initial_state(s, heap=False):
         patch(state, s[name], struct.pack("<" + "H" * len(values), *values))
     for i in range(16):
         model, header = TERRAIN_MODELS + i * 256, TERRAIN_HEADERS + i * 64
-        word(state, s["TrialTerrainModels"] + i * 4, model)
+        word(state, s["TrialTerrainChunks"] + i * 4, model)
         word(state, model, header)
         half(state, header + 10, 1)
         word(state, header + 12, FACES + i * 8 * 28)
@@ -352,7 +352,7 @@ class Expected(loading.Expected):
             )
 
     def shade_model(self, row, column, x, y, z, rotation):
-        model = self.value(self.s["TrialTerrainModels"] + (row * 4 + column) * 4, "<I")
+        model = self.value(self.s["TrialTerrainChunks"] + (row * 4 + column) * 4, "<I")
         header = self.value(model, "<I")
         face = self.value(header + 12, "<I")
         vertices = self.value(header + 28, "<I")

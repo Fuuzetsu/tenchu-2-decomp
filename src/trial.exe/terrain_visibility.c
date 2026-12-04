@@ -14,15 +14,15 @@ void UpdateTrialTerrainVisibility(void)
     MATRIX translation;
 
     /* All sixteen slots are visited regardless of TrialTerrainChunkCount. */
-    for (column = 0; column < 16; column++)
-        TrialTerrainModels[column]->header->signature = 0;
+    for (column = 0; column < TRIAL_TERRAIN_CHUNK_COUNT; column++)
+        TrialTerrainChunks[column]->header->signature = 0;
     translation.t[0] = translation.t[1] = translation.t[2] = 0;
     LoadGteTranslation(&translation);
     LoadGteRotation(&GsWSMATRIX);
     limit = (ModelDepthLimit << 4) + 15000;
-    for (row = 0; row < 4; row++) {
-        for (column = 0; column < 4; column++) {
-            model = TrialTerrainModels[row * 4 + column];
+    for (row = 0; row < TRIAL_TERRAIN_CHUNK_ROWS; row++) {
+        for (column = 0; column < TRIAL_TERRAIN_CHUNK_COLUMNS; column++) {
+            model = TrialTerrainChunks[row * TRIAL_TERRAIN_CHUNK_COLUMNS + column];
             dx = model->root.coord.coord.t[0] - CameraReferenceView.vpx;
             dy = model->root.coord.coord.t[1] - CameraReferenceView.vpy;
             dz = model->root.coord.coord.t[2] - CameraReferenceView.vpz;

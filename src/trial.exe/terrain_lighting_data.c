@@ -1,7 +1,7 @@
 #include "trial_map.h"
 
 /* Cache channels descend through the two sets of cell heights. */
-short TrialTerrainLightHeights[11] = {
+short TrialTerrainLightHeights[TRIAL_TERRAIN_LIGHT_CHANNELS] = {
     12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 0
 };
 
@@ -11,7 +11,7 @@ short TrialTerrainLightMaskOffsets[16] = {
     0, -40, -6, -48, -6, -48, -48, -48
 };
 
-unsigned char TrialTerrainLightBase[11] = {
+unsigned char TrialTerrainLightBase[TRIAL_TERRAIN_LIGHT_CHANNELS] = {
     32, 64, 80, 96, 112, 128, 112, 96, 80, 64, 32
 };
 

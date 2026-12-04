@@ -244,7 +244,7 @@ class Expected(mesh.Expected):
     def visibility(self):
         s, state = self.s, self.state
         for i in range(16):
-            model = self.value(s["TrialTerrainModels"] + i * 4, "<I")
+            model = self.value(s["TrialTerrainChunks"] + i * 4, "<I")
             word(state, self.value(model, "<I"), 0)
         for register in (5, 6, 7):
             self.emit("matrix", register, 0)
@@ -254,7 +254,7 @@ class Expected(mesh.Expected):
                 self.emit("matrix", register, value)
         limit = signed((self.value(s["ModelDepthLimit"], "<I") << 4) + 15000)
         for i in range(16):
-            model = self.value(s["TrialTerrainModels"] + i * 4, "<I")
+            model = self.value(s["TrialTerrainChunks"] + i * 4, "<I")
             delta = tuple(
                 signed(
                     self.value(model + 28 + axis * 4, "<I")
@@ -417,7 +417,7 @@ def culling_checks(machines, component, s):
                 struct.pack("<3i", *(signed(a + b) for a, b in zip(camera, vector))),
             )
             if i < 16:
-                word(state, s["TrialTerrainModels"] + i * 4, MODELS + i * 180)
+                word(state, s["TrialTerrainChunks"] + i * 4, MODELS + i * 180)
         if live:
             oracle.mutations = {
                 ("matrix", 3): [(s["GsWSMATRIX"], struct.pack("<5I", 1, 2, 3, 4, 5))],
@@ -427,7 +427,7 @@ def culling_checks(machines, component, s):
                         s["CameraReferenceView"],
                         struct.pack("<3i", 100000, 200000, -300000),
                     ),
-                    (s["TrialTerrainModels"], struct.pack("<I", MODELS + 16 * 180)),
+                    (s["TrialTerrainChunks"], struct.pack("<I", MODELS + 16 * 180)),
                     (s["TrialTerrainScreenLimits"] + 16, struct.pack("<2h", 123, 99)),
                 ],
                 ("project", 0): [
@@ -465,7 +465,7 @@ def main():
         (
             "trial.exe/terrain_faces",
             "PrepareTrialTerrainFaces",
-            ("TrialTerrainWorkspace", "TrialTerrainMergeFaces"),
+            ("TrialTerrainLighting", "TrialTerrainMergeFaces"),
         ),
         ("trial.exe/terrain_face_shade", "ShadeTrialTerrainFace", ()),
         ("trial.exe/map_theme", "LoadTrialMapTheme", resources.THEME_GP),

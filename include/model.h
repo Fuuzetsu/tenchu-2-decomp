@@ -35,7 +35,7 @@ typedef struct ModelFace {
 } ModelFace;
 
 typedef struct ModelHeader {
-    unsigned int signature;
+    unsigned int signature; /* Generated trial chunks reuse this as visibility. */
     short relocated;
     short part_count;
     short vertex_count, face_count;
