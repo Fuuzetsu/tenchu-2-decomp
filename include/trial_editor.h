@@ -105,9 +105,10 @@ extern char *TrialEditorTerrainLabels;
 extern void *TrialEditorFogImageData;
 extern char TrialEditorResourcePath[64];
 extern short TrialEditorResume, TrialEditorCommandSelection;
-/* Written by the command menu. Also reached by the direction table's unchecked
- * final-row index 15 when all four direction bits are set. */
-extern short TrialEditorCommandTerrainMode;
+/* Only element zero is updated by the command menu; the tail is retained.
+ * The direction table's unchecked final-row index 15 also reaches element zero
+ * when all four direction bits are set. Drawing uses direct label indices. */
+extern short TrialEditorCommandLabelIndices[6];
 /* Initialized on a fresh editor entry; no other direct overlay accesses found. */
 extern VECTOR TrialEditorAuxiliaryVector0, TrialEditorAuxiliaryVector1;
 extern SVECTOR TrialEditorAuxiliaryRotation;

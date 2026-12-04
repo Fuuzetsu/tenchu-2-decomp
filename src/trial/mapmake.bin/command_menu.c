@@ -12,14 +12,14 @@ short UpdateTrialEditorCommands(void)
 
     cell = &TrialMapLayout[TrialEditorCursor[1]][TrialEditorCursor[0]];
     if (TrialEditorMode == TRIAL_EDITOR_TERRAIN)
-        TrialEditorCommandTerrainMode = 1;
+        TrialEditorCommandLabelIndices[0] = 1;
     else
-        TrialEditorCommandTerrainMode = 0;
+        TrialEditorCommandLabelIndices[0] = 0;
     if (TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM) {
         result = TrialEditorCommandSelection + 1;
         PlaySoundEffect(2, 127);
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_CANCEL ||
-               TrialEditorRawPressedInput == 1) {
+               TrialEditorRawPressedInput == MENU_BUTTON_SELECT) {
         result = TRIAL_EDITOR_COMMAND_CANCEL;
         PlaySoundEffect(3, 127);
     }

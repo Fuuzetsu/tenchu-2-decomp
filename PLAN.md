@@ -78,9 +78,8 @@ path, twelve-map voice lookup, retained input slots and an inferred empty loot
 sentinel. They preserve the duplicate character rows and unknown state roles.
 All thirteen images, 43 build-tool tests and Ruff lint/format for 302 Python files
 pass. Evidence is .build/trial-data-humanisation-20261204/evidence.json.
-Matching function coverage is unchanged. Two nonzero bytes at 800cc50a after the
-alert-duration initializer remain unclassified; trial/mapmake also retains five
-unused command halfwords. Trial/menulay's remaining 416 nonzero data bytes are
+Matching function coverage is unchanged. The alert initializer and retained
+command halfwords are reviewed below. Trial/menulay's 416-byte asset span contains
 memory-card icon artwork copied by progress_save_header.c; keep that asset on
 the disc. GAME/datamng's unowned spans contain only zeros; the longer intervals still
 need storage-boundary review. Other images'
@@ -98,6 +97,18 @@ zero state and three nonzero post-string alignment bytes remain under review.
 Evidence and check logs are in .build/story-data-humanisation-20261204/.
 All thirteen exact images, 43 build-tool tests and Ruff lint/format for 302 Python
 files pass. No game runtime checks run.
+
+
+The trial editor now owns all six retained command-label indices, adding ten
+matching data bytes. Only index zero is written; the unused tail agrees with
+its direct drawing indices. The direction table still reaches index zero on its
+unchecked final-row index 15. AlertActorDamage copies exactly six initializer
+bytes to its eight-byte local slot; the two nonzero image bytes after it are
+retained alignment contents, not a fourth duration. Difficulty indexing remains
+unchecked and the local tail remains indeterminate. Both modules now have no
+unowned nonzero constants beyond that alignment; zero-state boundaries remain.
+All thirteen images, 43 build-tool tests and Ruff lint/format for 302 Python files
+pass. Evidence is .build/trial-command-data-20261204/evidence.json.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

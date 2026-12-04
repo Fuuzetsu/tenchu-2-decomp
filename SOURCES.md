@@ -1,5 +1,34 @@
 # Provenance
 
+## Trial command-label data and alert initializer boundary (2026-12-04)
+
+Starting at 131fc87, the twelve bytes at trial/mapmake.bin 800d40e8 are retained
+as TrialEditorCommandLabelIndices[6] = {0, 2, 3, 4, 5, 6}. UpdateTrialEditorCommands
+writes the first halfword to one for terrain and zero otherwise, then draws the
+same labels directly: 0/1 for its first command and 2..6 for the remaining five.
+The mapping identity is inferred from that exact correspondence, not an original
+debug name or a newly discovered reader. No tail read is identified. The alias
+formerly named CommandTerrainMode becomes the first element of this table.
+
+The immediately preceding direction map still has four rows of fifteen shorts.
+RemapTrialEditorInput's index 15 in its final row reaches this first entry when
+all four D-pad bits are present. The table is neither extended to sixteen columns
+nor bounded differently. The command-menu cancel test now names MENU_BUTTON_SELECT;
+its value, equality comparison and branch order remain unchanged.
+
+The trial AlertActorDamage initializer at 800cc504 consists of three shorts:
+600, 450, 300. Original matching instructions copy one unaligned word at offset
+zero and one halfword at offset four, leaving the last two bytes of the eight-byte
+stack slot untouched. The two nonzero image bytes at 800cc50a are outside that
+copy. They remain preserved alignment contents, not an invented fourth element.
+GameDifficulty still indexes the local copy without a bounds check. The main
+image's matching body uses the same six-byte copy and stack layout.
+
+No sibling code or knowledge is imported. The new ten-byte data ownership and
+consumer/source hashes are recorded in .build/trial-command-data-20261204/.
+All thirteen image comparisons, 43 build-tool tests and Ruff lint/format for 302
+Python files pass. Function coverage is unchanged; no runtime checks are run.
+
 ## Story resource catalogs and model identities (2026-12-04)
 
 Starting at 549e9ca, LoadStoryScript and the event module's pointer tables establish

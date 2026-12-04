@@ -39,7 +39,8 @@ the review scope, not completed humanisation.
   loot terminator is identified by its layout and position beside the actor and
   voice tables; no trial reader is known. Unknown input-state identities remain
   explicit. These four owners add 1,202 exact initialized bytes, not functions.
-  Two nonzero bytes after the local alert-duration initializer still need review.
+  The two nonzero bytes after the local alert-duration initializer are alignment
+  contents: the function copies only three halfwords to its local stack array.
 
 - Story model resources: 106 character and 188 object entries retain their index
   order, original spelling and shared strings. The thirteen costume substitutions,
@@ -49,6 +50,12 @@ the review scope, not completed humanisation.
   caption colors, audio defaults and fade durations. The custom font bitmaps
   remain disc assets. Zero-filled story workspaces still need source ownership;
   this does not certify the entire cutscene subsystem.
+
+- Trial command labels: the six retained indices match the drawing menu's 0/1
+  tool-dependent first label and 2..6 tail. Only the first entry is accessed;
+  the other five values remain unused. Their array identity is inferred from this
+  correspondence. The unchecked direction-table spill into the first entry is
+  preserved. This closes the ten-byte nonzero data gap without adding a reader.
 
 ## Known source-recovery debt
 
