@@ -20,9 +20,21 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,288 distinct game C sources, six assembly sources and their shared headers
+all 1,289 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
+
+The TRIAL mission/map storage pass owns the complete 8,192-byte editor mission
+and 12,288-byte decoded map. It replaces the earlier 128-byte mission-settings
+slice owner, adding 20,352 net BSS bytes. Reset/copy/transfer sizes and the map's
+1,024-cell clear/traversal establish the extents; compiler layout constants
+confirm the header, settings, packed-map and placement aliases. Original unknown
+mission fields remain explicit. Grid dimensions and empty markers use existing
+names without changing the two reset/decode functions. Evidence is
+.build/trial-mission-map-storage-20261205/. Function and initialized-byte counts
+are unchanged. All thirteen image comparisons, 51 build-tool tests and Ruff
+lint/format for 302 Python files pass. Continue wider storage boundaries and the three trial source-form
+debts; no new explanation for the discarded actor-input read was established.
 
 The TRIAL narration pass adds a typed 84-record owner at 80076e90: 83 tracks
 with IDs 35..117 and the end-time terminator, totaling 672 initialized bytes.

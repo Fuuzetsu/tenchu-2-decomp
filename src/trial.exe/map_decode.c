@@ -10,7 +10,7 @@ void DecodeTrialMap(const TrialPackedCell *packed)
 
     TrialLayoutObjectCount = 0;
     memset(cell, 0, sizeof(TrialMapLayout));
-    for (i = 0; i < 32 * 32; i++, packed++, cell++) {
+    for (i = 0; i < TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS; i++, packed++, cell++) {
         cell->terrain = packed->terrain & 63;
         cell->terrain_rotation = packed->terrain >> 6;
         cell->object = packed->object & 63;
@@ -19,22 +19,22 @@ void DecodeTrialMap(const TrialPackedCell *packed)
         cell->action = TrialTerrainDefinitions[cell->terrain].action;
         FindTrialTerrainVariant(cell->terrain, &cell->terrain_group,
                                 &cell->terrain_variant);
-        cell->placement = 255;
+        cell->placement = TRIAL_MAP_NO_PLACEMENT;
         cell->unknown9 = 0;
-        if (cell->object != 63)
+        if (cell->object != TRIAL_MAP_NO_OBJECT)
             TrialLayoutObjectCount++;
     }
     TrialPlacementCount = 0;
-    for (i = 0; i < 20; i++) {
-        if (TrialEditorMissionData.placements[i].kind != 255) {
+    for (i = 0; i < TRIAL_MAP_PLACEMENT_COUNT; i++) {
+        if (TrialEditorMissionData.placements[i].kind != TRIAL_MAP_NO_PLACEMENT) {
             cell = &TrialMapLayout[TrialEditorMissionData.placements[i].row]
                                  [TrialEditorMissionData.placements[i].column];
             /* Later placements in the same cell replace the tag, but every
              * occupied placement still contributes to the placement count. */
             cell->placement = i;
             TrialPlacementCount++;
-            if (cell->object != 63) {
-                cell->object = 63;
+            if (cell->object != TRIAL_MAP_NO_OBJECT) {
+                cell->object = TRIAL_MAP_NO_OBJECT;
                 TrialLayoutObjectCount--;
             }
             object_height = cell->heights >> 8;

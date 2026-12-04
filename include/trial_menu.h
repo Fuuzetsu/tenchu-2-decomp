@@ -47,6 +47,7 @@ typedef struct TrialMenuImageLayout {
 extern TrialMenuImageLayout TrialMenuSaveListLayout[13], TrialMenuSettingsLayout[6];
 extern TrialMenuImageLayout TrialMenuKeyboardLayout[14];
 
+/* TrialMissionSettingsData aliases the 128-byte slice at mission offset 0x200. */
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;
 extern TrialMenuMissionSettings *TrialMenuSelectedSettings;
 extern char *TrialMenuSelectedPath;

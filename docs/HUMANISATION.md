@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,288 distinct game C files and six distinct assembly
+The manifest currently owns 1,289 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -552,6 +552,17 @@ the review scope, not completed humanisation.
   death-music alias. The two tables are distinct from GAME/MENU's introduction
   catalog. This adds one C data source and no functions or encoded audio assets;
   caller edits are interface naming, not new full-function review counts.
+
+- TRIAL mission/map workspaces: the full 8 KiB editor mission and 1,024 decoded
+  twelve-byte cells now have typed owners. The former 128-byte settings owner is
+  replaced, adding 20,352 net BSS bytes. Header/settings/packed-map/placement
+  aliases refer to their original member offsets; packed cells remain a flat
+  view over the two-dimensional record member. Whole-record reset/copies and
+  the map clear/traversal establish the boundaries. Unknown mission fields,
+  unchecked placement coordinates and the sampled checksum remain unchanged.
+  Two reset/decode callers use existing grid and empty-marker names. No new
+  function review or initialized-data credit is claimed; neighboring dynamic
+  model/group/definition arrays remain separate ownership work.
 
 ## Function review coverage
 

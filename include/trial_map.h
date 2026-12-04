@@ -194,6 +194,7 @@ extern ModelInstance *TrialTerrainChunks[TRIAL_TERRAIN_CHUNK_COUNT];
 extern ModelInstance *TrialTerrainSourceModels[];
 extern TrialTerrainGroup TrialTerrainGroups[];
 extern TrialTerrainDefinition TrialTerrainDefinitions[];
+/* Linker aliases for the mission record's packed_map and placements members. */
 extern TrialPackedCell TrialPackedMap[TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS];
 extern TrialMapPlacement TrialMapPlacements[TRIAL_MAP_PLACEMENT_COUNT];
 extern ModelHeader TrialTerrainHeaderTemplate;

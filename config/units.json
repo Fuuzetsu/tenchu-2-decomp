@@ -14013,12 +14013,21 @@
       }
     },
     {
-      "source": "src/trial.exe/menu_mission_settings_storage.c",
+      "source": "src/trial.exe/mission_data_storage.c",
       "functions": [],
       "bss": {
-        "address": "0x800bad18",
-        "size": 128,
-        "symbol": "TrialMissionSettingsData"
+        "address": "0x800bab18",
+        "size": 8192,
+        "symbol": "TrialEditorMissionData"
+      }
+    },
+    {
+      "source": "src/trial.exe/map_layout_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bccb0",
+        "size": 12288,
+        "symbol": "TrialMapLayout"
       }
     },
     {

@@ -51,6 +51,7 @@ typedef struct TrialMissionHeader {
     short time_limit_seconds;
 } TrialMissionHeader;
 
+/* Linker alias for TrialEditorMissionData.header, not a separate allocation. */
 extern TrialMissionHeader TrialMissionHeaderData;
 #define TrialMissionFlags TrialMissionHeaderData.flags
 extern short TrialProtectionPhase;

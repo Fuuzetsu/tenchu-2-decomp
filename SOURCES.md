@@ -1,5 +1,52 @@
 # Provenance
 
+## TRIAL mission record and decoded map storage (2026-12-05)
+
+Starting at b6e639a, two typed owners replace preserved external workspaces in
+the pinned Japanese TRIAL.EXE startup-clear range. src/trial.exe/mission_data_storage.c
+defines TrialEditorMissionData at 800bab18 for 8,192 bytes, ending exactly at the
+existing MapObjectFragmentBounds owner at 800bcb18. The former independent
+128-byte TrialMissionSettingsData source owner is removed; that name remains a
+linker alias for the same member slice. src/trial.exe/map_layout_storage.c defines
+the 12,288-byte TrialMapLayout at 800bccb0, ending at TrialTerrainGroups 800bfcb0.
+The net new ownership is 20,352 BSS bytes, not 20,480; no file bytes are added.
+
+ResetTrialMissionData at 80051e40 clears the complete 8 KiB record. The matching
+UpdateTrialMissionPlayList and UpdateTrialMenuCardTransfer copy that full record
+after disc reads, and card transfers use the same complete buffer and 8 KiB
+length. DecodeTrialMap at 8004ce14 clears 12,288 bytes and expands 1,024 packed
+cells with twelve-byte output strides. These are explicit object operations,
+not capacities inferred only from gaps between unrelated globals.
+
+A pinned-compiler layout object confirms the record size, cell size and aliases:
+
+| Existing view | Member offset | Address | Extent |
+| --- | --- | --- | --- |
+| TrialMissionHeaderData | 0 | 800bab18 | 524-byte header |
+| TrialMissionSettingsData | 0x200 | 800bad18 | 128-byte menu slice |
+| TrialPackedMap | 0x280 | 800bad98 | 2,048-byte packed grid |
+| TrialMapPlacements | 0x1280 | 800bbd98 | Twenty 164-byte placements |
+
+The packed-map alias keeps its existing flat view over the record's 32-by-32
+member. No duplicate objects are allocated for these aliases. Header comments
+record the relationship without changing the compiler's separate symbol views.
+Reset/decode use the established grid dimensions and empty-object/placement
+names; packed six-bit extraction, stale/unknown fields, unchecked coordinates,
+duplicate-placement counting and the sampled checksum remain unchanged.
+
+Evidence is .build/trial-mission-map-storage-20261205/: pre-change ownership,
+consumer/source hashes, compiler layout constants and build logs. Authority is
+the original T2 images in config/images.json and their matching consumers; no
+sibling implementation is imported. This replaces one C data source with two,
+taking the distinct game C source scope to 1,289. No game/SDK functions or assets
+are added. Dynamic theme arrays, other game storage and the three explicit trial
+source-form debts remain open.
+
+Both objects link as BSS definitions at their original addresses, and all four
+member aliases remain unchanged. All thirteen images compare exactly; 51
+build-tool tests and Ruff lint/format for 302 Python files pass. No game runtime
+checks were run.
+
 ## TRIAL narration catalog and cue identities (2026-12-05)
 
 Starting at 10bbf56, src/trial.exe/narration_tracks.c owns 672 initialized bytes
