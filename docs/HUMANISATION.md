@@ -533,6 +533,15 @@ the review scope, not completed humanisation.
   gaps are separate. This adds one distinct C source and no functions or assets.
   Music/narration table capacities and wider storage remain separate questions.
 
+- Shared allocator/controller/image utilities: 120 C instances in seventeen
+  sources cover allocation/reallocation/free/size/compaction, hashing, pointer
+  bundles, controller lifecycle/read/reset/vibration, TIM loading, sprites,
+  backgrounds, loading screen, debug menu and fatal-error wrappers. Named units,
+  protocol fields, palette flags and menu/sprite constants preserve the original
+  arithmetic, overlap, state fallthrough, sign/magnitude zeroes, STP conversion,
+  free-before-sync and menu edge cases. No storage is added; all Sony routines
+  remain preserved dependencies. Earlier engine/storage/menu interfaces overlap.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -555,6 +564,7 @@ the review scope, not completed humanisation.
 | Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source-form debt remains open. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
 | Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |
 | Actor item entry/playback, positional audio, rumble, flame sprites, shadows and thinking/input helpers | 35 C instances in 17 distinct sources; 15,292 matching text bytes | Shared engine/resource/input reviews and data ownership remain separate. The empty entries have no proven semantic names; other changed callers receive cue naming only. Prior actor/item/effect interfaces overlap. |
+| Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and three trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -575,8 +585,9 @@ The per-function notes and source hashes are recorded in
 `.build/actor-resources-humanisation-20261205/function-review.json`,
 `.build/actor-wall-ledge-humanisation-20261205/function-review.json`,
 `.build/actor-input-humanisation-20261205/function-review.json`,
-`.build/actor-search-humanisation-20261205/function-review.json` and
-`.build/actor-item-feedback-humanisation-20261205/function-review.json`; source
+`.build/actor-search-humanisation-20261205/function-review.json`,
+`.build/actor-item-feedback-humanisation-20261205/function-review.json` and
+`.build/engine-utilities-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

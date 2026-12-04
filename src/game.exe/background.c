@@ -14,12 +14,12 @@ GsBG *CreateBackground(GsIMAGE *image)
     background->rotate = 0;
     background->x = background->y = 0;
     background->scrollx = background->scrolly = 0;
-    background->scalex = background->scaley = 4096;
-    background->r = background->g = background->b = 128;
+    background->scalex = background->scaley = SPRITE_UNIT_SCALE;
+    background->r = background->g = background->b = TEXTURE_NEUTRAL_COLOR;
     background->mx = background->w / 2;
     background->my = background->h / 2;
     background->map = valloc(sizeof(GsMAP));
-    background->map->cellw = background->map->cellh = 16;
+    background->map->cellw = background->map->cellh = BACKGROUND_CELL_SIZE;
     background->map->ncellw = background->w / background->map->cellw;
     background->map->ncellh = background->h / background->map->cellh;
     count = background->map->ncellw * background->map->ncellh;

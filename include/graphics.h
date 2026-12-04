@@ -1,6 +1,19 @@
 #ifndef TENCHU2_GRAPHICS_H
 #define TENCHU2_GRAPHICS_H
 
+enum {
+    TIM_MODE_MASK = 3,
+    TIM_HAS_CLUT = 8,
+    TIM_DEPTH_8BIT = 1,
+    TIM_CLUT_4BIT_COLORS = 16,
+    TIM_CLUT_8BIT_COLORS = 256,
+    TIM_PIXEL_RGB_MASK = 0x7fff,
+    TIM_PIXEL_STP = 0x8000,
+    SPRITE_UNIT_SCALE = 4096,
+    TEXTURE_NEUTRAL_COLOR = 128,
+    BACKGROUND_CELL_SIZE = 16
+};
+
 typedef struct RECT {
     short x, y, w, h;
 } RECT;

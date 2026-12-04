@@ -11,11 +11,11 @@ short ReadPadPorts(void)
     unsigned short value;
     signed char *axes;
 
-    for (port = 0; port < 2; port++)
+    for (port = 0; port < PAD_PORT_COUNT; port++)
     {
         if (PadVibrationTicks[port] > 0 && --PadVibrationTicks[port] <= 0)
             PadPorts[port].actuators[0] = PadPorts[port].actuators[1] = 0;
-        PadPorts[port].packet = PadPorts[port + 2].packet;
+        PadPorts[port].packet = PadPorts[port + PAD_RAW_PACKET_BASE].packet;
         value = PadPortNumbers[port];
         state = PadGetState((short)value);
         switch (state)
@@ -44,14 +44,16 @@ short ReadPadPorts(void)
         case PAD_REQUEST_INFO:
         case PAD_EXECUTE_COMMAND:
             axes = (signed char *)PadPorts[port].packet.axes;
-            if (PadPorts[port].packet.id == 0x73 && state != PAD_FIND_CTP1)
+            if (PadPorts[port].packet.id == PAD_ANALOG_PACKET_ID && state != PAD_FIND_CTP1)
             {
-                for (index = 0; index < 4; index++)
+                /* Convert the unsigned-centered report to sign/magnitude.
+                 * Raw 127 and 128 retain negative and positive zero. */
+                for (index = 0; index < PAD_AXIS_COUNT; index++)
                 {
-                    if ((unsigned char)axes[index] & 0x80)
-                        axes[index] = (int)axes[index] - 128;
+                    if ((unsigned char)axes[index] & PAD_AXIS_SIGN)
+                        axes[index] = (int)axes[index] - PAD_AXIS_SIGN;
                     else
-                        axes[index] = (127 - axes[index]) | 0x80;
+                        axes[index] = (PAD_AXIS_MAGNITUDE_MASK - axes[index]) | PAD_AXIS_SIGN;
                 }
             }
             else

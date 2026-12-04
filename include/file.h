@@ -72,6 +72,9 @@ typedef struct PointerBundle {
 
 #define POINTER_BUNDLE_RELOCATED 0x80000000u
 
+/* Stored offsets are relative to the first entry, after the count word. */
+enum { POINTER_BUNDLE_HEADER_BYTES = 4, POINTER_BUNDLE_COUNT_MASK = 0x7fffffff };
+
 extern FilePack *PackedFiles;
 extern unsigned int FilePackSize;
 extern VolumeFile DiscFile;

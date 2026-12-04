@@ -1,5 +1,48 @@
 # Provenance
 
+## Shared allocator, controller, image and utility helpers (2026-12-05)
+
+Starting at 21c724e, this pass reviews 120 C instances in seventeen sources,
+retaining 32,976 text bytes: 25 functions/6,928 bytes each in GAME, TRIAL and
+MENU; 23/5,588 in SAVE; 22/6,604 in boot. Scope covers the five custom allocator
+functions, file-name hash, pointer bundles, controller lifecycle/read/reset/
+vibration, TIM image/bundle loading, sprites/backgrounds, loading screen,
+debug menu and fatal-error wrapper. Authority is the original JP images pinned
+in config/images.json and matching T2 source/callers. Per-function notes and
+hashes are in .build/engine-utilities-humanisation-20261205/. Earlier engine,
+storage and menu interfaces overlap; these are not additive completion counts.
+
+Allocator units are explicit without changing T2's next-before-size layout,
+five-word split threshold, signed comparisons, zero-size behavior, implicit
+heap reset or overlapping forward memcpy. Controller constants distinguish two
+normalized records from the two raw SDK packet records. Sign/magnitude axis
+conversion keeps separate negative/positive zero, and state fallthrough,
+alignment short-circuiting, timer narrowing and unchecked mapping remain.
+
+TIM flags expose the one-palette STP scan/conversion; a colored STP entry still
+suppresses the whole conversion, and black STP alone does not. Image bundles
+still reset the shared defer flag and free before final synchronization. Sprite
+and background dimensions, byte/short truncation, cell texture coordinates and
+free order remain. Hashing preserves signed-char toupper input and addition
+with carries. Debug history uses eight-byte prefix keys; repeat ordering,
+title-only unused decrement and empty-list behavior remain. Loading-screen
+slices keep their original allocation, upload, presentation and free ordering.
+
+Read-only T1 context used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/main.exe/VALLOC.C::valloc,
+src/main.exe/vmemory.h, src/main.exe/3DCTRL.C::LoadTIM and ::LoadTIMpack,
+src/main.exe/game_types.h pad_info_mode and include/psxsdk/libpad.h declarations.
+T1 differs in allocator field order, rounding and split threshold, and its TIM
+loader lacks T2's palette conversion. No implementation is imported. The API
+name CURRENT_OFFSET for PadInfoMode selector 3 follows the existing T1 contract;
+T2 saves its result and supplies it to PadSetMainMode. Sony implementations
+remain external dependencies throughout this pass.
+
+No new storage, SDK implementation or asset is added. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. No game runtime checks were run. Remaining source/data ownership and
+the three trial source-form debts remain open.
+
 ## TRIAL mission and death-music resource paths (2026-12-05)
 
 Starting at eb37dc6, eleven previously preserved strings gain C owners, adding

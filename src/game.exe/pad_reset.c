@@ -9,7 +9,7 @@ int ResetPadPorts(void)
 
     memset(PadPorts, 0, sizeof(PadPorts));
     port = 0;
-    while (port < 2)
+    while (port < PAD_PORT_COUNT)
     {
         VSync(0);
         ReadPadPorts();
@@ -18,8 +18,8 @@ int ResetPadPorts(void)
             PadPorts[port].state == PAD_STABLE)
             port++;
     }
-    analog = PadPorts[0].packet.id == 0x73;
-    if (PadPorts[1].packet.id == 0x73)
+    analog = PadPorts[0].packet.id == PAD_ANALOG_PACKET_ID;
+    if (PadPorts[1].packet.id == PAD_ANALOG_PACKET_ID)
         analog |= 0x10;
     return analog;
 }

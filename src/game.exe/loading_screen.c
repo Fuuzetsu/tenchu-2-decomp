@@ -3,6 +3,13 @@
 #include "file.h"
 #include "memory.h"
 
+enum {
+    LOADING_SLICE_COUNT = 9,
+    LOADING_SLICE_SPACING = 20,
+    LOADING_X_CENTER_OFFSET = 80,
+    LOADING_Y = 88
+};
+
 void ShowLoadingScreen(void)
 {
     RECT rect;
@@ -21,12 +28,12 @@ void ShowLoadingScreen(void)
     data = LoadFile(LoadingImagePath);
     sprite = CreateSprite(LoadTimImage(data));
     vfree(data);
-    sprite->y = 88;
-    sprite->h /= 9;
+    sprite->y = LOADING_Y;
+    sprite->h /= LOADING_SLICE_COUNT;
     sprite->my = sprite->h >> 1;
-    for (index = 0; index < 9; index++)
+    for (index = 0; index < LOADING_SLICE_COUNT; index++)
     {
-        sprite->x = index * 20 - 80;
+        sprite->x = index * LOADING_SLICE_SPACING - LOADING_X_CENTER_OFFSET;
         DrawSprite(sprite, 0);
         sprite->v += sprite->h;
     }

@@ -5,9 +5,10 @@ void InitPadControl(void)
 {
     short state;
 
-    PadInitDirect((unsigned char *)&PadPorts[2].packet, (unsigned char *)&PadPorts[3].packet);
-    PadSetAct(PadPortNumbers[0], PadPorts[0].actuators, 2);
-    PadSetAct(PadPortNumbers[1], PadPorts[1].actuators, 2);
+    PadInitDirect((unsigned char *)&PadPorts[PAD_RAW_PACKET_BASE].packet,
+                  (unsigned char *)&PadPorts[PAD_RAW_PACKET_BASE + 1].packet);
+    PadSetAct(PadPortNumbers[0], PadPorts[0].actuators, PAD_ACTUATOR_COUNT);
+    PadSetAct(PadPortNumbers[1], PadPorts[1].actuators, PAD_ACTUATOR_COUNT);
     PadStartCom();
     ResetPadPorts();
     RegisterCleanupCallback(StopPadControl);
@@ -48,7 +49,7 @@ void StopPadControl(void)
             waiting = 0;
             break;
         case PAD_STABLE:
-            SavedPadMode = PadInfoMode(0, 3, 0);
+            SavedPadMode = PadInfoMode(0, PAD_INFO_CURRENT_OFFSET, 0);
             waiting = 0;
             break;
         }

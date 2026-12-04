@@ -24,6 +24,17 @@ all 1,287 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The shared-utility pass records 120 C instances in seventeen sources, retaining
+32,976 text bytes across the five executables. Allocator word/header units,
+controller records/axes, image palette flags, sprite defaults, loading slices
+and debug-menu history/repeat settings now have names. Original zero-size and
+overlapping allocation behavior, sign/magnitude analog axes, palette conversion,
+free-before-sync and menu edge cases remain. Evidence is
+.build/engine-utilities-humanisation-20261205/. All thirteen images compare
+exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+No storage or SDK implementation is added. Continue remaining source/ownership
+review, including TRIAL music/narration storage and the three source-form debts.
+
 The TRIAL mission-path pass adds eleven named string owners and 325 net
 initialized bytes. Actor resource paths now include the separate physics/damage
 death-music strings; a new mission path source owns module, music, pack, weapon,

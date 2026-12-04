@@ -14,19 +14,21 @@ GsIMAGE *LoadTimImage(unsigned long *data)
     rect.w = LoadedImage.pw;
     rect.h = LoadedImage.ph;
     LoadImage(&rect, LoadedImage.pixel);
-    if (LoadedImage.pmode & 8)
+    if (LoadedImage.pmode & TIM_HAS_CLUT)
     {
-        count = LoadedImage.pmode & 1 ? 256 : 16;
+        count = LoadedImage.pmode & TIM_DEPTH_8BIT ? TIM_CLUT_8BIT_COLORS : TIM_CLUT_4BIT_COLORS;
         palette = (short *)LoadedImage.clut;
         for (index = 0; index < count; index++)
-            if ((palette[index] & 0x7fff) && (palette[index] & 0x8000))
+            if ((palette[index] & TIM_PIXEL_RGB_MASK) && (palette[index] & TIM_PIXEL_STP))
                 break;
+        /* One colored STP entry suppresses conversion of the whole palette.
+         * Black with STP alone does not satisfy the preceding test. */
         if (index == count)
             for (index = 0; index < count; index++)
             {
                 color = palette[index];
                 if (color != 0)
-                    color |= 0x8000;
+                    color |= TIM_PIXEL_STP;
                 palette[index] = color;
             }
         rect.x = LoadedImage.cx;
@@ -35,7 +37,7 @@ GsIMAGE *LoadTimImage(unsigned long *data)
         rect.h = LoadedImage.ch;
         LoadImage(&rect, LoadedImage.clut);
     }
-    LoadedImage.pmode &= 3;
+    LoadedImage.pmode &= TIM_MODE_MASK;
     if (!DeferImageSync)
         DrawSync(0);
     return &LoadedImage;

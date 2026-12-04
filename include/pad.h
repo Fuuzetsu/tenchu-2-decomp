@@ -1,6 +1,18 @@
 #ifndef TENCHU2_PAD_H
 #define TENCHU2_PAD_H
 
+enum {
+    PAD_PORT_COUNT = 2,
+    PAD_RAW_PACKET_BASE = PAD_PORT_COUNT,
+    PAD_PORT_RECORD_COUNT = PAD_PORT_COUNT * 2,
+    PAD_ACTUATOR_COUNT = 2,
+    PAD_AXIS_COUNT = 4,
+    PAD_ANALOG_PACKET_ID = 0x73,
+    PAD_AXIS_SIGN = 0x80,
+    PAD_AXIS_MAGNITUDE_MASK = 0x7f,
+    PAD_INFO_CURRENT_OFFSET = 3
+};
+
 enum PadConnectionState {
     PAD_DISCONNECTED = 0,
     PAD_FIND_PAD = 1,
@@ -40,14 +52,14 @@ typedef struct PadPacket {
     unsigned char status;
     unsigned char id;
     short buttons;
-    unsigned char axes[4];
+    unsigned char axes[PAD_AXIS_COUNT];
     unsigned char remaining[26];
 } PadPacket;
 
 typedef struct PadPort {
     short state;
     PadPacket packet;
-    unsigned char actuators[2];
+    unsigned char actuators[PAD_ACTUATOR_COUNT];
 } PadPort;
 
 typedef struct PadInput {
@@ -55,7 +67,7 @@ typedef struct PadInput {
     short previous;
     short history_age;
     short unknown06;
-    unsigned char axes[4];
+    unsigned char axes[PAD_AXIS_COUNT];
     short history[7];
 } PadInput;
 
@@ -69,10 +81,11 @@ typedef struct PadButtonMap {
     short logical;
 } PadButtonMap;
 
-extern PadPort PadPorts[4];
-extern short PadPortNumbers[2];
-extern short PadVibrationTicks[2];
-extern unsigned char PadActuatorsAligned[2];
+/* First two records are normalized; the SDK writes raw reports into the last two. */
+extern PadPort PadPorts[PAD_PORT_RECORD_COUNT];
+extern short PadPortNumbers[PAD_PORT_COUNT];
+extern short PadVibrationTicks[PAD_PORT_COUNT];
+extern unsigned char PadActuatorsAligned[PAD_PORT_COUNT];
 extern unsigned char PadActuatorAlignment[6];
 extern unsigned char SavedPadMode;
 extern unsigned char VibrationDisabled;

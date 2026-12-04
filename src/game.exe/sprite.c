@@ -16,8 +16,8 @@ GsSPRITE *CreateSprite(GsIMAGE *image)
     sprite->mx = sprite->w >> 1;
     sprite->my = sprite->h >> 1;
     sprite->x = sprite->y = sprite->rotate = 0;
-    sprite->scalex = sprite->scaley = 4096;
-    sprite->r = sprite->g = sprite->b = 128;
+    sprite->scalex = sprite->scaley = SPRITE_UNIT_SCALE;
+    sprite->r = sprite->g = sprite->b = TEXTURE_NEUTRAL_COLOR;
     return sprite;
 }
 

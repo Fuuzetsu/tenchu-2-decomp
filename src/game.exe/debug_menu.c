@@ -6,6 +6,15 @@ int FntPrint(char *format, ...);
 int strncmp(const char *first, const char *second, unsigned int size);
 char *strncpy(char *destination, const char *source, unsigned int size);
 
+enum {
+    DEBUG_MENU_ROWS = 20,
+    DEBUG_MENU_INITIAL_ROW_OFFSET = 10,
+    DEBUG_MENU_REPEAT_DELAY = 31,
+    DEBUG_MENU_REPEAT_RELOAD = 28,
+    DEBUG_MENU_ACCEPT = PAD_SPECIAL,
+    DEBUG_MENU_CANCEL = PAD_JUMP
+};
+
 int DebugMenu(char *title, DebugMenuEntry *entries)
 {
     int buttons = 0, repeat = 0;
@@ -17,17 +26,17 @@ int DebugMenu(char *title, DebugMenuEntry *entries)
     if (entries) {
         for (last = 0; entries[last].text; last++)
             ;
-        for (index = 0; index < 8; index++) {
-            if (!strncmp(DebugMenuTitles[index], title, 8))
+        for (index = 0; index < DEBUG_MENU_HISTORY_COUNT; index++) {
+            if (!strncmp(DebugMenuTitles[index], title, DEBUG_MENU_TITLE_KEY_BYTES))
                 break;
         }
-        if (index != 8)
+        if (index != DEBUG_MENU_HISTORY_COUNT)
             selection = DebugMenuSelections[index];
         else
             selection = 0;
         if (selection >= last)
             selection = last - 1;
-        top = selection - 10;
+        top = selection - DEBUG_MENU_INITIAL_ROW_OFFSET;
         if (top < 0)
             top = 0;
     }
@@ -35,12 +44,12 @@ int DebugMenu(char *title, DebugMenuEntry *entries)
      * unused on that title-only path. */
     last--;
     for (;;) {
-        if (buttons == 0x4000 || buttons == 0x2000)
+        if (buttons == DEBUG_MENU_CANCEL || buttons == DEBUG_MENU_ACCEPT)
             break;
         FntPrint(DebugMenuTitleFormat, title);
         index = 0;
         if (entries) {
-            for (; index < 20; index++) {
+            for (; index < DEBUG_MENU_ROWS; index++) {
                 if (!entries[top + index].text)
                     goto present;
                 FntPrint(DebugMenuRowFormat,
@@ -57,7 +66,7 @@ int DebugMenu(char *title, DebugMenuEntry *entries)
         if (previous) {
             if (previous == buttons)
                 repeat++;
-            if (repeat < 31)
+            if (repeat < DEBUG_MENU_REPEAT_DELAY)
                 continue;
         }
         if (!buttons || !entries)
@@ -67,31 +76,31 @@ int DebugMenu(char *title, DebugMenuEntry *entries)
         else if (buttons == PAD_UP && selection > 0)
             selection--;
         else if (buttons == PAD_RIGHT && selection < last)
-            selection = selection < last - 20 ? selection + 20 : last;
+            selection = selection < last - DEBUG_MENU_ROWS ? selection + DEBUG_MENU_ROWS : last;
         else if (buttons == PAD_LEFT && selection > 0)
-            selection = selection < 20 ? 0 : selection - 20;
-        if (selection >= top + 20)
-            top = selection - 19;
+            selection = selection < DEBUG_MENU_ROWS ? 0 : selection - DEBUG_MENU_ROWS;
+        if (selection >= top + DEBUG_MENU_ROWS)
+            top = selection - (DEBUG_MENU_ROWS - 1);
         else if (selection < top)
             top = selection;
-        repeat = previous == buttons ? 28 : 0;
+        repeat = previous == buttons ? DEBUG_MENU_REPEAT_RELOAD : 0;
     }
     while (ReadPadPorts())
         VSync(0);
     if (entries) {
-        for (index = 0; index < 8; index++) {
-            if (!strncmp(DebugMenuTitles[index], title, 8))
+        for (index = 0; index < DEBUG_MENU_HISTORY_COUNT; index++) {
+            if (!strncmp(DebugMenuTitles[index], title, DEBUG_MENU_TITLE_KEY_BYTES))
                 break;
         }
-        if (index == 8) {
+        if (index == DEBUG_MENU_HISTORY_COUNT) {
             index = DebugMenuNextTitle;
-            DebugMenuNextTitle = (index + 1) % 8;
+            DebugMenuNextTitle = (index + 1) % DEBUG_MENU_HISTORY_COUNT;
         }
-        strncpy(DebugMenuTitles[index], title, 8);
+        strncpy(DebugMenuTitles[index], title, DEBUG_MENU_TITLE_KEY_BYTES);
         DebugMenuSelections[index] = selection;
     }
     PresentFrame(0);
-    if (entries && buttons == 0x2000)
+    if (entries && buttons == DEBUG_MENU_ACCEPT)
         return entries[selection].value;
     return -1;
 }

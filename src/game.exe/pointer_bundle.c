@@ -8,7 +8,7 @@ PointerBundle *RelocatePointerBundle(void *data)
 
     for (index = 0; index < bundle->count; index++)
         bundle->entries[index] = (char *)((unsigned int)bundle->entries[index] +
-                                        (unsigned int)bundle + 4);
+                                        (unsigned int)bundle + POINTER_BUNDLE_HEADER_BYTES);
     bundle->count |= POINTER_BUNDLE_RELOCATED;
     return bundle;
 }
