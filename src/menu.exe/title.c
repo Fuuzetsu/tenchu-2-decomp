@@ -16,7 +16,7 @@ short RunTitleMenu(void)
     SetMenuImageArchive(LoadFile(TitleImageArchivePath));
     TitleImageLayout[3].flags.bits = MENU_IMAGE_END;
     SetDispMask(1);
-    selection = 0;
+    selection = MENU_TITLE_MISSIONS;
 
     if (TitleMovieFlags & TITLE_MOVIE_OPENING) {
         OpenMenuMovie(OpeningMoviePath, 1);
@@ -80,7 +80,7 @@ short RunTitleMenu(void)
         buttons = ReadPadPorts();
         if (fade == 0 && GameTick > 1800) {
             fade = -8;
-            selection = -1;
+            selection = MENU_TITLE_TIMEOUT;
         }
         if (previous == 0 && fade == 0) {
             if (buttons) {
@@ -91,10 +91,10 @@ short RunTitleMenu(void)
                     buttons = -1;
                 }
             }
-            if (buttons == PAD_UP && selection > 0) {
+            if (buttons == PAD_UP && selection > MENU_TITLE_MISSIONS) {
                 PlaySoundEffect(4, 127);
                 selection--;
-            } else if (buttons == PAD_DOWN && selection < 2) {
+            } else if (buttons == PAD_DOWN && selection < MENU_TITLE_OPTIONS) {
                 PlaySoundEffect(4, 127);
                 selection++;
             } else if (buttons == MENU_BUTTON_CONFIRM) {
@@ -120,10 +120,10 @@ short RunTitleMenu(void)
             sprite->r = sprite->g = sprite->b++;
         }
         DrawMenuImageLayout(TitleImageLayout);
-        for (i = 0; state && i < 3; i++) {
+        for (i = 0; state && i < MENU_TITLE_CHOICE_COUNT; i++) {
             GsSPRITE *sprite;
             sprite = GetMenuSprite(1);
-            sprite = SliceMenuSpriteVertical(sprite, 3, i);
+            sprite = SliceMenuSpriteVertical(sprite, MENU_TITLE_CHOICE_COUNT, i);
             sprite->x = TitleImageLayout[i + 3].x;
             sprite->y = TitleImageLayout[i + 3].y;
             if (i != selection) {

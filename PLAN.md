@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,164 distinct game C sources, six assembly sources and their shared headers
+all 1,183 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,20 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Thirty-three standalone MENU flow/font/drawing functions now have recorded
+source reviews, plus thirty shared SAVE/TRIAL instances: 28,792 matching text
+bytes in total. Title/volume choices, character indices, record-window bounds
+and the full-VRAM clear mode have names. Original whole-word input, asymmetric
+options navigation, volume rounding, unchecked text/record accesses and packet
+ordering remain intact. Thirty-five owners across nineteen new sources add
+126 file bytes and 1,024 BSS bytes for retained state and proven drawing/font
+workspaces. Unsupported 256-entry stage-name/ID declarations are now unsized;
+their allocation capacities remain unresolved. Evidence is
+.build/standalone-menu-humanisation-20261205/. All thirteen images compare
+exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Continue the standalone card/save/boot controllers, remaining gameplay/engine
+reviews, unresolved storage and the three overlay source-form debts.
 
 Fifty resident trial menu/session/mission-file functions now have recorded
 source reviews covering 23,700 text bytes. The missing-card list writes at

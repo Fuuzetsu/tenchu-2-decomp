@@ -12,7 +12,7 @@ void DrawTitleFade(int fade)
     if (fade == 0) {
         PresentFrame(0);
         PresentFrame(0);
-    } else if (fade == -32768) {
+    } else if (fade == MENU_FADE_CLEAR_VRAM) {
         vram.x = 0;
         vram.y = 0;
         vram.w = 1024;

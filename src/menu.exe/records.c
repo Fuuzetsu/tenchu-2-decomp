@@ -18,7 +18,7 @@ void RunRecordsMenu(void)
     MissionRecord *record;
 
     DrawRecordNumbers(0, 0, 0);
-    first = selected = character = 0;
+    first = selected = character = MENU_CHARACTER_RIKIMARU;
     stage_sprite = CreateSprite(LoadTimImage(OptionsLargeFontData));
     stage_sprite->mx = (stage_sprite->w >>= 1) >> 1;
     stage_sprite->h /= 20;
@@ -41,24 +41,26 @@ void RunRecordsMenu(void)
 
             if (MenuInput == PAD_LEFT) {
                 selected = first = 0;
-                character = (character + 2) % 3;
-                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) && character == 2)
-                    character = 1;
+                character = (character + (MENU_CHARACTER_COUNT - 1)) % MENU_CHARACTER_COUNT;
+                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) &&
+                    character == MENU_CHARACTER_TATSUMARU)
+                    character = MENU_CHARACTER_AYAME;
             } else if (MenuInput == PAD_RIGHT) {
                 selected = first = 0;
-                character = (character + 1) % 3;
-                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) && character == 2)
-                    character = 0;
+                character = (character + 1) % MENU_CHARACTER_COUNT;
+                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) &&
+                    character == MENU_CHARACTER_TATSUMARU)
+                    character = MENU_CHARACTER_RIKIMARU;
             } else if (MenuInput == PAD_UP && selected > 0) {
                 selected--;
                 if (selected < first)
                     first = selected;
-            } else if (MenuInput == PAD_DOWN && selected < 10 &&
+            } else if (MenuInput == PAD_DOWN && selected < MENU_RECORD_MISSION_SLOTS - 1 &&
                        SaveState->records[character][selected + 1].time_tenths &&
-                       RecordStageOrder[character][selected + 1] != 255) {
+                       RecordStageOrder[character][selected + 1] != MENU_RECORD_STAGE_END) {
                 selected++;
-                if (selected > first + 3)
-                    first = selected - 3;
+                if (selected > first + (MENU_RECORD_VISIBLE_ROWS - 1))
+                    first = selected - (MENU_RECORD_VISIBLE_ROWS - 1);
             } else if (MenuInput == MENU_BUTTON_CANCEL) {
                 PlaySoundEffect(2, 127);
                 MenuFade = -8;
@@ -79,8 +81,9 @@ void RunRecordsMenu(void)
         if (MenuFade)
             ClearMenuScreen(MenuFade);
 
-        for (row = 0; row < 4; row++) {
-            if (first + row >= 11 || RecordStageOrder[character][first + row] == 255)
+        for (row = 0; row < MENU_RECORD_VISIBLE_ROWS; row++) {
+            if (first + row >= MENU_RECORD_MISSION_SLOTS ||
+                RecordStageOrder[character][first + row] == MENU_RECORD_STAGE_END)
                 continue;
             for (index = 0; index < MenuStageCount; index++)
                 if (RecordStageOrder[character][first + row] == MenuStageIds[index])
@@ -128,8 +131,8 @@ void RunRecordsMenu(void)
             signed char down_flags;
 
             RecordImageLayout[2].flags.bits = down_flags =
-                RecordStageOrder[character][first + 4] != 255 &&
-                SaveState->records[character][first + 4].time_tenths
+                RecordStageOrder[character][first + MENU_RECORD_VISIBLE_ROWS] != MENU_RECORD_STAGE_END &&
+                SaveState->records[character][first + MENU_RECORD_VISIBLE_ROWS].time_tenths
                 ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
         }
         DrawMenuImageLayout(RecordImageLayout);

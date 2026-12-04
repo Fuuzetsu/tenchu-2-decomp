@@ -12,7 +12,7 @@ void RunVolumeMenu(void)
     int preview_track = 3;
     int previous, value;
 
-    MenuSelection = 0;
+    MenuSelection = MENU_VOLUME_MUSIC_SAMPLE;
     MenuFade = 240;
     VolumeImageLayout[9].frame = VolumeImageLayout[10].frame = 0;
     VolumeImageLayout[5].x = SaveState->music_volume * 150 / 127 - 65;
@@ -32,7 +32,7 @@ void RunVolumeMenu(void)
                 value += 2;
             VolumeImageLayout[MenuSelection / 2 + 5].x = value;
             value = (value + 65) * 127 / 150;
-            if (MenuSelection == 1)
+            if (MenuSelection == MENU_VOLUME_MUSIC_LEVEL)
                 SetXaVolume(value);
             else {
                 SetSoundEffectVolume(value);
@@ -45,9 +45,9 @@ void RunVolumeMenu(void)
         }
         if (MenuPreviousInput == 0 && MenuFade == 0) {
             previous = MenuSelection;
-            if (MenuInput == PAD_UP && MenuSelection != 0)
+            if (MenuInput == PAD_UP && MenuSelection != MENU_VOLUME_MUSIC_SAMPLE)
                 MenuSelection--;
-            else if (MenuInput == PAD_DOWN && MenuSelection != 3)
+            else if (MenuInput == PAD_DOWN && MenuSelection != MENU_VOLUME_EFFECT_LEVEL)
                 MenuSelection++;
             else if (MenuInput == MENU_BUTTON_CANCEL) {
                 SetXaVolume(SaveState->music_volume);
@@ -67,7 +67,7 @@ void RunVolumeMenu(void)
                     VolumeImageLayout[MenuSelection / 2 + 9].frame = value;
                     previous = -1;
                 } else if (MenuInput == MENU_BUTTON_START) {
-                    if (MenuSelection == 0) {
+                    if (MenuSelection == MENU_VOLUME_MUSIC_SAMPLE) {
                         PlaySoundEffect(2, 127);
                         SetXaVolume(0);
                         StopXaTrack();

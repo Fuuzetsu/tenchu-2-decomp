@@ -13,7 +13,7 @@ int main(void)
     ResetCallback();
     InitFileSystem(1);
     InitGraphicsSystem();
-    ClearMenuScreen(-32768);
+    ClearMenuScreen(MENU_FADE_CLEAR_VRAM);
     InitMenuMemoryCard();
     InitPadControl();
     InitAudioSystem();
@@ -36,16 +36,16 @@ int main(void)
 
     for (;;) {
         selection = RunTitleMenu();
-        if (selection == -1)
+        if (selection == MENU_TITLE_TIMEOUT)
             continue;
         switch (selection) {
-        case 0:
+        case MENU_TITLE_MISSIONS:
             RunMissionMenu();
             break;
-        case 1:
+        case MENU_TITLE_TRIAL:
             LaunchExecutable(TrialExecutablePath, 0);
             break;
-        case 2:
+        case MENU_TITLE_OPTIONS:
             RunOptionsMenu();
             break;
         }

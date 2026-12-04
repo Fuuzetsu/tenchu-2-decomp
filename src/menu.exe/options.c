@@ -48,13 +48,17 @@ void RunOptionsMenu(void)
             if (MenuPreviousInput == 0 && MenuFade == 0) {
                 /* Keep the old selection for the navigation sound. */
                 index = MenuSelection;
-                if (MenuInput == PAD_UP && MenuSelection != 0 && MenuSelection != 4)
+                if (MenuInput == PAD_UP && MenuSelection != MENU_OPTION_RECORDS &&
+                    MenuSelection != MENU_OPTION_CONTROLS)
                     MenuSelection--;
-                else if (MenuInput == PAD_DOWN && MenuSelection != 3 && MenuSelection != 6)
+                else if (MenuInput == PAD_DOWN && MenuSelection != MENU_OPTION_VOLUME &&
+                         MenuSelection != MENU_OPTION_SAVE)
                     MenuSelection++;
-                else if (MenuInput == PAD_RIGHT && MenuSelection < 4)
-                    MenuSelection = MenuSelection == 3 ? 6 : MenuSelection + 4;
-                else if (MenuInput == PAD_LEFT && MenuSelection > 3)
+                else if (MenuInput == PAD_RIGHT && MenuSelection < MENU_OPTION_CONTROLS)
+                    MenuSelection = MenuSelection == MENU_OPTION_VOLUME
+                        ? MENU_OPTION_SAVE : MenuSelection + 4;
+                /* The original return jump differs from the +4 above. */
+                else if (MenuInput == PAD_LEFT && MenuSelection > MENU_OPTION_VOLUME)
                     MenuSelection -= 3;
                 else if (MenuInput == MENU_BUTTON_CONFIRM) {
                     selected = MenuSelection;
@@ -120,7 +124,7 @@ fade:
             }
             DrawMenuImageLayout(OptionsImageLayout);
             sprite = GetMenuSprite(1);
-            sprite = SliceMenuSpriteVertical(sprite, 7,
+            sprite = SliceMenuSpriteVertical(sprite, MENU_OPTION_COUNT,
                                              OptionsImageLayout[MenuSelection].frame);
             sprite->r = 160;
             sprite->g = 24;

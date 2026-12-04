@@ -1,5 +1,55 @@
 # Provenance
 
+## Standalone menu flows and shared drawing storage (2026-12-05)
+
+Starting at 0af4697, 33 MENU functions in 32 source files receive recorded
+reviews, covering title/movies, mission/prologue selection, options/records,
+image/sprite helpers and font drawing. Their 20,672 text bytes remain exact.
+Eighteen shared SAVE instances add 4,432 reviewed bytes and twelve shared TRIAL
+instances add 3,688. The per-function notes and source hashes are in
+.build/standalone-menu-humanisation-20261205/function-review.json. Card-controller
+internals and the other executable functions remain separate review scopes.
+Authority is JP MENU.EXE, SHA-256
+11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8, and SAVE.EXE,
+1de3bd005e8613f837739b2ad7a1b1b0e7504b431b17995c46f86af0fc129128, with the
+existing GAME/TRIAL images for shared definitions and callers.
+
+The title dispatcher establishes Missions/Trial/Options and timeout identities.
+Volume rows alternate sample selection and live level adjustment. Mission model
+paths establish Rikimaru/Ayame/Tatsumaru menu indices; these remain separate from
+actor IDs and the trial menu's one-based restrictions. Four visible rows and
+eleven record slots retain the seven-entry Tatsumaru briefing tail. Exact input
+words, the options menu's asymmetric +4/-3 movement, slider truncation and
+overshoot, signed-byte arrow stores, uninitialized input/history, camera writes,
+motion-key mutation and presentation order are unchanged. Record-number setup
+still falls through to its original null-text read. The stage parser still
+strips the final token byte and appends without a capacity check; the former
+256-entry public declarations are not established by these accesses and become
+unsized. No new bound or repair is introduced.
+
+Thirty-five unit instances from nineteen new source files define 126 file bytes
+and 1,024 BSS bytes. Full sprite copies establish two 36-byte slice workspaces in
+MENU/SAVE/TRIAL; wide glyph expansion writes thirty words and clears words 30/31,
+establishing each 128-byte buffer. Narrow expansion retains the extra word-16
+clear beyond its upload. Teardown visits all 48 standalone sprite pointers;
+two complete RECT copies establish 16-byte font-region storage. Record drawing
+uses a complete 40-byte POLY_FT4. Retained input/fade/selection, font resources,
+button caches/position, stage text/count, title flags, save-option mode and glyph
+cursors now have definitions with original values. The evidence checks real
+linked definitions and exact extents, including BSS, without absorbing adjacent
+padding. Descriptor capacities, stage-array allocation and the default font
+sprite's full allocation remain unresolved. Font bitmaps remain assets.
+
+Read-only comparison used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+src/menu.exe/{initialise_font,load_font_image_into_global}.c and their included
+src/main.exe counterparts. T1 loads a TIM and retains its image descriptor;
+these T2 glyph routines expand BIOS/custom bits into transient VRAM slots.
+No sibling code or type is imported. Evidence and remaining span inventory are
+in .build/standalone-menu-humanisation-20261205/. Required check-all passes all
+thirteen exact images; test passes 51 build-tool tests and Ruff lint/format for
+302 Python files. No game runtime check or SDK recovery is performed.
+
 ## Resident trial menu review and shared confirmation state (2026-12-05)
 
 Starting at 503c1ea, fifty functions in 29 resident trial sources receive recorded

@@ -15,9 +15,9 @@ void RunMissionMenu(void)
 {
     char path[80];
     short input_history[30];
-    ModelInstance *models[3];
-    ModelHeader *model_data[3];
-    MotionManager motions[3];
+    ModelInstance *models[MENU_CHARACTER_COUNT];
+    ModelHeader *model_data[MENU_CHARACTER_COUNT];
+    MotionManager motions[MENU_CHARACTER_COUNT];
     GsSPRITE backdrop_right;
     POLY_FT4 portrait;
     GsSPRITE *sprite, *stage_sprite;
@@ -78,11 +78,11 @@ void RunMissionMenu(void)
 
     LoadMenuMotion(0, 0);
     SetupMotionRegist(MissionMenuMotions);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < MENU_CHARACTER_COUNT; i++) {
         switch (i) {
-        case 0: resource = MissionMenuRikimaruName; break;
-        case 1: resource = MissionMenuAyameName; break;
-        case 2: resource = MissionMenuTatsumaruName; break;
+        case MENU_CHARACTER_RIKIMARU: resource = MissionMenuRikimaruName; break;
+        case MENU_CHARACTER_AYAME: resource = MissionMenuAyameName; break;
+        case MENU_CHARACTER_TATSUMARU: resource = MissionMenuTatsumaruName; break;
         }
         sprintf(path, MissionMenuTextureFormat, MissionMenuModelDirectory, resource);
         LoadTimBundle(LoadFile(path));
@@ -115,7 +115,7 @@ void RunMissionMenu(void)
             position++;
         }
     }
-    character = 0;
+    character = MENU_CHARACTER_RIKIMARU;
     displayed_character = character;
     UpdateMotion(&motions[0], 0);
     LoadXaArchive(MissionMenuMusicPath, MissionMusicTracks);
@@ -143,10 +143,10 @@ void RunMissionMenu(void)
                     break;
             if (i == 18) {
                 PlaySoundEffect(2, 127);
-                for (stage = 0, i = 0; i < 3;) {
+                for (stage = 0, i = 0; i < MENU_CHARACTER_COUNT;) {
                     if (SaveState->records[i][stage].time_tenths == 0)
                         SaveState->records[i][stage].time_tenths = MISSION_RECORD_UNCLEARED;
-                    if (++stage == 11) {
+                    if (++stage == MENU_RECORD_MISSION_SLOTS) {
                         stage = 0;
                         i++;
                     }
@@ -159,24 +159,26 @@ void RunMissionMenu(void)
 
             if (input == PAD_LEFT && character == displayed_character) {
                 selected = first = 0;
-                character = (character + 2) % 3;
-                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) && character == 2)
-                    character = 1;
+                character = (character + (MENU_CHARACTER_COUNT - 1)) % MENU_CHARACTER_COUNT;
+                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) &&
+                    character == MENU_CHARACTER_TATSUMARU)
+                    character = MENU_CHARACTER_AYAME;
             } else if (input == PAD_RIGHT && character == displayed_character) {
                 selected = first = 0;
-                character = (character + 1) % 3;
-                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) && character == 2)
-                    character = 0;
+                character = (character + 1) % MENU_CHARACTER_COUNT;
+                if (!(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) &&
+                    character == MENU_CHARACTER_TATSUMARU)
+                    character = MENU_CHARACTER_RIKIMARU;
             } else if (input == PAD_UP && selected > 0) {
                 selected--;
                 if (selected < first)
                     first = selected;
-            } else if (input == PAD_DOWN && selected < 10 &&
+            } else if (input == PAD_DOWN && selected < MENU_RECORD_MISSION_SLOTS - 1 &&
                        SaveState->records[character][selected + 1].time_tenths &&
-                       RecordStageOrder[character][selected + 1] != 255) {
+                       RecordStageOrder[character][selected + 1] != MENU_RECORD_STAGE_END) {
                 selected++;
-                if (selected > first + 3)
-                    first = selected - 3;
+                if (selected > first + (MENU_RECORD_VISIBLE_ROWS - 1))
+                    first = selected - (MENU_RECORD_VISIBLE_ROWS - 1);
             } else if (input == MENU_BUTTON_CANCEL) {
                 fade = -8;
                 cancelled = -1;
@@ -206,16 +208,17 @@ void RunMissionMenu(void)
         MissionMenuImageLayout[4].flags.signed_byte =
             first > 0 ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
         MissionMenuImageLayout[5].flags.signed_byte =
-            RecordStageOrder[character][first + 4] != 255 &&
-            SaveState->records[character][first + 4].time_tenths
+            RecordStageOrder[character][first + MENU_RECORD_VISIBLE_ROWS] != MENU_RECORD_STAGE_END &&
+            SaveState->records[character][first + MENU_RECORD_VISIBLE_ROWS].time_tenths
             ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
         GetMenuSprite(6)->rotate += 0x10000;
         MenuFontSprite->r = MenuFontSprite->g = MenuFontSprite->b = 255;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < MENU_RECORD_VISIBLE_ROWS; i++) {
             MissionMenuImageLayout[i + 9].flags.bits =
                 MissionMenuImageLayout[i + 13].flags.bits = MissionMenuImageLayout[i].flags.bits = 0;
             mission = first + i;
-            if (mission >= 11 || RecordStageOrder[character][mission] == 255 ||
+            if (mission >= MENU_RECORD_MISSION_SLOTS ||
+                RecordStageOrder[character][mission] == MENU_RECORD_STAGE_END ||
                 SaveState->records[character][mission].time_tenths == 0)
                 continue;
             MissionMenuImageLayout[i].flags.bits = MENU_IMAGE_SPRITE;
@@ -234,7 +237,7 @@ void RunMissionMenu(void)
             stage_sprite->v = stage % 20 * 12;
             DrawSprite(stage_sprite, 1);
         }
-        i = character * 11 + selected;
+        i = character * MENU_RECORD_MISSION_SLOTS + selected;
         DrawMenuText(MissionMenuBriefings[i].lines[0], -128, 52);
         DrawMenuText(MissionMenuBriefings[i].lines[1], -128, 68);
         DrawMenuText(MissionMenuBriefings[i].lines[2], -128, 84);
@@ -282,7 +285,7 @@ void RunMissionMenu(void)
     }
     SetMenuImageArchive(0);
     vfree(stage_sprite);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < MENU_CHARACTER_COUNT; i++) {
         FreeModelInstance(models[i]);
         vfree(model_data[i]);
         SetupMotionManager(&motions[i], 0, 0);
@@ -291,7 +294,7 @@ void RunMissionMenu(void)
     ClearMenuScreen(0);
     StopXaTrack();
     if (!cancelled) {
-        if (character != 2 &&
+        if (character != MENU_CHARACTER_TATSUMARU &&
             SaveState->records[character][0].time_tenths == MISSION_RECORD_UNCLEARED)
             RunPrologueScreen();
         SaveState->selected_character = character;

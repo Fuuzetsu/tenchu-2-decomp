@@ -37,6 +37,29 @@ enum TitleMovieOptions {
     TITLE_MOVIE_INTRO = 2
 };
 
+enum MenuTitleChoice {
+    MENU_TITLE_TIMEOUT = -1,
+    MENU_TITLE_MISSIONS,
+    MENU_TITLE_TRIAL,
+    MENU_TITLE_OPTIONS,
+    MENU_TITLE_CHOICE_COUNT
+};
+
+/* Save-record/menu indices, separate from actor IDs and trial's one-based
+ * character options. Tatsumaru uses only seven of the eleven mission slots. */
+enum MenuCharacter {
+    MENU_CHARACTER_RIKIMARU,
+    MENU_CHARACTER_AYAME,
+    MENU_CHARACTER_TATSUMARU,
+    MENU_CHARACTER_COUNT
+};
+
+enum MenuRecordLayout {
+    MENU_RECORD_VISIBLE_ROWS = 4,
+    MENU_RECORD_MISSION_SLOTS = 11,
+    MENU_RECORD_STAGE_END = 255
+};
+
 enum MenuButtons {
     MENU_BUTTON_SELECT = 1,
     MENU_BUTTON_START = 8,
@@ -54,6 +77,10 @@ enum MenuTextMode {
     MENU_TEXT_MEASURE = -32768
 };
 
+enum MenuFadeMode {
+    MENU_FADE_CLEAR_VRAM = -32768
+};
+
 enum MenuOption {
     MENU_OPTION_RECORDS,
     MENU_OPTION_DIFFICULTY,
@@ -69,6 +96,14 @@ enum MenuSaveOption {
     MENU_SAVE_LOAD,
     MENU_SAVE_WRITE,
     MENU_SAVE_ENABLE
+};
+
+/* Odd rows are live sliders; even rows select preview samples. */
+enum MenuVolumeRow {
+    MENU_VOLUME_MUSIC_SAMPLE,
+    MENU_VOLUME_MUSIC_LEVEL,
+    MENU_VOLUME_EFFECT_SAMPLE,
+    MENU_VOLUME_EFFECT_LEVEL
 };
 
 enum MenuSaveOptionsMode {
@@ -112,8 +147,9 @@ extern GsSPRITE *RecordNumberSprite;
 extern POLY_FT4 RecordNumberQuad;
 extern unsigned char RecordStageOrder[3][12];
 extern MenuImageLayout RecordImageLayout[19];
-extern short MenuStageCount, MenuStageIds[256];
-extern char *MenuStageNames[256];
+/* The text parser appends without a bound; allocation capacities are unknown. */
+extern short MenuStageCount, MenuStageIds[];
+extern char *MenuStageNames[];
 extern char *MenuStageText;
 extern char MenuStageTextPath[], MenuStageLineDelimiter[];
 extern char PrologueBackgroundPath[], PrologueTextFirstPath[], PrologueTextLastPath[];

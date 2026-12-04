@@ -6224,6 +6224,14 @@
         "start": "0x7d1a0",
         "size": 2
       }
+    },
+    {
+      "source": "src/menu.exe/glyph_cursor_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccde",
+        "size": 2
+      }
     }
   ],
   "game/event.bin": [
@@ -13449,6 +13457,57 @@
         "start": "0x726a4",
         "size": 39
       }
+    },
+    {
+      "source": "src/menu.exe/horizontal_slice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c1b88",
+        "size": 36,
+        "symbol": "MenuHorizontalSlice"
+      }
+    },
+    {
+      "source": "src/menu.exe/vertical_slice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c1bb8",
+        "size": 36,
+        "symbol": "MenuVerticalSlice"
+      }
+    },
+    {
+      "source": "src/menu.exe/glyph_pixel_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c1be8",
+        "size": 128,
+        "symbol": "MenuGlyphPixels"
+      }
+    },
+    {
+      "source": "src/menu.exe/button_sprite_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x728e8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/menu.exe/button_prompt_position.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x728f6",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/glyph_cursor_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722be",
+        "size": 2
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -16437,6 +16496,147 @@
         "start": "0x30648",
         "size": 264
       }
+    },
+    {
+      "source": "src/menu.exe/horizontal_slice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016dcf8",
+        "size": 36,
+        "symbol": "MenuHorizontalSlice"
+      }
+    },
+    {
+      "source": "src/menu.exe/vertical_slice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016dd28",
+        "size": 36,
+        "symbol": "MenuVerticalSlice"
+      }
+    },
+    {
+      "source": "src/menu.exe/glyph_pixel_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016dd58",
+        "size": 128,
+        "symbol": "MenuGlyphPixels"
+      }
+    },
+    {
+      "source": "src/menu.exe/sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016e340",
+        "size": 192,
+        "symbol": "MenuSprites"
+      }
+    },
+    {
+      "source": "src/menu.exe/font_region_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x309e4",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/menu.exe/button_sprite_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c64",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/menu.exe/button_prompt_position.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c72",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/glyph_cursor_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b96",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/background_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c60",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/title_movie_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39ccc",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/options_font_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c74",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/menu.exe/record_number_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c80",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/record_number_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016e400",
+        "size": 40,
+        "symbol": "RecordNumberQuad"
+      }
+    },
+    {
+      "source": "src/menu.exe/page_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d80",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/menu.exe/stage_count_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d90",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/stage_text_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d94",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/save_options_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c94",
+        "size": 4
+      }
     }
   ],
   "save.exe": [
@@ -17377,6 +17577,98 @@
         "address": "0x801c23b8",
         "size": 163840,
         "symbol": "DrawPackets"
+      }
+    },
+    {
+      "source": "src/menu.exe/horizontal_slice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801ea3b8",
+        "size": 36,
+        "symbol": "MenuHorizontalSlice"
+      }
+    },
+    {
+      "source": "src/menu.exe/vertical_slice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801ea3e8",
+        "size": 36,
+        "symbol": "MenuVerticalSlice"
+      }
+    },
+    {
+      "source": "src/menu.exe/glyph_pixel_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801ea418",
+        "size": 128,
+        "symbol": "MenuGlyphPixels"
+      }
+    },
+    {
+      "source": "src/menu.exe/sprite_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801eaa00",
+        "size": 192,
+        "symbol": "MenuSprites"
+      }
+    },
+    {
+      "source": "src/menu.exe/font_region_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x23c84",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/menu.exe/button_sprite_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0e4",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/menu.exe/button_prompt_position.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0f2",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/glyph_cursor_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0de",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/menu.exe/background_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0e0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/save_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1c0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/save_previous_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c230",
+        "size": 4
       }
     }
   ],
