@@ -14,6 +14,16 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+The latest three source comparisons add no match. Repeating the loader's notice
+clear or recognition publication retains extra stores. GCC's late redundant-store
+rule requires a register source already equivalent to the destination; the zero
+clear does not qualify, and the recognition stores both survive. Grouping the
+edit list's four adjacent state halfwords into a record changes its initialization
+addresses and spills. Keep the existing scalar declarations and both drafts.
+Evidence is .build/remaining-republication-and-state-20261204/evidence.json.
+Continue the half-distance interference and title-block boundary before
+humanisation; no compiler profile or matching coverage changes.
+
 The latest owner/return review adds no match. Five source comparisons and an
 unchanged matching trial baseline are indexed in
 .build/remaining-owners-and-returns-20261204/evidence.json. The trial notice clear

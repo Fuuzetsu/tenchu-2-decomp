@@ -1,5 +1,38 @@
 # Provenance
 
+## Remaining store republication and state record (2026-12-04)
+
+Starting at 5e1464a, three complete source comparisons add no match. Their
+source/header and object hashes, hash-checked original slices and results are in
+.build/remaining-republication-and-state-20261204/evidence.json. Each ordinary
+object equals its compiler-dump build. No source, declaration, compiler option
+or coverage change is adopted, and no game runtime checks run.
+
+| Comparison | Text bytes | Frame bytes | Result |
+| --- | ---: | ---: | --- |
+| GAME, repeat the notice clear before the state resets | 1,076 | 256 | Both stores and an extra address adjustment remain |
+| GAME, publish recognition before clearing the notice | 1,072 | 256 | Both recognition stores remain; range HIGH/LOW separate |
+| Menu, group index/phase/selection/first into one record | 5,032 | 144 | Shared field address and additional spills differ from retail |
+
+The loader comparisons retain the exact 196-byte cast filter. The repeated-store
+pattern in the already matching src/trial/menulay.bin/play_list.c is not a
+general dead-store rule: GCC 2.8.1 reload1.c::reload_cse_noop_set_p only removes a
+memory store when its source is a register already equivalent to that location.
+A CONST_INT zero does not qualify. The recognition candidate retains both stores
+in greg and sched2, with the standing notice store between them. No additional
+store should be introduced merely by analogy with the menu port publication.
+
+The record comparison uses an isolated copy of trial_menu_overlay.h and keeps
+the original first-field linker address. Its initialization replaces the original
+separate field HIGH loads with one adjusted base and offsets 2, 4 and 6. Drawing
+also keeps that full base and spills the count. Adjacency of the four initialized
+halfwords is therefore insufficient evidence to replace the scalar declarations.
+The shared font-state review from the preceding checkpoint remains unchanged.
+
+Compiler reasoning uses the previously recorded GCC 2.8.1 reload1.c, flow.c and
+local-alloc.c. This documentation-only checkpoint leaves the implementation
+gates from 96ff2b7 current. No sibling repository is modified.
+
 ## Remaining owners, returns and trial comparison (2026-12-04)
 
 Starting at daeb32a, five source hypotheses remain unmatched. The existing trial
