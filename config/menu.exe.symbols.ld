@@ -501,3 +501,6 @@ PROVIDE(MissionMenuUnlockMissionsInput = 0x80130f80);
 /* Shared font selection: default tint sprite and stored signed font index. */
 PROVIDE(MenuFontDefaultSprite = 0x8016ddd8);
 PROVIDE(MenuSelectedFont = 0x80139470);
+
+/* Fixed module destination retained by this executable's file loader. */
+PROVIDE(OverlayLoadAddress = 0x80178870);

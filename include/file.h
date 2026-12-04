@@ -74,6 +74,8 @@ extern short FileReadState;
 extern short FixedFileReadBuffer;
 extern void *FileReadBuffer;
 extern void *OverlayLoadBase;
+/* Fixed destination supplied by each executable's linker layout. */
+extern char OverlayLoadAddress[];
 extern int FileReadSectorCount;
 extern int FileReadRemainingSectors;
 extern int TotalReadSectors;

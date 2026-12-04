@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 938 distinct game C sources, six assembly sources and their shared headers
+all 944 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -140,6 +140,17 @@ four-effect mask; colored-rice state/contact tests retain their original order
 and redundant checks. All thirteen images, 43 build-tool tests and Ruff lint/format
 for 302 Python files pass. Evidence is .build/actor-debug-data-20261204/.
 Other primary-image gaps and the two menu source-shape issues remain open.
+
+Standalone resource paths and overlay destinations add 548 matching bytes across
+eleven units. Six new C sources recover boot movies/logo, menu motion, options,
+title movies, save executable handoffs and the shared loader's destination word;
+TRIAL also reuses the existing MENU.EXE path definition. All thirteen images,
+43 build-tool tests and Ruff lint/format for 302 Python files pass. Evidence is
+.build/standalone-paths-20261204/. The progress-save entry review separately
+confirms that ordinary scalar accesses still differ at twelve opening words;
+replacing the counter reset with memset emits an extra call and sixteen bytes.
+Neither candidate is adopted. Evidence is
+.build/progress-save-humanisation-20261204/; the volatile-access debt remains.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

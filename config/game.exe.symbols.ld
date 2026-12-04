@@ -1383,3 +1383,6 @@ PROVIDE(SdkMatrixSavedReturn = 0x80088cc8);
 
 /* Retained route-allocation error label used by ActorRouteErrorMenu. */
 PROVIDE(ActorRouteSlotFullText = 0x8001292c);
+
+/* Fixed module destination retained by this executable's file loader. */
+PROVIDE(OverlayLoadAddress = 0x800d0610);

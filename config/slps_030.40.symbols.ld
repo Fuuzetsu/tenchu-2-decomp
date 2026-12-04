@@ -211,3 +211,6 @@ PROVIDE(DebugMenuRowFormat = 0x80036338);
 PROVIDE(DebugMenuOtherPrefix = 0x80036340);
 PROVIDE(DebugMenuSelections = 0x8003ac00);
 PROVIDE(DebugMenuTitles = 0x8003ac20);
+
+/* Fixed module destination retained by this executable's file loader. */
+PROVIDE(OverlayLoadAddress = 0x800707e8);

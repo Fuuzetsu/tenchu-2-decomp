@@ -1,5 +1,37 @@
 # Provenance
 
+## Standalone resource paths and overlay destinations (2026-12-04)
+
+Starting at fc5af71, six new C files and eleven data units recover 548 bytes.
+Boot main/logo consumers establish the 150-byte path group at 800120a8. MENU's
+LoadMenuMotion uses 80100104/31; options/record screens use 80100580/140; main
+and RunTitleMenu use 801010f0/147. SAVE main selects the two 20-byte executable
+paths at 8018e4c8. TRIAL's 20-byte MENU.EXE path at 80012ca0 agrees exactly with
+the existing GAME definition and now shares that source. Original path spelling,
+case and version suffixes remain unchanged. No referenced asset bytes are added.
+
+LoadModule copies OverlayLoadBase into FileReadBuffer before loading. One C
+definition now owns the five original pointer words through the linker-supplied
+OverlayLoadAddress: GAME 800d0610, TRIAL 800cc2c8, MENU 80178870, boot 800707e8,
+and retained SAVE destination 801f4de0. The first four agree with their module
+load layouts. SAVE main does not load a module; its unused destination remains
+preserved without inventing a consumer.
+
+No sibling source or knowledge is imported for this increment. Evidence and
+source/span hashes are in .build/standalone-paths-20261204/. All thirteen images
+match; 43 build-tool tests and Ruff lint/format for 302 Python files pass. Game
+function coverage remains 1,500 matching C instances; the review scope now has
+944 distinct game C sources. No game runtime checks run.
+
+The separate progress-save investigation leaves its matching source unchanged.
+Plain scalar entry accesses produce 5,144 bytes with twelve different opening
+words; a normal two-byte memset adds a library call and sixteen bytes. Neither
+resolves the local volatile views. Ignored evidence is retained in
+.build/progress-save-humanisation-20261204/. A read-only search of
+../tenchu-decomp/src at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 found aggregate
+memset examples, but no transferable scalar-reset implementation. No compiler
+profile, library implementation or function match is changed by that probe.
+
 ## Actor debug data and status predicates (2026-12-04)
 
 Starting at c26a3bf, three GAME C sources own 373 more data bytes. The route-error

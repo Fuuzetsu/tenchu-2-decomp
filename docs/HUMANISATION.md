@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 938 distinct game C files and six distinct assembly
+The manifest currently owns 944 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -77,6 +77,13 @@ the review scope, not completed humanisation.
   do not establish new AI function identities. Item pickup, resurrection and
   status recovery now share a named mask for poison, burning, confusion and sleep;
   colored-rice state/contact predicates preserve their original redundant checks.
+
+- Standalone resource selection: boot/logo movies, title/options resources,
+  menu motion and save executable handoffs now have authored path definitions.
+  The five executable-specific overlay destinations share a single pointer
+  definition with linker-supplied addresses. Eleven units own 548 exact bytes;
+  SAVE retains its unused module destination. Referenced resource assets stay
+  on the original disc.
 
 ## Known source-recovery debt
 

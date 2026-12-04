@@ -305,3 +305,6 @@ PROVIDE(MenuCardYesText = 0x801b9998);
 /* Shared font selection: default tint sprite and stored signed font index. */
 PROVIDE(MenuFontDefaultSprite = 0x801ea498);
 PROVIDE(MenuSelectedFont = 0x801b98f0);
+
+/* Fixed module destination retained by this executable's file loader. */
+PROVIDE(OverlayLoadAddress = 0x801f4de0);

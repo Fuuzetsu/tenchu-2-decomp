@@ -5215,6 +5215,14 @@
         "start": "0x7d064",
         "size": 33
       }
+    },
+    {
+      "source": "src/game.exe/overlay_load_base.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x10e0",
+        "size": 4
+      }
     }
   ],
   "game/event.bin": [
@@ -10954,6 +10962,22 @@
         "start": "0x67d64",
         "size": 24
       }
+    },
+    {
+      "source": "src/game.exe/menu_executable_path.c",
+      "functions": [],
+      "data": {
+        "start": "0x14a0",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/overlay_load_base.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x1004",
+        "size": 4
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -13520,6 +13544,38 @@
         "start": "0x8a4",
         "size": 48
       }
+    },
+    {
+      "source": "src/menu.exe/motion_path.c",
+      "functions": [],
+      "data": {
+        "start": "0x904",
+        "size": 31
+      }
+    },
+    {
+      "source": "src/menu.exe/options_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xd80",
+        "size": 140
+      }
+    },
+    {
+      "source": "src/menu.exe/title_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x18f0",
+        "size": 147
+      }
+    },
+    {
+      "source": "src/game.exe/overlay_load_base.c",
+      "functions": [],
+      "sdata": {
+        "start": "0xcf0",
+        "size": 4
+      }
     }
   ],
   "save.exe": [
@@ -14290,6 +14346,22 @@
         "start": "0xc88",
         "size": 48
       }
+    },
+    {
+      "source": "src/save.exe/executable_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xcc8",
+        "size": 40
+      }
+    },
+    {
+      "source": "src/game.exe/overlay_load_base.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x834",
+        "size": 4
+      }
     }
   ],
   "slps_030.40": [
@@ -14713,6 +14785,22 @@
       "data": {
         "start": "0x800",
         "size": 133
+      }
+    },
+    {
+      "source": "src/slps_030.40/boot_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x8a8",
+        "size": 150
+      }
+    },
+    {
+      "source": "src/game.exe/overlay_load_base.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x8a4",
+        "size": 4
       }
     }
   ],

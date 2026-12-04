@@ -1470,3 +1470,6 @@ PROVIDE(WeaponModelName_hiraki = 0x80083d94);
 PROVIDE(WeaponModelName_izaC = 0x80083d9c);
 PROVIDE(WeaponModelName_izaB = 0x80083da4);
 PROVIDE(WeaponModelName_izaA = 0x80083dac);
+
+/* Fixed module destination retained by this executable's file loader. */
+PROVIDE(OverlayLoadAddress = 0x800cc2c8);
