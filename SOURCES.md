@@ -1,5 +1,52 @@
 # Provenance
 
+## Actor-loader range ownership follow-up (2026-12-04)
+
+Starting at d0375c8, three individual source/compiler hypotheses for GAME
+LoadMissionActors, 8002f6f4/1068, remain unadopted. All use the pinned G8 profile
+and the original GP bindings, with ordinary and diagnostic objects verified
+identical. Their complete text spans were compared against game.exe from
+config/images.json, image SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b,
+original function SHA-256
+2f0f56b2ba0b7ee7ec12feccf945e50d74b4b51be18b6527ad08a689ca27069a.
+
+- .build/mission-stance-operation-20261204/mission_stance_ranges.c uses a
+  complete inline initializer for the standing/crouching range rows. The
+  constant stance branches fold before allocation; half-distance pseudo 91
+  remains local to block 25 with four references over seventeen instructions,
+  assigned V0. A second range-base adjustment remains. The result is 1,072
+  bytes, a 192-byte frame and 113 differing words at common offsets.
+- .build/mission-recognition-radius-20261204/mission_notice_from_recognition.c
+  computes notice from twice recognition, retaining full radius for forget.
+  Combine recovers the original arithmetic from the even radius, but the half
+  keeps five counted references over eighteen instructions and still gets V0.
+  The radius/division-constant load schedule changes. The result is 1,068 bytes,
+  a 192-byte frame and 94 differing words.
+- .build/mission-search-width-20261204/mission_short_search_key.c narrows the
+  inner placement key while reusing the outer kind scalar for recognition.
+  It retains the wrong half-distance T1, changes saved registers and the cast
+  filter, and loses four bytes. The result is 1,064 bytes, a 192-byte frame and
+  141 differing words at common offsets. Unlike the first two probes, the
+  existing exact 196-byte cast-filter span is lost.
+
+The index .build/mission-range-ownership-20261204/evidence.json records source,
+text/object hashes and comparisons; each topic directory retains full -da dumps.
+The tracked loader remains unchanged, source SHA-256
+af0bafa76de3a0547c5d3badfb297c1a481a103d5e38b1e69c0b3b3752c9b036,
+compiled text SHA-256
+dfc56715f3b093faf3c3156853e2a7ecf9f08d880ec3499c9d9d6b2aaf4235ba.
+Its half-distance lifetime and unexplained pre-vector frame interval remain open.
+
+Cached GCC 2.8.1 local-alloc.c supplies the quantity lifetime/reference-count
+ordering, with the archive provenance already recorded below. The existing
+T1 STAGE.C/WORLD.C/THINK.C references at read-only revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supply context only; no code or types are
+imported. This documentation-only increment uses git diff --check. The unchanged
+implementation retains d0375c8's thirteen exact image comparisons, 43 build-tool
+tests and Ruff checks; no game runtime checks run. Matching/humanisation coverage
+and compiler profiles are unchanged.
+
 ## Mission-edit transition store-order recovery (2026-12-04)
 
 Starting at cf53df7, two source-order changes in

@@ -119,6 +119,17 @@ canonical loader text (192-byte frame, 92 differing words). The T1 typed-member
 access precedent does not resolve this range schedule. Evidence is
 .build/mission-notice-member-20261204/evidence.json; no source change is adopted.
 
+A standing/crouching inline range initializer folds its constant guards before
+allocation: the half-distance stays local in V0, and a second range-base
+adjustment expands the function to 1,072 bytes. Deriving notice from twice the
+recognition distance folds back to the original arithmetic, but adds a counted
+half-distance reference without changing V0; the load schedule also changes.
+A signed-short inner search key with a reused outer range temporary shortens
+the function to 1,064 bytes and breaks the exact cast filter. All three are
+rejected. Evidence is .build/mission-range-ownership-20261204/evidence.json.
+Continue from the 1,068-byte tracked loader; these helper, arithmetic and search
+type changes do not recover the original half-distance lifetime.
+
 Reusing the cast-table value for the full sight radius recovers the loader's
 copy scratch registers but moves the table value from V0 to T1, breaking the
 already exact cast filter. The record encoder's padding-only inline helper
