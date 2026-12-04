@@ -28,6 +28,25 @@ The short row-parameter helper adds narrowing and spills (5,108 bytes); an int
 parameter emits the unchanged draft. Neither is adopted. Humanisation follows
 this final match; the menu must still compile to its complete original bytes.
 
+The European menu supplies a second source constraint. Its selected-title setup
+at 800d3ab8 and JP 800ce8f4 share 47 instructions, including every register and
+instruction order. The nineteen differing words comprise sixteen address/call
+immediates, one empty-list branch displacement and two row-spacing shifts.
+Both builds use a separate first font address, reload the selection address and
+move row setup before the title call. The complete EU function differs and is
+not a matching-source claim; JP retains its four 18-pixel rows.
+
+Four further source comparisons leave the tracked draft unchanged. Grouping the
+title and rows spills the sprite (5,052 bytes); sharing a font owner between the
+two white updates retains the first font across the call (5,080). Combining the
+row bounds emits canonical text, while separating highlight preparation from
+drawing removes the intended join too early (5,076). Their ordinary objects
+equal their compiler-dump builds. Evidence and regional provenance are indexed
+in .build/edit-regional-source-20261204/evidence.json. Continue from the real
+source lifetime/control-flow constraint, without inventing aliases or guards.
+Coverage and the compiler profile are unchanged; the implementation gates remain
+those of 62a7f89. This checkpoint runs no game runtime checks.
+
 ## Earlier two-function investigation (2026-12-04)
 
 The loader findings below are superseded by the complete scalar-source match.

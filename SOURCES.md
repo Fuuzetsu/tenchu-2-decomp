@@ -1,5 +1,73 @@
 # Provenance
 
+## Regional edit-list comparison (2026-12-04)
+
+Starting at 62a7f89, read-only comparison of the European trial menu adds a
+constraint for the remaining Japanese UpdateTrialMissionEditList match, without
+adding recovered functions or changing the tracked draft. The former
+../tenchu-shinobi-gaisen-pc sibling is now ../tenchu-native; its README records the
+rename. Consulted revision a525a0e4957a16870c13eea21c175aaf7186a331:
+README.md, docs/tenchu2-reuse.md and
+private/tenchu2-campaign-20261108/handoff-draft.md. These identify the previously
+used European input. No sibling code or types are imported, and no sibling files
+are modified.
+
+The available local input is
+/home/shana/.local/share/tenchu-discord-audit/fixes-20261124/147/eu-disc/Tenchu 2 - Birth of the Stealth Assassins (Europe).cue.
+The associated discs.json records the user-provided European archive. The disc
+identifies SLES_024.52. Only TRIAL.EXE and trial/module/menulay.bin are extracted,
+into the ignored .build/edit-regional-source-20261204 directory. The existing
+tools/disc.py ISO reader is used read-only; the ignored extraction handles the
+EU volume magic 0xa0704707 without changing the Japanese extractor. Directory
+and file hashes for the menu module are 0x5037783b and 0x1d8d9d23.
+
+EU TRIAL.EXE is 493,568 bytes, SHA-256
+73f46a6b7fac56d644a2be76de523d683de5b61eae2b5da3ea0bc0d331d9fae2.
+The 28,540-byte EU module has SHA-256
+fd2d2d6015963e12b689d24280008d2abcb22d1e8b7409e1641b352277aed820.
+Its initial three character-name pointers establish load address 800d1918.
+The candidate corresponding edit-list body is 800d2ea8..800d3fc0, 4,376 bytes,
+with SHA-256 a634167096db2891217e864af15244b069988fa41aea05c0f6ff33193077b7a5.
+Its page/sprite initialization, list state and title/record drawing support the
+correspondence. It has a 128-byte frame but different spills and substantial
+control-flow differences; no complete regional function match is asserted.
+
+JP 800ce8f4..800ce9b0 and EU 800d3ab8..800d3b74 contain the same 47-instruction
+title-setup sequence. Twenty-eight words are identical. Explicit field checks
+account for the other nineteen: sixteen relocated address/call immediates, one
+empty/error-list branch displacement, and two shift amounts implementing the
+JP 18-pixel versus EU 12-pixel row stride. Opcode and register bits agree at
+every instruction. Both versions retain the first font in A0, the loop font in
+S2, gray in S0, and a fresh selection-address HIGH before the title draw.
+The sequence hashes are respectively
+cb8404a1ad42f8d29a0133e785835e168e3a846b7fee629449819b9e887fa49c and
+281cafaf508176d75ea56cb32a47d5403590896d987d4e756b3207f882860c6d.
+EU's five rows and JP's four rows remain region-specific.
+
+Four ordinary source comparisons use the unchanged pinned toolchain. A statement
+operation around the title draw and preset rows emits 5,052 bytes/frame 128 and
+spills the sprite. A font-owner pointer spanning the first and last preset white
+updates emits 5,080/128; the first font still occupies S0 across the title call.
+Combining the row bounds in the for condition emits the canonical 5,076/128 text.
+Caching the preset predicate for separate highlight preparation and drawing emits
+5,076/128 with a different XOR/branch; its join disappears before providing the
+required boundary. None matches or is adopted. All four ordinary objects equal
+their compiler-dump objects. Source/object/text hashes, full comparisons and
+explicit regional field checks are in
+.build/edit-regional-source-20261204/evidence.json and index_evidence.py.
+
+Read-only T1 context remains revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, specifically
+src/trial.exe/DrawTrialMissionList.c and docs/matching-cookbook.md. The cached
+GCC 2.8.1 cse.c retains its previously recorded archive provenance. Its
+1,000-instruction hash-table flush is real, but the draft's relevant CSE2 block
+has only 68 sets; it does not explain this boundary. No compiler state, profile
+or tracked implementation changes result from this review. Coverage remains
+1,499 matching game C instances, one unmatched instance and twenty separately
+reviewed handwritten functions. The passing implementation gates remain those
+of 62a7f89; this documentation-only checkpoint uses git diff --check and runs
+no game code.
+
 ## Complete GAME mission-loader match (2026-12-04)
 
 Starting at 276e40c, LoadMissionActors at GAME 8002f6f4 now matches its complete
