@@ -10938,6 +10938,14 @@
       }
     },
     {
+      "source": "src/trial.exe/narration_tracks.c",
+      "functions": [],
+      "data": {
+        "start": "0x65690",
+        "size": 672
+      }
+    },
+    {
       "source": "src/game.exe/effect_dispatch_data.c",
       "functions": [],
       "data": {

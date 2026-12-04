@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,287 distinct game C files and six distinct assembly
+The manifest currently owns 1,288 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -531,7 +531,8 @@ the review scope, not completed humanisation.
   and mission module/music/pack/weapon/pause/quit/narration/loading paths.
   All sixteen source definitions have verified linked addresses; final alignment
   gaps are separate. This adds one distinct C source and no functions or assets.
-  Music/narration table capacities and wider storage remain separate questions.
+  This increment changes no track tables. The existing music owner and later
+  narration recovery are recorded below; wider storage remains separate.
 
 - Shared allocator/controller/image utilities: 120 C instances in seventeen
   sources cover allocation/reallocation/free/size/compaction, hashing, pointer
@@ -541,6 +542,16 @@ the review scope, not completed humanisation.
   arithmetic, overlap, state fallthrough, sign/magnitude zeroes, STP conversion,
   free-before-sync and menu edge cases. No storage is added; all Sony routines
   remain preserved dependencies. Earlier engine/storage/menu interfaces overlap.
+
+- TRIAL narration catalog: 83 tracks and a zero terminator gain a typed 672-byte
+  owner. The terminator read in PlayXaTrack establishes the end; the following
+  80 bytes are separate. Mission and briefing callers now name objective and
+  completion cues, preserving map offsets, character selection, stealth/time
+  variants and the invalid-objective uninitialized local. Trial menu loads use
+  the existing 160-byte MissionMusicTracks definition instead of an untyped
+  death-music alias. The two tables are distinct from GAME/MENU's introduction
+  catalog. This adds one C data source and no functions or encoded audio assets;
+  caller edits are interface naming, not new full-function review counts.
 
 ## Function review coverage
 

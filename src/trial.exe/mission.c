@@ -305,7 +305,7 @@ objectives:
                     CameraMode = CAMERA_FREEZE;
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                    PlayXaTrack(SaveState->selected_character + 39);
+                    PlayXaTrack(SaveState->selected_character + TRIAL_NARRATION_REACH_COMPLETE);
                 }
                 break;
             case TRIAL_OBJECTIVE_ASSASSINATE:
@@ -363,7 +363,7 @@ objectives:
                     CameraActor = Actors[2];
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                    PlayXaTrack(96);
+                    PlayXaTrack(TRIAL_NARRATION_ESCORT_COMPLETE);
                 }
                 break;
             case TRIAL_OBJECTIVE_PROTECT:
@@ -393,7 +393,7 @@ objectives:
                         CameraMode = CAMERA_FREEZE;
                         StopXaTrack();
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                        PlayXaTrack(101);
+                        PlayXaTrack(TRIAL_NARRATION_PROTECT_INTRO);
                     }
                     if (--countdown == 0) {
                         InitCamera(PlayerActor);
@@ -441,7 +441,7 @@ objectives:
                     CameraMode = CAMERA_FREEZE;
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                    PlayXaTrack(102);
+                    PlayXaTrack(TRIAL_NARRATION_PROTECT_COMPLETE);
                 }
                 break;
             case TRIAL_OBJECTIVE_ESPIONAGE:
@@ -467,7 +467,7 @@ objectives:
                     CameraMode = CAMERA_FREEZE;
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                    PlayXaTrack(SaveState->selected_character + 107);
+                    PlayXaTrack(SaveState->selected_character + TRIAL_NARRATION_ESPIONAGE_COMPLETE);
                 }
                 break;
             case TRIAL_OBJECTIVE_RECOVER:
@@ -494,7 +494,7 @@ objectives:
                     StopXaTrack();
                     if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                        PlayXaTrack(86);
+                        PlayXaTrack(TRIAL_NARRATION_ASSASSINATE_COMPLETE);
                     }
                 }
                 break;
@@ -503,7 +503,7 @@ objectives:
                     StopXaTrack();
                     if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                        PlayXaTrack(91);
+                        PlayXaTrack(TRIAL_NARRATION_ELIMINATE_ALL_COMPLETE);
                     }
                 }
                 break;
@@ -511,7 +511,7 @@ objectives:
                 if (countdown == 170) {
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
-                    PlayXaTrack(SaveState->selected_character + 114);
+                    PlayXaTrack(SaveState->selected_character + TRIAL_NARRATION_RECOVER_COMPLETE);
                 }
                 break;
             }

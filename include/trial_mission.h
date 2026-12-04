@@ -27,11 +27,32 @@ enum TrialTimeNoticeKind {
     TRIAL_NOTICE_INNOCENT_KILLED = 3
 };
 
+/* Briefings add one for stealth and two for a time limit. The reach,
+ * espionage and recovery completion cues add the selected character. */
+enum TrialNarrationCue {
+    TRIAL_NARRATION_REACH = 35,
+    TRIAL_NARRATION_REACH_COMPLETE = 39,
+    TRIAL_NARRATION_ASSASSINATE = 42,
+    TRIAL_NARRATION_ASSASSINATE_COMPLETE = 86,
+    TRIAL_NARRATION_ELIMINATE_ALL = 87,
+    TRIAL_NARRATION_ELIMINATE_ALL_COMPLETE = 91,
+    TRIAL_NARRATION_ESCORT = 92,
+    TRIAL_NARRATION_ESCORT_COMPLETE = 96,
+    TRIAL_NARRATION_PROTECT = 97,
+    TRIAL_NARRATION_PROTECT_INTRO = 101,
+    TRIAL_NARRATION_PROTECT_COMPLETE = 102,
+    TRIAL_NARRATION_ESPIONAGE = 103,
+    TRIAL_NARRATION_ESPIONAGE_COMPLETE = 107,
+    TRIAL_NARRATION_RECOVER = 110,
+    TRIAL_NARRATION_RECOVER_COMPLETE = 114
+};
+
 extern int TrialElapsedTicks;
 extern short TrialRemainingEnemies, TrialMissionMode;
 extern short TrialThemeMusic[];
 extern char TrialMissionDataModulePath[], TrialMissionMusicPath[];
-extern char TrialNarrationPath[], TrialNarrationTracks[];
+extern char TrialNarrationPath[];
+extern XaTrack TrialNarrationTracks[84];
 extern char TrialMissionPackFormat[], TrialMissionPackDirectory[];
 extern char TrialMissionPackPath[];
 extern unsigned char TrialMissionPackPrefixes[];

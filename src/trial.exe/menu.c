@@ -9,7 +9,6 @@ int abs(int value);
 int sprintf(char *destination, const char *format, ...);
 char *strcpy(char *destination, const char *source);
 char *strncpy(char *destination, const char *source, unsigned int count);
-extern char DeathMusicTracks[];
 
 /* The menu edits the 128-byte settings slice inside the complete mission. */
 static inline TrialMenuMissionSettings *MissionSettings(TrialEditorMission *mission)
@@ -34,7 +33,7 @@ int RunTrialMenu(int entry_mode)
         if (MissionStats->outcome == TRIAL_MISSION_RECORD_DISABLED)
             TrialMenuEntryMode = TRIAL_MENU_RESULTS_SAVE;
         else if (TrialMenuRecordIndex >= 0) {
-            LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+            LoadXaArchive(TrialMenuMusicPath, MissionMusicTracks);
             PlayXaTrack(3);
             TrialMenuEntryMode = TRIAL_MENU_RECORD_NAME;
             FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
@@ -46,7 +45,7 @@ int RunTrialMenu(int entry_mode)
             TrialMenuNameSprite.attribute |= 0x40000000;
         }
     } else if (entry_mode == TRIAL_MENU_TITLE) {
-        LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+        LoadXaArchive(TrialMenuMusicPath, MissionMusicTracks);
         PlayXaTrack(2);
     }
     TrialMenuEntryHook(1);
@@ -203,7 +202,7 @@ int RunTrialMenu(int entry_mode)
                     image = LoadFile(TrialMenuDefaultBackgroundPath);
                     LoadTimImage(image);
                     vfree(image);
-                    LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+                    LoadXaArchive(TrialMenuMusicPath, MissionMusicTracks);
                     PlayXaTrack(2);
                     break;
                 case TRIAL_MENU_RESULTS_SAVE:
@@ -211,7 +210,7 @@ int RunTrialMenu(int entry_mode)
                     if (TrialMenuPage != TRIAL_MENU_START_MISSION) {
                         if (TrialMenuRestoreStatus)
                             MenuCardFlags[0] = MENU_CARD_CHECK_AGAIN;
-                        LoadXaArchive(TrialMenuMusicPath, DeathMusicTracks);
+                        LoadXaArchive(TrialMenuMusicPath, MissionMusicTracks);
                         PlayXaTrack(2);
                     }
                 }

@@ -1,5 +1,48 @@
 # Provenance
 
+## TRIAL narration catalog and cue identities (2026-12-05)
+
+Starting at 10bbf56, src/trial.exe/narration_tracks.c owns 672 initialized bytes
+at 80076e90 (file offset 0x65690): 83 eight-byte XaTrack records with IDs 35..117,
+then the zero record at 80077128. The authoritative input is the pinned Japanese
+TRIAL.EXE in config/images.json. Its table SHA-256 is
+81d0f276a7b93c3d499f0c802e103ad66d77762ca7cdd41a3ad42b23e397f4a2.
+Evidence and source hashes are in .build/trial-narration-ownership-20261205/.
+
+LoadXaArchive binds the supplied table; PlayXaTrack walks eight-byte records
+until end_bcd is zero. These instructions establish the terminator-inclusive
+extent, ending at 80077130. The following FileReadName binding starts an 80-byte
+interval before the first pad mapping; its capacity is not inferred from that
+gap or absorbed into this owner. This is a cue catalog, not encoded XA audio.
+Its last nonzero row, ID 117, agrees with the retained introduction/training row, but the
+complete TRIAL table differs from GAME/MENU's 36-record IntroductionTracks.
+
+PlayTrialMissionBriefing establishes the seven objective base IDs, map-dependent
+assassination offsets, stealth increment and time-limit increment. RunTrialMission
+establishes completion cues and protection-introduction cue 101. Reach, espionage
+and recovery completion add the selected character. Named constants preserve
+those additions, the original map ordering and invalid-objective uninitialized
+track; no new narration-selection policy is introduced.
+
+Four RunTrialMenu calls now use the existing typed MissionMusicTracks definition
+at 80076df0 in place of the old char-array DeathMusicTracks alias. The music
+catalog was already owned in src/game.exe/music_tracks.c; no new music storage
+is counted. Earlier path-pass wording that left both table capacities unresolved
+was stale for music. Narration now has its own proven definition. The matching
+caller changes receive interface review only, not additional function credit.
+
+No sibling implementation is imported. A read-only search of
+../tenchu-native/crates/tenchu-assets/src/tenchu2 at
+0cc9560a36242c6dab66383c1e67e80a0188da92 supplied no additional table evidence;
+the T2 bytes and callers above remain authoritative. This adds one distinct
+game C source (1,288 total) and no game/SDK functions. Wider source/storage review
+and the three trial source-form debts remain open.
+
+All thirteen images compare exactly. TrialNarrationTracks now links as a source
+definition at 80076e90; RunTrialMission, RunTrialMenu and PlayTrialMissionBriefing
+retain 7,720, 2,204 and 344 text bytes. The 51 build-tool tests and Ruff lint/format
+for 302 Python files pass. No game runtime checks were run.
+
 ## Shared allocator, controller, image and utility helpers (2026-12-05)
 
 Starting at 21c724e, this pass reviews 120 C instances in seventeen sources,
@@ -72,8 +115,9 @@ There are now 1,287 distinct game C sources. Matching function counts remain
 1,500 game C instances plus twenty reviewed handwritten instances, with SDK
 counts separate. All thirteen full images compare exactly; 51 build-tool tests
 and Ruff lint/format for 302 Python files pass. No game runtime checks, SDK
-recovery or asset inclusion occurred. Music/narration table capacities and
-broader storage boundaries remain unresolved separately.
+recovery or asset inclusion occurred. This increment changes no track tables:
+music already had a source owner, and the subsequent narration pass above
+resolves that table separately. Broader storage boundaries remain open.
 
 ## Actor item use, feedback and remaining small helpers (2026-12-05)
 

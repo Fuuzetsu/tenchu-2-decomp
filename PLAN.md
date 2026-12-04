@@ -20,9 +20,20 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,287 distinct game C sources, six assembly sources and their shared headers
+all 1,288 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
+
+The TRIAL narration pass adds a typed 84-record owner at 80076e90: 83 tracks
+with IDs 35..117 and the end-time terminator, totaling 672 initialized bytes.
+Mission and briefing callers now name objective/completion cues. Four trial
+menu loads use the existing typed MissionMusicTracks owner; its 160 bytes were
+already recovered. This corrects earlier notes treating both table extents as
+unresolved. The following 80-byte interval is separate. Evidence is
+.build/trial-narration-ownership-20261205/. Function counts are unchanged;
+all thirteen images compare exactly, and 51 build-tool tests plus Ruff
+lint/format for 302 Python files pass. Continue wider source/storage review and
+the three trial source-form debts.
 
 The shared-utility pass records 120 C instances in seventeen sources, retaining
 32,976 text bytes across the five executables. Allocator word/header units,
@@ -32,8 +43,9 @@ overlapping allocation behavior, sign/magnitude analog axes, palette conversion,
 free-before-sync and menu edge cases remain. Evidence is
 .build/engine-utilities-humanisation-20261205/. All thirteen images compare
 exactly; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
-No storage or SDK implementation is added. Continue remaining source/ownership
-review, including TRIAL music/narration storage and the three source-form debts.
+No storage or SDK implementation is added. The subsequent narration pass above
+resolves its table owner; wider source/ownership and the three source-form debts
+remain open.
 
 The TRIAL mission-path pass adds eleven named string owners and 325 net
 initialized bytes. Actor resource paths now include the separate physics/damage
@@ -43,9 +55,9 @@ path. All sixteen retained/new symbols link as source definitions at their
 original addresses. Final alignment gaps remain separate. Evidence is
 .build/trial-mission-paths-20261205/. All thirteen images compare exactly;
 51 build-tool tests and Ruff lint/format for 302 Python files pass. Function
-counts are unchanged. Continue shared memory/controller/image helpers, broader
-data ownership and the three trial source-form debts; music/narration table
-capacities remain separate from this string ownership.
+counts are unchanged. Music already had its own source definition; narration
+ownership is resolved by the subsequent pass above. Wider data ownership and
+the three trial source-form debts remain separate from this string ownership.
 
 The item-use/feedback pass records 35 C instances in seventeen sources, retaining
 15,292 text bytes: eighteen GAME, ten resident TRIAL and seven trial actor-module
