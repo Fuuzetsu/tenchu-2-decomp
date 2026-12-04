@@ -28,6 +28,13 @@ Both drafts, coverage and compiler profiles remain unchanged. Continue recoverin
 the two source constraints before humanisation; implementation gates remain those
 of 96ff2b7.
 
+Two processor controls also leave the loader unmatched:
+omitting -mcpu retains canonical text, while -mcpu=4000 changes allocations and
+leaves 103 differing words. A complete parameterless initialization statement
+macro also has 103 differing words, moving the state resets into the range
+arithmetic. Evidence is .build/mission-processor-schedule-20261204/evidence.json;
+neither compiler options nor source are adopted.
+
 The latest store/scheduler review adds no match. Ten complete source comparisons
 are indexed in .build/remaining-store-boundaries-20261204/evidence.json and
 .build/remaining-scheduler-review-20261204/evidence.json. Constructors, a single

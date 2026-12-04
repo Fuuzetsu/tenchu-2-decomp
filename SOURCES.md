@@ -45,6 +45,20 @@ local-alloc.c and jump.c. This documentation-only checkpoint leaves the matching
 manifest and humanisation coverage unchanged; implementation gates from 96ff2b7
 remain current.
 
+The follow-up controls in
+.build/mission-processor-schedule-20261204/evidence.json retain the 1,068-byte
+length and 256-byte frame without producing a match. Omitting -mcpu from the
+ordinary compiler invocation emits canonical text. Selecting -mcpu=4000 as a
+diagnostic emits SHA-256
+dba8d9496c407445397d9c934d2c65ad72381311a2bcbbfafacfab9124c4f6f1,
+with 103 differing words, changed load-derived priorities and different
+arithmetic registers. These results do not support changing the production
+profile. A parameterless statement macro containing the depth read, both range
+profiles and all state resets emits SHA-256
+93034474c4c5be5f960f233da84f6b09747bac97b8e7ede0a1bcd8635b90998f,
+also with 103 differing words; its reset stores move into the range arithmetic.
+Its ordinary object equals its compiler-dump object. No source change is adopted.
+
 ## Remaining stores and scheduler observation (2026-12-04)
 
 Starting at 63360fe, ten further complete comparisons leave both tracked drafts,
