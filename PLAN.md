@@ -1,5 +1,23 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Pause handoff (2026-12-05)
+
+The user requested a temporary pause after the current task. The latest
+implementation commit is 352ff72 (complete trial mission and decoded-map
+storage); all thirteen image comparisons, 51 build-tool tests and Python
+lint/format passed. No matching drafts remain. Resume humanisation and ownership
+work with the full original scope; the goal is not complete.
+
+The next read-only investigation identified three unowned TRIAL menu pointer
+tables: TrialMenuNoLimitText at 8007a8d8, TrialMenuConfirmationMessages at
+8007a8f0 and TrialMenuStealthOptions at 8007a8fc. Their entries include retained
+editing/confirmation labels as well as the currently used strings. Review the
+full pointer groups, literal sharing and consumers before assigning extents.
+TrialMenuNewFileLabel (80013064) and TrialMenuOverwriteQuestion (800130dc) already
+point into menu_card_messages.c-owned rodata; do not count them as missing
+storage or duplicate their strings. No source changes for these tables have
+been made. The three documented trial source-form debts remain open.
+
 ## Current work: humanisation after the final byte match (2026-12-05)
 
 All **1,500 inventoried game C instances now match**, alongside twenty separately
