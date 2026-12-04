@@ -14,6 +14,21 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+The latest store/scheduler review adds no match. Ten complete source comparisons
+are indexed in .build/remaining-store-boundaries-20261204/evidence.json and
+.build/remaining-scheduler-review-20261204/evidence.json. Constructors, a single
+recognition output parameter and component-assignment macros retain unwanted
+storage or address operations; ordered stores and the title-only count guard
+emit canonical text. A read-only scheduler observer reproduces ordinary compiler
+assembly exactly. It records the half shift after the notice clear in forward
+order; changing only that pseudo's assignment count from one to two in a separate
+compiler-state diagnostic still emits canonical text. Thus assignment-count
+changes alone are not the missing constraint. A volatile depth/clear diagnostic
+adds an anti-dependence but also emits canonical text. Continue recovering a real
+source lifetime/control-flow explanation; do not adopt these qualifiers or
+compiler-state edits. Both tracked drafts and coverage remain unchanged, with
+humanisation still deferred. Implementation gates remain those of 96ff2b7.
+
 The subsequent expression review also leaves both drafts unchanged. Eight
 complete comparisons are indexed in
 .build/remaining-expression-review-20261204/evidence.json. Widening only the

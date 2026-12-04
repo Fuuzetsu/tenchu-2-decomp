@@ -1,5 +1,76 @@
 # Provenance
 
+## Remaining stores and scheduler observation (2026-12-04)
+
+Starting at 63360fe, ten further complete comparisons leave both tracked drafts,
+the matching manifest and compiler profiles unchanged. Hash-checked original
+slices, source/object hashes and results are indexed in
+.build/remaining-store-boundaries-20261204/evidence.json and
+.build/remaining-scheduler-review-20261204/evidence.json. Every ordinary object
+equals its diagnostic compiler-dump build. These are compiler/source comparisons,
+not game execution, new function matches or humanisation coverage.
+
+| Comparison | Text bytes | Frame bytes | Result |
+| --- | ---: | ---: | --- |
+| Loader, ordered range stores with scalar arithmetic | 1,068 | 256 | Canonical text, 74 differing words |
+| Loader, constructors for both range profiles | 1,096 | 272 | Retains a crouching-profile stack copy |
+| Loader, standing-profile constructor only | 1,068 | 256 | 91 differing words; different address/value lifetimes |
+| Loader, three arguments to an inline standing constructor | 1,068 | 256 | Same text as the direct standing constructor |
+| Menu, unsigned-short raw empty-count comparison | 5,056 | 128 | Same text as the prior raw empty-count guard |
+| Menu, font-owner parameter for each preset-row color | 5,076 | 128 | Canonical text, 407 differing words |
+| Menu, count guard confined to the selected-title helper | 5,076 | 128 | Canonical text, 407 differing words |
+| Loader, one inline recognition output parameter | 1,072 | 264 | Retains a stack store at SP+0xe0 |
+| Loader, volatile depth read and notice clear | 1,068 | 256 | Canonical text; qualifier diagnostic only |
+| Loader, three-component comma-assignment setters | 1,072 | 256 | Retains an additional crouching-base adjustment |
+
+The standing constructor computes the complete range address before the first
+field store. Its HIGH and LOW therefore overlap instead of sharing the canonical
+register. This is a separate difference from the recognition-value lifetime;
+passing the three values through an inline constructor does not remove it.
+The single recognition output parameter also leaves the value in V0 and retains
+a real stack store, so it does not provide a register-only lifetime boundary.
+The comma setters retain an extra addiu by twelve for the second profile; their
+component-expression shape does not fix the half-distance allocation.
+
+The read-only observer in .build/mission-scheduler-observation-20261204/ records
+48 events for the loader's final basic block. Its compiler assembly is identical
+to an ordinary build. In the reverse schedule, the recognition multiply is
+selected at cycle 28, the half shift at 31, the radar clear at 32, the notice
+clear at 33 and its address at 34. Thus the notice clear precedes the half shift
+in the forward schedule. In a separate diagnostic,
+.build/mission-half-birthing-20261204/ changes only pseudo 216's REG_N_SETS from
+one to two before sched1 for block 25. Its complete 1,068-byte text remains
+canonical. The assignment count alone does not explain the missing interference;
+do not treat variable reuse as a sufficient fix. This deliberately altered
+compiler output is ineligible for source coverage. Qualifying the depth read and
+notice clear as volatile adds an anti-dependence in the ordinary compiler but
+also leaves canonical text; no qualifier change is adopted.
+
+For the menu, the earlier mutable font-owner candidate still shares the first
+font HIGH into its LOW. That HIGH dies before the title call only because a full
+pointer is kept across the call, which accounts for its unwanted address
+adjustment and spill. Binding the owner separately for each color removes those
+operations but restores canonical text. Guarding only the selected-title helper
+with the signed display snapshot preserves the separate raw row count, yet also
+returns to canonical text. Neither supplies the missing boundary.
+
+The hash-checked TRIAL.EXE and trial/menulay.bin contain no aligned absolute
+pointer or ordinary immediate branch/jump target into 800ce934..800ce9bb.
+This limited scan does not exclude computed or externally constructed addresses;
+it supplies no evidence for an address-taken continuation label in that interval.
+
+Read-only T1 references remain at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: docs/compiler-facts.md,
+docs/matching-cookbook.md, docs/toolchain.md and include/psxsdk/libgte.h.
+The latter records the comma-expression component-assignment convention already
+present in include/geometry.h; it does not prove that T2 used a vector macro for
+sight distances. No sibling source is imported or modified. Compiler reasoning
+uses sched.c, regs.h, cse.c, jump.c, loop.c, toplev.c, expr.c and config/mips/
+mips.md/mips.c from the previously recorded GCC 2.8.1 archive, SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+No CPU-tuning or production compiler options change. This is a documentation-only
+checkpoint; the last implementation gates at 96ff2b7 remain current.
+
 ## Remaining expression and count-boundary review (2026-12-04)
 
 Starting at 6710376, eight further complete comparisons leave both tracked
