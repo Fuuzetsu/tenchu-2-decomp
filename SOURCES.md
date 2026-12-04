@@ -1,5 +1,41 @@
 # Provenance
 
+## Trial radar value policy and conditional update (2026-12-05)
+
+At 52195b4, UpdateCurrentActorInput remains an exact 6292-byte function with the
+explicit unchanged-value assignment in its local-alert combat branch. The earlier
+compiler trace shows why that reconstruction retains a discarded read: both
+the load and store survive allocation, keeping their address in V1 and value in
+V0, before the redundant store is removed. The ordinary empty exemption branch
+does not retain those instructions. This remains source-form debt.
+
+A new complete policy helper takes Actor * and the prior radar distance by value,
+returns the prior value for local-alert actors, zero for a player target and the
+alerted sentinel for other positive distances. Unlike the preceding helper, it
+does not reread the global in each return arm. The pinned compiler emits 6272
+bytes, hoists the accumulator read before the category test and publishes a
+shared store afterward. Its ordinary and diagnostic objects are identical
+(0d90f8161691403d24e01eceec1357e1c4bfbb175e72f59bb385712f59b30fd7).
+
+A direct conditional-update expression puts assignments only in the two arms
+that change the global, leaving the old value as the expression in the exempt
+and already-negative arms. It emits 6276 bytes: stores remain branch-local, but
+the unused exempt-arm value disappears. Neither candidate reproduces the original
+load at 800cd650 and its overwritten result. Both are rejected, and no helper,
+qualifier or compiler-profile change is introduced into production.
+
+The 2026-11-27 mutating/returning helpers already tested the ignored-return path
+and also lost the read; that is not rerun as a new hypothesis. Read-only T1
+src/main.exe/THINK.C and src/trial.exe/THINK.C (StateTransition, PHASE_ALERT) at
+../tenchu-decomp revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8 use weapon-drawn
+state and an explicit -1 fallback. They do not establish T2's category exemption
+or justify importing that policy. No sibling source is changed.
+
+.build/trial-radar-policy-20261205/ records the hypotheses, candidate source/text
+hashes, original span hash, linked instruction comparisons and compiler trace.
+Production source, data ownership and matching counts are unchanged; all three
+source-form debts remain open. No game runtime checks run.
+
 ## Map-object roles and shared workspaces (2026-12-05)
 
 Starting at 116447e, the static-effect flag and low kind bits now have names

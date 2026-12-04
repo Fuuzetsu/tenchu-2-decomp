@@ -80,6 +80,16 @@ compiler-dump object agrees with ordinary compilation. Both candidates are
 rejected and remain in .build/trial-radar-humanisation-20261205/. The exact
 unchanged-value branch stays explicit; all three source-form debts remain open.
 
+A follow-up radar policy taking the prior accumulator as a value parameter emits
+6272 bytes: it hoists the read before the category test and still publishes a
+common store. A direct conditional-update expression instead keeps branch-local
+stores but removes the unused category-0x10 read entirely (6276 bytes). Neither
+replaces the exact source. Evidence is .build/trial-radar-policy-20261205/; the
+ordinary and diagnostic value-policy objects agree. Earlier mutating helpers
+with ignored returns already lost the read, so that hypothesis is not repeated.
+Continue other source/data review while seeking a distinct explanation for the
+remaining source forms; no new matching or humanisation credit is claimed here.
+
 Inventory/HUD review now distinguishes 21 carried items, the separate selector
 icon and five visible slots. Selection keeps its high-bit invalid marker and
 unchecked lower values. Shared HUD awareness/tracked-actor bounds and lifetimes

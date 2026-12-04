@@ -287,6 +287,11 @@ the review scope, not completed humanisation.
   A complete conditional-value expression and an early-return value helper also
   fail (6280/6288 bytes); both retain a common store instead of the original
   branch-local stores. See .build/trial-radar-humanisation-20261205/.
+  Passing the prior accumulator into the policy also retains a common store
+  (6272 bytes); a conditional update with stores only in the changing arms loses
+  the discarded read (6276 bytes). See .build/trial-radar-policy-20261205/. Neither
+  closes this debt, and the older ignored-return update helpers are already
+  rejected rather than a fresh avenue to retry.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order
