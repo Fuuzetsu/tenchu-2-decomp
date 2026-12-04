@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 914 distinct game C sources, six assembly sources and their shared headers
+all 918 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -71,6 +71,19 @@ all branch/order quirks remain unchanged. Evidence is retained in
 review and the two unresolved menu source shapes before claiming humanisation.
 This actor increment passes all thirteen exact image comparisons, 43 build-tool
 tests and Ruff lint/format for 302 Python files; no runtime checks run.
+
+
+Four trial/datamng data owners recover 1,202 initialized bytes: the attack-table
+path, twelve-map voice lookup, retained input slots and an inferred empty loot
+sentinel. They preserve the duplicate character rows and unknown state roles.
+All thirteen images, 43 build-tool tests and Ruff lint/format for 302 Python files
+pass. Evidence is .build/trial-data-humanisation-20261204/evidence.json.
+Matching function coverage is unchanged. Two nonzero bytes at 800cc50a after the
+alert-duration initializer remain unclassified; trial/mapmake also retains five
+unused command halfwords. Trial/menulay's remaining 416 nonzero data bytes are
+memory-card icon artwork copied by progress_save_header.c; keep that asset on
+the disc. GAME/datamng's unowned spans contain only zero padding. Other images'
+remaining data still need ownership review; this is not whole-scope completion.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

@@ -11373,6 +11373,38 @@
       "functions": [
         "LoadMissionActors"
       ]
+    },
+    {
+      "source": "src/trial/datamng.bin/equipment_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x218",
+        "size": 34
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/loot_definitions.c",
+      "functions": [],
+      "data": {
+        "start": "0xd200",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_casts.c",
+      "functions": [],
+      "data": {
+        "start": "0xd208",
+        "size": 1152
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_unused_input_state.c",
+      "functions": [],
+      "data": {
+        "start": "0xd6b0",
+        "size": 8
+      }
     }
   ],
   "trial/mapmake.bin": [

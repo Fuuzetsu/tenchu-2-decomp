@@ -1,0 +1,115 @@
+#include "actor.h"
+
+/* Voice-bank lookup order for twelve trial maps and three characters. Each
+ * character keeps its own sixteen-slot row even where all three rows agree.
+ * CreateActor searches to -1, then uses the matching index plus five. */
+short MapActorKinds[12][3][16] = {
+    /* Map 0. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf1,
+         0x20, 0x21, 0x22, 0x61, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf1,
+         0x20, 0x21, 0x22, 0x61, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf1,
+         0x20, 0x21, 0x22, 0x61, -1},
+    },
+    /* Map 1. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe1,
+         0x37, 0x38, 0x39, ACTOR_KIND_WOLF, 0x65, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe1,
+         0x37, 0x38, 0x39, ACTOR_KIND_WOLF, 0x65, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe1,
+         0x37, 0x38, 0x39, ACTOR_KIND_WOLF, 0x65, -1},
+    },
+    /* Map 2. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf0,
+         0x23, 0x24, 0x25, 0x61, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf0,
+         0x23, 0x24, 0x25, 0x61, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf0,
+         0x23, 0x24, 0x25, 0x61, -1},
+    },
+    /* Map 3. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe8,
+         0x53, 0x54, 0x55, 0x66, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe8,
+         0x53, 0x54, 0x55, 0x66, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe8,
+         0x53, 0x54, 0x55, 0x66, -1},
+    },
+    /* Map 4. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf6,
+         0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x6f, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf6,
+         0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x6f, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf6,
+         0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x6f, -1},
+    },
+    /* Map 5. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe2,
+         0x31, 0x32, 0x33, 0x30, 0x65, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe2,
+         0x31, 0x32, 0x33, 0x30, 0x65, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe2,
+         0x31, 0x32, 0x33, 0x30, 0x65, -1},
+    },
+    /* Map 6. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe0,
+         0x34, 0x35, 0x36, 0x3a, 0x64, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe0,
+         0x34, 0x35, 0x36, 0x3a, 0x64, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe0,
+         0x34, 0x35, 0x36, 0x3a, 0x64, -1},
+    },
+    /* Map 7. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe4,
+         0x40, 0x41, 0x42, 0x43, 0x44, ACTOR_KIND_OLD_MAN, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe4,
+         0x40, 0x41, 0x42, 0x43, 0x44, ACTOR_KIND_OLD_MAN, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe4,
+         0x40, 0x41, 0x42, 0x43, 0x44, ACTOR_KIND_OLD_MAN, -1},
+    },
+    /* Map 8. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe6,
+         0x45, 0x46, 0x47, 0x62, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe6,
+         0x45, 0x46, 0x47, 0x62, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xe6,
+         0x45, 0x46, 0x47, 0x62, -1},
+    },
+    /* Map 9. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf2,
+         0x45, 0x46, 0x47, 0x4d, 0x4e, 0x66, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf2,
+         0x45, 0x46, 0x47, 0x4d, 0x4e, 0x66, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0xf2,
+         0x45, 0x46, 0x47, 0x4d, 0x4e, 0x66, -1},
+    },
+    /* Map 10. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0x29,
+         0x2a, 0x2b, ACTOR_KIND_NOBLEWOMAN, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0x29,
+         0x2a, 0x2b, ACTOR_KIND_NOBLEWOMAN, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0x29,
+         0x2a, 0x2b, ACTOR_KIND_NOBLEWOMAN, -1},
+    },
+    /* Map 11. */
+    {
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0x5c,
+         0x5b, 0x5d, 0x67, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0x5c,
+         0x5b, 0x5d, 0x67, -1},
+        {ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA, 0xed, 0x5c,
+         0x5b, 0x5d, 0x67, -1},
+    },
+};

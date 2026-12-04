@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 914 distinct game C files and six distinct assembly
+The manifest currently owns 918 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -33,6 +33,13 @@ the review scope, not completed humanisation.
   bits; falling attackers keep their airborne exception. The alert-bit test still
   accepts both combat and search awareness. This reviews these identities and
   predicates, not every actor controller or the remaining actor catalog IDs.
+
+- Trial actor data: the twelve-map, three-character voice lookup, attack-table
+  path and two retained input-state slots now have source owners. The eight-byte
+  loot terminator is identified by its layout and position beside the actor and
+  voice tables; no trial reader is known. Unknown input-state identities remain
+  explicit. These four owners add 1,202 exact initialized bytes, not functions.
+  Two nonzero bytes after the local alert-duration initializer still need review.
 
 ## Known source-recovery debt
 

@@ -1,5 +1,37 @@
 # Provenance
 
+## Trial actor data ownership (2026-12-04)
+
+Starting at b66fd8c, four trial/datamng.bin data-only sources recover 1,202 bytes
+under the pinned toolchain. src/trial.exe/actor_create.c indexes MapActorKinds
+by map and character, searches each sixteen-short row to -1, and derives a voice
+bank from the matched index. The table at 800d94d0 has twelve maps and three
+separate character rows per map. Its repeated rows and zero tails are preserved.
+The equipment initializer reads MissionAttackTablePath at 800cc4e0 to load the
+same attack definitions used by GAME. These are source constants, not artwork.
+
+At 800d94c8 an eight-byte -1/zero record lies between ActorDefinitions and
+MapActorKinds, exactly where GAME keeps ActorLootDefinitions. Its attribution
+as the empty trial loot table is an inference from layout and adjacency; no
+trial consumer is identified. The two input-state slots at 800d9978 / 800d997c
+are initialized to zero / INT_MAX and reset in UpdateCurrentActorInput when
+processing the player. GAME additionally
+clears the pointer when removing actors, but no nonzero assignment or comparison
+of the second slot is known. Their existing unknown names are retained.
+
+Two unowned nonzero bytes at 800cc50a follow the six-byte alert-duration local
+initializer; they are not folded into that three-element array without evidence.
+The trial/menulay.bin span 800d4204..800d43a4 is separately identified as the
+32-byte palette and three 128-byte memory-card icon frames by the exact copies
+in src/trial/menulay.bin/progress_save_header.c. That artwork remains a disc asset
+and is not included in source recovery. No sibling implementation is imported.
+
+Ignored source/region hashes and successful check logs are in
+.build/trial-data-humanisation-20261204/. All thirteen image byte comparisons,
+43 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks run. Function coverage remains 1,500 matching game C instances;
+the review scope now contains 918 distinct game C sources.
+
 ## Actor identities and stealth contact masks (2026-12-04)
 
 Starting at c75336f, the GAME and TRIAL ActorDefinitions tables and their
