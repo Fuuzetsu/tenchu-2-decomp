@@ -1,5 +1,38 @@
 # Provenance
 
+## Trial mission format and settings transitions (2026-12-04)
+
+Starting at f20312c, src/trial.exe/{mission_data_reset,menu_settings_reset}.c
+initialize the signed halfword at mission offset 0x274 / settings offset 0x74
+to three. RunTrialMenu in src/trial.exe/menu.c tests it against three before
+resetting placements when entering the editor, cancelling editor settings or
+starting a mission. ResetTrialMissionPlacements does not rewrite the field.
+These uses support the inferred name format_version and the fixed constant
+TRIAL_MISSION_FORMAT_VERSION; no original debug-symbol name is claimed.
+
+Static disc parsing with tools/disc.py confirms that all 32 records in
+o:\cdimage\trial\mission\default.mhd and all 32 siun00.mdt..siun31.mdt mission
+files have value three at the corresponding offsets. The catalog SHA-256 is
+6d02fee3687f41c198a170f076af1ede8962c64d5706de7c4a2d9354228b2e73.
+The disc's GAME.EXE agrees with config/images.json at SHA-256
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b.
+Per-file hashes and field values are retained only in the ignored report
+.build/mission-format-humanisation-20261204/preset-fields.json. No disc data
+or game execution is introduced into the repository or validation process.
+
+UpdateTrialMissionSettings emits page 12 on cancellation when entered from the
+editor. RunTrialMenu restores the working settings from the mission and returns
+zero; src/trial/mapmake.bin/editor_loop.c resumes editing without the accepted
+settings rebuild. This establishes TRIAL_MENU_CANCEL_SETTINGS. Other page IDs
+already had names and now replace dispatcher/initializer literals consistently.
+The Select/Start chord uses named menu button bits with unchanged values.
+All signedness, layouts, transition order and compatibility behavior are kept.
+No sibling implementation, SDK source or compiler option is imported here.
+The five changed C units and three headers retain exact bytes in all thirteen
+image comparisons. Required build-tool checks pass: 43 tests and Ruff lint/format
+for 302 Python files. Source hashes, unit spans and check results are recorded in
+.build/mission-format-humanisation-20261204/evidence.json. No runtime checks run.
+
 ## Effect kinds and handler humanisation (2026-12-04)
 
 Starting at d7419a4, the thirteen effect constructors establish the values now

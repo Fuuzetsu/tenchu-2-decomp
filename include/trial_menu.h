@@ -13,7 +13,7 @@ typedef struct TrialMenuMissionSettings {
     short character_option, time_limit_seconds;
     char title[32], author[16], password[8];
     TrialEditorMissionRecord records[3];
-    short unknown74;
+    short format_version;
     unsigned char unknown76[2];
     unsigned int checksum;
     unsigned char record_code_seeds[3];
@@ -148,6 +148,7 @@ enum TrialMenuPageId {
     TRIAL_MENU_RECORD_NAME = 9,
     TRIAL_MENU_EXIT = 10,
     TRIAL_MENU_EDIT_SELECTED_MISSION = 11,
+    TRIAL_MENU_CANCEL_SETTINGS = 12,
     TRIAL_MENU_START_MISSION = 13,
     TRIAL_MENU_REPLAY = 14,
     TRIAL_MENU_RETURN_CALLER = 15,

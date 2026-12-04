@@ -14,6 +14,6 @@ void ResetTrialMissionData(void)
     for (row = 0; row < 32; row++)
         for (column = 0; column < 32; column++)
             TrialEditorMissionData.packed_map[row][column].object = 63;
-    TrialEditorMissionData.unknown0274 = 3;
+    TrialEditorMissionData.format_version = TRIAL_MISSION_FORMAT_VERSION;
     ResetTrialMissionPlacements(1);
 }

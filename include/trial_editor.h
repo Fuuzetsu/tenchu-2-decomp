@@ -29,13 +29,17 @@ enum TrialEditorPlacementKind {
     TRIAL_PLACEMENT_DOCUMENT = 144
 };
 
+/* New and shipped missions use version 3. Loading an older signed value resets
+ * actor placements; that compatibility path does not rewrite the version. */
+enum { TRIAL_MISSION_FORMAT_VERSION = 3 };
+
 /* The 8 KiB record cleared by ResetTrialMissionData; unassigned regions retain
  * their offsets without assigning meanings to their contents. */
 typedef struct TrialEditorMission {
     TrialMissionHeader header;
     char title[32], author[16], password[8];
     TrialEditorMissionRecord records[3];
-    short unknown0274;
+    short format_version;
     unsigned char unknown0276[2];
     unsigned int checksum;
     unsigned char record_code_seeds[3];

@@ -3,18 +3,18 @@
 void InitTrialMenuPage(int page)
 {
     switch (page) {
-    case 0:
+    case TRIAL_MENU_TITLE:
         TrialMenuPageBackground = GetTrialMenuBackground(16);
         TrialMenuInitializePage = 1;
         break;
-    case 1:
-    case 4:
+    case TRIAL_MENU_PLAY_LIST:
+    case TRIAL_MENU_EDIT_LIST:
         TrialMenuPageBackground = GetTrialMenuBackground(16);
         break;
     case TRIAL_MENU_NAME_ENTRY:
         TrialMenuInitializePage = 1;
         break;
-    case 2:
+    case TRIAL_MENU_BRIEFING:
         TrialMenuRefreshPage = 1;
         break;
     }

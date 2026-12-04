@@ -50,6 +50,17 @@ engine/gameplay, trial, standalone and data reviews in docs/HUMANISATION.md.
 All thirteen exact image comparisons, 43 build-tool tests and Ruff lint/format
 checks for 302 Python files pass for this humanisation increment too.
 
+The next interface review names the trial mission/settings format version and
+the settings-cancellation transition. Both reset functions initialize version 3;
+all 32 shipped mission files and their 128-byte catalog records agree. The three
+signed older-version checks still reset placements without upgrading the field.
+RunTrialMenu and InitTrialMenuPage use named page IDs, with page 12 verified
+against UpdateTrialMissionSettings and the map editor caller. Evidence and check
+logs are in .build/mission-format-humanisation-20261204/. Humanisation of the
+progress-save entry ordering and edit-list color join remains unresolved.
+All thirteen exact image comparisons, 43 build-tool tests and Ruff lint/format
+checks for 302 Python files pass for this settings increment.
+
 ## Earlier one-function matching investigation (2026-12-04)
 
 The active matching queue is **1 game C instance in 1 source family**:

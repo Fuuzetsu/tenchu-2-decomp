@@ -19,6 +19,13 @@ the review scope, not completed humanisation.
   its kind. GAME/TRIAL constructors, dispatch data, pool operations and texture
   cleanup retain exact bytes. This reviews the classification/interface portion
   of the effect system, not every particle or weather renderer.
+- Trial mission settings: the signed halfword at mission offset `0x274` and
+  settings offset `0x74` is named `format_version`. Both reset functions and all
+  32 shipped missions use version 3; the menu resets placements for older values
+  without rewriting the field. Page 12 is the settings-cancellation transition,
+  established by its producer, dispatcher and editor caller. The dispatcher and
+  page initializer now use the existing named page IDs consistently. This covers
+  the settings interface and transition identities, not the entire trial editor.
 
 ## Known source-recovery debt
 
@@ -34,8 +41,8 @@ the review scope, not completed humanisation.
   is established; whether the qualifiers represent the source remains open.
 - Unnamed fields in shared headers need caller/data review. Keep genuinely
   unaccessed or unidentified storage explicit; a plausible name alone is not
-  evidence. In particular, review the mission-settings field at offset `0x74`
-  / mission offset `0x274` and the texture-scroll fields at `0x14` / `0x15`.
+  evidence. The texture-scroll fields at `0x14` / `0x15` remain unidentified;
+  the mission-settings version field is reviewed above.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order

@@ -45,9 +45,9 @@ int UpdateTrialMissionSettings(void)
             TrialMenuSettingRow = TRIAL_SETTING_OBJECTIVE;
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             PlaySoundEffect(3, 127);
-            result = 4;
+            result = TRIAL_MENU_EDIT_LIST;
             if (TrialMenuEntryMode == TRIAL_MENU_MISSION_SETTINGS)
-                result = 12;
+                result = TRIAL_MENU_CANCEL_SETTINGS;
         } else if ((TrialMenuPressedInput & MENU_BUTTON_CONFIRM)
                    && TrialMenuSettingRow < TRIAL_SETTING_MAP) {
             PlaySoundEffect(2, 127);
@@ -83,7 +83,7 @@ int UpdateTrialMissionSettings(void)
             result = TRIAL_MENU_NAME_ENTRY;
         } else if (TrialMenuPressedInput & MENU_BUTTON_START) {
             PlaySoundEffect(2, 127);
-            result = 11;
+            result = TRIAL_MENU_EDIT_SELECTED_MISSION;
         } else if (TrialMenuPressedInput & PAD_UP) {
             TrialMenuSettingRow--;
             if (TrialMenuSettingRow < 0)

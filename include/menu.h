@@ -38,6 +38,7 @@ enum TitleMovieOptions {
 };
 
 enum MenuButtons {
+    MENU_BUTTON_SELECT = 1,
     MENU_BUTTON_START = 8,
     MENU_BUTTON_L2 = 0x100,
     MENU_BUTTON_R2 = 0x200,

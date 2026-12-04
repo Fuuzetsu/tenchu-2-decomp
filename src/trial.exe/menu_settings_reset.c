@@ -8,5 +8,5 @@ void ResetTrialMenuSettings(TrialMenuMissionSettings *settings)
     settings->records[0].time_ticks = -1;
     settings->records[1].time_ticks = -1;
     settings->records[2].time_ticks = -1;
-    settings->unknown74 = 3;
+    settings->format_version = TRIAL_MISSION_FORMAT_VERSION;
 }
