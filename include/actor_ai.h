@@ -53,6 +53,34 @@ enum ActorLayoutCapacity {
     ACTOR_ROUTE_POINT_COUNT = 8
 };
 
+/* Healing rice is considered after these optional attack-item groups, even
+ * when neither bit is set. Each original random draw remains independent. */
+enum ActorCombatItemChoice {
+    ACTOR_COMBAT_ITEM_BOMBS = 1,
+    ACTOR_COMBAT_ITEM_PROJECTILES = 2
+};
+
+/* The blade, unarmed and heavy callbacks share these phase meanings. Other
+ * callbacks reuse ActorThinking.phase for different state machines. */
+enum ActorMeleePhase {
+    ACTOR_MELEE_CHASE = 0,
+    ACTOR_MELEE_ENGAGE = 1
+};
+
+enum ActorCombatRange {
+    ACTOR_COMBAT_APPROACH_RANGE = 0,
+    ACTOR_COMBAT_CLOSE_RANGE = 1,
+    ACTOR_COMBAT_RANGE_COUNT = 2
+};
+
+enum {
+    ACTOR_COMBAT_PROGRAM_COUNT = 6,
+    /* The range table has no sixth column, despite the six-way dispatch. */
+    ACTOR_COMBAT_RANGE_CATEGORY_COUNT = 5,
+    ACTOR_MELEE_DECISION_FRAMES = 10,
+    ACTOR_COMBAT_COUNTER_MAX = 255
+};
+
 typedef struct ActorThinkingRegistration {
     short code;
     ActorThinkingFunction function;
@@ -109,7 +137,7 @@ extern char ActorLayoutErrorBuffer[], ActorLayoutSizeErrorFormat[];
 extern ActorThinkingFunction ActorCombatPrograms[];
 extern short ActorCombatPhase, ActorItemOdds[3];
 extern int ActorCombatProbabilities[];
-extern short ActorCombatRanges[2][5];
+extern short ActorCombatRanges[ACTOR_COMBAT_RANGE_COUNT][ACTOR_COMBAT_RANGE_CATEGORY_COUNT];
 extern short ActorPlayerInput;
 /* Reset when the player is processed, then accumulated in actor update order.
  * Early input exits and the final corpse restoration retain their old behavior. */

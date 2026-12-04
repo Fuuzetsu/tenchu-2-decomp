@@ -3,6 +3,11 @@
 int rand(void);
 int abs(int value);
 
+enum FlankBehavior {
+    FLANK_CIRCLE = 0,
+    FLANK_FIGHT = 1
+};
+
 short ThinkActorFlank(void)
 {
     short input = 0;
@@ -16,10 +21,10 @@ short ThinkActorFlank(void)
         CurrentActorThinking->chase_offset.vx = 0;
         CurrentActorThinking->chase_offset.vy = 0;
         CurrentActorThinking->chase_offset.vz = 0;
-        CurrentActorThinking->behavior = 0;
+        CurrentActorThinking->behavior = FLANK_CIRCLE;
         return GetActorComboInput(3000, 1300);
     }
-    if (!CurrentActorThinking->behavior)
+    if (CurrentActorThinking->behavior == FLANK_CIRCLE)
     {
         if (CurrentActorThinking->target_distance < 4000)
         {
@@ -36,18 +41,18 @@ short ThinkActorFlank(void)
             }
             if ((CurrentActor->flags & ACTOR_TERRAIN_BLOCKED) ||
                 abs(CurrentActorThinking->player_angle) > 1024)
-                CurrentActorThinking->behavior = 1;
+                CurrentActorThinking->behavior = FLANK_FIGHT;
         }
         else
-            CurrentActorThinking->behavior = 1;
+            CurrentActorThinking->behavior = FLANK_FIGHT;
     }
     else
     {
-        input = ActorCombatPrograms[CurrentActor->weapon->kind >> 12]();
+        input = ActorCombatPrograms[CurrentActor->weapon->kind >> WEAPON_CATEGORY_SHIFT]();
         if (!(input & PAD_ATTACK))
         {
             if (CurrentActor->state != ACTOR_STATE_ATTACK)
-                CurrentActorThinking->input_ticks += CurrentActorThinking->input_ticks != 255;
+                CurrentActorThinking->input_ticks += CurrentActorThinking->input_ticks != ACTOR_COMBAT_COUNTER_MAX;
         }
         else
             CurrentActorThinking->input_ticks = 0;

@@ -2,7 +2,7 @@
 
 /* Indexed by the weapon kind's high nibble. Both heavy slots and the final
  * blade slot deliberately share their controller; dispatch is unchecked. */
-ActorThinkingFunction ActorCombatPrograms[6] = {
+ActorThinkingFunction ActorCombatPrograms[ACTOR_COMBAT_PROGRAM_COUNT] = {
     ThinkActorUnarmed,
     ThinkActorBlade,
     ThinkActorHeavy,

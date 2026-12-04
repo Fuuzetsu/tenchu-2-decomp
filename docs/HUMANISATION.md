@@ -219,6 +219,20 @@ the review scope, not completed humanisation.
   and retained sprite fields. This reviews inventory and mission HUD code;
   remaining item controllers and standalone/editor UI are separate work.
 
+- Combat AI: blade/unarmed/heavy chase and engagement phases, their ten-frame
+  decision cadence, attack-item choice bits and the ranged category now have
+  names. Home guarding and flanking use separate behavior states; ranged phase
+  is a caltrop-request latch. Six-way dispatch remains separate from the five-
+  column approach ranges, and the signed shifts/masked categories are unchanged.
+  Byte-counter wrapping, the later saturating increment, RNG ordering, held
+  attack suppression and diagnostic decision codes retain their original roles.
+  GAME's difficulty-minus-one item lookup reaches ActorCombatPhase at difficulty
+  zero; this adjacent read is preserved, without assuming normal menu reachability.
+  Trial's empty item, approach, home, flank and confusion callbacks remain empty.
+  This reviews these combat controllers and interfaces, not the unresolved trial
+  radar source form
+  or every actor behavior.
+
 ## Known source-recovery debt
 
 - `src/trial/menulay.bin/edit_list.c`: the selected preset's two color arms
@@ -245,6 +259,9 @@ the review scope, not completed humanisation.
   spelling remains unknown; the earlier conditional-value candidate loses four
   bytes and adds a second category test. Keep this explicit reconstruction under
   review rather than treating the entire actor input dispatcher as humanised.
+  A complete conditional-value expression and an early-return value helper also
+  fail (6280/6288 bytes); both retain a common store instead of the original
+  branch-local stores. See .build/trial-radar-humanisation-20261205/.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order

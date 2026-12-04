@@ -353,6 +353,15 @@ enum ActorFlags {
     ACTOR_PLAYER_CONTACT = 0x400000
 };
 
+/* The high nibble selects combat AI; the ranged handler separately inspects
+ * the low-byte subtype. Keep each caller's original mask or signed shift. */
+enum {
+    WEAPON_CATEGORY_SHIFT = 12,
+    WEAPON_CATEGORY_MASK = 0xf000,
+    WEAPON_CATEGORY_RANGED = 4,
+    WEAPON_SUBTYPE_MASK = 0xff
+};
+
 enum ActorWeaponMode {
     WEAPON_DRAW = 0,
     WEAPON_SHEATHE,

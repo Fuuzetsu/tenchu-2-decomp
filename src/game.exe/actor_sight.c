@@ -46,7 +46,7 @@ int CheckActorSight(Actor *actor)
     if (target->state == ACTOR_STATE_LEDGE && delta.vy >= 0)
         return ACTOR_SIGHT_LOST;
     vertical_limit = thinking->target_distance * 3 / 5;
-    if ((CurrentActor->weapon->kind >> 12) != 4)
+    if ((CurrentActor->weapon->kind >> WEAPON_CATEGORY_SHIFT) != WEAPON_CATEGORY_RANGED)
     {
         if (abs(delta.vy) >= vertical_limit)
             return ACTOR_SIGHT_LOST;
@@ -101,7 +101,7 @@ int CheckActorSight(Actor *actor)
             return ACTOR_SIGHT_LOST;
         if (ConcealmentMode < CONCEALMENT_RESURRECTING && (ConcealmentMode < CONCEALMENT_INVISIBLE || (CurrentActor->kind & 0xe0) == 0xe0))
             actor->destination = *actor->target->position;
-        if ((CurrentActor->weapon->kind >> 12) != 4)
+        if ((CurrentActor->weapon->kind >> WEAPON_CATEGORY_SHIFT) != WEAPON_CATEGORY_RANGED)
         {
             result = thinking->target_distance < ActorSightRanges[crouched].recognize ?
                      ACTOR_SIGHT_RECOGNIZED : ACTOR_SIGHT_NOTICED;

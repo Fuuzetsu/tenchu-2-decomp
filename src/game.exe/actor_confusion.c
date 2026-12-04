@@ -2,7 +2,7 @@
 
 short ThinkActorConfusion(void)
 {
-    int category = (CurrentActor->weapon->kind & 0xf000) >> 12;
+    int category = (CurrentActor->weapon->kind & WEAPON_CATEGORY_MASK) >> WEAPON_CATEGORY_SHIFT;
     short input;
 
     if (CurrentActor->state == ACTOR_STATE_ATTACK)
@@ -34,7 +34,7 @@ short ThinkActorConfusion(void)
         if (!CurrentActorThinking->pause_ticks)
         {
             input = (PAD_ATTACK | PAD_RIGHT);
-            if (category == 4)
+            if (category == WEAPON_CATEGORY_RANGED)
                 input = PAD_ATTACK;
         }
         else if (CurrentActorThinking->pause_ticks == 1)
@@ -45,7 +45,7 @@ short ThinkActorConfusion(void)
         else
         {
             input = (PAD_ATTACK | PAD_LEFT);
-            if (category == 4)
+            if (category == WEAPON_CATEGORY_RANGED)
                 input = PAD_ATTACK;
         }
         CurrentActorThinking->phase = 1;

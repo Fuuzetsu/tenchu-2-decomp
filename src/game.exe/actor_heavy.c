@@ -29,12 +29,12 @@ short ThinkActorHeavy(void)
     }
     if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
         CurrentActorThinking->input_ticks += 10;
-    if (!CurrentActorThinking->phase)
+    if (CurrentActorThinking->phase == ACTOR_MELEE_CHASE)
     {
         input = GetActorChaseInput(3000);
         if (!input || (ActorThinkingFlags & ACTOR_ATTACK_CONTACT))
         {
-            CurrentActorThinking->phase = 1;
+            CurrentActorThinking->phase = ACTOR_MELEE_ENGAGE;
             CurrentActorThinking->decision_code = 200;
         }
         if (CurrentActorThinking->target_distance > 8000 && ActorFacingAngle < 100 &&
@@ -52,7 +52,7 @@ short ThinkActorHeavy(void)
             input = PAD_RIGHT;
         else if (CurrentActorThinking->target_angle < -200)
             input = PAD_LEFT;
-        decision_frame = CurrentActor->motion.count % 10;
+        decision_frame = CurrentActor->motion.count % ACTOR_MELEE_DECISION_FRAMES;
         if (decision_frame)
         {
             input = CurrentActor->pad.buttons & (0xffff & ~(PAD_ATTACK | PAD_USE_ITEM));
@@ -87,7 +87,7 @@ short ThinkActorHeavy(void)
                 CurrentActor->health < (CurrentActor->max_health >> 1))
                 input = GetActorItemInput(ITEM_HEALING_POTION);
             thinking = CurrentActorThinking;
-            thinking->phase = 0;
+            thinking->phase = ACTOR_MELEE_CHASE;
             thinking->chase_offset.vx = 0;
             thinking->chase_offset.vy = 0;
             thinking->chase_offset.vz = 0;
@@ -95,7 +95,7 @@ short ThinkActorHeavy(void)
             return input;
         }
         if (ActorThinkingFlags & ACTOR_TERRAIN_BLOCKED)
-            CurrentActorThinking->phase = 0;
+            CurrentActorThinking->phase = ACTOR_MELEE_CHASE;
         if (CurrentActorThinking->target_distance < 3000)
         {
             if (ActorFacingAngle < 200)
@@ -114,7 +114,7 @@ short ThinkActorHeavy(void)
                     if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                         goto guard;
                     else if ((ActorPlayerInput & PAD_DOWN) && !(rand() & 3))
-                        input = ChooseActorCombatItem(1);
+                        input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
                 }
             }
             else if (ActorFacingAngle < 512)
@@ -122,7 +122,7 @@ short ThinkActorHeavy(void)
                 if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                     goto guard;
                 else if ((ActorPlayerInput & PAD_DOWN) && !(rand() & 3))
-                    input = ChooseActorCombatItem(1);
+                    input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
             }
             else if (ActorFacingAngle < 1280)
             {
@@ -151,7 +151,7 @@ short ThinkActorHeavy(void)
         else if (CurrentActorThinking->target_distance < 4000)
         {
             if (!(rand() & 15) && ActorFacingAngle < 500)
-                input = ChooseActorCombatItem(1);
+                input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
             if (input & PAD_USE_ITEM)
                 return input;
             if (ActorFacingAngle < 512)
@@ -159,7 +159,7 @@ short ThinkActorHeavy(void)
                 if (CurrentActor->health < (CurrentActor->max_health >> 1) &&
                     (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                 {
-                    input = ChooseActorCombatItem(3);
+                    input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS | ACTOR_COMBAT_ITEM_PROJECTILES);
                     if (!input || CurrentActor->target->state == ACTOR_STATE_HURT)
                     {
                         input = PAD_ATTACK;
@@ -179,7 +179,7 @@ short ThinkActorHeavy(void)
             {
                 if (rand() & 1)
                 {
-                    if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != (int)0x80000000 &&
+                    if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
                         CurrentActorThinking->floor_heights[ACTOR_AHEAD] < 3000)
                         input = GetActorCommandInput(ACTOR_ACTION_READY_DODGE_FORWARD);
                 }

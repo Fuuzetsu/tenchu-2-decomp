@@ -8,7 +8,7 @@ short ChooseActorCombatItem(short choices)
 
     if (GameDifficulty == 3)
         return 0;
-    if (choices & 1)
+    if (choices & ACTOR_COMBAT_ITEM_BOMBS)
     {
         if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_GRENADE] &&
             !(CurrentActor->target->flags & ACTOR_ATTACK_CONTACT))
@@ -19,7 +19,7 @@ short ChooseActorCombatItem(short choices)
         if (input)
             return input;
     }
-    if (choices & 2)
+    if (choices & ACTOR_COMBAT_ITEM_PROJECTILES)
     {
         if (!(rand() % ActorItemOdds[GameDifficulty - 1]) && CurrentActor->inventory[ITEM_SHURIKEN] &&
             !(CurrentActor->target->flags & ACTOR_ATTACK_CONTACT))

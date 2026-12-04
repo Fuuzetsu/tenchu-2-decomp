@@ -1,5 +1,90 @@
 # Provenance
 
+## Combat AI interfaces and trial radar source-form review (2026-12-05)
+
+Starting at c1605e6, the three melee controllers now name their zero chase and
+nonzero engagement paths. Their byte phase storage, initial chase calls, contact
+transitions, ten-animation-frame decision cadence, long-range resets and different
+held-input masks remain unchanged. Heavy combat still suppresses both held attack
+and item input between decision frames, while blade/unarmed suppress only item
+input. The existing unsigned two-action dodge test now uses its named first
+action without losing the unsigned subtraction. Missing-floor comparisons use
+the existing TERRAIN_MISSING constant. Numeric decision_code stores remain debug
+markers, not invented shared behavior IDs.
+
+ChooseActorCombatItem names two choice bits: grenade/smoke bombs and shuriken/
+poison-dart projectiles. It still considers healing rice after either optional
+group, including when neither bit is set. Difficulty three returns before any
+random draw. Every other random call stays before the same inventory, target
+status and health tests; failed first-item tests still lead to an independent
+second-item draw. The trial replacement remains an eight-byte return-zero stub,
+even though its melee callers and retained item-odds table still exist.
+
+The GAME lookup uses ActorItemOdds[GameDifficulty - 1] without a lower bound.
+Original symbols place ActorCombatPhase at 8008e85a and ActorItemOdds at 8008e85c;
+the preceding phase and three divisors initialize to 0/3/6/9. Therefore a zero
+difficulty reads the phase halfword. This is an indirect consumer of the phase,
+which player input dispatch resets and ThinkActorCombat advances by 0x6db modulo
+4096. The initial combat counter increment may wrap its byte; only the later
+nonattacking increment saturates at 255. No new clamp, widened counter, divisor
+fallback or random draw is introduced. The original instructions establish this
+zero-difficulty behavior; normal-menu reachability of zero is not established by
+this review. Trial's separate layout and empty chooser do not gain GAME behavior.
+
+Weapon category is the top four bits of the signed kind halfword. Dispatch and
+sight keep their direct signed shift, while approach/confusion keep the explicit
+0xf000 mask. The low byte used by ranged AI has a separate name. Category four
+selects ThinkActorRanged, and subtype four corresponds to weapon 0x4004 with the
+juu model. Its water/nonwater random rejection and shared aim label remain intact;
+later aiming/item selection can still replace an earlier input. The caltrop phase
+is a request latch: GetActorItemInput sets the selection and returns PAD_USE_ITEM,
+without consuming stock. The latch clears only in the original nearby/facing
+branch; other nonzero phase values still suppress repeated requests.
+
+Home guarding distinguishes return/home behavior from combat delegation. Its
+pause byte advances only while target distance is below 4000, and return-home
+selection requires wraparound plus home distance above 4000. Those updates need
+not be consecutive. The attack-contact transition still falls through the current
+home branch. Flanking distinguishes circling from fighting, keeps its mirrored
+side choice and resets behavior/chase offsets on the attack-state path. Neither
+controller gains a fresh timer or movement correction.
+
+The combat program table still has six pointers, including both heavy entries
+and the repeated blade handler. The two range rows still have only five columns;
+the sixth dispatch category gains no range column or bounds check. Row names
+identify the existing approach and close thresholds. The nearby trial antidote
+input now uses ITEM_ANTIDOTE consistently with the inventory catalog. Data bytes,
+storage extents, callback signatures and the 1051-file C review scope are unchanged.
+
+The trial input source-form review tests two specific ways to express the full
+combat radar value without a standalone unchanged-value statement. A nested
+conditional expression compiles to 6280 bytes, hoisting the output address and
+keeping a common store. A value-returning inline helper with early returns emits
+6288 bytes and also keeps a common publication after the join. Unlike the old
+ignored-return helper probes, this helper's return value is assigned. Its ordinary
+and diagnostic objects are identical (81640e17437669a2a1a8614f4a4dce0bca634f720774a9535f70054e46995df2).
+Neither reproduces the 6292-byte original's separate nonlocal-category stores and
+discarded local-category read. Both are rejected. The existing exact branch is
+unchanged and remains explicit humanisation debt; no helper hides it.
+
+Read-only ../tenchu-decomp/src/main.exe/THINK.C (StateTransition) and
+../tenchu-decomp/docs/matching-cookbook.md (variable identity) at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provide comparison and compiler-reasoning
+context. T1 selects its combat radar policy from weapon-drawn state and writes
+-1 in the other arm, unlike T2's category exemption. No T1 body, type or gameplay
+policy is imported. T2 callers, original instructions and data establish the
+combat identities and preserved behavior described here.
+
+.build/combat-ai-humanisation-20261205/ records changed source/unit hashes,
+original item-chooser instructions, the divisor adjacency and required logs.
+.build/trial-radar-humanisation-20261205/ records the two rejected candidates,
+byte counts, compiler dump and object hashes. All thirteen exact images,
+51 build-tool tests and Ruff lint/format for 302 Python files pass. The edits touch eighteen
+function instances across twenty-three image units. Matching coverage remains
+1500 game C instances plus twenty separately
+reviewed handwritten instances. All three source-form debts and the remaining
+gameplay/standalone/data review remain open. No runtime checks run.
+
 ## Inventory and mission HUD storage (2026-12-05)
 
 Starting at 181a207, CountActorItems and FindActorItem establish 21 carried kinds.

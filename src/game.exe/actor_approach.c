@@ -6,15 +6,15 @@ int abs(int value);
 short ThinkActorApproach(void)
 {
     short input = 0;
-    short category = (CurrentActor->weapon->kind & 0xf000) >> 12;
-    short close;
+    short category = (CurrentActor->weapon->kind & WEAPON_CATEGORY_MASK) >> WEAPON_CATEGORY_SHIFT;
+    short close_range;
 
     if (CurrentActor->state == ACTOR_STATE_ITEM)
         return 0;
     CurrentActorThinking->decision_code = 0;
     if (CurrentActor->state == ACTOR_STATE_ATTACK)
     {
-        if (category != 4)
+        if (category != WEAPON_CATEGORY_RANGED)
             input = GetActorComboInput(3000, 1200);
         else
             input = GetActorComboInput(20000, 500);
@@ -23,7 +23,7 @@ short ThinkActorApproach(void)
     }
     if (ActorVisibility != ACTOR_SIGHT_LOST)
     {
-        if (category == 4 && CurrentActorThinking->target_distance < 14000)
+        if (category == WEAPON_CATEGORY_RANGED && CurrentActorThinking->target_distance < 14000)
             ActorVisibility = ACTOR_SIGHT_UNCHANGED;
         else if (CurrentActorThinking->target_distance < 10000)
             ActorVisibility = ACTOR_SIGHT_UNCHANGED;
@@ -32,7 +32,7 @@ short ThinkActorApproach(void)
     {
         if (!CurrentActorThinking->phase)
         {
-            input = GetActorChaseInput(ActorCombatRanges[0][category] - 200);
+            input = GetActorChaseInput(ActorCombatRanges[ACTOR_COMBAT_APPROACH_RANGE][category] - 200);
             if (input && !(ActorThinkingFlags & ACTOR_ATTACK_CONTACT))
                 return input;
             CurrentActorThinking->phase = 1;
@@ -44,9 +44,9 @@ short ThinkActorApproach(void)
         input = PAD_RIGHT;
     else if (CurrentActorThinking->target_angle < -200)
         input = PAD_LEFT;
-    close = category != 4 ? ActorCombatRanges[1][category] : 4000;
-    if (CurrentActorThinking->target_distance < close ||
-        CurrentActorThinking->target_distance < ActorCombatRanges[0][category] ||
+    close_range = category != WEAPON_CATEGORY_RANGED ? ActorCombatRanges[ACTOR_COMBAT_CLOSE_RANGE][category] : 4000;
+    if (CurrentActorThinking->target_distance < close_range ||
+        CurrentActorThinking->target_distance < ActorCombatRanges[ACTOR_COMBAT_APPROACH_RANGE][category] ||
         CurrentActorThinking->target_distance < 2000)
     {
         if (ActorFacingAngle < 200)
@@ -67,14 +67,14 @@ short ThinkActorApproach(void)
             if (CurrentActor->target->state == ACTOR_STATE_ATTACK)
                 goto guard;
             else if ((ActorPlayerInput & PAD_DOWN) && !(rand() & 3))
-                input = ChooseActorCombatItem(1);
+                input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
         }
         else if (ActorFacingAngle < 1280)
         {
             if (CurrentActor->health < (CurrentActor->max_health >> 1) &&
                 (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
             {
-                input = ChooseActorCombatItem(1);
+                input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
                 if (!input)
                 {
                     if (CurrentActor->kind == 0xe0 && !(rand() & 3))
@@ -115,13 +115,13 @@ short ThinkActorApproach(void)
     {
         if (ActorFacingAngle < 400 && !(CurrentActorMotion->count & 7))
         {
-            if (CurrentActorThinking->target_distance < ActorCombatRanges[0][category] + 1000 &&
+            if (CurrentActorThinking->target_distance < ActorCombatRanges[ACTOR_COMBAT_APPROACH_RANGE][category] + 1000 &&
                 CurrentActorMotion->loop > 2)
-                input |= ChooseActorCombatItem(1);
-            else if ((CurrentActorThinking->target_distance > ActorCombatRanges[0][category] + 800 ||
+                input |= ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
+            else if ((CurrentActorThinking->target_distance > ActorCombatRanges[ACTOR_COMBAT_APPROACH_RANGE][category] + 800 ||
                       abs(CurrentActorThinking->player_angle) > 1400) &&
                      !(ActorPlayerInput & PAD_ATTACK) && CurrentActorMotion->loop >= 3)
-                input |= ChooseActorCombatItem(2);
+                input |= ChooseActorCombatItem(ACTOR_COMBAT_ITEM_PROJECTILES);
         }
         else if (ActorFacingAngle > 1200 && !(ActorPlayerInput & (PAD_ATTACK | PAD_JUMP | PAD_SPECIAL | PAD_USE_ITEM)) &&
                  !(CurrentActor->motion.count & 7))
@@ -130,7 +130,7 @@ short ThinkActorApproach(void)
             CurrentActorThinking->decision_code = 44;
         }
     }
-    if (category == 4 && (input & PAD_ATTACK))
+    if (category == WEAPON_CATEGORY_RANGED && (input & PAD_ATTACK))
     {
         CurrentActorRotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;

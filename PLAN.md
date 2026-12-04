@@ -38,6 +38,23 @@ Required `./dev.sh ./Build check-all` passes all thirteen exact image comparison
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
 
+Combat AI now names melee chase/engage phases, item-choice groups, weapon
+category/subtype fields, approach-range rows, home/flank behavior and the ranged
+caltrop-request latch. Original RNG order, narrow counters, debug decision codes
+and unchecked dispatch/range indexing remain intact. GAME difficulty zero's
+item-odds index reaches the adjacent ActorCombatPhase halfword; this indirect
+read is now documented instead of calling that accumulator unused. No new source
+ownership or function matches are claimed. Evidence is
+.build/combat-ai-humanisation-20261205/. All thirteen exact images, 51 build-tool
+tests and Ruff lint/format for 302 Python files pass.
+
+Trial input's source-form debt was revisited with a complete conditional value
+and an early-return value helper. They compile to 6280/6288 bytes rather than
+6292, publishing a common store that the original does not retain. The helper's
+compiler-dump object agrees with ordinary compilation. Both candidates are
+rejected and remain in .build/trial-radar-humanisation-20261205/. The exact
+unchanged-value branch stays explicit; all three source-form debts remain open.
+
 Inventory/HUD review now distinguishes 21 carried items, the separate selector
 icon and five visible slots. Selection keeps its high-bit invalid marker and
 unchecked lower values. Shared HUD awareness/tracked-actor bounds and lifetimes

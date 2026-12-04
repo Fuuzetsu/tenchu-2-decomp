@@ -158,10 +158,10 @@ short UpdateCurrentActorInput(void)
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
-    if ((CurrentActor->flags & ACTOR_POISONED) && CurrentActor->inventory[2] &&
+    if ((CurrentActor->flags & ACTOR_POISONED) && CurrentActor->inventory[ITEM_ANTIDOTE] &&
         CurrentActor->health < (CurrentActor->max_health >> 1))
     {
-        input = GetActorItemInput(2);
+        input = GetActorItemInput(ITEM_ANTIDOTE);
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }

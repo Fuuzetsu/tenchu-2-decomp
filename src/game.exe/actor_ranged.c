@@ -2,10 +2,18 @@
 
 int rand(void);
 
+/* This callback uses phase as a caltrop-request latch, not a melee phase. */
+enum RangedCaltropState {
+    RANGED_CALTROPS_READY = 0,
+    RANGED_CALTROPS_REQUESTED = 1
+};
+
+enum { RANGED_GUN_SUBTYPE = 4 }; /* Weapon kind 0x4004 uses the juu model. */
+
 short ThinkActorRanged(void)
 {
     short input = 0;
-    int weapon = CurrentActor->weapon->kind & 255;
+    int subtype = CurrentActor->weapon->kind & WEAPON_SUBTYPE_MASK;
 
     if (CurrentActorThinking->target_distance < 20000 && ActorVisibility != ACTOR_SIGHT_LOST)
         ActorVisibility = ACTOR_SIGHT_UNCHANGED;
@@ -33,21 +41,21 @@ short ThinkActorRanged(void)
                 input = PAD_ATTACK;
                 CurrentActorThinking->decision_code = 2;
             }
-            CurrentActorThinking->phase = 0;
+            CurrentActorThinking->phase = RANGED_CALTROPS_READY;
         }
         else
         {
             input = PAD_UP;
             if (CurrentActorThinking->target_distance > 3500)
             {
-                if (CurrentActor->inventory[ITEM_CALTROPS] && !(rand() & 3) && !CurrentActorThinking->phase)
+                if (CurrentActor->inventory[ITEM_CALTROPS] && !(rand() & 3) && CurrentActorThinking->phase == RANGED_CALTROPS_READY)
                 {
                     CurrentActorThinking->decision_code = 4;
                     input = GetActorItemInput(ITEM_CALTROPS);
                     if (!input)
                         input = PAD_UP;
                     else
-                        CurrentActorThinking->phase = 1;
+                        CurrentActorThinking->phase = RANGED_CALTROPS_REQUESTED;
                 }
                 else
                     CurrentActorThinking->decision_code = 3;
@@ -61,7 +69,7 @@ short ThinkActorRanged(void)
         if (ActorFacingAngle < 200 && CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
             (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
         {
-            if (weapon == 4)
+            if (subtype == RANGED_GUN_SUBTYPE)
             {
                 if (CurrentActor->target->state == ACTOR_STATE_WATER)
                 {
