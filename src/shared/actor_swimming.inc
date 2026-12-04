@@ -195,7 +195,7 @@ void ControlCurrentActorSwimming(void)
             PlayActorVoice(CurrentActor, ACTOR_SOUND_ITEM_AIM);
         }
         else if (CurrentActorMotion->loop > 0)
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         else if (!(CurrentInput & PAD_USE_ITEM))
         {
             CurrentAction = ACTOR_ACTION_WATER_GRAPPLE_RELEASE;
@@ -235,7 +235,7 @@ void ControlCurrentActorSwimming(void)
         {
             if (CurrentActorMotion->loop > 0)
             {
-                CurrentActorMotion->loop = -1;
+                CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
                 UpdateActorVelocity(-1);
             }
             switch (i = GetGrappleStatus())
@@ -256,7 +256,7 @@ void ControlCurrentActorSwimming(void)
                 UpdateModelPart(part);
                 CurrentAction = ACTOR_ACTION_GRAPPLE_PULL;
                 CurrentActionSpeed = 1;
-                CurrentActorMotion->mask = -2;
+                CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_GRAPPLE_PULL);
                 SpawnCurrentActorSplash(1);
                 break;
@@ -436,7 +436,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentActorMotion->action == ACTOR_ACTION_UNDERWATER_STROKE)
         {
             if (CurrentActorMotion->loop > 0)
-                CurrentActorMotion->loop = -1;
+                CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
             else if (CurrentActorMotion->loop < 0)
             {
                 CurrentActorMotion->loop--;

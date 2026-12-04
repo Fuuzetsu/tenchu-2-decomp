@@ -96,7 +96,7 @@ void UpdateActorActivation(void)
                 group = 1;
             else if (quota > 0 && !(actor->flags & ACTOR_VISIBLE) &&
                      (value > ACTOR_RETIRE_DISTANCE ||
-                      (actor->health == 0 && actor->motion.loop == -32768))) {
+                      (actor->health == 0 && actor->motion.loop == MOTION_LOOP_CORPSE))) {
                 group = 1;
                 quota--;
             }

@@ -119,7 +119,7 @@ void ControlCurrentActorHurt(void)
         else if (CurrentActorMotion->loop > 0)
         {
             UpdateActorVelocity(-1);
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         }
         else if (CurrentActorMotion->loop < 0)
         {
@@ -156,7 +156,7 @@ void ControlCurrentActorHurt(void)
                 CurrentActionSpeed = 0;
             }
             else
-                CurrentActorMotion->loop = -1;
+                CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         }
         else if (CurrentActorMotion->loop == 0)
             CurrentActorVelocity->vy =

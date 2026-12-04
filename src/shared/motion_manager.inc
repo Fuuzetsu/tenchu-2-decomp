@@ -25,7 +25,7 @@ void SetupMotionManager(MotionManager *manager, MotionRegistry *registry, ModelI
 {
     short index;
 
-    manager->mask = 0xffffffff;
+    manager->mask = MOTION_MASK_ALL;
     if (registry)
         manager->registry = SetupMotionRegist(registry);
     else
@@ -44,6 +44,7 @@ void SetupMotionManager(MotionManager *manager, MotionRegistry *registry, ModelI
     }
 }
 
+/* RESTART keeps the current data pointer but still publishes action -1. */
 short UpdateMotion(MotionManager *manager, short action)
 {
     MotionRegistry *registry = manager->registry;
@@ -53,7 +54,7 @@ short UpdateMotion(MotionManager *manager, short action)
     short *rotation;
     int value;
 
-    if (action != -1)
+    if (action != MOTION_ACTION_RESTART)
     {
         for (index = 0; registry[index].action >= 0; index++)
             if (registry[index].action == action)
@@ -99,7 +100,7 @@ short UpdateMotion(MotionManager *manager, short action)
             *rotation %= 4096;
         }
     }
-    manager->mask |= 0x80000000;
+    manager->mask |= MOTION_MASK_ROOT_XZ;
     return motion->id;
 }
 
@@ -116,7 +117,7 @@ short OverlayMotion(MotionManager *manager, short action, unsigned int mask)
     manager->action = saved_manager.action;
     manager->count = saved_manager.count;
     manager->loop = saved_manager.loop;
-    if (!(mask & 1))
+    if (!(mask & MOTION_MASK_ROOT))
         manager->control[0] = saved_controls[0];
     /* Retail leaves the final rotation control from the new motion in place. */
     for (index = 0; index < manager->part_count - 1; index++)

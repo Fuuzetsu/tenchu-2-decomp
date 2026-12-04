@@ -44,7 +44,7 @@ void ControlCurrentActorDamage(void)
             break;
         }
     }
-    CurrentActorMotion->mask = -1;
+    CurrentActorMotion->mask = MOTION_MASK_ALL;
     CurrentActorRotation->vx = CurrentActorRotation->vz = 0;
     if (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE)
     {

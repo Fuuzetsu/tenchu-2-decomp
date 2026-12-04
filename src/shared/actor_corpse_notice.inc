@@ -13,7 +13,7 @@ int NoticeCurrentActorCorpse(void)
     int distance, count, vertical_limit;
     short result = 0;
 
-    if (CurrentActor->motion.loop != -32768)
+    if (CurrentActor->motion.loop != MOTION_LOOP_CORPSE)
         return result;
     if (
 #if !TRIAL_ACTOR_CONTROLS

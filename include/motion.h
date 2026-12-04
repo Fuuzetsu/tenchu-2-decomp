@@ -35,8 +35,28 @@ typedef struct SplineBasisRow {
     short start_position, end_position, start_tangent, end_tangent;
 } SplineBasisRow;
 
+/* Bit zero drives both root translation and part zero's rotation. Other low
+ * bits select their corresponding rotation parts. ActiveMotion also clears
+ * root X/Z when bit 31 is clear; SweepMotion and HoldMotion do not. */
+#define MOTION_MASK_ROOT 1U
+#define MOTION_MASK_ROOT_XZ 0x80000000U
+#define MOTION_MASK_ALL 0xffffffffU
+#define MOTION_MASK_NO_ROOT (MOTION_MASK_ALL & ~MOTION_MASK_ROOT)
+
+enum MotionLoopState {
+    MOTION_LOOP_STATIC_POSE = -2,
+    MOTION_LOOP_STOPPED = -1,
+    MOTION_LOOP_CORPSE = -32768
+};
+
+enum { MOTION_ACTION_RESTART = -1 };
+
 typedef struct MotionManager {
-    short action, count, loop, part_count;
+    short action;
+    short count; /* Current frame; negative frames blend into the first pose. */
+    /* Completed cycles, or a negative stop state/timer owned by the actor. */
+    short loop;
+    short part_count;
     unsigned int mask;
     MotionData *motion;
     ModelInstance *model;

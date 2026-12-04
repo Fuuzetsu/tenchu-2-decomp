@@ -26,7 +26,7 @@ void ControlCurrentActorItem(void)
             PlayActorVoice(CurrentActor, ACTOR_SOUND_ITEM_AIM);
         else if (CurrentActorMotion->loop > 0)
         {
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
             UpdateActorVelocity(-1);
             if (CurrentActor == CameraActor)
             {
@@ -88,7 +88,7 @@ void ControlCurrentActorItem(void)
         {
             if (CurrentActorMotion->loop > 0)
             {
-                CurrentActorMotion->loop = -1;
+                CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
                 UpdateActorVelocity(-1);
             }
             switch (value = GetGrappleStatus())
@@ -109,7 +109,7 @@ void ControlCurrentActorItem(void)
                 UpdateModelPart(part);
                 CurrentAction = ACTOR_ACTION_GRAPPLE_PULL;
                 CurrentActionSpeed = 1;
-                CurrentActorMotion->mask = -2;
+                CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_GRAPPLE_PULL);
                 break;
             default:
@@ -136,7 +136,7 @@ void ControlCurrentActorItem(void)
                 CurrentActorVelocity->vy = -100;
             CurrentAction = ACTOR_ACTION_FALL;
             CurrentActionSpeed = 0;
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             ChangeCurrentActorAction(CurrentAction, 0);
             CurrentActorMotion->count = -10;
             return;
@@ -269,7 +269,7 @@ void ControlCurrentActorItem(void)
                 if (!CurrentActorMotion->loop)
                 {
                     CurrentActorMotion->count++;
-                    CurrentActorMotion->loop = -1;
+                    CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
                 }
                 UpdateActorVelocity(-1);
                 if (CurrentActor == CameraActor)
@@ -310,7 +310,7 @@ void ControlCurrentActorItem(void)
                 if (!CurrentActorMotion->loop)
                 {
                     CurrentActorMotion->count++;
-                    CurrentActorMotion->loop = -1;
+                    CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
                 }
                 UpdateActorVelocity(-1);
                 if (CurrentActor == CameraActor)
@@ -373,7 +373,7 @@ void ControlCurrentActorItem(void)
     case ACTOR_ACTION_AIM_THROW:
     case ACTOR_ACTION_BLOW_ITEM:
     case ACTOR_ACTION_FIRE_ARROW:
-        if (CurrentActorMotion->loop == -1 && (CurrentInput & PAD_ATTACK))
+        if (CurrentActorMotion->loop == MOTION_LOOP_STOPPED && (CurrentInput & PAD_ATTACK))
         {
             CurrentActor->inventory[CurrentActor->active_item]++;
             PlayActorSound(CurrentActorPosition, 6);

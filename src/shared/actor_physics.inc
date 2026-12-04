@@ -263,7 +263,7 @@ death:
             if (ProbeTerrain(query->vx, query->vy - (short)CurrentActor->height,
                              query->vz, (short)CurrentActor->width, 0)->blocked != 0 ||
                 CurrentActor->state == ACTOR_STATE_ATTACK)
-                CurrentActor->motion.mask &= 0x7fffffff;
+                CurrentActor->motion.mask &= ~MOTION_MASK_ROOT_XZ;
         }
         if (!(CurrentActor->flags & ACTOR_BLOCKER_CONTACT) && CurrentActor->state > ACTOR_STATE_READY &&
             CurrentActor->state != ACTOR_STATE_JUMP && CurrentActor->state != ACTOR_STATE_CROUCH)

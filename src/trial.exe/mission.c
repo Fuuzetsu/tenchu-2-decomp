@@ -242,7 +242,7 @@ short RunTrialMission(void)
             } else {
                 if (dying)
                     StopTrialActorThinking();
-                if (PlayerActor->motion.loop == -32768) {
+                if (PlayerActor->motion.loop == MOTION_LOOP_CORPSE) {
                     phase = TRIAL_MISSION_FAILURE;
                     StopXaTrack();
                     fade = 0;
@@ -334,7 +334,7 @@ objectives:
                             Actors[i]->flags &= ~ACTOR_AI_ENABLED;
                         InitCamera(actor);
                     }
-                    if (actor->motion.loop == -32768) {
+                    if (actor->motion.loop == MOTION_LOOP_CORPSE) {
                         phase = TRIAL_MISSION_FAILURE;
                         StopXaTrack();
                         fade = 0;
@@ -376,7 +376,7 @@ objectives:
                             Actors[i]->flags &= ~ACTOR_AI_ENABLED;
                         InitCamera(actor);
                     }
-                    if (actor->motion.loop == -32768) {
+                    if (actor->motion.loop == MOTION_LOOP_CORPSE) {
                         phase = TRIAL_MISSION_FAILURE;
                         StopXaTrack();
                         fade = 0;

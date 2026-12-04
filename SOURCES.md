@@ -1,5 +1,69 @@
 # Provenance
 
+## Motion playback semantics and remaining model state (2026-12-05)
+
+Starting at b7d3cc9, the existing matching PlayMotion/SweepMotion/HoldMotion/
+ActiveMotion, manager setup/update/overlay, spline control/evaluation and loader
+bodies are reviewed with their T2 actor callers. The 32-bit mask selects rotation
+parts by their unchanged signed shift indices. Bit zero also selects root
+translation; clearing it suppresses both root translation and joint-zero rotation.
+Bit 31 separately permits horizontal root translation in ActiveMotion: physics
+clears it after a blocked root probe or while attacking. The signed mask test
+still zeroes root X/Z after spline evaluation; SweepMotion and HoldMotion do not
+apply that check. All-bits/no-root names preserve the existing unsigned values.
+
+The signed short loop field counts completed cycles and is reused by actor
+controllers for stop states and countdowns. PlayMotion rejects every negative
+value. HoldMotion stores -2, then its enclosing zero-duration PlayMotion still
+increments the frame, resets it and advances the loop value to -1. The death
+controller's -32768 marker drives corpse handling and trial failure transitions;
+ordinary signed-short wrap remains capable of reaching the same value. Naming
+these constants adds no guard and does not turn the field into an enum or an
+unsigned counter. Skipping pose evaluation still advances time. UpdateMotion's
+-1 request keeps its current data pointer but resets the controls/count and
+publishes action -1. Missing registry IDs retain the original null-entry read.
+
+OverlayMotion still snapshots 21 controls without a model-count guard, restores
+only the old motion/action/frame/loop, and leaves the final new rotation control
+in place. Its other updated fields are not restored, and the restoration loop
+still runs when UpdateMotion fails. UpdateSplineControl still narrows the
+interval through a signed byte before shifting; GetSpline keeps its inclusive
+endpoint lookup and unchecked divisor. EvaluateSpline's separate CPU end-tangent shift and
+GTE accumulation, output-pad retention and basis quantization remain unchanged.
+
+MotionLibrary/CommonMotionRegistry now own their eight zero file bytes at
+GAME 8008e4f4, TRIAL 80083ad4 and MENU 801393ac. The GAME/TRIAL R/A/T prefix owners
+cover three bytes at 8008e4fc/80083adc; the following alignment byte is excluded.
+The existing unsized extern is retained. Exposing a [3] bound there moves the
+character-index sign extension ahead of the prefix-address pair at 8001a554..
+8001a55c, changing twelve bytes; the bound belongs only to the definition.
+TRIAL's 75-byte path group at 80012130 keeps its mot2 directory and menu demo
+path. MENU's 264-byte basis at 8012fe48 agrees with GAME/TRIAL and reuses the
+existing src/game.exe/spline_basis.c, including the truncated interior sums.
+
+The three executables also gain file-backed zero definitions for ModelDepthLimit,
+CurrentModelColors and the consecutive ModelScreenPoint/ModelDimensions vectors.
+Their original fields and addresses are retained, including the untouched vector
+padding. ModelWorldPoint owns sixteen external BSS bytes per executable at
+GAME 800c3c38, TRIAL 800b94b0 and MENU 8016ea28, ending at VectorDifference rather
+than absorbing it. The returned world/screen/dimension pointers still refer to
+shared scratch results. Nineteen new units add 441 file bytes and 48 BSS bytes;
+seven new C sources bring the distinct game C review scope to 977. Matching
+function coverage remains 1,500 C instances and twenty handwritten instances.
+
+Read-only ../tenchu-decomp/src/main.exe/ACTION.C, action.h and game_types.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied motion naming/ancestry candidates.
+T1's 16-bit mask, search/update return convention and playback counter placement
+are not copied into T2. Read-only ../tenchu-native/docs/tenchu2-reuse.md at
+0cc9560a36242c6dab66383c1e67e80a0188da92 supplied the earlier PlayMotion comparison
+lead. No sibling source or runtime validation is imported. T2 source, original
+instructions, linked symbols/storage and exact image bytes are the evidence.
+.build/motion-state-humanisation-20261205/ retains those records, the rejected
+sized-extern comparison and a refreshed unowned file-span inventory. SDK bodies
+and embedded assets in that inventory remain outside the recovery queue.
+All thirteen exact image comparisons, 49 build-tool tests and Ruff lint/format
+for 302 Python files pass. No game runtime checks run.
+
 ## Model rendering modes and color ownership (2026-12-05)
 
 Starting at 3589b54, the original T2 DrawModelInstance, DrawModelFaces and both

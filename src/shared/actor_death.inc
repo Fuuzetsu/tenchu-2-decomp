@@ -62,7 +62,7 @@ void ControlCurrentActorDeath(void)
                 CurrentActorMotion->loop = 0;
         }
         else if (CurrentActorMotion->loop >= 0)
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         if (PlayerActor->motion.action == ACTOR_ACTION_READY_DRAG_BODY && PlayerActor->target == CurrentActor &&
             abs(PlayerActor->position->vy - CurrentActorPosition->vy) <= 500 &&
             PlayerActor->target->terrain.blocked == 0)
@@ -81,7 +81,7 @@ void ControlCurrentActorDeath(void)
         CurrentActor->flags &= ~ACTOR_ALERT_MARKER;
         return;
     }
-    if (CurrentActorMotion->loop == -32768)
+    if (CurrentActorMotion->loop == MOTION_LOOP_CORPSE)
     {
         if (CurrentAction == ACTOR_ACTION_DEATH_DROWN ||
             CurrentAction == ACTOR_ACTION_DEATH_ANIMAL_WATER)
@@ -174,7 +174,7 @@ void ControlCurrentActorDeath(void)
             CurrentActor->target = 0;
             CurrentAction = 0xb01 + rand() % 5;
             CurrentActionSpeed = 1;
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             PlayActorVoice(CurrentActor, (rand() & 1) + 13);
             RumbleActor(PlayerActor, 4, 2);
             return;
@@ -184,8 +184,8 @@ void ControlCurrentActorDeath(void)
             SetActorCollision(CurrentActor, 1);
             UpdateActorVelocity(-1);
             DamageFocusActor = 0;
-            CurrentActorMotion->loop = -32768;
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_CORPSE;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
 #if TRIAL_ACTOR_CONTROLS
             DropActorTrialItems(CurrentActor);
 #endif
@@ -242,7 +242,7 @@ void ControlCurrentActorDeath(void)
                     break;
                 case STEALTH_FREEZE_ROOT:
                     UpdateActorVelocity(-1);
-                    CurrentActorMotion->mask = -2;
+                    CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
                     break;
                 case STEALTH_FINISH:
                     CurrentActorMotion->loop = 1;
@@ -312,7 +312,7 @@ void ControlCurrentActorDeath(void)
             UpdateActorVelocity(-1);
             AlignCurrentActorToFloor();
             DamageFocusActor = 0;
-            CurrentActorMotion->loop = -32768;
+            CurrentActorMotion->loop = MOTION_LOOP_CORPSE;
 #if TRIAL_ACTOR_CONTROLS
             DropActorTrialItems(CurrentActor);
 #endif

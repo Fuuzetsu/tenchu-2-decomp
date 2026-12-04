@@ -5412,6 +5412,55 @@
         "size": 2048,
         "symbol": "SavedModelColorTables"
       }
+    },
+    {
+      "source": "src/game.exe/motion_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccf4",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/model_depth_limit.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d298",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/model_current_colors.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d2a8",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/model_query_vectors.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d2f8",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/game.exe/model_world_point.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3c38",
+        "size": 16,
+        "symbol": "ModelWorldPoint"
+      }
+    },
+    {
+      "source": "src/game.exe/motion_prefixes.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccfc",
+        "size": 3
+      }
     }
   ],
   "game/event.bin": [
@@ -11364,6 +11413,63 @@
         "size": 2048,
         "symbol": "SavedModelColorTables"
       }
+    },
+    {
+      "source": "src/game.exe/motion_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722d4",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/model_depth_limit.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a08",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/model_current_colors.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a18",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/model_query_vectors.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a68",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/game.exe/model_world_point.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b94b0",
+        "size": 16,
+        "symbol": "ModelWorldPoint"
+      }
+    },
+    {
+      "source": "src/game.exe/motion_prefixes.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722dc",
+        "size": 3
+      }
+    },
+    {
+      "source": "src/trial.exe/motion_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x930",
+        "size": 75
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -14166,6 +14272,55 @@
       "data": {
         "start": "0x2fe38",
         "size": 2048
+      }
+    },
+    {
+      "source": "src/game.exe/motion_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39bac",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/model_depth_limit.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d50",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/model_current_colors.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d60",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/model_query_vectors.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d98",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/game.exe/model_world_point.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016ea28",
+        "size": 16,
+        "symbol": "ModelWorldPoint"
+      }
+    },
+    {
+      "source": "src/game.exe/spline_basis.c",
+      "functions": [],
+      "data": {
+        "start": "0x30648",
+        "size": 264
       }
     }
   ],

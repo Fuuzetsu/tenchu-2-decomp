@@ -330,7 +330,7 @@ void ControlCurrentActorAttack(void)
             CurrentActorMotion->loop = 0;
         }
         else if (CurrentActorMotion->loop > 0)
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         else if (CurrentActorMotion->count == 1 && CurrentActorMotion->motion->id == 0x4c2)
             SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_APPLY);
         break;

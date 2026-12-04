@@ -123,7 +123,7 @@ void ControlCurrentActorTransitions(void)
         CurrentActorVelocity->vz -= CurrentActorVelocity->vz >> 2;
         if (CurrentActorMotion->count == 1)
         {
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             CurrentActorRotation->vz = 0;
             CurrentActorRotation->vx = 0;
             RumbleActor(CurrentActor, 2, 1);
@@ -152,7 +152,7 @@ void ControlCurrentActorTransitions(void)
         if (CurrentActorMotion->loop > 0)
         {
             UpdateActorVelocity(-1);
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         }
         else if (CurrentInput)
         {

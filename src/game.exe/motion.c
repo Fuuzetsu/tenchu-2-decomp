@@ -11,6 +11,8 @@ short PlayMotion(MotionManager *manager, short skip_pose)
         else
             ActiveMotion(manager);
     }
+    /* Even skip_pose advances time. HoldMotion can set a negative loop value
+     * above; this increment still runs and turns its zero-time pose -2 to -1. */
     if (++manager->count > manager->motion->time)
     {
         manager->count = 0;
@@ -27,7 +29,7 @@ void SweepMotion(MotionManager *manager)
     short count = -manager->count;
     short index;
 
-    if (manager->mask & 1)
+    if (manager->mask & MOTION_MASK_ROOT)
     {
         part->coord.coord.t[0] +=
             (control->key->x - part->coord.coord.t[0]) / count;
@@ -56,7 +58,7 @@ void HoldMotion(MotionManager *manager)
     ModelPart *part = model->parts;
     short index;
 
-    if (manager->mask & 1)
+    if (manager->mask & MOTION_MASK_ROOT)
     {
         part->coord.coord.t[0] = control->key->x;
         part->coord.coord.t[2] = control->key->z;
@@ -73,7 +75,7 @@ void HoldMotion(MotionManager *manager)
             UpdateModelPart(part);
         }
     }
-    manager->loop = -2;
+    manager->loop = MOTION_LOOP_STATIC_POSE;
 }
 
 void ActiveMotion(MotionManager *manager)
@@ -89,13 +91,14 @@ void ActiveMotion(MotionManager *manager)
         HoldMotion(manager);
         return;
     }
-    if (manager->mask & 1)
+    if (manager->mask & MOTION_MASK_ROOT)
     {
         GetSpline(&vector, control, manager->count);
         part->coord.coord.t[0] = vector.vx;
         part->coord.coord.t[2] = vector.vz;
         part->coord.coord.t[1] = (vector.vy * manager->model->root.rotation.pad) >> 12;
     }
+    /* Preserve the signed test of MOTION_MASK_ROOT_XZ. */
     if ((int)manager->mask >= 0)
     {
         part->coord.coord.t[0] = 0;
@@ -126,6 +129,7 @@ void UpdateSplineControl(SplineControl *control)
     if (next->time < control->start_tangent.pad)
         following++;
     {
+        /* Intervals wrap through a signed byte before the fixed-point shift. */
         short difference = next->time - key->time;
         interval = (signed char)difference << 8;
     }

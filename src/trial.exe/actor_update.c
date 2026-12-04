@@ -100,7 +100,7 @@ void UpdateActor(Actor *actor)
         actor = TrackedActor;
         if (!actor)
             return;
-        if (actor->motion.loop == -32768 || !(actor->flags & ACTOR_VISIBLE))
+        if (actor->motion.loop == MOTION_LOOP_CORPSE || !(actor->flags & ACTOR_VISIBLE))
         {
             head = &model->parts[2];
             model->parts[2].rotation.vy = 0;

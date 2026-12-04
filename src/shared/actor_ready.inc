@@ -207,7 +207,7 @@ void ControlCurrentActorReady(void)
         else if (CurrentActorMotion->loop >= 0)
         {
             UpdateActorVelocity(-1);
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         }
         if ((CurrentInput & PAD_SPECIAL) && PlayerActor->target->motion.action == ACTOR_ACTION_DEATH_DRAGGED)
             return;

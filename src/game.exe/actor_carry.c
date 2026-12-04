@@ -17,7 +17,7 @@ void StartCurrentActorCarry(void)
         if (!model->parts[part].coord.super)
             return;
     }
-    if (!body->health && body->motion.loop == -32768 && body->state == ACTOR_STATE_DEATH)
+    if (!body->health && body->motion.loop == MOTION_LOOP_CORPSE && body->state == ACTOR_STATE_DEATH)
     {
         RumbleActor(CurrentActor, 2, 1);
         CurrentAction = ACTOR_ACTION_READY_DRAG_BODY;

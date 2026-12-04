@@ -31,6 +31,6 @@ void RecoverCurrentActor(void)
         CurrentAction = ACTOR_ACTION_NORMAL_IDLE;
         CurrentActionSpeed = 1;
     }
-    CurrentActorMotion->mask = -1;
+    CurrentActorMotion->mask = MOTION_MASK_ALL;
     CurrentActorRotation->vx = CurrentActorRotation->vz = 0;
 }

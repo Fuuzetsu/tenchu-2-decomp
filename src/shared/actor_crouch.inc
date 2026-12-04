@@ -18,7 +18,7 @@ void ControlCurrentActorCrouch(void)
 #if !TRIAL_ACTOR_CONTROLS
         if (CurrentActorMotion->count == 1 - CurrentActorMotion->motion->blend &&
             (body = FindActor(CurrentActor, 1000)) && !body->health &&
-            body->motion.loop == -32768 && !body->inventory[ITEM_RESURRECTION])
+            body->motion.loop == MOTION_LOOP_CORPSE && !body->inventory[ITEM_RESURRECTION])
         {
             VECTOR *delta = GetVectorDifference(CurrentActorPosition, body->position);
 

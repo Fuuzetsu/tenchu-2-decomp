@@ -24,7 +24,7 @@ void ControlCurrentActorWall(void)
             {
                 CurrentAction = ACTOR_ACTION_CROUCH_IDLE;
                 CurrentActionSpeed = 1;
-                CurrentActorMotion->mask = -1;
+                CurrentActorMotion->mask = MOTION_MASK_ALL;
                 return;
             }
             rounded_yaw = CurrentActorRotation->vy & 0xc00;
@@ -59,7 +59,7 @@ void ControlCurrentActorWall(void)
             CurrentActorMotion->motion->position->z = move.vz;
         }
         else if (CurrentActorMotion->loop > 0)
-            CurrentActorMotion->loop = -1;
+            CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
 
         PadCommands = ActorCrouchingCommands;
         action = GetCommand(&CurrentActor->pad);
@@ -67,12 +67,12 @@ void ControlCurrentActorWall(void)
         {
             CurrentAction = action;
             CurrentActionSpeed = 1;
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
             CurrentActorMotion->count = -5;
             return;
         }
-        if (CurrentActorMotion->loop == -1)
+        if (CurrentActorMotion->loop == MOTION_LOOP_STOPPED)
         {
             if (CurrentInput & PAD_DIRECTIONS)
             {
@@ -98,7 +98,7 @@ void ControlCurrentActorWall(void)
                         CurrentAction = ACTOR_ACTION_CROUCH_DODGE_LEFT;
                         CurrentActionSpeed = 1;
                     }
-                    CurrentActorMotion->mask = -1;
+                    CurrentActorMotion->mask = MOTION_MASK_ALL;
                     ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
                     CurrentActorMotion->count = -5;
                     return;
@@ -115,7 +115,7 @@ void ControlCurrentActorWall(void)
                     CurrentActor->state = ACTOR_STATE_WALL;
                     CurrentActorVelocity->vz = 0;
                     CurrentActorVelocity->vx = 0;
-                    CurrentActorMotion->mask = -2;
+                    CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
                     model->parts[0].rotation.vx = -105;
                     UpdateModelPart(&model->parts[0]);
                 }
@@ -163,7 +163,7 @@ void ControlCurrentActorWall(void)
                     {
                         CurrentAction = action;
                         CurrentActionSpeed = 1;
-                        CurrentActorMotion->mask = -2;
+                        CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
                     }
                     else
                     {
@@ -182,7 +182,7 @@ void ControlCurrentActorWall(void)
         {
             CurrentAction = action;
             CurrentActionSpeed = 1;
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
             CurrentActorMotion->count = -5;
             return;
@@ -229,8 +229,8 @@ void ControlCurrentActorWall(void)
                         CurrentActorPosition->vx -= CurrentActorVelocity->vx;
                         CurrentActorPosition->vz -= CurrentActorVelocity->vz;
                         UpdateMotion(CurrentActorMotion, CurrentAction = ACTOR_ACTION_WALL_IDLE);
-                        CurrentActorMotion->loop = -1;
-                        CurrentActorMotion->mask = -1;
+                        CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
+                        CurrentActorMotion->mask = MOTION_MASK_ALL;
                     }
                     CurrentActorVelocity->vz = 0;
                     CurrentActorVelocity->vx = 0;
@@ -242,7 +242,7 @@ void ControlCurrentActorWall(void)
             {
                 CurrentAction = ACTOR_ACTION_WALL_IDLE;
                 CurrentActionSpeed = 1;
-                CurrentActorMotion->mask = -1;
+                CurrentActorMotion->mask = MOTION_MASK_ALL;
             }
         }
         break;
@@ -252,7 +252,7 @@ void ControlCurrentActorWall(void)
         {
             CurrentAction = ACTOR_ACTION_WALL_IDLE;
             CurrentActionSpeed = 1;
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             return;
         }
         if (CurrentActorMotion->count != CurrentActorMotion->motion->time * 2 / 3)
@@ -284,7 +284,7 @@ void ControlCurrentActorWall(void)
         action = CurrentActorMotion->action;
         UpdateActorVelocity(-1);
         RecoverCurrentActor();
-        CurrentActorMotion->mask = -1;
+        CurrentActorMotion->mask = MOTION_MASK_ALL;
         CurrentActorMotion->count = -5;
         if (!(CurrentInput & PAD_UP))
             return;
@@ -336,7 +336,7 @@ void ControlCurrentActorWall(void)
         CurrentActionSpeed = 1;
         if (ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed) >= 0)
         {
-            CurrentActorMotion->mask = -1;
+            CurrentActorMotion->mask = MOTION_MASK_ALL;
             CurrentActorMotion->count = -10;
         }
     }

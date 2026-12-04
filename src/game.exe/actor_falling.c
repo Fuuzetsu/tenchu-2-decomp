@@ -41,7 +41,7 @@ void ControlCurrentActorFalling(void)
             ChangeCurrentActorAction(CurrentAction = ACTOR_ACTION_FALL, CurrentActionSpeed = 0);
             if (state == ACTOR_STATE_WALL)
             {
-                CurrentActorMotion->mask = -1;
+                CurrentActorMotion->mask = MOTION_MASK_ALL;
                 CurrentActorMotion->count = -5;
             }
         }
