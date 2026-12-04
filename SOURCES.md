@@ -1,5 +1,63 @@
 # Provenance
 
+## Original compiler comparisons and source follow-up (2026-12-04)
+
+Starting at e9fe7cd, both tracked drafts and the matching manifest remain
+unchanged: 1,498 matching game C instances, two drafts and 20 separately reviewed
+handwritten game functions. No game runtime checks or SDK recovery run.
+
+The [decomp.me compiler catalogue](https://github.com/decompme/compilers/blob/63bcbb698b9dea738ec24ad52f5a42c6a5c86ec2/values.yaml)
+and its PS1 Dockerfiles identify the original compiler archives hosted in
+mkst/esa's psyq-binaries release. Only CC1PSX is extracted for this comparison;
+archives and executables remain ignored under .build/sony-compiler-origin-20261204/.
+The input is the existing preprocessed loader or preset-row-color candidate,
+converted to CRLF, with the same compilation options and G8/G0 selection.
+Cached Nix wibo 0.3.0 executes the Windows compilers successfully. Their assembly
+passes through the existing pinned maspsx and GNU assembler/linker, then compares
+with the complete function span in the hash-checked original image.
+
+| Compiler archive | Compiler's reported version | CC1PSX SHA-256 | Loader / edit-list text |
+| --- | --- | --- | --- |
+| PsyQ 4.3 | 2.8.0 SN32 Build 4.0.0007 | 17081b8e39a92078b16aa788f419306c0d77b28c30a02b9bb9c208cac172e5be | Both identical to native cc1-281 drafts |
+| PsyQ 4.4 | 2.8.1 SN32 BUILD 4.0.0010 | 26eb8259fa3e077d1980eb1e0c942006752135953dd03173200bf99ef6f5b6c9 | Both identical to native cc1-281 drafts |
+| PsyQ 4.5 | egcs-2.91.66 19990314 | a24ed21b8d371ca57048721109506cdfabb40539178e436e21400245d9c4dd76 | 1,016 / 5,048 bytes; neither matches |
+
+The catalogue revision, download URLs, archive/wrapper/compiler hashes and all
+six complete comparison results are recorded in
+.build/sony-compiler-origin-20261204/evidence.json. This directly tests T1's
+recorded native/Sony equivalence on the two current T2 holdouts; it supplies no
+reason to change their compiler profile. A separate native -g comparison also
+emits identical text for both sources, recorded in
+.build/remaining-debug-origin-20261204/evidence.json. Debug sections are discarded
+only for that comparison; production build settings are untouched.
+
+The ordinary source follow-up is indexed in
+.build/remaining-source-followup-20261204/evidence.json. Stored assignment values
+and explicit shift/subtract crouching products emit canonical loader text.
+A one-iteration stance loop retains a loop; a local range aggregate and three
+address-taken scalar outputs retain stack stores. A three-field standing-range
+statement macro completes those stores before crouching arithmetic, whereas
+retail interleaves them. Clearing only the notice flag with memset retains a
+library call absent from retail. No candidate is adopted.
+
+For the edit list, returning the last RGB assignment emits 5,124 bytes with a
+144-byte frame. A complete preset-list helper with a positive-count guard emits
+5,056 bytes/frame 128 but retains an extra BLEZ, changes earlier allocation and
+still keeps the first font base in S0. Correct length or removal of one spill is
+not a match. No extra guard, label or return convention enters tracked source.
+
+Cached GCC 2.8.1 toplev.c places purge_addressof after CSE1 and before loop.c/CSE2;
+the earlier scalar-output hypothesis incorrectly expected it after CSE2. Its
+archive provenance is unchanged. cse.c, jump.c, local-alloc.c and sched.c explain
+the observed branch retention, lifetime shortening and quantity allocation.
+Read-only T1 context at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+docs/matching-cookbook.md sections 3.5, 3.9 and 3.11; docs/toolchain.md;
+src/main.exe/WORLD.C/leLayoutEnemy; src/trial.exe/SelectTrialMission.c and
+DrawTrialMissionList.c. Those mission-list functions use a different rendering
+structure and do not establish the missing T2 boundary. No sibling code is
+imported or modified. This is a documentation-only checkpoint; prior successful
+implementation gates remain current, and git diff --check validates these notes.
+
 ## Exact diagnostic constraints for the final two drafts (2026-12-04)
 
 Starting at 39046b3, the two ignored evidence indexes

@@ -14,6 +14,29 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+The original Sony compiler comparison now covers both holdouts directly.
+PsyQ 4.3 (2.8.0 SN32 build 4.0.0007) and 4.4 (2.8.1 SN32 build 4.0.0010)
+emit exactly the same complete text as pinned native cc1-281 for these sources.
+PsyQ 4.5 (egcs-2.91.66) emits 1,016 loader bytes and 5,048 edit-list bytes;
+neither matches. Native -g also leaves both text outputs unchanged. These
+results support retaining the compiler profile, not changing it for a holdout.
+Compiler execution succeeds through cached wibo with CRLF input; this executes
+no game code. Reproducers, compiler hashes and complete comparisons are in
+.build/sony-compiler-origin-20261204/evidence.json.
+
+Nine further source hypotheses add no matches. Loader aggregate/scalar outputs
+leave stack writes, a stance loop leaves control flow, and a standing-range
+statement macro serializes operations that retail interleaves. Explicit shift/
+subtract products and assignment-result expressions emit canonical text; memset
+of the notice flag leaves a call. The edit-list RGB assignment-return helper
+changes spills, and a complete preset-list helper with a positive-count guard
+retains an extra branch without separating the first font address. Evidence is
+.build/remaining-source-followup-20261204/evidence.json. Keep the tracked drafts.
+The compiler pass order also rules out the proposed late address-taking fix:
+purge_addressof runs after CSE1, before loop optimization and CSE2. Continue from
+the loader's genuine half-distance interference and the edit-list's font/table
+lifetimes; neither diagnostic justifies inserting dummy work, guards or labels.
+
 Both remaining functions now have exact **compiler-state diagnostics**, not
 matching source. Coverage and the tracked drafts are unchanged. In the loader,
 extending local-allocation quantity 7's requested lifetime from slots 24..58 to
