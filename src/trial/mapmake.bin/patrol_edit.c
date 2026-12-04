@@ -1,4 +1,5 @@
 #include "trial_editor.h"
+#include "menu.h"
 #include "audio.h"
 
 /* The dispatcher supplies a cell, but patrol edits use the retained placement.
@@ -10,7 +11,7 @@ void EditTrialPatrol(TrialMapCell *cell)
     short wait;
     short facing;
 
-    if (TrialEditorRawPressedInput == 0x2000) {
+    if (TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM) {
         if (placement->route_count == 1 &&
             ((placement->route[0] & 12) >> 2) != TrialEditorPatrolFacing)
             placement->route[0] = (placement->route[0] & ~12) |
@@ -27,7 +28,7 @@ void EditTrialPatrol(TrialMapCell *cell)
         UpdateTrialEditorView();
         TrialEditorMode = TRIAL_EDITOR_ACTORS;
         PlaySoundEffect(1, 127);
-    } else if (TrialEditorRawPressedInput == 0x4000) {
+    } else if (TrialEditorRawPressedInput == MENU_BUTTON_CANCEL) {
         if (placement->route_count > 1) {
             placement->route_count--;
             TrialEditorPatrolFacing = GetTrialPatrolPosition(TrialEditorPatrolPlacement,
@@ -43,7 +44,7 @@ void EditTrialPatrol(TrialMapCell *cell)
             UpdateTrialEditorView();
             PlaySoundEffect(3, 127);
         }
-    } else if (TrialEditorRawPressedInput == 0x8000) {
+    } else if (TrialEditorRawPressedInput == MENU_BUTTON_SQUARE) {
         /* Count zero intentionally reads the byte before the route array. */
         wait = (placement->route[placement->route_count - 1] & 0x70) >> 4;
         if (placement->route[placement->route_count - 1] >> 7) {
@@ -56,12 +57,12 @@ void EditTrialPatrol(TrialMapCell *cell)
                 PlaySoundEffect(7, 127);
             }
         }
-    } else if (TrialEditorRawPressedInput == 0x1000) {
+    } else if (TrialEditorRawPressedInput == MENU_BUTTON_TRIANGLE) {
         wait = (placement->route[placement->route_count - 1] & 0x70) >> 4;
         facing = (placement->route[placement->route_count - 1] & 12) >> 2;
         if (!(placement->route[placement->route_count - 1] >> 7) || facing != TrialEditorPatrolFacing ||
             placement->route_count == 1) {
-            if (placement->route_count < 160) {
+            if (placement->route_count < TRIAL_MAP_ROUTE_CAPACITY) {
                 placement->route[placement->route_count] &= ~3;
                 placement->route[placement->route_count] =
                     (placement->route[placement->route_count] & ~12) |
@@ -78,9 +79,9 @@ void EditTrialPatrol(TrialMapCell *cell)
                 (((wait + 1) & 7) << 4);
             PlaySoundEffect(7, 127);
         }
-    } else if (placement->route_count < 160) {
+    } else if (placement->route_count < TRIAL_MAP_ROUTE_CAPACITY) {
         /* Turn first; only a repeated facing attempts a terrain-checked step. */
-        if (TrialEditorPressedInput == 0x10 && TrialEditorCursor[1] != 0) {
+        if (TrialEditorPressedInput == PAD_UP && TrialEditorCursor[1] != 0) {
             if (TrialEditorPatrolFacing != 0) {
                 TrialEditorPatrolFacing = 0;
                 TrialEditorSkipCursor = 1;
@@ -89,7 +90,7 @@ void EditTrialPatrol(TrialMapCell *cell)
                 goto move;
             } else
                 TrialEditorSkipCursor = 1;
-        } else if (TrialEditorPressedInput == 0x40 && TrialEditorCursor[1] != 31) {
+        } else if (TrialEditorPressedInput == PAD_DOWN && TrialEditorCursor[1] != TRIAL_MAP_ROWS - 1) {
             if (TrialEditorPatrolFacing != 2) {
                 TrialEditorPatrolFacing = 2;
                 TrialEditorSkipCursor = 1;
@@ -99,7 +100,7 @@ void EditTrialPatrol(TrialMapCell *cell)
                 goto move;
             } else
                 TrialEditorSkipCursor = 1;
-        } else if (TrialEditorPressedInput == 0x20 && TrialEditorCursor[0] != 31) {
+        } else if (TrialEditorPressedInput == PAD_RIGHT && TrialEditorCursor[0] != TRIAL_MAP_COLUMNS - 1) {
             if (TrialEditorPatrolFacing != 1) {
                 TrialEditorPatrolFacing = 1;
                 TrialEditorSkipCursor = 1;
@@ -109,7 +110,7 @@ void EditTrialPatrol(TrialMapCell *cell)
                 goto move;
             } else
                 TrialEditorSkipCursor = 1;
-        } else if (TrialEditorPressedInput == 0x80 && TrialEditorCursor[0] != 0) {
+        } else if (TrialEditorPressedInput == PAD_LEFT && TrialEditorCursor[0] != 0) {
             if (TrialEditorPatrolFacing != 3) {
                 TrialEditorPatrolFacing = 3;
                 TrialEditorSkipCursor = 1;
@@ -125,7 +126,7 @@ move:
             } else
                 TrialEditorSkipCursor = 1;
         }
-    } else if (TrialEditorPressedInput & 0xf0) {
+    } else if (TrialEditorPressedInput & PAD_DIRECTIONS) {
         PlaySoundEffect(6, 127);
         TrialEditorSkipCursor = 1;
     }

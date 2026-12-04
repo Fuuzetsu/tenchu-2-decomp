@@ -14,13 +14,13 @@ void DrawTrialEditorPlacement(ModelPart *part, TrialMapCell *cell)
         return;
     /* The named catalog has no kind-255 terminator. Retain the original search
      * and its unchecked category access if the requested kind is absent. */
-    for (i = 0; TrialEditorActorDescriptions[i].kind != 255; i++)
+    for (i = 0; TrialEditorActorDescriptions[i].kind != TRIAL_PLACEMENT_UNUSED; i++)
         if (TrialEditorActorDescriptions[i].kind == kind)
             break;
     *model = *TrialEditorPlacementModels[TrialEditorActorDescriptions[i].category];
     model->parts[0] = *part;
     model->parts[0].coord.coord.t[0] = part->coord.coord.t[0];
-    if (cell->action & 0x400)
+    if (cell->action & TRIAL_TERRAIN_UNDERGROUND)
         model->parts[0].coord.coord.t[1] = (cell->heights & 255) * 500;
     else
         model->parts[0].coord.coord.t[1] = -((cell->heights >> 8) * 500);

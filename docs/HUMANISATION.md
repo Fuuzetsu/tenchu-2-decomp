@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,097 distinct game C files and six distinct assembly
+The manifest currently owns 1,121 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -311,6 +311,30 @@ the review scope, not completed humanisation.
   on a miss and is retained. Source array/resource-path capacities remain open.
   This covers the terrain rendering/resource path and group-index consumers;
   it does not complete the broader editor, catalog or controller review.
+
+- Trial map editor: all 42 currently owned functions have a recorded source
+  review spanning lifecycle/menus, controls/camera, placement rules, patrols and
+  scene/palette/HUD rendering. Group/action names come from the twelve shipped
+  themes and T2 consumers; special placement names come from the resident
+  catalog. Exact input tests, edit-before-movement ordering, unchecked deletion
+  and catalog lookups, directed slope links, packed patrol behavior, stale fields
+  and draw/packet order are preserved. Twenty-four owners add 738 initialized
+  bytes and 32 BSS bytes. The path and face buffers, partial/write-only records
+  and unexplained neighboring storage remain open. This closes the function
+  read-through for this module, not its remaining data-ownership work or the
+  broader trial resident/menu scope.
+
+## Module review coverage
+
+| Module | Reviewed function scope | Remaining work in this module |
+| --- | --- | --- |
+| `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, partial/write-only state and unexplained zero storage |
+
+This table records completed module-wide read-throughs. Other reviewed increments
+above remain valid without claiming complete coverage of their parent modules.
+The per-function mapmake notes and source hashes are recorded in
+`.build/trial-editor-humanisation-20261205/function-review.json`; the source and
+provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
 

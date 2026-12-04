@@ -1471,3 +1471,21 @@ PROVIDE(WeaponModelName_izaA = 0x80083dac);
 
 /* Fixed module destination retained by this executable's file loader. */
 PROVIDE(OverlayLoadAddress = 0x800cc2c8);
+
+/* Resident state retained across trial editor overlay reloads. */
+PROVIDE(TrialEditorAuxiliaryRotation = 0x80084310);
+PROVIDE(TrialEditorCursor = 0x80084300);
+PROVIDE(TrialEditorEye = 0x800bcc10);
+PROVIDE(TrialEditorPitchStep = 0x800842f4);
+PROVIDE(TrialEditorResume = 0x80083e8e);
+PROVIDE(TrialEditorRotation = 0x80084308);
+PROVIDE(TrialEditorTarget = 0x800bcc20);
+PROVIDE(TrialEditorTargetPitch = 0x8008431e);
+PROVIDE(TrialEditorTargetYaw = 0x80084320);
+PROVIDE(TrialEditorTargetZoom = 0x8008431c);
+PROVIDE(TrialEditorTiltYawStep = 0x800842f8);
+PROVIDE(TrialEditorViewDirection = 0x80083e8c);
+PROVIDE(TrialEditorVisibleOrigin = 0x800842fc);
+PROVIDE(TrialEditorYawStep = 0x800842f6);
+PROVIDE(TrialEditorZoom = 0x8008431a);
+PROVIDE(TrialEditorZoomStep = 0x80084318);

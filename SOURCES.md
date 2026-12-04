@@ -1,5 +1,115 @@
 # Provenance
 
+## Trial map editor source review and workspace ownership (2026-12-05)
+
+Starting at 0b77a5c, the current 42 C functions in trial/mapmake.bin receive a
+module-wide source review. They retain 31,868 matching text bytes. The authority
+is the configured 34,880-byte JP module at load address 800cc2c8, SHA-256
+6ecf1f646eae7d4daf1d4a2405f12f0193636f6eae12fa750b264198bda71528, together with
+its resident TRIAL callers/data. A per-function review index records lifecycle,
+controls, placement, patrol, rendering and menu findings in
+.build/trial-editor-humanisation-20261205/function-review.json.
+
+Read-only decoding of all twelve stageNN.LST, stageNN.txt and stageNN.UIT sets
+establishes group categories: general 0, depression 1, over-water 4, cave 8,
+slope 16, pit 32 and object 64. These are editor categories, distinct from the
+per-model action bits. Labels and BuildTrialTerrainNodes establish solid,
+water, over-water, cave, pit, whirlpool and underground action names. Group zero
+can also contain a slope model, and whirlpool definitions can carry additional
+high bits: no equality test replaces an original partial mask. Every shipped
+stgobjNN.UIT definition carries bit 0x800, copied into the object brush's action.
+InitTrialMapObjects maps object high tags 1000/2000/9000 to sinking floor,
+breaking floor and explosive behavior. Named eligibility masks retain the
+original separate height, occupancy, switch and special-object checks.
+
+The resident editor_actor_catalog.c names the player placeholder, Matsunoshin,
+Kiku, Kei, Sekiya, Shiun-sai, document and three secret scrolls. Exact placement
+IDs remain separate from the high-nibble uniqueness/deletion tests and from the
+catalog's model/HUD categories. Existing MenuButtons values replace raw control
+literals. ReadPadPorts already applies PadButtonMapping; the editor's Raw names
+mean only that camera-relative direction remapping has not yet occurred. T1's
+pad byte order does not supply T2 constants.
+
+ControlTrialEditorTools edits before moving, so held paint/delete consume the
+preceding update's CursorMoved. The later scene reloads the new cursor cell.
+Only cardinal words move; the repeat counter can advance at an edge, while
+patrol mode suppresses the increment rather than the move test. Camera chords
+stay exact whole-word comparisons, with pitch-coupled yaw and publication before
+exact-equality stopping. The fifteen-word direction rows still accept index 15
+and reach the adjacent row/command data. Input reset and fade phase ordering are
+unchanged. The choice-repeat counter is not given a new initialization.
+
+Actor editing retains the placement-255 lookup before deletion's empty check,
+unique-placement relocation's aliased old-cell clear, full-pool early return,
+objective-protected IDs and signed-short camera deltas. Turning reconstructs a
+stationary command and discards movement/wait. Depression groups reverse variant
+cycling; other groups keep their height/occupancy refusal. Ordinary object
+placement limits and object removal keep their independent counters and change
+flags. A cycled brush retains its old action where the original does.
+
+Patrol editing still turns before stepping, reads before the route array when
+its count is zero, and packs movement/facing/wait independently. Validation skips
+slot zero and command zero, truncates at the first blocked step and does not
+bound map coordinates. The directed slope rules and destination object checks
+are unchanged. GetTrialPatrolPosition retains unassigned facing for nonpositive
+step counts. Preview still reverses at open ends, restarts closed routes and
+uses one-based wait icons; the remaining-step display keeps the 160-byte capacity.
+
+Rendering preserves half-scale world coordinates, row-major eleven-cell views,
+per-cell model/header copies, selected-color restoration, object/actor ordering,
+unchecked projection depths and packet insertion order. Both cutaway views may
+select wireframe; view two additionally removes upper-bank nonzero-level faces.
+The overview box follows the cursor instead of the clamped scene origin. Palette
+modulo counts, three-byte label separators, missing-kind thumbnail fallback and
+unterminated catalog searches remain unchecked. The height-icon table maps seven
+to five while the bar table maps it to zero. Vector rotations still copy their
+unassigned pad, and panels retain the original unused stack initialization.
+
+Lifecycle retains the terrain-label scan's one-byte lookahead, archive-count
+allocation versus fixed-count teardown, settings' partial placement rebuild,
+playtest's retained theme and the save prompt's eventual exit. Static archive
+headers corroborate eighteen placement models, eight route models (marker plus
+seven wait icons) and twenty map-editor image entries. Assets and decoded data
+remain ignored; only their hashes/counts are recorded as local evidence.
+
+Seventeen module data owners define 694 original zero bytes: input/control
+state (22), brush/reset/choice count (16), choices (40), cursor quad/corners
+(24/32), patrol marker (4), placement/route models (72/28), panel sprites (28),
+command labels (28), actor thumbnails (80), height icons/backdrop (48), hints
+(40), loaded resource pointers (12), archive pointers (8), drawing instance
+(180) and header (32). Fixed clear/free loops and complete-record copies establish
+these extents. Padding between these objects is not absorbed into a definition.
+
+Five resident initialized units define another 44 bytes for view/resume state,
+rotation steps, visible origin/cursor, rotations and zoom/target state. The
+sixteen-byte eye and target VECTOR records add 32 BSS bytes; their unused pad
+words remain untouched. Their bindings move to config/trial.exe.symbols.ld,
+which the overlay already inherits, preserving reload lifetimes. Link evidence
+checks real source definitions and extents at the original addresses.
+
+The resource-path buffer's previously declared 64-byte bound is removed: its
+formatting calls establish a destination, not the full allocation. The 1232-byte
+interval starting at TrialEditorTerrainFaces likewise remains unowned; copied
+source-face counts do not prove a declaration of 44 entries. The partially
+written terrain-preview record, write-only cursor/auxiliary vectors and other
+unexplained zero intervals remain separate. The remaining module file gaps total
+1769 bytes, including small alignment intervals; they are not all data arrays.
+No additional game function matches or SDK recovery are claimed.
+
+Read-only comparison used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: include/psxsdk/libetc.h and
+src/trial.exe/{EditTrialTerrain.c,EditTrialCharacters.c,EditTrialPatrols.c,
+IsTrialPatrolStepBlocked.c}. T1's pad layout, editing loops, terrain encoding
+and patrol records differ. No implementation, type or debug identity is imported.
+
+Evidence under .build/trial-editor-humanisation-20261205/ records function/source
+hashes, static metadata, 24 linked owner spans and refreshed remaining spans.
+All thirteen complete images compare exactly. The required 51 build-tool tests
+and Ruff lint/format checks for 302 Python files pass. Scope grows to 1,121
+distinct game C files. Other resident/controllers, trial menus, standalone
+reviews, unresolved storage and the three source-form debts remain open.
+No game execution, emulation, replay or additional runtime gate is used.
+
 ## Trial terrain rendering, resource identities and retained storage (2026-12-05)
 
 Starting at 24acd08, T2 callers and model metadata establish three distinct

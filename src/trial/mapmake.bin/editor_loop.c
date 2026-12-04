@@ -1,4 +1,5 @@
 #include "trial_menu.h"
+#include "menu.h"
 #include "trial_mission.h"
 #include "effect.h"
 #include "executable.h"
@@ -83,19 +84,19 @@ short RunTrialMapEditor(void)
                     TrialEditorActorChoiceColumn = 0;
                     TrialEditorActorChoiceIndex = 0;
                     TrialPlacementCount = 0;
-                    for (i = 1023; i >= 0; i--, cell++)
-                        cell->placement = 255;
-                    for (i = 0; i < 20; i++) {
-                        if (TrialEditorMissionData.placements[i].kind != 255) {
+                    for (i = TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS - 1; i >= 0; i--, cell++)
+                        cell->placement = TRIAL_MAP_NO_PLACEMENT;
+                    for (i = 0; i < TRIAL_MAP_PLACEMENT_COUNT; i++) {
+                        if (TrialEditorMissionData.placements[i].kind != TRIAL_PLACEMENT_UNUSED) {
                             cell = &TrialMapLayout[TrialEditorMissionData.placements[i].row]
                                                   [TrialEditorMissionData.placements[i].column];
                             cell->placement = i;
                             TrialPlacementCount++;
-                            if (cell->object != 63) {
-                                cell->object = 63;
+                            if (cell->object != TRIAL_MAP_NO_OBJECT) {
+                                cell->object = TRIAL_MAP_NO_OBJECT;
                                 TrialLayoutObjectCount--;
                             }
-                            if ((cell->heights >> 8) == 6 || !(cell->action & 0x431)) {
+                            if ((cell->heights >> 8) == 6 || !(cell->action & TRIAL_TERRAIN_PLACEMENT_SURFACES)) {
                                 cell->terrain_group = 0;
                                 cell->terrain_variant = 0;
                                 cell->terrain = TrialTerrainGroups[0].tiles[0];
@@ -104,8 +105,8 @@ short RunTrialMapEditor(void)
                             }
                         }
                     }
-                    for (row = 0; row < 32; row++)
-                        for (i = 0; i < 32; i++)
+                    for (row = 0; row < TRIAL_MAP_ROWS; row++)
+                        for (i = 0; i < TRIAL_MAP_COLUMNS; i++)
                             UpdateTrialTerrainLighting(i, row, 0);
                 }
                 result = 0;
@@ -127,7 +128,7 @@ short RunTrialMapEditor(void)
                 PackTrialMap();
                 if (RunTrialMenu(TRIAL_MENU_SAVE_LIST) == -1) {
 request_menu_reset:
-                    TrialEditorRawInput = 9;
+                    TrialEditorRawInput = MENU_BUTTON_SELECT | MENU_BUTTON_START;
                     TrialEditorResetTicks = 60;
                 }
                 result = 0;
@@ -136,7 +137,7 @@ request_menu_reset:
                 PackTrialMap();
                 if (ConfirmTrialEditorSave() == 0) {
                     if (RunTrialMenu(TRIAL_MENU_SAVE_LIST) == -1) {
-                        TrialEditorRawInput = 9;
+                        TrialEditorRawInput = MENU_BUTTON_SELECT | MENU_BUTTON_START;
                         TrialEditorResetTicks = 60;
                     }
                 }
@@ -158,7 +159,7 @@ request_menu_reset:
         }
         VSync(2);
         PresentFrame(-1);
-        if (TrialEditorRawInput == 9) {
+        if (TrialEditorRawInput == (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
             if (++TrialEditorResetTicks >= 60)
                 LaunchExecutable(TrialEditorMenuExecutable, 0);
         } else

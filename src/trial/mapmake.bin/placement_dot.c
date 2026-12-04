@@ -10,7 +10,7 @@ void DrawTrialPlacementDot(TrialMapPlacement *placement, short x, short y)
     int i;
 
     if (placement) {
-        if (placement->kind == 255)
+        if (placement->kind == TRIAL_PLACEMENT_UNUSED)
             return;
         /* The catalog must contain every selectable placement kind. */
         for (i = 0; TrialEditorActorDescriptions[i].kind != placement->kind; i++)

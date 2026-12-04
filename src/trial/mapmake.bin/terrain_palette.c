@@ -19,11 +19,11 @@ void DrawTrialEditorTerrainPalette(void)
     first = TrialEditorTerrainGroupIndex - TrialEditorTerrainColumn;
     if (first < 0)
         first += TrialTerrainGroupCount;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < TRIAL_EDITOR_PALETTE_COLUMNS; i++) {
         draw = &TrialEditorDrawModel;
         index = (first + i) % TrialTerrainGroupCount;
         group = &TrialTerrainGroups[index];
-        if (group->kind == 64)
+        if (group->kind == TRIAL_TERRAIN_GROUP_OBJECT)
             *model = *TrialMapObjectModels[group->tiles[0]];
         else
             *model = *TrialTerrainSourceModels[group->tiles[0]];
@@ -38,7 +38,7 @@ void DrawTrialEditorTerrainPalette(void)
         part = &TrialEditorDrawModel.header->parts[0];
         SdkBuildEulerMatrix(&draw->parts[0].rotation, &matrix);
         TransMatrix(&matrix, (VECTOR *)draw->parts[0].coord.coord.t);
-        if (group->kind == 64)
+        if (group->kind == TRIAL_TERRAIN_GROUP_OBJECT)
             ScaleMatrix(&matrix, &TrialEditorPreviewScale);
         else
             ScaleMatrix(&matrix, &TrialEditorTerrainPaletteScale);
@@ -57,7 +57,7 @@ void DrawTrialEditorTerrainPalette(void)
     DrawMenuText(TrialEditorTerrainLabels + index, -80, 106);
 
     brush = &TrialEditorTerrainBrush;
-    if (brush->action & 0x800) {
+    if (brush->action & TRIAL_TERRAIN_OBJECT_BRUSH) {
         preview = *TrialMapObjectModels[
             TrialTerrainGroups[brush->terrain_group].tiles[0]];
         index = GetTrialEditorHeightIndex(TrialObjectDefinitions[
@@ -75,7 +75,7 @@ void DrawTrialEditorTerrainPalette(void)
         for (i = 0; i < TrialTerrainGroups[brush->terrain_group].count; i++) {
             index = GetTrialEditorHeightIndex(TrialTerrainDefinitions[
                 TrialTerrainGroups[brush->terrain_group].tiles[i]].heights);
-            if (index >= 6 && brush->action != 64) {
+            if (index >= 6 && brush->action != TRIAL_TERRAIN_PIT) {
                 TrialEditorHeightBackdrop->r = 68;
                 TrialEditorHeightBackdrop->g = 66;
                 TrialEditorHeightBackdrop->b = 97;
@@ -98,9 +98,9 @@ void DrawTrialEditorTerrainPalette(void)
     preview.parts[0].coord.coord.t[0] = -130;
     preview.parts[0].coord.coord.t[2] = 300;
     preview.parts[0].rotation.vy = TrialEditorRotation.vy +
-        ((brush->action & 0x800 ? brush->object_rotation :
+        ((brush->action & TRIAL_TERRAIN_OBJECT_BRUSH ? brush->object_rotation :
           brush->terrain_rotation) << 10) - 128;
-    if (brush->action & 0x800)
+    if (brush->action & TRIAL_TERRAIN_OBJECT_BRUSH)
         lift = 0;
     else if (brush->action & 0x408)
         lift = brush->terrain_variant * 10 + 16;
@@ -113,7 +113,7 @@ void DrawTrialEditorTerrainPalette(void)
     part = &preview.header->parts[0];
     SdkBuildEulerMatrix(&preview.parts[0].rotation, &matrix);
     TransMatrix(&matrix, (VECTOR *)preview.parts[0].coord.coord.t);
-    if (brush->action & 0x800) {
+    if (brush->action & TRIAL_TERRAIN_OBJECT_BRUSH) {
         if ((short)(TrialObjectDefinitions[TrialTerrainGroups[brush->terrain_group].tiles[0]]
                 .heights.packed >> 8) < 5)
             ScaleMatrix(&matrix, &TrialEditorLowObjectPreviewScale);

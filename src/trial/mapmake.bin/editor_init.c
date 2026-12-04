@@ -17,9 +17,9 @@ void InitTrialEditor(short map)
 
     TrialEditorTerrainChanged = 0;
     TrialEditorRepeatTicks = 0;
-    TrialEditorTerrainView = 0;
+    TrialEditorTerrainView = TRIAL_EDITOR_VIEW_NORMAL;
     TrialEditorCellEdited = 0;
-    TrialEditorMode = 0;
+    TrialEditorMode = TRIAL_EDITOR_TERRAIN;
     TrialEditorPatrolPreviewStep = 0;
     TrialEditorPatrolPreviewDirection = 0;
     TrialEditorSkipCursor = 0;
@@ -28,7 +28,7 @@ void InitTrialEditor(short map)
     TrialEditorTerrainColumn = 0;
     TrialEditorActorChoiceColumn = 0;
     TrialEditorResetTicks = 0;
-    for (i = 19; i >= 0; i--)
+    for (i = TRIAL_EDITOR_THUMBNAIL_COUNT - 1; i >= 0; i--)
         TrialEditorActorThumbnails[i] = 0;
 
     if (!TrialEditorResume) {

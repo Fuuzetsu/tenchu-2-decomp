@@ -4,12 +4,12 @@
  * These are the 75 named entries. No kind-255 terminator is present before the
  * following data; keep the original callers' unchecked searches. */
 TrialEditorActorDescription TrialEditorActorDescriptions[] = {
-    {0, 0, "\x8e\xe5\x90\x6c\x8c\xf6"}, /* 主人公 */
-    {16, 1, "\x8b\xbd\x93\x63\x81\x40\x8f\xbc\x94\x56\x90\x4d"}, /* 郷田　松之信 */
-    {17, 2, "\x8b\x65\x95\x50"}, /* 菊姫 */
+    {TRIAL_PLACEMENT_PLAYER, 0, "\x8e\xe5\x90\x6c\x8c\xf6"}, /* 主人公 */
+    {TRIAL_PLACEMENT_MATSUNOSHIN, 1, "\x8b\xbd\x93\x63\x81\x40\x8f\xbc\x94\x56\x90\x4d"}, /* 郷田　松之信 */
+    {TRIAL_PLACEMENT_KIKU, 2, "\x8b\x65\x95\x50"}, /* 菊姫 */
     {TRIAL_PLACEMENT_KEI, 3, "\x8c\x5c"}, /* 圭 */
     {TRIAL_PLACEMENT_SEKIYA, 4, "\x8a\xd6\x92\x4a\x81\x40\x92\xbc\x92\x89"}, /* 関谷　直忠 */
-    {237, 4, "\x93\x8c\x81\x40\x8e\x87\x89\x5f\x8d\xd6"}, /* 東　紫雲斎 */
+    {TRIAL_PLACEMENT_SHIUNSAI, 4, "\x93\x8c\x81\x40\x8e\x87\x89\x5f\x8d\xd6"}, /* 東　紫雲斎 */
     {241, 5, "\x8b\xbd\x93\x63\x81\x40\x8a\xee\x8f\x47"}, /* 郷田　基秀 */
     {225, 5, "\x9e\x90\x98\x5f"}, /* 梵論 */
     {240, 5, "\x8c\xcb\x93\x63\x81\x40\x8b\x60\x92\xe5"}, /* 戸田　義貞 */
@@ -76,7 +76,7 @@ TrialEditorActorDescription TrialEditorActorDescriptions[] = {
     {107, 9, "\x8b\x4d\x95\x77\x90\x6c"}, /* 貴婦人 */
     {103, 9, "\x82\x6e\x82\x6b"}, /* ＯＬ */
     {TRIAL_PLACEMENT_DOCUMENT, 10, "\x96\xa7\x8f\x91"}, /* 密書 */
-    {145, 11, "\x94\xe9\x93\x60\x8f\x91\x82\x50"}, /* 秘伝書１ */
-    {146, 12, "\x94\xe9\x93\x60\x8f\x91\x82\x51"}, /* 秘伝書２ */
-    {147, 13, "\x94\xe9\x93\x60\x8f\x91\x82\x52"}, /* 秘伝書３ */
+    {TRIAL_PLACEMENT_SECRET_SCROLL_1, 11, "\x94\xe9\x93\x60\x8f\x91\x82\x50"}, /* 秘伝書１ */
+    {TRIAL_PLACEMENT_SECRET_SCROLL_2, 12, "\x94\xe9\x93\x60\x8f\x91\x82\x51"}, /* 秘伝書２ */
+    {TRIAL_PLACEMENT_SECRET_SCROLL_3, 13, "\x94\xe9\x93\x60\x8f\x91\x82\x52"}, /* 秘伝書３ */
 };

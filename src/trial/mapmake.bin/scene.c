@@ -26,10 +26,10 @@ void DrawTrialEditorScene(void)
     }
     TrialTerrainMergeFaces = 1;
     UpdateTrialEditorVisibleOrigin();
-    for (row = 0; row < 11; row++) {
+    for (row = 0; row < TRIAL_EDITOR_VIEW_SIZE; row++) {
         cell = &TrialMapLayout[row + TrialEditorVisibleOrigin[1]]
                               [TrialEditorVisibleOrigin[0]];
-        for (column = 0; column < 11; column++, cell++) {
+        for (column = 0; column < TRIAL_EDITOR_VIEW_SIZE; column++, cell++) {
             selected = TrialEditorCursor[0] == column + TrialEditorVisibleOrigin[0] &&
                        TrialEditorCursor[1] == row + TrialEditorVisibleOrigin[1];
             *model = *TrialTerrainSourceModels[cell->terrain];
@@ -56,13 +56,13 @@ void DrawTrialEditorScene(void)
                 SetModelColors(MODEL_COLOR_WORLD, (unsigned char *)TrialEditorFogImageData + 20);
                 GsGetLs(&TrialEditorDrawModel.parts[0].coord, &matrix);
                 cursor_matrix = matrix;
-                if (ModelDrawMode == MODEL_DRAW_WIREFRAME || TrialEditorTerrainView == 2 ||
-                    ((cell->action & 0x40) && cell->object == 63) ||
+                if (ModelDrawMode == MODEL_DRAW_WIREFRAME || TrialEditorTerrainView == TRIAL_EDITOR_VIEW_HIDE_RAISED ||
+                    ((cell->action & TRIAL_TERRAIN_PIT) && cell->object == TRIAL_MAP_NO_OBJECT) ||
                     (cell->action & 0x88))
                     draw_cursor = 1;
             }
             DrawModelInstance(&TrialEditorDrawModel);
-            if (cell->object != 63) {
+            if (cell->object != TRIAL_MAP_NO_OBJECT) {
                 *model = *TrialMapObjectModels[cell->object];
                 model->parts[0].coord.coord.t[0] =
                     ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
@@ -83,10 +83,10 @@ void DrawTrialEditorScene(void)
                 SetModelColors(MODEL_COLOR_OBJECTS, 0);
                 SetModelColors(MODEL_COLOR_WORLD, 0);
                 ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
-                if (cell->object != 63)
+                if (cell->object != TRIAL_MAP_NO_OBJECT)
                     height = ground_height + (TrialObjectDefinitions[cell->object].heights.packed >> 8);
                 /* The last placement model is the spinning cursor marker. */
-                *model = *TrialEditorPlacementModels[17];
+                *model = *TrialEditorPlacementModels[TRIAL_EDITOR_CURSOR_MODEL];
                 model->parts[0].coord.coord.t[0] =
                     ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
                 {
@@ -102,10 +102,10 @@ void DrawTrialEditorScene(void)
                 model->parts[0].rotation.vy = (GameTick << 7) & 4095;
                 model->root.coord.flg = 0;
                 UpdateModelPart(&model->parts[0]);
-                *TrialEditorPlacementModels[17] = *model;
-                DrawModelInstance(TrialEditorPlacementModels[17]);
+                *TrialEditorPlacementModels[TRIAL_EDITOR_CURSOR_MODEL] = *model;
+                DrawModelInstance(TrialEditorPlacementModels[TRIAL_EDITOR_CURSOR_MODEL]);
             }
-            if (cell->placement != 255) {
+            if (cell->placement != TRIAL_MAP_NO_PLACEMENT) {
                 ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
                 DrawTrialEditorPlacement(&TrialEditorDrawModel.parts[0], cell);
             }

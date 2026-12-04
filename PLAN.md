@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,097 distinct game C sources, six assembly sources and their shared headers
+all 1,121 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,20 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The 42-function trial map editor review now covers lifecycle/menus, mapped input,
+camera/cursor controls, terrain/actor placement, patrol editing/validation and
+all scene/palette/HUD drawing helpers. Shipped terrain labels and definitions
+establish group/action names; the resident catalog establishes special placement
+IDs. Original unsafe lookups, stale-state ordering, partial masks, exact input
+chords, route/height narrowing and renderer behavior remain unchanged. Twenty-four
+owners add 738 file bytes and 32 BSS bytes for overlay workspaces and resident
+camera state. All thirteen images compare exactly; 51 build-tool tests and Ruff
+lint/format for 302 Python files pass. Evidence and the per-function review index
+are in .build/trial-editor-humanisation-20261205/. Mapmake's resource-path and
+face-array capacities, partially written records and neighboring zero intervals
+remain open; do not count those as recovered storage. Continue other resident
+controllers, trial menus, standalone flows and the three source-form debts.
 
 Trial terrain rendering now names generated chunks, the corner-lighting cache,
 slope levels, local face metadata and the editor group index separately from

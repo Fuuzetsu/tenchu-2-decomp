@@ -31,7 +31,7 @@ void DrawTrialEditorPatrol(short editing)
     column = placement->column;
     row = placement->row;
     cell = &TrialMapLayout[row][column];
-    if (cell->action & 0x400)
+    if (cell->action & TRIAL_TERRAIN_UNDERGROUND)
         height = (cell->heights & 255) * 500;
     else
         height = -((cell->heights >> 8) * 500);
@@ -74,7 +74,7 @@ void DrawTrialEditorPatrol(short editing)
         if (!editing && step == TrialEditorPatrolPreviewStep)
             DrawTrialPlacementDot(0, column - 150, row - 98);
         cell = &TrialMapLayout[row][column];
-        if (cell->action & 0x400)
+        if (cell->action & TRIAL_TERRAIN_UNDERGROUND)
             height = (cell->heights & 255) * 500;
         else
             height = -((cell->heights >> 8) * 500);
@@ -99,9 +99,9 @@ void DrawTrialEditorPatrol(short editing)
         depth = ProjectModelPoint(&TrialEditorPatrolMarkerModel->parts[0].coord,
                                   (long *)points[0]);
         if (column >= TrialEditorVisibleOrigin[0] &&
-            column < TrialEditorVisibleOrigin[0] + 11 &&
+            column < TrialEditorVisibleOrigin[0] + TRIAL_EDITOR_VIEW_SIZE &&
             row >= TrialEditorVisibleOrigin[1] &&
-            row < TrialEditorVisibleOrigin[1] + 11) {
+            row < TrialEditorVisibleOrigin[1] + TRIAL_EDITOR_VIEW_SIZE) {
             if (editing == 1 || (!editing && step == TrialEditorPatrolPreviewStep)) {
                 if (editing == 1 || !stationary)
                     DrawModelInstance(TrialEditorPatrolMarkerModel);
@@ -149,5 +149,5 @@ void DrawTrialEditorPatrol(short editing)
         }
     }
     if (editing == 1)
-        DrawHudNumber(160 - placement->route_count, -115, 95, 0);
+        DrawHudNumber(TRIAL_MAP_ROUTE_CAPACITY - placement->route_count, -115, 95, 0);
 }

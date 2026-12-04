@@ -13040,6 +13040,64 @@
         "size": 64,
         "symbol": "TrialTerrainChunks"
       }
+    },
+    {
+      "source": "src/trial.exe/editor_view_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7268c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_camera_steps.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72af4",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_map_cursor.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72afc",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_rotation.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72b08",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_camera_targets.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72b18",
+        "size": 10
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_eye.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcc10",
+        "size": 16,
+        "symbol": "TrialEditorEye"
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_target.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcc20",
+        "size": 16,
+        "symbol": "TrialEditorTarget"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -14136,6 +14194,142 @@
       "data": {
         "start": "0x7e54",
         "size": 2
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/input_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7ee8",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/brush_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f18",
+        "size": 16
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/actor_choice_storage.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f28",
+        "size": 40
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/cursor_quad.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f58",
+        "size": 24
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/cursor_corners.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f78",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/patrol_marker.c",
+      "functions": [],
+      "data": {
+        "start": "0x7fb8",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/placement_models.c",
+      "functions": [],
+      "data": {
+        "start": "0x7fc8",
+        "size": 72
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/route_models.c",
+      "functions": [],
+      "data": {
+        "start": "0x8018",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/panel_sprites.c",
+      "functions": [],
+      "data": {
+        "start": "0x8038",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/command_labels.c",
+      "functions": [],
+      "data": {
+        "start": "0x8058",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/actor_thumbnails.c",
+      "functions": [],
+      "data": {
+        "start": "0x8078",
+        "size": 80
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/height_icons.c",
+      "functions": [],
+      "data": {
+        "start": "0x80c8",
+        "size": 48
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/button_hints.c",
+      "functions": [],
+      "data": {
+        "start": "0x80f8",
+        "size": 40
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/resource_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x8120",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/model_archives.c",
+      "functions": [],
+      "data": {
+        "start": "0x8290",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/draw_model.c",
+      "functions": [],
+      "data": {
+        "start": "0x8768",
+        "size": 180
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/terrain_header.c",
+      "functions": [],
+      "data": {
+        "start": "0x8820",
+        "size": 32
       }
     }
   ],

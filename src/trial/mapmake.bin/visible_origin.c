@@ -2,17 +2,17 @@
 
 void UpdateTrialEditorVisibleOrigin(void)
 {
-    if (TrialEditorCursor[0] < 5)
+    if (TrialEditorCursor[0] < TRIAL_EDITOR_VIEW_SIZE / 2)
         TrialEditorVisibleOrigin[0] = 0;
-    else if (TrialEditorCursor[0] >= 27)
-        TrialEditorVisibleOrigin[0] = 21;
+    else if (TrialEditorCursor[0] >= TRIAL_MAP_COLUMNS - TRIAL_EDITOR_VIEW_SIZE / 2)
+        TrialEditorVisibleOrigin[0] = TRIAL_MAP_COLUMNS - TRIAL_EDITOR_VIEW_SIZE;
     else
-        TrialEditorVisibleOrigin[0] = TrialEditorCursor[0] - 5;
+        TrialEditorVisibleOrigin[0] = TrialEditorCursor[0] - TRIAL_EDITOR_VIEW_SIZE / 2;
 
-    if (TrialEditorCursor[1] < 5)
+    if (TrialEditorCursor[1] < TRIAL_EDITOR_VIEW_SIZE / 2)
         TrialEditorVisibleOrigin[1] = 0;
-    else if (TrialEditorCursor[1] >= 27)
-        TrialEditorVisibleOrigin[1] = 21;
+    else if (TrialEditorCursor[1] >= TRIAL_MAP_ROWS - TRIAL_EDITOR_VIEW_SIZE / 2)
+        TrialEditorVisibleOrigin[1] = TRIAL_MAP_ROWS - TRIAL_EDITOR_VIEW_SIZE;
     else
-        TrialEditorVisibleOrigin[1] = TrialEditorCursor[1] - 5;
+        TrialEditorVisibleOrigin[1] = TrialEditorCursor[1] - TRIAL_EDITOR_VIEW_SIZE / 2;
 }

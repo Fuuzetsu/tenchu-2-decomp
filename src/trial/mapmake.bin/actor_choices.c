@@ -11,7 +11,7 @@ void BuildTrialEditorActorChoices(void)
     short required = ResetTrialMissionPlacements(0);
     int i, j;
 
-    memset(TrialEditorActorChoices, 255, 40);
+    memset(TrialEditorActorChoices, TRIAL_PLACEMENT_UNUSED, sizeof(TrialEditorActorChoices));
     extra = 0;
     if ((mission->header.flags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ELIMINATE_ALL) {
         TrialEditorActorChoices[0].kind = placements[0].kind;
@@ -44,7 +44,7 @@ void BuildTrialEditorActorChoices(void)
 
     /* Certain objectives also offer the entry at index nine. Thumbnail zero
      * is reserved, so list entries use their one-based image index. */
-    for (j = 0; kinds[extra + j + 10] != 255; j++, i++) {
+    for (j = 0; kinds[extra + j + 10] != TRIAL_PLACEMENT_UNUSED; j++, i++) {
         TrialEditorActorChoices[i].kind = kinds[extra + j + 10];
         TrialEditorActorChoices[i].thumbnail = j + 11 + extra;
     }

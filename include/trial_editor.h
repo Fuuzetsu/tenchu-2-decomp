@@ -24,9 +24,37 @@ enum TrialEditorCommand {
 
 /* IDs and names from the resident trial placement catalog. */
 enum TrialEditorPlacementKind {
+    TRIAL_PLACEMENT_PLAYER = 0,
+    TRIAL_PLACEMENT_MATSUNOSHIN = 16,
+    TRIAL_PLACEMENT_KIKU = 17,
     TRIAL_PLACEMENT_KEI = 18,
     TRIAL_PLACEMENT_SEKIYA = 19,
-    TRIAL_PLACEMENT_DOCUMENT = 144
+    TRIAL_PLACEMENT_DOCUMENT = 144,
+    TRIAL_PLACEMENT_SECRET_SCROLL_1 = 145,
+    TRIAL_PLACEMENT_SECRET_SCROLL_2 = 146,
+    TRIAL_PLACEMENT_SECRET_SCROLL_3 = 147,
+    TRIAL_PLACEMENT_SHIUNSAI = 237,
+    TRIAL_PLACEMENT_UNUSED = 255
+};
+
+enum {
+    TRIAL_EDITOR_REPEAT_TICKS = 11,
+    TRIAL_EDITOR_PALETTE_COLUMNS = 5,
+    TRIAL_EDITOR_VIEW_SIZE = 11,
+    TRIAL_EDITOR_CHOICE_CAPACITY = 20,
+    TRIAL_EDITOR_THUMBNAIL_COUNT = 20,
+    TRIAL_EDITOR_PLACEMENT_MODEL_COUNT = 18,
+    TRIAL_EDITOR_CURSOR_MODEL = 17,
+    TRIAL_EDITOR_PALETTE_BUTTONS = 0x300,
+    TRIAL_EDITOR_FACE_BUTTONS = 0xf000
+};
+
+/* Both cutaway views remove selected upper faces and may use wireframe.
+ * The last view also removes every upper-bank face with a nonzero level. */
+enum TrialEditorTerrainView {
+    TRIAL_EDITOR_VIEW_NORMAL = 0,
+    TRIAL_EDITOR_VIEW_CUTAWAY = 1,
+    TRIAL_EDITOR_VIEW_HIDE_RAISED = 2
 };
 
 /* New and shipped missions use version 3. Loading an older signed value resets
@@ -44,9 +72,9 @@ typedef struct TrialEditorMission {
     unsigned int checksum;
     unsigned char record_code_seeds[3];
     unsigned char unknown027f;
-    TrialPackedCell packed_map[32][32];
+    TrialPackedCell packed_map[TRIAL_MAP_ROWS][TRIAL_MAP_COLUMNS];
     unsigned char unknown0a80[0x800];
-    TrialMapPlacement placements[20];
+    TrialMapPlacement placements[TRIAL_MAP_PLACEMENT_COUNT];
     unsigned char unknown1f50[0xb0];
 } TrialEditorMission;
 
@@ -60,7 +88,7 @@ typedef struct TrialEditorActorDescription {
 } TrialEditorActorDescription;
 
 extern TrialEditorMission TrialEditorMissionData;
-extern TrialEditorActorChoice TrialEditorActorChoices[];
+extern TrialEditorActorChoice TrialEditorActorChoices[TRIAL_EDITOR_CHOICE_CAPACITY];
 extern short TrialEditorActorChoiceCount, TrialEditorActorChoiceIndex;
 extern short TrialEditorActorChoiceColumn; /* Selected column in the five-icon strip. */
 extern short TrialEditorChoiceRepeatTicks;
@@ -74,6 +102,8 @@ extern VECTOR TrialEditorEye, TrialEditorTarget;
 extern SVECTOR TrialEditorRotation;
 extern short TrialEditorViewDirection;
 extern unsigned short TrialEditorDirectionMap[][15];
+/* Raw means before camera-direction remapping, not before PadButtonMapping:
+ * both streams come from ReadPadPorts, with only direction bits remapped here. */
 extern unsigned short TrialEditorRawInput, TrialEditorRawPressedInput;
 extern unsigned short TrialEditorInput, TrialEditorHeldInput, TrialEditorPressedInput;
 extern short TrialEditorCursorMoved, TrialEditorRepeatTicks, TrialEditorMode;
@@ -95,15 +125,16 @@ extern short TrialEditorHeightLevels[8];
 extern short TrialEditorHeightBarCounts[8];
 extern GsSPRITE *TrialEditorHeightSprites[2], *TrialEditorModeSprites[2];
 extern GsSPRITE *TrialEditorPaletteBackground, *TrialEditorButtonHints[10];
-extern GsSPRITE *TrialEditorActorThumbnails[20], *TrialEditorPaletteCursor;
+extern GsSPRITE *TrialEditorActorThumbnails[TRIAL_EDITOR_THUMBNAIL_COUNT], *TrialEditorPaletteCursor;
 extern GsSPRITE *TrialEditorCommandHighlight, *TrialEditorCommandLabels[7];
 extern GsSPRITE *TrialEditorHeightIcons[11], *TrialEditorHeightBackdrop;
 extern ModelInstance *TrialEditorPatrolMarkerModel, *TrialEditorRouteModels[7];
-extern ModelInstance *TrialEditorPlacementModels[18];
+extern ModelInstance *TrialEditorPlacementModels[TRIAL_EDITOR_PLACEMENT_MODEL_COUNT];
 extern PointerBundle *TrialEditorRouteModelArchive, *TrialEditorPlacementModelArchive;
 extern char *TrialEditorTerrainLabels;
 extern void *TrialEditorFogImageData;
-extern char TrialEditorResourcePath[64];
+/* Formatting consumers do not establish the complete allocation bound. */
+extern char TrialEditorResourcePath[];
 extern short TrialEditorResume, TrialEditorCommandSelection;
 /* Only element zero is updated by the command menu; the tail is retained.
  * The direction table's unchecked final-row index 15 also reaches element zero

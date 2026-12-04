@@ -63,7 +63,7 @@ short UpdateTrialEditorCommands(void)
     DrawSprite(TrialEditorCommandHighlight, 3);
     DrawTrialEditorScene();
     if (TrialEditorMode == TRIAL_EDITOR_ACTORS) {
-        if (cell->placement != 255) {
+        if (cell->placement != TRIAL_MAP_NO_PLACEMENT) {
             if (TrialEditorPatrolPreviewDirection == 0) {
                 TrialEditorPatrolPreviewDirection = 1;
                 TrialEditorPatrolPreviewStep = 0;

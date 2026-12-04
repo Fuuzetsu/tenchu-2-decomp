@@ -1,4 +1,5 @@
 #include "trial_editor.h"
+#include "menu.h"
 #include "pad.h"
 #include "audio.h"
 #include "executable.h"
@@ -12,12 +13,12 @@ void ShowTrialEditorHelp(void)
         pressed = buttons;
         buttons = ReadPadPorts();
         pressed = buttons & (pressed ^ buttons);
-        if (buttons == 9) {
+        if (buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
             if (++TrialEditorResetTicks >= 60)
                 LaunchExecutable(TrialEditorMenuExecutable, 0);
         } else
             TrialEditorResetTicks = 0;
-        if (pressed & 0x4000) {
+        if (pressed & MENU_BUTTON_CANCEL) {
             PlaySoundEffect(3, 127);
             break;
         }

@@ -1,44 +1,46 @@
 #include "trial_editor.h"
+#include "menu.h"
 #include "audio.h"
 #include "geometry.h"
 
 void ControlTrialEditorCamera(short only_when_moving)
 {
-    if ((TrialEditorRawInput & 0x400) && TrialEditorRawPressedInput == 0x2000) {
+    if ((TrialEditorRawInput & MENU_BUTTON_L1) && TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM) {
         TrialEditorTerrainView = (TrialEditorTerrainView + 1) % 3;
         PlaySoundEffect(5, 127);
     }
     if (!TrialEditorYawStep && !TrialEditorPitchStep && !TrialEditorZoomStep) {
         /* Extra buttons reject these exact camera-control chords. */
-        if (TrialEditorRawInput == (0x400 | PAD_LEFT)) {
+        if (TrialEditorRawInput == (MENU_BUTTON_L1 | PAD_LEFT)) {
             TrialEditorYawStep = -64;
             TrialEditorTargetYaw = (TrialEditorRotation.vy - 1024) & 4095;
             TrialEditorViewDirection = (TrialEditorViewDirection - 1) & 3;
-        } else if (TrialEditorRawInput == (0x400 | PAD_RIGHT)) {
+        } else if (TrialEditorRawInput == (MENU_BUTTON_L1 | PAD_RIGHT)) {
             TrialEditorYawStep = 64;
             TrialEditorTargetYaw = (TrialEditorRotation.vy + 1024) & 4095;
             TrialEditorViewDirection = (TrialEditorViewDirection + 1) & 3;
-        } else if (TrialEditorRawInput == (0x400 | PAD_DOWN)) {
+        } else if (TrialEditorRawInput == (MENU_BUTTON_L1 | PAD_DOWN)) {
             TrialEditorTargetPitch = ClampInt(100, 1000, TrialEditorRotation.vx - 225);
             if (TrialEditorTargetPitch != TrialEditorRotation.vx) {
                 TrialEditorPitchStep = -75;
                 TrialEditorTiltYawStep = 40;
             }
-        } else if (TrialEditorRawInput == (0x400 | PAD_UP)) {
+        } else if (TrialEditorRawInput == (MENU_BUTTON_L1 | PAD_UP)) {
             TrialEditorTargetPitch = ClampInt(100, 1000, TrialEditorRotation.vx + 225);
             if (TrialEditorTargetPitch != TrialEditorRotation.vx) {
                 TrialEditorPitchStep = 75;
                 TrialEditorTiltYawStep = -40;
             }
-        } else if (TrialEditorRawInput == 0x1400) {
+        } else if (TrialEditorRawInput == (MENU_BUTTON_L1 | MENU_BUTTON_TRIANGLE)) {
             TrialEditorTargetZoom = ClampInt(0, 7500, TrialEditorZoom + 2500);
             if (TrialEditorTargetZoom != TrialEditorZoom)
                 TrialEditorZoomStep = 500;
-        } else if (TrialEditorRawInput == 0x8400) {
+        } else if (TrialEditorRawInput == (MENU_BUTTON_L1 | MENU_BUTTON_SQUARE)) {
             TrialEditorTargetZoom = ClampInt(0, 7500, TrialEditorZoom - 2500);
             if (TrialEditorTargetZoom != TrialEditorZoom)
                 TrialEditorZoomStep = -500;
-        } else if (TrialEditorRawInput == 0x4400 && TrialEditorViewDirection) {
+        } else if (TrialEditorRawInput == (MENU_BUTTON_L1 | MENU_BUTTON_CANCEL) &&
+            TrialEditorViewDirection) {
             if (TrialEditorViewDirection != 3) {
                 TrialEditorYawStep = -128;
                 TrialEditorTargetYaw =

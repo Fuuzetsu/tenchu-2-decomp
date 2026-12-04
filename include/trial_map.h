@@ -18,11 +18,56 @@ enum {
     TRIAL_TERRAIN_FACE_CAPACITY = 44
 };
 
+enum {
+    TRIAL_MAP_NO_OBJECT = 63,
+    TRIAL_MAP_OBJECT_LIMIT = 63,
+    TRIAL_MAP_NO_PLACEMENT = 255,
+    TRIAL_MAP_PLACEMENT_COUNT = 20,
+    TRIAL_MAP_ROUTE_CAPACITY = 160
+};
+
+/* Editor placement categories from the LST groups and their shipped labels.
+ * These are distinct from the per-model action bits below. */
+enum TrialTerrainGroupKind {
+    TRIAL_TERRAIN_GROUP_GENERAL = 0,
+    TRIAL_TERRAIN_GROUP_DEPRESSION = 1,
+    TRIAL_TERRAIN_GROUP_OVER_WATER = 4,
+    TRIAL_TERRAIN_GROUP_CAVE = 8,
+    TRIAL_TERRAIN_GROUP_SLOPE = 16,
+    TRIAL_TERRAIN_GROUP_PIT = 32,
+    TRIAL_TERRAIN_GROUP_OBJECT = 64
+};
+
+/* A brush copies object flags into action when an object group is selected.
+ * Preserve partial masks: trap tags can coexist with a terrain action. */
+enum TrialTerrainAction {
+    TRIAL_TERRAIN_SOLID = 1,
+    TRIAL_TERRAIN_WATER = 8,
+    TRIAL_TERRAIN_OVER_WATER = 0x10,
+    TRIAL_TERRAIN_CAVE = 0x20,
+    TRIAL_TERRAIN_PIT = 0x40,
+    TRIAL_TERRAIN_WHIRLPOOL = 0x80,
+    TRIAL_TERRAIN_UNDERGROUND = 0x400,
+    TRIAL_TERRAIN_OBJECT_BRUSH = 0x800
+};
+
 /* One height level is 1000 world-coordinate units. Callers retain both exact
  * action comparisons and partial bit tests; other terrain actions are separate. */
 enum TrialTerrainSlope {
     TRIAL_TERRAIN_SLOPE_ONE_LEVEL = 2,
-    TRIAL_TERRAIN_SLOPE_TWO_LEVELS = 4
+    TRIAL_TERRAIN_SLOPE_TWO_LEVELS = 4,
+    TRIAL_TERRAIN_SLOPES = TRIAL_TERRAIN_SLOPE_ONE_LEVEL | TRIAL_TERRAIN_SLOPE_TWO_LEVELS
+};
+
+/* Editor eligibility masks are only part of each rule: height, occupancy and
+ * special object kinds are checked separately. Do not turn them into equality. */
+enum {
+    TRIAL_TERRAIN_PLACEMENT_SURFACES = TRIAL_TERRAIN_SOLID | TRIAL_TERRAIN_OVER_WATER |
+        TRIAL_TERRAIN_CAVE | TRIAL_TERRAIN_UNDERGROUND,
+    TRIAL_TERRAIN_OBJECT_EXCLUSIONS = TRIAL_TERRAIN_SLOPES | TRIAL_TERRAIN_WATER |
+        TRIAL_TERRAIN_PIT | TRIAL_TERRAIN_WHIRLPOOL | TRIAL_TERRAIN_UNDERGROUND,
+    TRIAL_TERRAIN_PATROL_EXCLUSIONS = TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_PIT |
+        TRIAL_TERRAIN_WHIRLPOOL | TRIAL_TERRAIN_UNDERGROUND
 };
 
 /* Source terrain models store face metadata above the GPU texture-page bits.
@@ -93,8 +138,16 @@ typedef struct TrialTerrainCorners {
 typedef struct TrialMapPlacement {
     unsigned char kind, column, row; /* Kind 255 marks an unused placement. */
     unsigned char route_count;
-    unsigned char route[160]; /* Packed movement or facing/wait commands. */
+    unsigned char route[TRIAL_MAP_ROUTE_CAPACITY]; /* Movement or facing/wait commands. */
 } TrialMapPlacement;
+
+/* High-nibble object tags converted by InitTrialMapObjects into actions. */
+enum TrialObjectActionKind {
+    TRIAL_OBJECT_ACTION_MASK = 0xf000,
+    TRIAL_OBJECT_SINKING_FLOOR = 0x1000,
+    TRIAL_OBJECT_BREAKING_FLOOR = 0x2000,
+    TRIAL_OBJECT_EXPLOSIVE = 0x9000
+};
 
 /* Low-nibble object shapes cover these portions of a 4-by-4 cell grid. */
 enum TrialObjectFootprintKind {
@@ -142,7 +195,7 @@ extern ModelInstance *TrialTerrainSourceModels[];
 extern TrialTerrainGroup TrialTerrainGroups[];
 extern TrialTerrainDefinition TrialTerrainDefinitions[];
 extern TrialPackedCell TrialPackedMap[TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS];
-extern TrialMapPlacement TrialMapPlacements[20];
+extern TrialMapPlacement TrialMapPlacements[TRIAL_MAP_PLACEMENT_COUNT];
 extern ModelHeader TrialTerrainHeaderTemplate;
 extern const TrialTerrainBounds TrialTerrainChunkBounds;
 extern short TrialTerrainScreenLimits[6][2];

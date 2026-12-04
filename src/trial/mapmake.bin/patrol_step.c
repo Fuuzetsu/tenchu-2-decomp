@@ -18,32 +18,32 @@ short CanTrialPatrolStep(short direction, short column, short row)
         dx = -1;
     to = &TrialMapLayout[row + dz][column + dx];
     to_height = to->heights >> 8;
-    if (!(to->action & 0x800) && (to->action & 0x4c8))
+    if (!(to->action & TRIAL_TERRAIN_OBJECT_BRUSH) && (to->action & TRIAL_TERRAIN_PATROL_EXCLUSIONS))
         return 0;
-    if ((to->action & 0xf000) == 0x5000)
+    if ((to->action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH)
         return 0;
-    if (to->object != 63) {
+    if (to->object != TRIAL_MAP_NO_OBJECT) {
         if ((TrialObjectDefinitions[to->object].flags & 15) ||
-            (TrialObjectDefinitions[to->object].flags & 0xf000) == 0x9000)
+            (TrialObjectDefinitions[to->object].flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_EXPLOSIVE)
             return 0;
     }
     if (from_height != to_height) {
         if (from_height < to_height) {
-            if (!(from->action & 6)) {
-                if ((to->action & 2) && from_height == to_height - 1 &&
+            if (!(from->action & TRIAL_TERRAIN_SLOPES)) {
+                if ((to->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && from_height == to_height - 1 &&
                     to->terrain_rotation == direction)
                     goto accepted;
-                if (!(to->action & 4) || to_height - from_height != 2 ||
+                if (!(to->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) || to_height - from_height != 2 ||
                     to->terrain_rotation != direction)
                     goto height_rejected;
                 goto accepted;
             } else {
-                if ((to->action & 2) && from_height == to_height - 1 &&
+                if ((to->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && from_height == to_height - 1 &&
                     to->terrain_rotation == direction &&
                     from->terrain_rotation == to->terrain_rotation)
                     goto accepted;
-                if ((to->action & 4) && (to_height - from_height == 2 ||
-                    ((from->action & 2) && to_height - from_height == 1)) &&
+                if ((to->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) && (to_height - from_height == 2 ||
+                    ((from->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && to_height - from_height == 1)) &&
                     to->terrain_rotation == direction &&
                     (from->terrain_rotation == to->terrain_rotation ||
                      ((from->terrain_rotation + 2) & 3) == to->terrain_rotation))
@@ -51,23 +51,23 @@ short CanTrialPatrolStep(short direction, short column, short row)
                 return 0;
             }
         } else {
-            if (!(to->action & 6)) {
-                if ((from->action & 2) && to_height == from_height - 1 &&
+            if (!(to->action & TRIAL_TERRAIN_SLOPES)) {
+                if ((from->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && to_height == from_height - 1 &&
                     ((from->terrain_rotation + 2) & 3) == direction)
                     goto accepted;
-                if (!(from->action & 4) || from_height - to_height != 2 ||
+                if (!(from->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) || from_height - to_height != 2 ||
                     ((from->terrain_rotation + 2) & 3) != direction)
                     return 0;
 accepted:
                 return 1;
             } else {
-                if ((from->action & 2) && to_height == from_height - 1 &&
+                if ((from->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && to_height == from_height - 1 &&
                     ((to->terrain_rotation + 2) & 3) == direction &&
                     ((from->terrain_rotation + 2) & 3) ==
                         ((to->terrain_rotation + 2) & 3))
                     goto accepted;
-                if ((from->action & 4) && (from_height - to_height == 2 ||
-                    ((to->action & 2) && from_height - to_height == 1)) &&
+                if ((from->action & TRIAL_TERRAIN_SLOPE_TWO_LEVELS) && (from_height - to_height == 2 ||
+                    ((to->action & TRIAL_TERRAIN_SLOPE_ONE_LEVEL) && from_height - to_height == 1)) &&
                     (to->terrain_rotation == direction ||
                      ((to->terrain_rotation + 2) & 3) == direction) &&
                     ((from->terrain_rotation + 2) & 3) == direction)
@@ -77,12 +77,12 @@ accepted:
 height_rejected:
         return 0;
     } else {
-        if (from->action & 6) {
-            if ((to->action & 6) &&
+        if (from->action & TRIAL_TERRAIN_SLOPES) {
+            if ((to->action & TRIAL_TERRAIN_SLOPES) &&
                 from->terrain_rotation != ((to->terrain_rotation + 2) & 3))
                 return 0;
         } else {
-            if ((to->action & 6) &&
+            if ((to->action & TRIAL_TERRAIN_SLOPES) &&
                 ((to->terrain_rotation + 2) & 3) != direction)
                 return 0;
         }

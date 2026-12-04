@@ -14,7 +14,7 @@ void FreeTrialEditor(short result)
     FreeSprite(TrialEditorPaletteBackground);
     FreeSprite(TrialEditorPaletteCursor);
     FreeSprite(TrialEditorCommandHighlight);
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < TRIAL_EDITOR_THUMBNAIL_COUNT; i++) {
         if (TrialEditorActorThumbnails[i]) {
             FreeSprite(TrialEditorActorThumbnails[i]);
             TrialEditorActorThumbnails[i] = 0;
@@ -35,7 +35,7 @@ void FreeTrialEditor(short result)
         TrialEditorRouteModels[i] = 0;
     }
     FreePointerBundle(TrialEditorRouteModelArchive);
-    for (i = 0; i < 18; i++) {
+    for (i = 0; i < TRIAL_EDITOR_PLACEMENT_MODEL_COUNT; i++) {
         FreeModelInstance(TrialEditorPlacementModels[i]);
         TrialEditorPlacementModels[i] = 0;
     }

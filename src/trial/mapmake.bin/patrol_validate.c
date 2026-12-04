@@ -6,9 +6,9 @@ void ValidateTrialPatrols(void)
     TrialMapPlacement *record;
 
     /* Slot zero and the initial route command are deliberately skipped. */
-    for (placement = 1; placement < 20; placement++) {
+    for (placement = 1; placement < TRIAL_MAP_PLACEMENT_COUNT; placement++) {
         record = &TrialMapPlacements[placement];
-        if (record->kind == 255)
+        if (record->kind == TRIAL_PLACEMENT_UNUSED)
             continue;
         x = record->column;
         z = record->row;

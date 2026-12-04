@@ -37,7 +37,7 @@ short ConfirmTrialEditorSave(void)
             pressed = buttons;
             buttons = ReadPadPorts();
             pressed = buttons & (pressed ^ buttons);
-            if (buttons == 9) {
+            if (buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
                 if (++TrialEditorResetTicks >= 60)
                     LaunchExecutable(TrialEditorMenuExecutable, 0);
             } else

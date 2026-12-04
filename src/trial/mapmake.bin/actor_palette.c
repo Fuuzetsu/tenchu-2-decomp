@@ -12,7 +12,7 @@ void DrawTrialEditorActorPalette(void)
         first = TrialEditorActorChoiceIndex - TrialEditorActorChoiceColumn;
         if (first < 0)
             first += TrialEditorActorChoiceCount;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < TRIAL_EDITOR_PALETTE_COLUMNS; i++) {
             index = (first + i) % TrialEditorActorChoiceCount;
             thumbnail = TrialEditorActorChoices[index].thumbnail;
             TrialEditorActorThumbnails[thumbnail]->x = -63 + i * 40;
@@ -34,7 +34,7 @@ void DrawTrialEditorActorPalette(void)
         placement = TrialEditorPatrolPlacement;
     else {
         placement = cell->placement;
-        if (placement == 255)
+        if (placement == TRIAL_MAP_NO_PLACEMENT)
             return;
     }
     kind = TrialEditorMissionData.placements[(short)placement].kind;

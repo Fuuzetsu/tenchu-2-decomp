@@ -3,7 +3,7 @@
 void DrawTrialEditorHUD(void)
 {
     TrialMapPlacement *placements = TrialMapPlacements;
-    RECT rect = {-150, -98, 32, 32};
+    RECT rect = {-150, -98, TRIAL_MAP_COLUMNS, TRIAL_MAP_ROWS};
     CVECTOR color = {176, 176, 176, 0};
     TrialMapCell *cell = &TrialMapLayout[TrialEditorCursor[1]][TrialEditorCursor[0]];
     short count;
@@ -21,20 +21,20 @@ void DrawTrialEditorHUD(void)
     }
     DrawSprite(TrialEditorHeightSprites[0], 5);
 
-    for (i = 0; i < 20; i++, placements++) {
-        if (placements->kind != 255)
+    for (i = 0; i < TRIAL_MAP_PLACEMENT_COUNT; i++, placements++) {
+        if (placements->kind != TRIAL_PLACEMENT_UNUSED)
             DrawTrialPlacementDot(placements,
                                   rect.x + placements->column,
                                   rect.y + placements->row);
     }
     DrawTrialEditorBorder(&rect, &color, 5);
-    rect.w = rect.h = 11;
+    rect.w = rect.h = TRIAL_EDITOR_VIEW_SIZE;
     color.r = 240;
     color.g = color.b = 64;
     /* This overview box follows the cursor even at the map edges; the scene's
      * clamped visible origin is deliberately not used here. */
-    rect.x = rect.x + TrialEditorCursor[0] - 5;
-    rect.y = rect.y + TrialEditorCursor[1] - 5;
+    rect.x = rect.x + TrialEditorCursor[0] - TRIAL_EDITOR_VIEW_SIZE / 2;
+    rect.y = rect.y + TrialEditorCursor[1] - TRIAL_EDITOR_VIEW_SIZE / 2;
     DrawTrialEditorBorder(&rect, &color, 4);
 
     DrawSprite(TrialEditorModeSprites[TrialEditorMode != TRIAL_EDITOR_TERRAIN], 1);
