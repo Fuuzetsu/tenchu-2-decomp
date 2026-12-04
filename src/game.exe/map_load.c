@@ -22,7 +22,7 @@ void LoadMissionMap(short map)
     InitMapTextureAnimations(map);
     UpdateMapStreaming(1);
     MapStreamingBusy = 0;
-    MapStreamAudioState = 0;
+    MapStreamAudioState = MAP_STREAM_AUDIO_IDLE;
     MapStreamTrack = -1;
     MapAlternateLayout = 0;
     MapAllCellsLoaded = 0;
@@ -74,10 +74,10 @@ void LoadMissionMap(short map)
         UpdateModelPart(&MapSecondBackground->parts[0]);
     }
     if (ResidentMap != map) {
-        memset(MapModelSlots, 0, 0x5c00);
-        memset(MapModelData, 0, 0x55000);
-        memset(MapCellSlots, 0, 0x2000);
-        memset(MapModelScratch, 0, 0x7000);
+        memset(MapModelSlots, 0, MAP_MODEL_SLOT_BYTES);
+        memset(MapModelData, 0, MAP_MODEL_DATA_BYTES);
+        memset(MapCellSlots, 0, MAP_CELL_SLOT_BYTES);
+        memset(MapModelScratch, 0, MAP_MODEL_SCRATCH_BYTES);
         memset(MapModelPageOwners, 0xffff, sizeof(MapModelPageOwners));
         for (i = 0; i < MAP_MODEL_SLOTS; i++)
             MapModelSlots[i].first_page = -1;
@@ -95,9 +95,9 @@ void LoadMissionMap(short map)
         MapPlaneSize = MapCellsZ * MapCellsY;
         /* Three four-byte header records precede the cell descriptions. */
         for (i = 0, entry = 3; i < MapCellCount; i++, entry++) {
-            MapCellSlots[i] = 0xc000;
+            MapCellSlots[i] = MAP_CELL_ABSENT;
             if (layout[entry * 2]) {
-                MapCellSlots[i] = 0x4000;
+                MapCellSlots[i] = MAP_CELL_NOT_RESIDENT;
                 MapPresentCells++;
             }
         }
@@ -140,8 +140,8 @@ void LoadMissionMap(short map)
                         x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
                         for (y = 0; y < MapCellsY; y++) {
                             cell = y + (x * MapPlaneSize + z * MapCellsY);
-                            if (!(MapCellSlots[cell] & 0xf000))
-                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                            if (!(MapCellSlots[cell] & MAP_CELL_STATUS_MASK))
+                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & MAP_CELL_SLOT_MASK);
                         }
                     }
                 }
@@ -161,7 +161,7 @@ void LoadMissionMap(short map)
             for (z = start_z; z < end_z; z++) {
                 for (y = start_y; y < end_y; y++) {
                     cell = y + (x * MapPlaneSize + z * MapCellsY);
-                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) {
+                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_STATUS_MASK)) {
                         strrchr(MapResourcePath, '\\')[1] = 0;
                         sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
                         FixedFileReadBuffer = 1;

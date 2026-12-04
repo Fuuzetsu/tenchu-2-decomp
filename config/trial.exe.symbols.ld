@@ -715,7 +715,6 @@ PROVIDE(MapObjectActionCount = 0x800842d4);
 PROVIDE(MapDynamicObjects = 0x800842d8);
 PROVIDE(MapStaticObjects = 0x800842dc);
 PROVIDE(MapObjectActions = 0x800842e0);
-PROVIDE(MapViewRotation = 0x800ca750);
 PROVIDE(MapObjectFragmentBounds = 0x800bcb18);
 PROVIDE(MapFlameContact = 0x800bcb38);
 PROVIDE(TrialMapObjectModels = 0x800bcc50);

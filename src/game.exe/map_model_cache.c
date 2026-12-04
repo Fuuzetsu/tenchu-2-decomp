@@ -5,7 +5,7 @@ void *memmove(void *destination, const void *source, unsigned int size);
 
 /* Both searches finish by installing the model into their selected run. */
 #define InstallMapModel() \
-    memcpy(MapModelData + (page << 8), MapModelScratch, bytes); \
+    memcpy(MapModelData + (page << MAP_MODEL_PAGE_SHIFT), MapModelScratch, bytes); \
     for (end = page; end < page + pages; end++) \
         MapModelPageOwners[end] = slot; \
     InitMapModel(&MapModelSlots[slot].model, \
@@ -29,13 +29,13 @@ int CacheMapModel(int bytes, short x, short y, short z)
 {
     short slot, page, end, moved;
     /* Exact page multiples still reserve one extra page. */
-    short pages = (bytes >> 8) + 1;
+    short pages = (bytes >> MAP_MODEL_PAGE_SHIFT) + 1;
 
     for (slot = 0; slot < MAP_MODEL_SLOTS; slot++)
         if (MapModelSlots[slot].first_page == -1)
             break;
     if (slot >= MAP_MODEL_SLOTS)
-        return 0x5000;
+        return MAP_CELL_NO_MODEL_SLOT;
 
     for (page = 0; page < MAP_MODEL_PAGES; page++) {
         if (MapModelPageOwners[page] != -1) {
@@ -81,5 +81,5 @@ int CacheMapModel(int bytes, short x, short y, short z)
             }
         }
     }
-    return 0x6000;
+    return MAP_CELL_PAGE_SEARCH_FAILED;
 }

@@ -147,11 +147,11 @@ def initial_state(s):
     )
     # The SDK identity region already owns the end of the adjacent view matrix.
     old = s["SDKIdentityMatrix"] - 8
-    start = s["MapViewRotation"] - 8
+    start = s["GsWSMATRIX"] - 8
     state[start] = bytearray(b"\x96" * (old - start)) + state.pop(old)
     patch(
         state,
-        s["MapViewRotation"],
+        s["GsWSMATRIX"],
         struct.pack("<9h2x3i", 4096, -12, 23, 34, 4088, -56, 67, 78, 4072, 11, -22, 33),
     )
     patch(
@@ -249,7 +249,7 @@ class Expected(mesh.Expected):
         for register in (5, 6, 7):
             self.emit("matrix", register, 0)
         for registers in ((0, 1), (2, 3, 4)):
-            values = [self.value(s["MapViewRotation"] + i * 4, "<I") for i in registers]
+            values = [self.value(s["GsWSMATRIX"] + i * 4, "<I") for i in registers]
             for register, value in zip(registers, values):
                 self.emit("matrix", register, value)
         limit = signed((self.value(s["ModelDepthLimit"], "<I") << 4) + 15000)
@@ -420,9 +420,7 @@ def culling_checks(machines, component, s):
                 word(state, s["TrialTerrainModels"] + i * 4, MODELS + i * 180)
         if live:
             oracle.mutations = {
-                ("matrix", 3): [
-                    (s["MapViewRotation"], struct.pack("<5I", 1, 2, 3, 4, 5))
-                ],
+                ("matrix", 3): [(s["GsWSMATRIX"], struct.pack("<5I", 1, 2, 3, 4, 5))],
                 ("distance", 0): [
                     (s["ModelDepthLimit"], struct.pack("<i", -10000)),
                     (

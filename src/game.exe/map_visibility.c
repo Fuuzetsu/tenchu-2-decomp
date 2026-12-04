@@ -21,7 +21,7 @@ void UpdateMapVisibility(void)
     }
     translation.t[0] = translation.t[1] = translation.t[2] = 0;
     LoadGteTranslation(&translation);
-    LoadGteRotation(&MapViewRotation);
+    LoadGteRotation(&GsWSMATRIX);
     if (MapAlternateLayout == 0)
         MarkNearbyMapModels(CameraActor->position);
     else
@@ -102,7 +102,7 @@ void UpdateMapVisibility(void)
         for (x = min_x * MapPlaneSize; x <= max_x * MapPlaneSize; x += MapPlaneSize) {
             for (z = min_z * MapCellsY; z <= max_z * MapCellsY; z += MapCellsY) {
                 i = x + z + y;
-                if (i >= 0 && i < MapCellCount && !(MapCellSlots[i] & 0xf000)) {
+                if (i >= 0 && i < MapCellCount && !(MapCellSlots[i] & MAP_CELL_STATUS_MASK)) {
                     if (MapModelSlots[MapCellSlots[i]].first_page != -1) {
                         slot = &MapModelSlots[MapCellSlots[i]];
                         if (slot->model.header->signature == 0) {

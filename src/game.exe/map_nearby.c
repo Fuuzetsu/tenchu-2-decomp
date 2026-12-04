@@ -45,16 +45,16 @@ void MarkNearbyMapModels(VECTOR *position)
             else if (i == 3)
                 cell = y + (low_x + low_z);
             if (cell >= 0 && cell < MapCellCount) {
-                if (!(MapCellSlots[cell] & 0xf000) &&
+                if (!(MapCellSlots[cell] & MAP_CELL_STATUS_MASK) &&
                     MapModelSlots[MapCellSlots[cell]].first_page != -1) {
                     MapModelSlots[MapCellSlots[cell]].model.header->signature = 1;
                     if (cell < MapCellCount - 1) {
-                        if (!(MapCellSlots[cell + 1] & 0xf000) &&
+                        if (!(MapCellSlots[cell + 1] & MAP_CELL_STATUS_MASK) &&
                             MapModelSlots[MapCellSlots[cell + 1]].first_page != -1)
                             MapModelSlots[MapCellSlots[cell + 1]].model.header->signature = 1;
                     }
                 } else if (cell > 0) {
-                    if (!(MapCellSlots[cell - 1] & 0xf000) &&
+                    if (!(MapCellSlots[cell - 1] & MAP_CELL_STATUS_MASK) &&
                         MapModelSlots[MapCellSlots[cell - 1]].first_page != -1)
                         MapModelSlots[MapCellSlots[cell - 1]].model.header->signature = 1;
                 }

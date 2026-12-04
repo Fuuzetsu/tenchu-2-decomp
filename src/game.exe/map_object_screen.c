@@ -16,7 +16,7 @@ short IsMapObjectOnScreen(short x, short y, short z)
     setVector((SVECTOR *)0x1f800000, x, y, z);
     translation.t[0] = translation.t[1] = translation.t[2] = 0;
     LoadGteTranslation(&translation);
-    LoadGteRotation(&MapViewRotation);
+    LoadGteRotation(&GsWSMATRIX);
     ProjectVertexGte((SVECTOR *)0x1f800000);
     StoreGteScreenPoint(screen);
     /* Inclusive signed XY limits; the projected depth is not tested here. */

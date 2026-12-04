@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,051 distinct game C files and six distinct assembly
+The manifest currently owns 1,055 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -232,6 +232,18 @@ the review scope, not completed humanisation.
   This reviews these combat controllers and interfaces, not the unresolved trial
   radar source form
   or every actor behavior.
+
+- Map cache and streaming: the 128 model slots, 1,360 pages and fixed arena
+  partitions now share named sizes. Cell tags distinguish absent files, pending
+  residency and the two allocation failures; the failures remain retryable.
+  Exact page multiples still reserve an extra page, and compaction still leaves
+  its trailing gap for a later retry. Pending-cell and audio phases keep their
+  original reset, fade and delay ordering. Four definitions add 128 file bytes
+  and 2,784 BSS bytes for shared state/defaults, the path buffer and page-owner
+  array. The arena's trailing 0x400 bytes stay separate from reload scratch
+  clearing. The view matrix uses its existing SDK name GsWSMATRIX, without
+  claiming it as game-owned storage. This reviews cache/streaming interfaces;
+  other map objects, terrain, story flow and rendering remain separate work.
 
 ## Known source-recovery debt
 

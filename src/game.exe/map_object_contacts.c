@@ -21,7 +21,7 @@ void UpdateMapObjectContacts(void)
     secondary_velocity.vy = -128;
     for (i = 0; i < MapDynamicObjectCount; i++) {
         if (MapDynamicObjects[i].model >= 0 &&
-            !(MapCellSlots[MapDynamicObjects[i].cell] & 0xf000) &&
+            !(MapCellSlots[MapDynamicObjects[i].cell] & MAP_CELL_STATUS_MASK) &&
             ActorCollisions[MapDynamicObjects[i].part.rotation.pad].position.pad) {
             NextModelCollision(0, 0);
             while ((contact = (short)NextModelCollision(&MapDynamicObjects[i].part, -1)) >= 0) {

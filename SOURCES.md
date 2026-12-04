@@ -1,5 +1,74 @@
 # Provenance
 
+## Map cache, streaming and storage boundaries (2026-12-05)
+
+Starting at 6830665, map cell entries now name the low-twelve-bit slot index,
+high-nibble status, absent-file bit and allocation failures. Resident entries
+have no status bits. ReleaseMapModel returns 0x4000; CacheMapModel returns 0x5000
+when all 128 slots are occupied and 0x6000 when its page search fails. Both errors
+retain the not-resident bit and remain eligible for streaming retries. The
+synchronous loaders retain their broader high-nibble test. Consumers keep their
+original masks, narrowing and coordinate calculations.
+
+The cache has 1,360 pages of 256 bytes. Its requested page count remains
+(bytes >> 8) + 1, including the extra page for exact multiples. The initial
+search still skips its original ranges after encountering an occupied page.
+Compaction preserves memmove, model rebasing, clearing old ownership and marking
+new ownership in that order. It does not reconsider the trailing free run after
+the final moved block. Neither failure path gains a second search or a capacity
+check. The shared installation body remains visible in the existing macro.
+
+Compile-only layout constants establish ModelInstance=180 and MapModelSlot=184,
+with first_page/page_count at 180/182. The fixed 0x800dd000..0x80141000 arena
+contains 0x5c00 slot bytes, 0x55000 model bytes, 0x2000 cell bytes and 0x7000 scratch
+bytes, followed by 0x400 bytes not cleared by either map reload path. Initial
+storage setup still clears the whole 0x64000 arena. This arena lies beyond the
+startup BSS clear and remains an explicit fixed address, not a fabricated BSS
+owner. The new page-owner array is 1,360 signed halfwords at 800c5678; its preceding
+64-byte resource-path buffer starts at 800c5638. Both lie within the original
+startup clear. Their linked BSS extents total 2,784 bytes.
+
+Map state now has a 92-byte initialized owner at 8008eb28. The declared pointers,
+signed short counters, dimensions, bounds, stream/audio state and read-size word
+retain their original order, alignment and zero values. The separate 36-byte
+owner at 8008e938 contains ResidentMap=-1, the three short layout/background
+strings, fade level 127, delay zero and both pending-cell values -1. The original
+file spans and linked symbol/section extents establish all 128 initialized bytes;
+neighboring gaps remain unowned. These four definitions bring the distinct game
+C review scope to 1055 without adding matching-function credit.
+
+UpdateMapStreaming keeps its asynchronous pending-cell lifecycle, previous-cell
+busy test, cache eviction and map-four cursor arithmetic. Its audio request is
+the negative fade state. The separate audio updater retains a state-one wait for
+XA completion and treats every other nonzero value as fade; this review does not
+establish a current writer of state one. Fade subtracts four before the volume
+test, resets to 127 on stop and retains the signed track reset. Four sequence
+IDs still increment the delay once at stop and again in the later delay branch;
+the low-byte wrap test and forced busy flag are unchanged.
+
+MapViewRotation was an alias for the existing SDK GsWSMATRIX at GAME 800ceef8 and
+TRIAL 800ca750. The earlier normalized SDK comparison and reference-view analysis
+below already establish that identity. Map drawing sets the reference view
+before visibility uses the matrix. The three production consumers now use the
+existing model.h declaration and canonical linker name; only the duplicate
+aliases are removed. This matrix remains SDK-owned and is excluded from this
+increment's storage recovery. Three archived check helpers receive the same
+symbol rename and Python formatting only; none are executed.
+
+Read-only ../tenchu-decomp/src/main.exe/WORLD.C (CreateStage, LoadConstruction,
+DrawConstruction) at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides comparison
+context. Its construction records and 0x6b800 model buffer differ; no T1 body,
+type or arena layout is imported. T2 callers, instructions, file contents and
+compiled layouts establish the identities and storage above.
+
+Evidence is .build/map-stream-humanisation-20261205/: layout constants, new owner
+and linked-symbol extents, source hashes, refreshed file gaps and required logs.
+All thirteen exact images, 51 build-tool tests and Ruff lint/format for 302 Python
+files pass. Matching coverage remains 1500 game C instances plus twenty reviewed
+handwritten instances. This covers map cache/streaming and affected interfaces,
+not every map-object, terrain or mission/story path. Remaining source/data review
+and all three explicit source-form debts stay open. No game runtime checks run.
+
 ## Combat AI interfaces and trial radar source-form review (2026-12-05)
 
 Starting at c1605e6, the three melee controllers now name their zero chase and

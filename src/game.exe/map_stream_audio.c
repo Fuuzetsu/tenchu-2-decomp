@@ -7,9 +7,9 @@ void UpdateMapStreamingAudio(void)
     if (MissionStats->objective == MISSION_OBJECTIVE_WEAKEN ||
         MissionStats->objective == MISSION_OBJECTIVE_DEFEAT)
         return;
-    if (MapStreamAudioState == 1) {
+    if (MapStreamAudioState == MAP_STREAM_AUDIO_WAIT) {
         if (XaPlaybackState == -1) {
-            MapStreamAudioState = 0;
+            MapStreamAudioState = MAP_STREAM_AUDIO_IDLE;
             MapStreamTrack = -1;
         }
     } else if (MapStreamAudioState) {
@@ -22,7 +22,7 @@ void UpdateMapStreamingAudio(void)
                 MapStreamAudioDelay++;
             StopXaTrack();
             MapStreamFadeLevel = 127;
-            MapStreamAudioState = 0;
+            MapStreamAudioState = MAP_STREAM_AUDIO_IDLE;
             MapStreamTrack = -1;
         }
     }

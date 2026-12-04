@@ -18,7 +18,7 @@ void UpdateTrialTerrainVisibility(void)
         TrialTerrainModels[column]->header->signature = 0;
     translation.t[0] = translation.t[1] = translation.t[2] = 0;
     LoadGteTranslation(&translation);
-    LoadGteRotation(&MapViewRotation);
+    LoadGteRotation(&GsWSMATRIX);
     limit = (ModelDepthLimit << 4) + 15000;
     for (row = 0; row < 4; row++) {
         for (column = 0; column < 4; column++) {

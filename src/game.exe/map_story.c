@@ -104,10 +104,10 @@ void LoadStoryMap(short map)
         region++;
     }
     if (ResidentMap != map || count >= 2) {
-        memset(MapModelSlots, 0, 0x5c00);
-        memset(MapModelData, 0, 0x55000);
-        memset(MapCellSlots, 0, 0x2000);
-        memset(MapModelScratch, 0, 0x7000);
+        memset(MapModelSlots, 0, MAP_MODEL_SLOT_BYTES);
+        memset(MapModelData, 0, MAP_MODEL_DATA_BYTES);
+        memset(MapCellSlots, 0, MAP_CELL_SLOT_BYTES);
+        memset(MapModelScratch, 0, MAP_MODEL_SCRATCH_BYTES);
         memset(MapModelPageOwners, 0xffff, sizeof(MapModelPageOwners));
         for (i = 0; i < MAP_MODEL_SLOTS; i++)
             MapModelSlots[i].first_page = -1;
@@ -124,9 +124,9 @@ void LoadStoryMap(short map)
         MapCellsZ = header->cells_z;
         MapPlaneSize = MapCellsZ * MapCellsY;
         for (i = 0, entry = 3; i < MapCellCount; i++, entry++) {
-            MapCellSlots[i] = 0xc000;
+            MapCellSlots[i] = MAP_CELL_ABSENT;
             if (layout[entry * 2]) {
-                MapCellSlots[i] = 0x4000;
+                MapCellSlots[i] = MAP_CELL_NOT_RESIDENT;
                 MapPresentCells++;
             }
         }
@@ -179,8 +179,8 @@ void LoadStoryMap(short map)
                 if (z < start_z || z >= end_z || x < start_x || x >= end_x) {
                     for (y = 0; y < MapCellsY; y++) {
                         cell = y + (x * MapPlaneSize + z * MapCellsY);
-                        if (!(MapCellSlots[cell] & 0xf000))
-                            MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                        if (!(MapCellSlots[cell] & MAP_CELL_STATUS_MASK))
+                            MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & MAP_CELL_SLOT_MASK);
                     }
                 }
             }
@@ -195,7 +195,7 @@ void LoadStoryMap(short map)
             for (z = start_z; z < end_z; z++) {
                 for (y = start_y; y < end_y; y++) {
                     cell = y + (x * MapPlaneSize + z * MapCellsY);
-                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) {
+                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_STATUS_MASK)) {
                         strrchr(MapResourcePath, '\\')[1] = 0;
                         sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
                         FixedFileReadBuffer = 1;
@@ -242,7 +242,7 @@ void LoadStoryMap(short map)
                 for (z = start_z; z < end_z; z++) {
                     for (y = start_y; y < end_y; y++) {
                         cell = y + (x * MapPlaneSize + z * MapCellsY);
-                        if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0xf000)) {
+                        if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_STATUS_MASK)) {
                             strrchr(MapResourcePath, '\\')[1] = 0;
                             sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
                             FixedFileReadBuffer = 1;

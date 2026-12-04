@@ -5966,6 +5966,40 @@
         "start": "0x7d1b8",
         "size": 4
       }
+    },
+    {
+      "source": "src/game.exe/map_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d328",
+        "size": 92
+      }
+    },
+    {
+      "source": "src/game.exe/map_stream_defaults.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d138",
+        "size": 36
+      }
+    },
+    {
+      "source": "src/game.exe/map_resource_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5638",
+        "size": 64,
+        "symbol": "MapResourcePath"
+      }
+    },
+    {
+      "source": "src/game.exe/map_page_owners.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c5678",
+        "size": 2720,
+        "symbol": "MapModelPageOwners"
+      }
     }
   ],
   "game/event.bin": [

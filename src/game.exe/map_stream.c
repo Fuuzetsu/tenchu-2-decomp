@@ -17,14 +17,14 @@ int sprintf(char *destination, const char *format, ...);
             MapReadSize = DiscFile.size; \
             MapPendingCell = cell; \
         } \
-        if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == -1) \
+        if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == MAP_STREAM_NO_CELL) \
             MapStreamingBusy = 0; \
         else \
             MapStreamingBusy = 1; \
         MapPreviousPendingCell = MapPendingCell; \
         return; \
     } else { \
-        MapStreamAudioState = -1; \
+        MapStreamAudioState = MAP_STREAM_AUDIO_FADE; \
         return; \
     } \
 } while (0)
@@ -39,8 +39,8 @@ void UpdateMapStreaming(short reset)
         MissionStats->objective == MISSION_OBJECTIVE_DEFEAT)
         return;
     if (reset) {
-        MapPendingCell = -1;
-        MapPreviousPendingCell = -1;
+        MapPendingCell = MAP_STREAM_NO_CELL;
+        MapPreviousPendingCell = MAP_STREAM_NO_CELL;
         return;
     }
     if (MapAllCellsLoaded == 1) {
@@ -72,8 +72,8 @@ void UpdateMapStreaming(short reset)
                         x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
                         for (y = 0; y < MapCellsY; y++) {
                             cell = y + (x * MapPlaneSize + z * MapCellsY);
-                            if (!(MapCellSlots[cell] & 0xf000))
-                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                            if (!(MapCellSlots[cell] & MAP_CELL_STATUS_MASK))
+                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & MAP_CELL_SLOT_MASK);
                         }
                     }
                 } else {
@@ -82,8 +82,8 @@ void UpdateMapStreaming(short reset)
                             y < MapViewMinY - 1 || y > MapViewMaxY ||
                             x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
                             cell = y + (x * MapPlaneSize + z * MapCellsY);
-                            if (!(MapCellSlots[cell] & 0xf000))
-                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & 0xfff);
+                            if (!(MapCellSlots[cell] & MAP_CELL_STATUS_MASK))
+                                MapCellSlots[cell] = ReleaseMapModel(MapCellSlots[cell] & MAP_CELL_SLOT_MASK);
                         }
                     }
                 }
@@ -91,10 +91,10 @@ void UpdateMapStreaming(short reset)
         }
     }
     MapCachedViewMinY = MapViewMinY;
-    if (MapPendingCell != -1) {
+    if (MapPendingCell != MAP_STREAM_NO_CELL) {
         if (PollFileRead()) {
             MapCellSlots[MapPendingCell] = CacheMapModel(DiscFile.size, MapStreamX, MapStreamY, MapStreamZ);
-            MapPendingCell = -1;
+            MapPendingCell = MAP_STREAM_NO_CELL;
         }
     } else if (!MissionStats->outcome) {
         for (MapStreamX = MapViewMinX; MapStreamX <= MapViewMaxX; MapStreamX++) {
@@ -103,7 +103,7 @@ void UpdateMapStreaming(short reset)
                 for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
                      MapStreamY <= MapViewMaxY; MapStreamY++) {
                     cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
-                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0x4000))
+                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT))
                         ReadSelectedCell();
                 }
             }
@@ -123,13 +123,13 @@ void UpdateMapStreaming(short reset)
                 for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
                      MapStreamY <= MapViewMaxY; MapStreamY++) {
                     cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
-                    if (!(MapCellSlots[cell] & 0x8000) && (MapCellSlots[cell] & 0x4000))
+                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT))
                         ReadSelectedCell();
                 }
             }
         }
     }
-    if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == -1)
+    if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == MAP_STREAM_NO_CELL)
         MapStreamingBusy = 0;
     else
         MapStreamingBusy = 1;

@@ -128,7 +128,7 @@ void InitMapObjects(short map)
         else
             y = (unsigned int)(MapOriginY - MapStaticObjects[i].position.vy / 1000) >> 4;
         cell = y + (x * MapCellsZ + z) * MapCellsY;
-        if (!(MapCellSlots[cell] & 0x8000))
+        if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT))
             MapStaticObjects[i].cell = cell;
         else if (cell > 0 && y > 0)
             MapStaticObjects[i].cell = cell - 1;
@@ -172,7 +172,7 @@ void InitMapObjects(short map)
         else
             y = (unsigned int)(MapOriginY - ((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vy / 1000) >> 4;
         cell = y + (x * MapCellsZ + z) * MapCellsY;
-        if (!(MapCellSlots[cell] & 0x8000))
+        if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT))
             MapDynamicObjects[i].cell = cell;
         else if (cell > 0 && y > 0)
             MapDynamicObjects[i].cell = cell - 1;

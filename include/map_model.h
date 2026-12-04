@@ -8,12 +8,44 @@
 #define MAP_MEMORY_SIZE 0x64000
 #define MAP_MODEL_SLOTS 128
 #define MAP_MODEL_PAGES 1360
-#define MAP_MODEL_PAGE_SIZE 256
+#define MAP_MODEL_PAGE_SHIFT 8
+#define MAP_MODEL_PAGE_SIZE (1 << MAP_MODEL_PAGE_SHIFT)
 
 typedef struct MapModelSlot {
     ModelInstance model;
     short first_page, page_count;
 } MapModelSlot;
+
+/* Fixed partitions inside the map arena. Its final 0x400 bytes are cleared by
+ * storage initialization but lie beyond the scratch buffer cleared on reload. */
+#define MAP_MODEL_SLOT_BYTES (MAP_MODEL_SLOTS * sizeof(MapModelSlot))
+#define MAP_MODEL_DATA_BYTES (MAP_MODEL_PAGES * MAP_MODEL_PAGE_SIZE)
+#define MAP_CELL_SLOT_BYTES 0x2000
+#define MAP_MODEL_SCRATCH_BYTES 0x7000
+#define MAP_MODEL_DATA_OFFSET MAP_MODEL_SLOT_BYTES
+#define MAP_CELL_SLOT_OFFSET (MAP_MODEL_DATA_OFFSET + MAP_MODEL_DATA_BYTES)
+#define MAP_MODEL_SCRATCH_OFFSET (MAP_CELL_SLOT_OFFSET + MAP_CELL_SLOT_BYTES)
+
+/* Resident entries contain a slot index with no high bits. Both allocation
+ * failures retain NOT_RESIDENT, so the streamer retries them. ABSENT_BIT
+ * distinguishes cells without a model file from those awaiting a load. */
+enum MapCellState {
+    MAP_CELL_SLOT_MASK = 0x0fff,
+    MAP_CELL_NOT_RESIDENT = 0x4000,
+    MAP_CELL_NO_MODEL_SLOT = 0x5000,
+    MAP_CELL_PAGE_SEARCH_FAILED = 0x6000,
+    MAP_CELL_ABSENT_BIT = 0x8000,
+    MAP_CELL_ABSENT = 0xc000,
+    MAP_CELL_STATUS_MASK = 0xf000
+};
+
+enum MapStreamAudioMode {
+    MAP_STREAM_AUDIO_FADE = -1,
+    MAP_STREAM_AUDIO_IDLE = 0,
+    MAP_STREAM_AUDIO_WAIT = 1
+};
+
+enum { MAP_STREAM_NO_CELL = -1 };
 
 typedef struct MapRenderSettings {
     int draw_distance;
@@ -63,7 +95,6 @@ typedef struct MapViewWindow {
 } MapViewWindow;
 
 extern MapViewWindow MapViewWindows[8];
-extern MATRIX MapViewRotation;
 extern short MapScreenLimitX, MapScreenLimitY;
 
 extern ModelInstance *MapBackdrop, *MapBackground, *MapSecondBackground;

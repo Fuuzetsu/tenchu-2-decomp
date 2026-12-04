@@ -80,7 +80,7 @@ class PresentationMachine(ThinkingMachine):
         cpu.reg_write(mips.UC_MIPS_REG_PC, cpu.reg_read(mips.UC_MIPS_REG_RA))
 
 
-SCREEN_SYMBOLS = {"MapViewRotation": ROTATION, "ProjectVertexGte": PROJECT}
+SCREEN_SYMBOLS = {"GsWSMATRIX": ROTATION, "ProjectVertexGte": PROJECT}
 
 
 def screen_case(
@@ -94,8 +94,8 @@ def screen_case(
     struct.pack_into("<2h", expected_scratch, 12, *limits)
     struct.pack_into("<2h", expected_scratch, 8, *map(short, result[:2]))
     accepted = abs(short(result[0])) <= limits[0] and abs(short(result[1])) <= limits[1]
-    expected = owned((), ((symbols["MapViewRotation"] - 8, 48),))
-    patch(expected, symbols["MapViewRotation"], matrix)
+    expected = owned((), ((symbols["GsWSMATRIX"] - 8, 48),))
+    patch(expected, symbols["GsWSMATRIX"], matrix)
     initial_controls = [0x12345678 + i for i in range(32)]
     expected_controls = [
         *struct.unpack("<5I", matrix[:20]),

@@ -217,7 +217,7 @@ def initial_state(machine, theme, objective):
         (s["DiscFile"] - 8, 32),
         (s["LoadedImage"] - 8, 44),
         (s["CameraReferenceView"] - 8, 64),
-        (s["MapViewRotation"] - 8, 80),
+        (s["GsWSMATRIX"] - 8, 80),
     ):
         own(state, at, size)
     patch(
@@ -259,7 +259,7 @@ def initial_state(machine, theme, objective):
     patch(state, s["TrialTerrainCornerZ"], struct.pack("<4h", 1000, 1000, -1000, -1000))
     patch(
         state,
-        s["MapViewRotation"],
+        s["GsWSMATRIX"],
         struct.pack("<9h2x3i", 4096, 0, 0, 0, 4096, 0, 0, 0, 4096, 0, 0, 0),
     )
     patch(

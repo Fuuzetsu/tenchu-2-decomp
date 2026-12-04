@@ -56,7 +56,7 @@ void DrawDynamicMapObjects(int distance)
                 object->position.vy - MapObjectModels[object->model]->header->signature -
                     CameraReferenceView.vpy,
                 object->position.vz - CameraReferenceView.vpz)) ||
-            object->model < 0 || (MapCellSlots[object->cell] & 0xf000)) {
+            object->model < 0 || (MapCellSlots[object->cell] & MAP_CELL_STATUS_MASK)) {
 hidden:
             UnregisterMapObjectCollision(i);
         } else {

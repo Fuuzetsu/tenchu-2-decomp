@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,051 distinct game C sources, six assembly sources and their shared headers
+all 1,055 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,19 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Map cache/streaming now names arena partitions, cell residency/allocation errors,
+pending-cell state and audio phases. The original extra-page reservation,
+compaction retry behavior, cursor arithmetic and audio delay ordering remain
+intact. Four owners add 128 file bytes and 2,784 BSS bytes for map defaults,
+shared state, resource paths and page ownership. The fixed arena remains an
+explicit address range; its final 0x400 bytes are outside reload scratch clearing.
+The former MapViewRotation alias is consolidated into the existing SDK
+GsWSMATRIX binding, excluded from game storage recovery. Evidence is
+.build/map-stream-humanisation-20261205/. All thirteen exact images, 51 build-tool
+tests and Ruff lint/format for 302 Python files pass. Other map/object/terrain,
+mission-flow and standalone reviews, remaining ownership boundaries and all
+three source-form debts remain open.
 
 Combat AI now names melee chase/engage phases, item-choice groups, weapon
 category/subtype fields, approach-range rows, home/flank behavior and the ranged
