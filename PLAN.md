@@ -20,9 +20,22 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,275 distinct game C sources, six assembly sources and their shared headers
+all 1,285 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
+
+The shared engine-state pass records 91 C function instances in fourteen sources
+(25,656 text bytes), covering presentation, drawing setup, file lookup/loading,
+cleanup/handoff, input history and vector differences. Forty-nine new owners in
+eleven sources add 230 file-backed zero bytes and 48 BSS bytes across the five
+executables; ten sources are new. Frame timing budgets have names, and the boot
+presenter's different time advancement remains intact. Evidence is
+.build/engine-state-humanisation-20261205/. All thirteen images compare exactly;
+51 build-tool tests and Ruff lint/format for 302 Python files pass. The directory
+and cleanup tables still have unchecked dynamic counts and unresolved backing
+capacities. Continue remaining source/storage review and the three explicit
+trial-overlay source-form debts; neither those debts nor the broader goal is
+closed by this increment.
 
 The model/motion/render pass now records 109 C function instances in 29 distinct
 sources (26,660 text bytes), plus all twenty handwritten game instances in six

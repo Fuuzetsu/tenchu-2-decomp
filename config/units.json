@@ -6618,6 +6618,87 @@
         "start": "0x7d198",
         "size": 8
       }
+    },
+    {
+      "source": "src/game.exe/volume_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d230",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_slot_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d238",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/volume_seek_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d23c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/file_directory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d240",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/pad_command_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d248",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/frame_timing_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d280",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packet_count_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d290",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d294",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_context_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d29c",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/vector_difference_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3c48",
+        "size": 16,
+        "symbol": "VectorDifference"
+      }
     }
   ],
   "game/event.bin": [
@@ -14633,6 +14714,87 @@
         "size": 640,
         "symbol": "ScreenBlendCells"
       }
+    },
+    {
+      "source": "src/game.exe/volume_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729a0",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_slot_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729a8",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/volume_seek_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729ac",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/file_directory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729b0",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/pad_command_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729b8",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/frame_timing_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729f0",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packet_count_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a00",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a04",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_context_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a0c",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/vector_difference_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b94c0",
+        "size": 16,
+        "symbol": "VectorDifference"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -17867,6 +18029,87 @@
         "start": "0x39cb8",
         "size": 20
       }
+    },
+    {
+      "source": "src/game.exe/volume_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39ce8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_slot_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39cf0",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/volume_seek_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39cf4",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/file_directory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39cf8",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/pad_command_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d00",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/frame_timing_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d38",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packet_count_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d48",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d4c",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_context_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d54",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/vector_difference_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016ea38",
+        "size": 16,
+        "symbol": "VectorDifference"
+      }
     }
   ],
   "save.exe": [
@@ -18981,6 +19224,86 @@
         "size": 1200,
         "symbol": "MenuCardDirectory"
       }
+    },
+    {
+      "source": "src/game.exe/volume_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1d8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_slot_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1e0",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/volume_seek_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1e4",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/file_directory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1e8",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/pad_command_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c228",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/frame_timing_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1ec",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packet_count_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1fc",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c200",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_context_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c208",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/model_depth_limit.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c204",
+        "size": 4
+      }
     }
   ],
   "slps_030.40": [
@@ -19601,6 +19924,78 @@
         "address": "0x8003ee20",
         "size": 163840,
         "symbol": "DrawPackets"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b70",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_slot_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b78",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/volume_seek_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b7c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/file_directory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b80",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/pad_command_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b84",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packet_count_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b8c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_page_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b90",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/drawing_context_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b98",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/model_depth_limit.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b94",
+        "size": 4
       }
     }
   ],

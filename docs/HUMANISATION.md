@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,275 distinct game C files and six distinct assembly
+The manifest currently owns 1,285 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -447,6 +447,16 @@ the review scope, not completed humanisation.
   intact. The empty SAVE compactor remains C. No storage ownership is added;
   changed item/map callers receive interface naming only.
 
+- Shared frame/file/input helpers: 91 C instances in fourteen sources cover
+  presentation, buffer switching, graphics initialization, cleanup and executable
+  handoff, file lookup/loading, input sampling/history and vector differences.
+  Frame budgets now have names. Boot keeps its different negative-interval time
+  behavior; exhausted packet buffers, retries, path mutation, callback resets,
+  cleanup RNG and history aging retain their original ordering. Forty-nine owners
+  add 230 file-backed zero bytes and 48 BSS bytes for scalar engine state and
+  three query vectors. Directory and cleanup-table capacities remain unresolved.
+  This overlaps earlier interface and vector reviews.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -461,6 +471,7 @@ the review scope, not completed humanisation.
 | Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |
 | Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Animation-pointer array capacity, the 36 bytes after seven drawn portraits and other unexplained storage remain; glyph artwork and Sony implementations stay preserved. |
 | Model/motion helpers, scalar geometry and handwritten rendering | 109 C instances in 29 distinct sources, 26,660 text bytes; separately, 20 handwritten instances in six sources, 24,900 bytes | Existing unidentified stack storage and broader data ownership remain explicit. Earlier motion/render interface reviews overlap; changed map/item callers are not additional complete reviews. |
+| Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup-table capacities, other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -473,8 +484,9 @@ The per-function notes and source hashes are recorded in
 `.build/effect-weather-humanisation-20261205/function-review.json`,
 `.build/specialized-effects-humanisation-20261205/function-review.json`,
 `.build/item-controller-humanisation-20261205/function-review.json`,
-`.build/story-movie-humanisation-20261205/function-review.json` and
-`.build/model-motion-render-humanisation-20261205/function-review.json`; source
+`.build/story-movie-humanisation-20261205/function-review.json`,
+`.build/model-motion-render-humanisation-20261205/function-review.json` and
+`.build/engine-state-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

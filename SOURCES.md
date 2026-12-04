@@ -1,5 +1,48 @@
 # Provenance
 
+## Shared engine state and frame/file/input helpers (2026-12-05)
+
+Starting at 642e1ec, 91 C function instances in fourteen distinct sources receive
+recorded reviews, retaining 25,656 text bytes. These cover the two presenters,
+drawing-buffer switch and graphics initialization, cleanup registration and
+executable handoff, file lookup/loading, input sampling/history and the shared
+vector difference. Authority is the JP images pinned in config/images.json and
+their matching source/callers. Per-function notes, source hashes and linked
+ownership evidence are in .build/engine-state-humanisation-20261205/. Earlier
+interface and vector reviews overlap; these counts are not an additive total.
+
+Frame lateness retains the 240-unit budget, signed modulo-seven phase and
+one/three-tick advancement. Packet exhaustion still skips presentation and time.
+Negative intervals suppress time advancement in the common presenter but not
+boot's simpler presenter. The alternate buffer switch keeps its own wait and
+compaction rules. Path splitting still temporarily edits the caller's string;
+file reads retain their extra-sector allocation, retry order and callback reset.
+Directory copies and cleanup registration remain unchecked. New cleanup entries
+still reseed RNG, while duplicates return before reseeding. Input history clears
+at age exactly eight and command recognition consumes only its first slot.
+
+Forty-nine new unit owners in eleven source files recover 230 file-backed zero
+bytes and 48 external BSS bytes across the five executables; ten files are new.
+The definitions cover cached volume-page/sector/slot/seek state, retained file
+directory, active pad commands, frame timing, drawing-page/count/context state
+and the three vector-difference workspaces. SAVE and boot reuse the existing
+depth-limit definition. All linked names and section extents agree with their
+original addresses. File-backed definitions remain within the original startup
+clear ranges; no adjacent padding is absorbed. CleanupCallbacks and
+VolumeDirectories still have unresolved backing capacities and gain no owner
+from this pass.
+
+Read-only T1 context uses ../tenchu-decomp/src/main.exe/filesystem.h, its AFS
+format declarations, and src/main.exe/run_exec_file.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1's AFS header/index format and execution
+handoff differ from T2's hash directory/cache and cleanup registry. No type,
+implementation or capacity is imported, and no sibling repository is modified.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. No game runtime checks run or
+SDK implementations change. Matching remains 1,500 game C instances; the three
+trial source-form debts and remaining source/data ownership review stay open.
+
 ## Model, motion and handwritten rendering (2026-12-05)
 
 Starting at d7f709d, this pass reviews 109 C function instances in 29 distinct
