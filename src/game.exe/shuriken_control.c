@@ -84,7 +84,8 @@ void ControlShuriken(ItemSlot *slot)
         object->part.coord.coord.m[1][2] = -object->velocity.vy;
         object->part.coord.coord.m[2][2] = -object->velocity.vz;
         ActorCollisions[object->part.rotation.pad].position.pad = 0;
-        ActorCollisions[object->part.rotation.pad].offset.flags &= ~0x4040;
+        ActorCollisions[object->part.rotation.pad].offset.flags &=
+            ~(COLLISION_WEAPON | COLLISION_PAIRED_IMPACT);
         ActorCollisions[object->part.rotation.pad].owner = 0;
         if (object->trail) {
             UpdateWeaponTrail(object->trail, 0);
@@ -106,7 +107,8 @@ void ControlShuriken(ItemSlot *slot)
                     RemoveItem(slot);
                 }
             } else if (flags & COLLISION_WEAPON) {
-                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & COLLISION_OBJECT)) {
+                if (((flags & COLLISION_PAIRED_IMPACT) && object->part.rotation.pad < collision) ||
+                    !(flags & COLLISION_OBJECT)) {
                     setVector(&direction,
                         (object->part.coord.coord.t[0] + ActorCollisions[collision].part->coord.coord.t[0]) >> 1,
                         (object->part.coord.coord.t[1] + ActorCollisions[collision].part->coord.coord.t[1]) >> 1,

@@ -5557,6 +5557,92 @@
         "size": 12,
         "symbol": "ActorTextureKinds"
       }
+    },
+    {
+      "source": "src/game.exe/collision_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3038",
+        "size": 3072,
+        "symbol": "ActorCollisions"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_query_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d004",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game.exe/collision_query_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d2e0",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/collision_distance.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d2f0",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/collision_message.c",
+      "functions": [],
+      "data": {
+        "start": "0x10cc",
+        "size": 18
+      }
+    },
+    {
+      "source": "src/game.exe/actor_wall_probe.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c2fe8",
+        "size": 16,
+        "symbol": "ActorWallProbe"
+      }
+    },
+    {
+      "source": "src/game.exe/stealth_attack_origin.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c2ff8",
+        "size": 16,
+        "symbol": "StealthAttackOrigin"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_default_probe.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3008",
+        "size": 16,
+        "symbol": "TerrainDefaultProbe"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_ray_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3028",
+        "size": 16,
+        "symbol": "TerrainRayPosition"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_traversal_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3018",
+        "size": 16,
+        "symbol": "TerrainTraversalPosition"
+      }
     }
   ],
   "game/event.bin": [
@@ -11670,6 +11756,101 @@
         "address": "0x800ba0f8",
         "size": 64,
         "symbol": "TrialItemSpawnPositions"
+      }
+    },
+    {
+      "source": "src/game.exe/collision_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b88b0",
+        "size": 3072,
+        "symbol": "ActorCollisions"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_query_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x725d0",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game.exe/collision_query_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a50",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/game.exe/collision_distance.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a60",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/collision_message.c",
+      "functions": [],
+      "data": {
+        "start": "0xff0",
+        "size": 18
+      }
+    },
+    {
+      "source": "src/game.exe/actor_wall_probe.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b8750",
+        "size": 16,
+        "symbol": "ActorWallProbe"
+      }
+    },
+    {
+      "source": "src/game.exe/stealth_attack_origin.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b8760",
+        "size": 16,
+        "symbol": "StealthAttackOrigin"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_default_probe.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b8770",
+        "size": 16,
+        "symbol": "TerrainDefaultProbe"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_ray_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b8790",
+        "size": 16,
+        "symbol": "TerrainRayPosition"
+      }
+    },
+    {
+      "source": "src/game.exe/terrain_traversal_position.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b8780",
+        "size": 16,
+        "symbol": "TerrainTraversalPosition"
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_collision_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b87a0",
+        "size": 272,
+        "symbol": "TrialCollisionMap"
       }
     }
   ],

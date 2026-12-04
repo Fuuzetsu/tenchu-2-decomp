@@ -7,16 +7,15 @@ void PublishTrialCollisionMap(TerrainNode *nodes, int count)
     short x, z, half_width = 32, half_depth = 32;
     int used, column_offset = 32;
 
-    /* TerrainMap has one declared cell; this fixed map contains sixteen. */
-    memset(&TrialCollisionMap, 0, sizeof(TerrainMap) + 15 * sizeof(TerrainCell));
-    TrialCollisionMap.unknown00 = 0;
-    TrialCollisionMap.origin_x = -3200;
-    TrialCollisionMap.origin_z = -3200;
-    TrialCollisionMap.columns = 4;
-    TrialCollisionMap.rows = 4;
-    TrialCollisionMap.cell_count = 16;
-    CurrentTerrain = &TrialCollisionMap;
-    TrialCollisionMap.cell_size = 1600;
+    memset(&TrialCollisionMap, 0, sizeof(TrialCollisionMap));
+    TrialCollisionMap.terrain.unknown00 = 0;
+    TrialCollisionMap.terrain.origin_x = -3200;
+    TrialCollisionMap.terrain.origin_z = -3200;
+    TrialCollisionMap.terrain.columns = TRIAL_COLLISION_COLUMNS;
+    TrialCollisionMap.terrain.rows = TRIAL_COLLISION_ROWS;
+    TrialCollisionMap.terrain.cell_count = TRIAL_COLLISION_CELLS;
+    CurrentTerrain = &TrialCollisionMap.terrain;
+    TrialCollisionMap.terrain.cell_size = 1600;
     for (z = half_depth; z > -half_depth; z -= 16) {
         for (x = -half_width; x < half_width; x += 16) {
             for (used = 0; used < count && nodes[used].x1 >= x * 100 &&

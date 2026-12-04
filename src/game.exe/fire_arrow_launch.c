@@ -84,7 +84,8 @@ void *FireActorFireArrow(Actor *actor, VECTOR *direction)
     result = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[result].size, 400, 200, 400);
     ActorCollisions[result].owner = actor;
-    ActorCollisions[result].offset.flags = 0x5049;
+    ActorCollisions[result].offset.flags =
+        COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | 9;
     SpawnSmoke((VECTOR *)object->part.coord.coord.t, SMOKE_LONG_PUFF);
     PlayActorSound((VECTOR *)object->part.coord.coord.t, 52);
     return object;

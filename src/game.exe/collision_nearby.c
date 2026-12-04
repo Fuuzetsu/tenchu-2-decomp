@@ -2,6 +2,11 @@
 
 int abs(int value);
 
+enum {
+    NEARBY_COLLISION_PERIOD = 64,
+    NEARBY_COLLISION_RANGE = 2000
+};
+
 int FindNearbyCollision(short id, VECTOR *origin)
 {
     ActorCollision *collision;
@@ -13,7 +18,8 @@ int FindNearbyCollision(short id, VECTOR *origin)
         NearbyCollisionIndex = -1;
         return -1;
     }
-    if (GameTick & 63)
+    /* Other ticks return the cached index, even after collision compaction. */
+    if (GameTick & (NEARBY_COLLISION_PERIOD - 1))
         return NearbyCollisionIndex;
 
     collision = ActorCollisions;
@@ -23,11 +29,12 @@ int FindNearbyCollision(short id, VECTOR *origin)
         if (NearbyCollisionIndex == NearbyCollisionExcluded)
             continue;
         if (!(collision->offset.flags & COLLISION_OBJECT) ||
-            (collision->offset.flags & 0x8240))
+            (collision->offset.flags &
+             (COLLISION_DISABLED | COLLISION_NON_SOLID | COLLISION_PAIRED_IMPACT)))
             continue;
-        if (abs(collision->position.vx - NearbyCollisionOrigin->vx) < 2000 &&
-            abs(collision->position.vy - NearbyCollisionOrigin->vy) < 2000 &&
-            abs(collision->position.vz - NearbyCollisionOrigin->vz) < 2000)
+        if (abs(collision->position.vx - NearbyCollisionOrigin->vx) < NEARBY_COLLISION_RANGE &&
+            abs(collision->position.vy - NearbyCollisionOrigin->vy) < NEARBY_COLLISION_RANGE &&
+            abs(collision->position.vz - NearbyCollisionOrigin->vz) < NEARBY_COLLISION_RANGE)
             break;
     }
     if (NearbyCollisionIndex == ActorCollisionCount)

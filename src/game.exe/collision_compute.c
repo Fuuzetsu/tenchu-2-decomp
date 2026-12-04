@@ -36,6 +36,7 @@ void ComputeActorCollisions(void)
     count = 0;
     for (i = 0, first = ActorCollisions; i < ActorCollisionCount; i++, first++)
     {
+        /* Disabled entries retain their previous bits and contact count. */
         if (!(first->offset.flags & COLLISION_DISABLED))
         {
             memset(first->contact_bits, 0, sizeof(first->contact_bits));

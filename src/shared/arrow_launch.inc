@@ -67,7 +67,8 @@ void *SpawnArrow(VECTOR *position, VECTOR *direction)
     ActorCollisions[result].owner = 0;
 #if ARROW_HAS_FIRE_VARIANT
     if (direction->pad == FIRE_ARROW_DISTANCE)
-        ActorCollisions[result].offset.flags = 0x5049;
+        ActorCollisions[result].offset.flags =
+            COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | 9;
     else
 #endif
         ActorCollisions[result].offset.flags = 0x5056;

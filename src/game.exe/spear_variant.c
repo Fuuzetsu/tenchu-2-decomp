@@ -4,6 +4,7 @@ ItemObject *SpawnPoisonSpearTrap(VECTOR *position, VECTOR *direction)
 {
     ItemObject *object = SpawnSpearTrap(position, direction);
 
-    ActorCollisions[object->part.rotation.pad].offset.flags = 0x505a;
+    ActorCollisions[object->part.rotation.pad].offset.flags =
+        COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | 0x1a;
     return object;
 }

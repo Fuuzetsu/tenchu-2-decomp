@@ -16,7 +16,8 @@ void ControlArrow(ItemSlot *slot)
     }
     if (result || !object->state) {
         PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
-        ActorCollisions[object->part.rotation.pad].offset.flags &= 0xbfbf;
+        ActorCollisions[object->part.rotation.pad].offset.flags &=
+            ~(COLLISION_WEAPON | COLLISION_PAIRED_IMPACT);
         SetModelPartCollision(&object->part, 0);
         slot->handler = ITEM_HANDLER_EMBEDDED_ARROW;
         object->ticks = 0;
@@ -68,13 +69,14 @@ void ControlArrow(ItemSlot *slot)
                 object->part.coord.coord.t[1] = ClampInt(-512, 512,
                     up.vy - object->part.coord.super->workm.t[1]);
                 object->part.coord.coord.t[2] = -200;
-                ActorCollisions[object->part.rotation.pad].offset.flags &= 0xbfff;
+                ActorCollisions[object->part.rotation.pad].offset.flags &= ~COLLISION_WEAPON;
                 SetModelPartCollision(&object->part, 0);
                 slot->handler = ITEM_HANDLER_EMBEDDED_ARROW;
                 object->model_rotation.vy = 2048;
                 object->ticks = 0;
             } else if (flags & COLLISION_WEAPON) {
-                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & COLLISION_OBJECT)) {
+                if (((flags & COLLISION_PAIRED_IMPACT) && object->part.rotation.pad < collision) ||
+                    !(flags & COLLISION_OBJECT)) {
                     setVector(&along, object->part.coord.coord.t[0],
                         object->part.coord.coord.t[1], object->part.coord.coord.t[2]);
                     SpawnImpactParticles(&along, &object->velocity);

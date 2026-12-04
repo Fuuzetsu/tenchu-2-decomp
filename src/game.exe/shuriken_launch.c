@@ -42,6 +42,7 @@ void *ThrowActorShuriken(Actor *actor, VECTOR *direction)
     collision = SetModelPartCollision(&object->part, 1);
     setVector(&ActorCollisions[collision].size, 400, 100, 400);
     ActorCollisions[collision].owner = actor;
-    ActorCollisions[collision].offset.flags = 0x5044;
+    ActorCollisions[collision].offset.flags =
+        COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | 4;
     return object;
 }

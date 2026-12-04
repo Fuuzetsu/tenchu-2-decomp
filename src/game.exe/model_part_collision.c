@@ -9,7 +9,8 @@ short SetModelPartCollision(ModelPart *part, short enabled)
 
     if (enabled)
     {
-        if (ActorCollisionCount >= 64)
+        /* Retail checks capacity even when this part already has a slot. */
+        if (ActorCollisionCount >= ACTOR_COLLISION_CAPACITY)
             SystemOut(CollisionOverflowMessage);
         index = part->rotation.pad;
         if (index >= 0)

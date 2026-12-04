@@ -5,7 +5,7 @@ void *memset(void *destination, int value, unsigned int size);
 
 void BuildTrialCollisionMap(void)
 {
-    short row, column, columns = 4, rows = 4;
+    short row, column, columns = TRIAL_COLLISION_COLUMNS, rows = TRIAL_COLLISION_ROWS;
     int count;
     TerrainNode *node;
 

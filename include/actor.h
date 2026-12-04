@@ -511,6 +511,8 @@ struct Actor {
     unsigned char unknown165[3];
 };
 
+enum { ACTOR_COLLISION_CAPACITY = 64 };
+
 typedef struct ActorCollision {
     ModelPart *part;
     VECTOR position; /* pad is the computed contact count */
@@ -520,10 +522,12 @@ typedef struct ActorCollision {
     } offset;
     SVECTOR size;
     Actor *owner;
-    unsigned char contact_bits[8];
+    unsigned char contact_bits[ACTOR_COLLISION_CAPACITY / 8];
 } ActorCollision;
 
 enum ActorCollisionFlags {
+    /* Projectile impact feedback is selected by collision-slot order. */
+    COLLISION_PAIRED_IMPACT = 0x40,
     /* Skip solid-object and projectile responses; pickup contacts still exist. */
     COLLISION_NON_SOLID = 0x200,
     COLLISION_REMOVED = 0x400,

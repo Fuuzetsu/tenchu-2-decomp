@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 990 distinct game C files and six distinct assembly
+The manifest currently owns 1,001 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -147,6 +147,19 @@ the review scope, not completed humanisation.
   are not absorbed. This reviews allocation/resource interfaces, not every item
   controller, effect renderer or actor resource field.
 
+- Collision lifecycle and query storage: the 64-entry capacity now connects
+  allocation, terrain initialization and the eight-byte contact bitset. Deferred
+  removal still repairs the moved part's index while leaving the vacated tail;
+  disabled entries retain old contacts. Direct queries retain their full-capacity
+  bound and signed-halfword distance truncation. The nearby search keeps its
+  64-tick phase, strict per-axis range and cached index between scans. Paired
+  impact feedback retains collision-index ordering, including flame emitters.
+  Both collision tables, five probe/vector objects per image and the complete
+  sixteen-cell trial map now have typed storage. Terrain/query defaults and the
+  overflow message also gain owners: 132 file bytes and 6,576 BSS bytes across
+  21 units. This reviews these engine interfaces and storage, not every collision
+  consumer, low-six-bit attack identity or terrain builder.
+
 ## Known source-recovery debt
 
 - `src/trial/menulay.bin/edit_list.c`: the selected preset's two color arms
@@ -159,6 +172,10 @@ the review scope, not completed humanisation.
 - `src/trial/menulay.bin/progress_save.c`: review the local volatile views used
   to order the input-repeat reset and page-initialization handoff. Their ordering
   is established; whether the qualifiers represent the source remains open.
+  Ordinary 2.7.2 compilation does not explain the entry: it still hoists the flag
+  load, changes switch data and grows the function to 5,508 bytes. The pinned
+  2.8.1 ordinary form retains only twelve differing entry words. Neither replaces
+  the matching source or justifies a compiler-profile exception.
 - Unnamed fields in shared headers need caller/data review. Keep genuinely
   unaccessed or unidentified storage explicit; a plausible name alone is not
   evidence. The texture-scroll fields at `0x14` / `0x15` remain unidentified;

@@ -17,16 +17,18 @@ int NextModelCollision(ModelPart *part, short index)
     if (index < 0)
     {
         for (index = ModelCollisionCursor + 1;
-             index < 64 && !((body->contact_bits[index >> 3] >> (index & 7)) & 1);
+             index < ACTOR_COLLISION_CAPACITY &&
+             !((body->contact_bits[index >> 3] >> (index & 7)) & 1);
              index++)
             ;
     }
 
     /* Direct requests bypass the bit mask and the active collision count. */
     ModelCollisionCursor = index;
-    if (index >= 64)
+    if (index >= ACTOR_COLLISION_CAPACITY)
         return -1;
     contact = &ActorCollisions[index];
+    /* Each difference narrows to a signed halfword; pad is left unchanged. */
     CurrentCollisionDistance.vx = contact->position.vx - body->position.vx;
     CurrentCollisionDistance.vy = contact->position.vy - body->position.vy;
     CurrentCollisionDistance.vz = contact->position.vz - body->position.vz;

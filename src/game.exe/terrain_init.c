@@ -12,7 +12,7 @@ void InitTerrain(short map)
     int i;
 
     TerrainAvoidWater = 0;
-    memset(ActorCollisions, 0, 64 * sizeof(ActorCollision));
+    memset(ActorCollisions, 0, ACTOR_COLLISION_CAPACITY * sizeof(ActorCollision));
     ActorCollisionCount = 0;
     if (map >= 0)
     {

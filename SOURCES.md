@@ -1,5 +1,93 @@
 # Provenance
 
+## Collision lifecycle, query state and trial map storage (2026-12-05)
+
+Starting at 7d9697b, the original T2 collision registration, compaction, contact
+computation and iterator establish a 64-entry table of 48-byte ActorCollision
+records. InitTerrain clears all 3,072 bytes; allocation clears one record, and
+the iterator scans all 64 contact bits. Registration calls SystemOut at capacity
+before checking whether the part already has an index. Removal only marks a
+record and resets the part's index; the next compute pass swaps a surviving tail
+record into its place and repairs the moved part's index. The vacated tail is
+not erased. Disabled records retain old bits and contact counts. Active pairs
+skip equal non-null owners, test Y/X/Z in that order, and include touching faces.
+The scratchpad matrix/position reuse and active-index list are unchanged.
+
+Explicit iterator indices still bypass the contact bitset and active count;
+the capacity check and nonzero body-contact gate remain. The cursor is updated
+even when it reaches the capacity bound. CurrentCollisionDistance narrows each
+axis to a signed halfword and leaves its pad untouched. Nearby collision queries
+rescan only at GameTick multiples of 64, use strict 2,000-unit bounds on each
+axis and otherwise return their cached index without compaction adjustment.
+
+Flag 0x40 is named COLLISION_PAIRED_IMPACT from the shuriken, kunai and arrow
+controllers: when the contacted weapon has this flag, impact feedback depends
+on the relative collision indices. The independent non-object alternative is
+retained. Constructors also set this flag on flame emitters, so it is not named
+as a movement class. Clear masks and all low-six-bit identities remain intact;
+kunai still publishes the same low identity as shuriken. The nearby predicate
+excludes this bit along with disabled/non-solid flags. No new behavior is added.
+
+Typed external storage is owned at these original addresses:
+
+| Object | GAME | TRIAL | Bytes per image |
+| --- | --- | --- | ---: |
+| ActorWallProbe | 800c2fe8 | 800b8750 | 16 |
+| StealthAttackOrigin | 800c2ff8 | 800b8760 | 16 |
+| TerrainDefaultProbe | 800c3008 | 800b8770 | 16 |
+| TerrainTraversalPosition | 800c3018 | 800b8780 | 16 |
+| TerrainRayPosition | 800c3028 | 800b8790 | 16 |
+| TrialCollisionMap | absent | 800b87a0 | 272 |
+| ActorCollisions | 800c3038 | 800b88b0 | 3,072 |
+
+The fixed trial map comprises the 32-byte TerrainMap, including its first cell,
+and fifteen further 16-byte cells. PublishTrialCollisionMap's existing 272-byte
+clear, four columns/rows and sixteen-cell publication establish the full extent.
+The source now declares that extension explicitly and passes its terrain member
+to the existing common queries. No cast, extra padding or query change is needed.
+The shared default probe's retained fields, copied vector pads, terrain ray's
+extra do/while step and traversal's blocked-endpoint rules remain unchanged.
+
+File-backed zero state at GAME 8008e804 / TRIAL 80083dd0 owns 28 bytes of terrain
+query fields, including ActorCollisionCount. Its initial isolated halfword unit
+was rejected by the manifest's word-aligned-start rule; the final group preserves
+every original field address and both internal alignment gaps. ModelCollisionCursor,
+the two nearby indices and origin pointer own twelve bytes at 8008eae0/80084250;
+CurrentCollisionDistance owns eight at 8008eaf0/80084260. The eighteen-byte overflow
+message at 800128cc/800127f0 leaves its two following alignment bytes unowned.
+The four-byte gap before each distance vector also remains unowned. These owners
+add 132 file bytes and 6,576 external BSS bytes across 21 units and eleven new C
+files. The distinct game C review scope is 1,001; function coverage is unchanged.
+
+Read-only ../tenchu-decomp/src/main.exe/CONFLICT.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied comparison context for
+InitConflict, InsertConflict, DeleteConflict, ComputeAllConflict and
+GetConflictResult. T1 checks existing registration before capacity, compacts on
+deletion and stores per-contact results differently; no implementation is
+imported. T2 callers, original bytes, compile-only layout constants and linked
+symbols establish this increment. .build/collision-humanisation-20261205/ retains
+those records, both initial alignment-error logs, final required-check logs and
+the refreshed file-span inventory. All thirteen exact images, 49 build-tool tests
+and Ruff lint/format for 302 Python files pass. No runtime checks run.
+
+## Progress-save entry compiler comparison (2026-12-05)
+
+The ordinary nonvolatile UpdateTrialProgressSave source is compared as a complete
+function under both already pinned compilers. GCC 2.8.1 retains 5,144 bytes and
+exact switch data, with twelve differing entry words and the whole suffix from
+800d1434 exact. GCC 2.7.2 emits 5,508 bytes, changes the switch data and still
+loads the page flag before clearing the repeat counter. This rejects the older
+compiler as an explanation for the observed store/load order; neither candidate
+is adopted and config/compiler_profiles.json is unchanged. The local volatile
+views remain explicit source-recovery debt.
+
+The cached GNU GCC 2.8.1 sched.c::true_dependence and memrefs_conflict_p explain
+why distinct fixed symbol addresses may exchange order while two volatile
+accesses retain a dependence. Its previously recorded archive provenance is
+unchanged. .build/progress-save-entry-20261205/ records the complete comparisons,
+entry listings and source/compiler-source hashes. No sibling implementation,
+compiler patch, per-function option or runtime check is introduced.
+
 ## Effect/item pool semantics and resource storage (2026-12-05)
 
 Starting at 42789a0, ResetEffects/AllocateEffect and ResetItems/AllocateItem

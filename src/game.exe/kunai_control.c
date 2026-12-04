@@ -81,7 +81,8 @@ void ControlKunai(ItemSlot *slot)
                     RemoveItem(slot);
                 }
             } else if (flags & COLLISION_WEAPON) {
-                if (((flags & 0x40) && object->part.rotation.pad < collision) || !(flags & COLLISION_OBJECT)) {
+                if (((flags & COLLISION_PAIRED_IMPACT) && object->part.rotation.pad < collision) ||
+                    !(flags & COLLISION_OBJECT)) {
                     setVector(&direction,
                         (object->part.coord.coord.t[0] + ActorCollisions[collision].part->coord.coord.t[0]) >> 1,
                         (object->part.coord.coord.t[1] + ActorCollisions[collision].part->coord.coord.t[1]) >> 1,

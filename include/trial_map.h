@@ -79,6 +79,19 @@ typedef struct TrialTrapTarget {
     unsigned short cell; /* Row in the high byte, column in the low byte. */
 } TrialTrapTarget;
 
+enum {
+    TRIAL_COLLISION_COLUMNS = 4,
+    TRIAL_COLLISION_ROWS = 4,
+    TRIAL_COLLISION_CELLS = TRIAL_COLLISION_COLUMNS * TRIAL_COLLISION_ROWS
+};
+
+/* TerrainMap includes the first cell of its variable-length tail. The fixed
+ * trial map reserves sixteen cells in total for the common terrain queries. */
+typedef struct TrialCollisionMapStorage {
+    TerrainMap terrain;
+    TerrainCell extra_cells[TRIAL_COLLISION_CELLS - 1];
+} TrialCollisionMapStorage;
+
 extern TrialMapCell TrialMapLayout[32][32];
 extern TrialObjectDefinition TrialObjectDefinitions[];
 /* Rotation-indexed X/Z offsets: collision units and world units, respectively. */
@@ -99,7 +112,7 @@ extern short TrialLayoutObjectCount, TrialPlacementCount;
 extern PointerBundle *TrialTerrainModelArchive, *TrialObjectModelArchive;
 extern TrialTerrainLightSamples *TrialTerrainWorkspace;
 extern TerrainNode *TrialTerrainBuildScratch;
-extern TerrainMap TrialCollisionMap;
+extern TrialCollisionMapStorage TrialCollisionMap;
 extern short TrialTerrainLightHeights[11], TrialTerrainLightMaskOffsets[16];
 extern unsigned char TrialTerrainLightBase[11];
 extern short TrialTerrainSlopeShadeCorners[2][4][3];

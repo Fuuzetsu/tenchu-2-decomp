@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 990 distinct game C sources, six assembly sources and their shared headers
+all 1,001 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -233,6 +233,26 @@ for 302 Python files pass. Evidence and the refreshed unowned file-span inventor
 are in .build/pool-humanisation-20261205/. No function credit is added.
 Continue gameplay/controller review, other game constants/workspaces and the two
 menu source forms; unchecked actor arrays still lack justified declared bounds.
+
+Collision lifecycle review now names the 64-slot capacity, the paired-impact
+flag and the nearby search's period/range. Deferred compaction, stale disabled
+contacts, explicit queries beyond the active count and signed distance narrowing
+remain intact. The complete collision tables, five adjacent probe/vector objects
+per image, terrain/query state and TRIAL's sixteen-cell map gain source owners:
+132 file bytes and 6,576 BSS bytes across 21 units / eleven new C files. The trial
+map now explicitly extends the common terrain type's one-cell tail. All thirteen
+images, 49 build-tool tests and Ruff lint/format for 302 Python files pass.
+Evidence and the current unowned-span inventory are under
+.build/collision-humanisation-20261205/. Matching function coverage is unchanged.
+
+The progress-save entry's ordinary source is also compared with the older pinned
+compiler as a diagnostic. It emits 5,508 rather than 5,144 bytes and changes the
+switch data; it still loads the flag before clearing the repeat counter. This
+rejects that compiler-ancestry explanation without changing any profile. The
+ordinary 2.8.1 form remains twelve words away at entry, with the complete suffix
+from 800d1434 exact. Evidence is .build/progress-save-entry-20261205/; both menu
+source-form debts remain open. Continue gameplay/controller review, remaining
+game constants/workspaces and those source forms. SDK recovery remains excluded.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

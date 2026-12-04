@@ -46,7 +46,8 @@ void DrawMapObjectFlame(VECTOR *position, int kind, int scale, short *phase)
         else
             setVector(&ActorCollisions[collision].size, 500, 300, 500);
         ActorCollisions[collision].owner = 0;
-        ActorCollisions[collision].offset.flags = 0x5061;
+        ActorCollisions[collision].offset.flags =
+            COLLISION_WEAPON | COLLISION_OBJECT | COLLISION_PAIRED_IMPACT | 0x21;
         *phase = (unsigned char)*phase | (MapFlameContact.rotation.pad << 8);
     }
 }
