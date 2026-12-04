@@ -53,6 +53,33 @@ enum ActorLayoutCapacity {
     ACTOR_ROUTE_POINT_COUNT = 8
 };
 
+/* GAME waypoints encode relative turns. TRIAL uses absolute direction indices
+ * instead; both formats use -1 as their end/return marker. */
+enum ActorPatrolTurn {
+    ACTOR_PATROL_TURN_LEFT = 1,
+    ACTOR_PATROL_TURN_RIGHT = 2,
+    ACTOR_PATROL_TURN_AROUND = 4
+};
+
+enum {
+    ACTOR_PATROL_END = -1,
+    ACTOR_PATROL_ARRIVAL_RANGE = 500,
+    ACTOR_PATROL_FORWARD_CONE = 300,
+    ACTOR_PATROL_GESTURE_ODDS = 18000,
+    ACTOR_PATROL_OBSTACLE_TURN = 600
+};
+
+/* These are shared by the two input dispatchers, not by every AI callback.
+ * The confused-hurt marker is cleared on reentry to ordinary combat. */
+enum {
+    ACTOR_BEHAVIOR_CONFUSED_HURT = 50,
+    ACTOR_INPUT_DIRECT_PROBE_REACH = 1000,
+    ACTOR_INPUT_AI_PROBE_REACH = 1500,
+    ACTOR_INPUT_HURT_TURN_ANGLE = 200,
+    ACTOR_INPUT_FORCED_STEP_TICKS = 30,
+    ACTOR_INPUT_FORCED_JUMP_TICKS = 15
+};
+
 /* Healing rice is considered after these optional attack-item groups, even
  * when neither bit is set. Each original random draw remains independent. */
 enum ActorCombatItemChoice {

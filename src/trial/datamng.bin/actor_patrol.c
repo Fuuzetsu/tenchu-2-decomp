@@ -59,7 +59,7 @@ short ThinkActorPatrol(void)
             input = GetActorMovementInput(x, z);
             if ((input & PAD_UP) &&
                 __builtin_abs(CurrentActorThinking->floor_heights[ACTOR_AHEAD]) > 5000 &&
-                CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000)
+                CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING)
                 input &= ~PAD_UP;
             return input;
         }

@@ -16,7 +16,7 @@ short GetActorPatrolInput(Actor *actor)
         return 0;
     if (actor->motion.action == ACTOR_ACTION_IDLE_GESTURE)
         return 0;
-    if (!(rand() % 18000) && actor->health > 0)
+    if (!(rand() % ACTOR_PATROL_GESTURE_ODDS) && actor->health > 0)
     {
         ChangeCurrentActorAction(ACTOR_ACTION_IDLE_GESTURE, 1);
         return 0;
@@ -34,10 +34,12 @@ short GetActorPatrolInput(Actor *actor)
         CurrentActorThinking->input_ticks--;
         return (short)CurrentActor->pad.buttons;
     }
+    /* The wait is decremented even at zero; route arrival supplies the next
+     * wait or explicitly resets the loop at its -1 marker. */
     if (patrol->wait-- > 0)
         return 0;
 
-    if (distance > 500)
+    if (distance > ACTOR_PATROL_ARRIVAL_RANGE)
     {
         input = PAD_UP;
         angle = GetDirection(x, z, CurrentActor->rotation->vy);
@@ -45,17 +47,17 @@ short GetActorPatrolInput(Actor *actor)
             input |= PAD_RIGHT;
         else if ((short)angle < -CurrentActor->turn)
             input |= PAD_LEFT;
-        if (abs((short)angle) > 300)
+        if (abs((short)angle) > ACTOR_PATROL_FORWARD_CONE)
             input &= PAD_HORIZONTAL;
-        if ((CurrentActor->flags & 0x48000) && (input & PAD_HORIZONTAL) &&
+        if ((CurrentActor->flags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) && (input & PAD_HORIZONTAL) &&
             !(CurrentActor->flags & ACTOR_PLAYER_CONTACT))
         {
-            CurrentActorThinking->forced_input = 600 / CurrentActor->turn |
+            CurrentActorThinking->forced_input = ACTOR_PATROL_OBSTACLE_TURN / CurrentActor->turn |
                                                  ((rand() & 1) ? (PAD_RIGHT << 16) : (PAD_LEFT << 16));
             input = 0;
         }
         if ((input & PAD_UP) && distance > 3000 && !(CurrentActor->flags & ACTOR_IN_WATER) &&
-            CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000 &&
+            CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & TERRAIN_CLASS_MASK) ||
              CurrentActorThinking->floor_heights[ACTOR_AHEAD] > 4000))
         {
@@ -75,24 +77,24 @@ short GetActorPatrolInput(Actor *actor)
         patrol->index++;
         if (patrol->points[index].wait)
         {
-            if (patrol->points[index].turn == 1)
+            if (patrol->points[index].turn == ACTOR_PATROL_TURN_LEFT)
             {
                 CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 input = PAD_LEFT;
             }
-            else if (patrol->points[index].turn == 2)
+            else if (patrol->points[index].turn == ACTOR_PATROL_TURN_RIGHT)
             {
                 CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 input = PAD_RIGHT;
             }
-            else if (patrol->points[index].turn == 4)
+            else if (patrol->points[index].turn == ACTOR_PATROL_TURN_AROUND)
             {
                 CurrentActorThinking->input_ticks = 2048 / CurrentActor->turn + 1;
                 input = PAD_RIGHT;
             }
             else
                 CurrentActorThinking->input_ticks = 0;
-            if (patrol->points[index].wait == -1)
+            if (patrol->points[index].wait == ACTOR_PATROL_END)
             {
                 patrol->wait = 0;
                 patrol->index = 0;

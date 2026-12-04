@@ -20,7 +20,7 @@ short ThinkActorWatch(void)
         (CurrentActor->motion.loop == 1 || (CurrentActor->motion.loop & 8)) &&
         GameDifficulty == 1)
     {
-        item = (rand() & 1) ? 4 : 8;
+        item = (rand() & 1) ? ITEM_SHURIKEN : ITEM_POISON_DART;
         if (CurrentActor->inventory[item] && !(rand() % (GameDifficulty + 1)))
         {
             input = GetActorItemInput(item);

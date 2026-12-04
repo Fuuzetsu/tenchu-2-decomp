@@ -1,5 +1,40 @@
 # Provenance
 
+## Actor input, idle behavior and patrol control (2026-12-05)
+
+Starting at 94cac08, this pass reviews 26 C instances in seventeen sources:
+thirteen GAME functions (11,480 text bytes) and thirteen trial actor-module
+functions (11,932 bytes). Scope covers input dispatch, command/item/chase input,
+patrol input, stationary/look-around/wander/sleep/patrol/watch/investigate and
+victory callbacks. Original JP images pinned in config/images.json and matching
+T2 source/callers remain authoritative. Per-function notes and hashes are in
+.build/actor-input-humanisation-20261205/. Earlier perception, AI and motion
+interface reviews overlap; these are not additive humanisation totals.
+
+Wander phases and home/arrival limits, patrol turn codes and shared input tuning
+now have names. Suspicion and lost-target voice cues are established by their
+T2 transition callers. Forced input retains its signed short decrement and
+repacking, and early exits retain the original flag-publication behavior. GAME
+keeps its local-actor retargeting and map-zero restrictions; TRIAL keeps the
+complete actor-copy player probe and direct-input forced override. Patrols keep
+their distinct tick/animation-loop delays, unchecked turn divisions, byte
+counters, route lookahead and extra distance calls. Wandering preserves the
+asymmetric X/Z condition and random draw. No source storage or SDK code is added.
+
+Read-only comparison used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/main.exe/THINK.C::Think1trace and ::Think1random. T1's patrol/orientation and
+random destination code provides context only: its state fields, timing and
+destination range differ. No implementation or T1 identity is imported.
+
+A separate signed minimum-distance hypothesis for TRIAL's discarded radar read
+is rejected: the pinned compiler retains a comparison and store, producing
+6,320 bytes rather than 6,292. Evidence is
+.build/trial-radar-minimum-20261205/evidence.json. The matching explicit
+self-assignment remains a source-form debt; reviewing the dispatcher does not
+close it. All thirteen image comparisons and the 51 build-tool tests plus Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Wall, ledge, body dragging and grapple controllers (2026-12-05)
 
 Starting at f4c2ebf, this pass reviews 26 C instances in eleven sources, thirteen

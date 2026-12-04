@@ -496,6 +496,15 @@ the review scope, not completed humanisation.
   and write-before-cap behavior remain intact. No storage is added. Earlier
   ledge/grapple and terrain interface reviews overlap this scope.
 
+- Actor input and idle/patrol behavior: 26 C instances in seventeen sources
+  cover the two input dispatchers, command/item/chase/patrol input and eight
+  idle/awareness callbacks. Wander phases, route turns, probe/timing constants
+  and suspicion/lost-target cues have names. Early-return flag behavior, TRIAL's
+  copied-actor target probe, GAME tick versus TRIAL animation-loop waits, byte
+  counter wrapping, forced-input narrowing and RNG ordering remain intact.
+  No storage is added. The trial radar self-assignment is still explicitly
+  unresolved; this read-through does not certify that source form as humanised.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -515,6 +524,7 @@ the review scope, not completed humanisation.
 | Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
 | Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Global actor-array/error-buffer capacities and unused stack intervals remain explicit; other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
 | Wall/ledge/body-drag control and grapple launch/status/flight/rope/aim trace | 26 C instances in 11 distinct sources; 22,756 matching text bytes | Other actor/item input and storage remain separate; unidentified terrain transitions and stack intervals stay explicit. Earlier grapple/ledge interface reviews overlap. |
+| Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source-form debt remains open. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -532,8 +542,9 @@ The per-function notes and source hashes are recorded in
 `.build/engine-state-humanisation-20261205/function-review.json`,
 `.build/actor-movement-humanisation-20261205/function-review.json`,
 `.build/actor-combat-humanisation-20261205/function-review.json`,
-`.build/actor-resources-humanisation-20261205/function-review.json` and
-`.build/actor-wall-ledge-humanisation-20261205/function-review.json`; source
+`.build/actor-resources-humanisation-20261205/function-review.json`,
+`.build/actor-wall-ledge-humanisation-20261205/function-review.json` and
+`.build/actor-input-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
@@ -575,6 +586,10 @@ and provenance remain tracked even though generated evidence is ignored.
   the discarded read (6276 bytes). See .build/trial-radar-policy-20261205/. Neither
   closes this debt, and the older ignored-return update helpers are already
   rejected rather than a fresh avenue to retry.
+  Taking the signed minimum with the no-distance sentinel also fails: the
+  compiler retains an extra comparison/store, producing 6,320 bytes. See
+  `.build/trial-radar-minimum-20261205/evidence.json`; this is not an explanation
+  for the original discarded read.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order

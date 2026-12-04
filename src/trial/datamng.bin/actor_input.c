@@ -5,7 +5,7 @@ int rand(void);
 int abs(int value);
 
 #define LOCAL_ALERT_ACTOR(actor) \
-    (((actor)->kind & 0xf0) == 0x10)
+    (((actor)->kind & ACTOR_KIND_GROUP_MASK) == 0x10)
 
 short UpdateCurrentActorInput(void)
 {
@@ -14,6 +14,8 @@ short UpdateCurrentActorInput(void)
     int previous_distance = ActorNearestDistance;
     int player_distance;
 
+    /* Early returns publish pad/radar results but retain the live actor flags.
+     * The ordinary AI path publishes its flag snapshot only at the end. */
     CurrentActorThinking = &CurrentActor->thinking;
     ActorThinkingFlags = CurrentActor->flags;
     flags = ActorThinkingFlags & ~(ACTOR_AWARENESS_MASK | ACTOR_ALERT_MARKER);
@@ -72,7 +74,7 @@ short UpdateCurrentActorInput(void)
                     {
                         ActorThinking *thinking = CurrentActorThinking;
                         thinking->idle_wait = 0;
-                        thinking->behavior = 50;
+                        thinking->behavior = ACTOR_BEHAVIOR_CONFUSED_HURT;
                     }
                 }
             }
@@ -92,9 +94,9 @@ short UpdateCurrentActorInput(void)
                 {
                     input = PAD_DOWN;
                     ActorVisibility = CheckActorSight(CurrentActor);
-                    if (CurrentActorThinking->target_angle > 200)
+                    if (CurrentActorThinking->target_angle > ACTOR_INPUT_HURT_TURN_ANGLE)
                         input = (PAD_DOWN | PAD_RIGHT);
-                    else if (CurrentActorThinking->target_angle < -200)
+                    else if (CurrentActorThinking->target_angle < -ACTOR_INPUT_HURT_TURN_ANGLE)
                         input = (PAD_DOWN | PAD_LEFT);
                     if (ActorAlertTimer > 1 && ActorNoticePosition.pad)
                     {
@@ -124,8 +126,8 @@ short UpdateCurrentActorInput(void)
         input = 0;
         if (!CurrentActor->thinking.functions[ACTOR_AWARENESS_SUSPICIOUS])
         {
-            SampleActorSurroundings(1000);
-            input = CurrentActorThinking->functions[0]();
+            SampleActorSurroundings(ACTOR_INPUT_DIRECT_PROBE_REACH);
+            input = CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE]();
             if (CurrentActorThinking->forced_input)
             {
                 short ticks;
@@ -134,7 +136,7 @@ short UpdateCurrentActorInput(void)
                 if (ticks)
                     CurrentActorThinking->forced_input = (input << 16) | ticks;
                 else if (input & PAD_HORIZONTAL)
-                    CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | (PAD_UP << 16);
+                    CurrentActorThinking->forced_input = ((rand() % 3 + 1) * ACTOR_INPUT_FORCED_STEP_TICKS) | (PAD_UP << 16);
                 else
                     CurrentActorThinking->forced_input = 0;
             }
@@ -186,6 +188,9 @@ short UpdateCurrentActorInput(void)
         int previous_angle = ActorFacingAngle;
         Actor probe = *CurrentActor;
 
+        /* Check the player without immediately replacing another target. A
+         * recognized probe commits the complete actor copy, including thinking. */
+
         probe.target = PlayerActor;
         visibility = CheckActorSight(&probe);
         if ((short)visibility == ACTOR_SIGHT_RECOGNIZED)
@@ -213,7 +218,7 @@ short UpdateCurrentActorInput(void)
                 ActorVisibility = ACTOR_SIGHT_RECOGNIZED;
         }
     }
-    SampleActorSurroundings(1500);
+    SampleActorSurroundings(ACTOR_INPUT_AI_PROBE_REACH);
     if (ActorVisibility)
         CurrentActorThinking->visibility = ActorVisibility;
 
@@ -242,8 +247,8 @@ short UpdateCurrentActorInput(void)
             {
                 if (!LOCAL_ALERT_ACTOR(CurrentActor))
                     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
-                if ((CurrentActor->kind & 0xf0) != 0 &&
-                    (CurrentActor->kind & 0xf0) != 0x10 &&
+                if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0 &&
+                    (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0x10 &&
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
                     CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
@@ -271,7 +276,7 @@ short UpdateCurrentActorInput(void)
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             CurrentActorThinking->idle_wait = 0;
             if (rand() & 1)
-                PlayActorVoice(CurrentActor, 7);
+                PlayActorVoice(CurrentActor, ACTOR_VOICE_SUSPICIOUS);
         }
         else if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
             ChangeCurrentActorAction(ACTOR_ACTION_SHEATHE_WEAPON, 1);
@@ -313,8 +318,8 @@ short UpdateCurrentActorInput(void)
                     PlayActorVoice(CurrentActor, ACTOR_VOICE_ALERT);
                 if (!LOCAL_ALERT_ACTOR(CurrentActor))
                     SetActorAlert(ACTOR_ALERT_FULL_DURATION);
-                if ((CurrentActor->kind & 0xf0) != 0 &&
-                    (CurrentActor->kind & 0xf0) != 0x10 &&
+                if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0 &&
+                    (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0x10 &&
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
                     CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
                 {
@@ -348,7 +353,7 @@ short UpdateCurrentActorInput(void)
             ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != ACTOR_ACTION_COMBAT_ALERT)
             ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
-        if (CurrentActorThinking->behavior == 50)
+        if (CurrentActorThinking->behavior == ACTOR_BEHAVIOR_CONFUSED_HURT)
         {
             CurrentActorThinking->input_ticks = CurrentActorThinking->pause_ticks =
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
@@ -372,7 +377,7 @@ short UpdateCurrentActorInput(void)
                 CurrentActorThinking->behavior = CurrentActorThinking->phase = 0;
             CurrentActorThinking->idle_wait = 0;
             if ((rand() & 1) && !ConcealmentMode)
-                PlayActorVoice(CurrentActor, 9);
+                PlayActorVoice(CurrentActor, ACTOR_VOICE_LOST_TARGET);
         }
         if (CurrentActorThinking->forced_input)
             goto forced;
@@ -380,7 +385,7 @@ short UpdateCurrentActorInput(void)
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & TERRAIN_CLASS_MASK) ||
              CurrentActorThinking->floor_heights[ACTOR_BEHIND] > 4000))
-            CurrentActorThinking->forced_input = ((PAD_UP << 16) | 30);
+            CurrentActorThinking->forced_input = ((PAD_UP << 16) | ACTOR_INPUT_FORCED_STEP_TICKS);
         if ((input & PAD_UP) && !(CurrentActor->flags & ACTOR_IN_WATER) &&
             CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING &&
             ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & TERRAIN_CLASS_MASK) ||
@@ -429,12 +434,14 @@ short UpdateCurrentActorInput(void)
     {
         short ticks;
     forced:
+        /* The short countdown may underflow. Repacking its signed value is
+         * intentional; do not replace this with a masked halfword decrement. */
         input = (int)CurrentActorThinking->forced_input >> 16;
         ticks = CurrentActorThinking->forced_input - 1;
         if (ticks)
             CurrentActorThinking->forced_input = (input << 16) | ticks;
         else if (input & PAD_HORIZONTAL)
-            CurrentActorThinking->forced_input = ((rand() % 3 + 1) * 30) | (PAD_UP << 16);
+            CurrentActorThinking->forced_input = ((rand() % 3 + 1) * ACTOR_INPUT_FORCED_STEP_TICKS) | (PAD_UP << 16);
         else
             CurrentActorThinking->forced_input = 0;
     }
@@ -453,7 +460,7 @@ short UpdateCurrentActorInput(void)
                CurrentActorThinking->floor_heights[ACTOR_AHEAD] < CurrentActor->target->position->vy)))
     {
         if (!CurrentActorThinking->forced_input)
-            CurrentActorThinking->forced_input = ((PAD_UP << 16) | 15);
+            CurrentActorThinking->forced_input = ((PAD_UP << 16) | ACTOR_INPUT_FORCED_JUMP_TICKS);
         input |= ((CurrentActor->pad.buttons ^ PAD_JUMP) & PAD_JUMP) | PAD_UP;
         if (CurrentActor->flags & ACTOR_AIRBORNE)
             input &= (0xffff & ~(PAD_JUMP));
@@ -464,7 +471,7 @@ short UpdateCurrentActorInput(void)
     {
         {
             ActorThinking *thinking = CurrentActorThinking;
-            thinking->forced_input = rand() & 1 ? ((PAD_RIGHT << 16) | 30) : ((PAD_LEFT << 16) | 30);
+            thinking->forced_input = rand() & 1 ? ((PAD_RIGHT << 16) | ACTOR_INPUT_FORCED_STEP_TICKS) : ((PAD_LEFT << 16) | ACTOR_INPUT_FORCED_STEP_TICKS);
         }
     }
     if (CurrentActor->flags & ACTOR_IN_WATER)

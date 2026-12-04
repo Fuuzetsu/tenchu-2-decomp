@@ -2,12 +2,14 @@
 
 int abs(int value);
 
+enum { SLEEP_HOME_RANGE = 5000, SLEEP_IDLE_DELAY = 450 };
+
 short ThinkActorSleep(void)
 {
     short input = 0;
 
-    if (abs(CurrentActorPosition->vx - CurrentActor->home.vx) < 5000 &&
-        abs(CurrentActorPosition->vz - CurrentActor->home.vz) < 5000 &&
+    if (abs(CurrentActorPosition->vx - CurrentActor->home.vx) < SLEEP_HOME_RANGE &&
+        abs(CurrentActorPosition->vz - CurrentActor->home.vz) < SLEEP_HOME_RANGE &&
         !(CurrentActor->flags & ACTOR_POISONED))
     {
         if ((CurrentActorMotion->action == ACTOR_ACTION_NORMAL_IDLE ||
@@ -20,7 +22,7 @@ short ThinkActorSleep(void)
     {
         if (CurrentActor->flags & ACTOR_POISONED)
             CurrentActorThinking->idle_wait = 0;
-        else if (CurrentActorThinking->idle_wait > 450 && !ActorAlertTimer)
+        else if (CurrentActorThinking->idle_wait > SLEEP_IDLE_DELAY && !ActorAlertTimer)
         {
             ChangeCurrentActorAction(ACTOR_ACTION_SLEEP, 1);
             CurrentActorThinking->idle_wait = 0;

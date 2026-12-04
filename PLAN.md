@@ -24,6 +24,18 @@ all 1,286 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The input/idle/patrol pass records 26 C instances in seventeen sources, retaining
+23,412 text bytes: thirteen GAME functions and thirteen trial actor-module
+functions. Wander phases, route turns, input timing, probe distances and two
+voice cues now have names. GAME's tick waits, TRIAL's animation-loop waits and
+copied-actor target probe, byte counters, forced-input narrowing and RNG order
+remain intact. Evidence is .build/actor-input-humanisation-20261205/. All thirteen
+images compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python
+files pass. No storage is added. A minimum-distance expression for the trial
+radar branch retains an extra comparison/store and grows to 6,320 bytes; it is
+rejected. The three trial source-form debts remain open. Continue the remaining
+search/bait/corpse AI, engine helpers and storage review.
+
 The wall/ledge/carry and grapple pass records 26 C instances in eleven sources,
 retaining 22,756 text bytes: thirteen functions in each resident game image.
 Wall blend/slide/exit values, grip reach/tolerance, recheck/drop timing and drag
