@@ -72,11 +72,11 @@ void ControlMine(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
-            if ((flags & COLLISION_BODY) || ((flags & COLLISION_WEAPON) && (flags & 0x140))) {
+            if ((flags & COLLISION_BODY) || ((flags & COLLISION_WEAPON) && (flags & (COLLISION_BLAST | COLLISION_PAIRED_IMPACT)))) {
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 0);
                 SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION,
                     (VECTOR *)object->part.coord.coord.t);
-                ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
+                ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
                 object->ticks = 1;
                 break;
             }

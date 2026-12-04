@@ -32,7 +32,7 @@ remove:
         if (!(object->flags & 1)) {
             object->flags |= 1;
             object->ticks = 1;
-            ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
+            ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
             SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
             SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, (VECTOR *)object->part.coord.coord.t);
         } else {
@@ -80,7 +80,7 @@ remove:
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             if (!(ActorCollisions[collision].offset.flags & COLLISION_NON_SOLID)) {
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
-                ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
+                ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
                 object->ticks = 1;
                 SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
                     (VECTOR *)object->part.coord.coord.t);

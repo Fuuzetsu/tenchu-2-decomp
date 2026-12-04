@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,055 distinct game C files and six distinct assembly
+The manifest currently owns 1,066 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -244,6 +244,19 @@ the review scope, not completed humanisation.
   clearing. The view matrix uses its existing SDK name GsWSMATRIX, without
   claiming it as game-owned storage. This reviews cache/streaming interfaces;
   other map objects, terrain, story flow and rendering remain separate work.
+
+- Map objects: static effects, dynamic roles and terrain actions use separate
+  IDs. Doors remain visible after losing interaction; model removal is a
+  separate sentinel. Blast contacts retain their prop-breaking and explosive
+  chain reactions. Timer-before-culling order, attacker/remnant union lifetime,
+  alarm subset tests, the explosive contact's object-index exclusion and trial's
+  unsupported-kind collision dimensions remain unchanged. Trial still omits
+  campaign container drops and uses its own flame/collision rules. Fourteen
+  owners add 74 initialized bytes and 592 BSS bytes for state/defaults, fragment
+  bounds, shared flame contacts and campaign sprites. The fourth primary sprite
+  remains initialized but unselected; fading and pulse sprites now have role
+  names. Loading, drawing, contacts, actions, remnants and cleanup are reviewed;
+  the trial model-table capacity and broader terrain/editor catalog remain open.
 
 ## Known source-recovery debt
 

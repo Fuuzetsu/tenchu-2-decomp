@@ -139,7 +139,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     action_index++;
                 } else if (group == 0x3000 && action_index < MapObjectActionCount) {
                     MapObjectActions[action_index].kind = MAP_ACTION_ALARM;
-                    MapDynamicObjects[dynamic_index].kind = 5;
+                    MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_ALARM;
                     MapDynamicObjects[dynamic_index].model = model;
                     MapDynamicObjects[dynamic_index].action = action_index;
                     MapDynamicObjects[dynamic_index].position.vy =
@@ -152,7 +152,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     dynamic_index++;
                     action_index++;
                 } else if (group == 0x9000) {
-                    MapDynamicObjects[dynamic_index].kind = 4;
+                    MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_EXPLOSIVE;
                     MapDynamicObjects[dynamic_index].model = model;
                     MapDynamicObjects[dynamic_index].position.vy =
                         -((TrialMapLayout[row][column].heights >> 8) * 1000);
@@ -166,7 +166,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     group = TrialObjectDefinitions[model].flags & 0xf0;
                     if (group == 0x10 || group == 0x20 ||
                         group == 0x30 || group == 0x70) {
-                        MapDynamicObjects[dynamic_index].kind = 18;
+                        MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_FLAME;
                         MapDynamicObjects[dynamic_index].cell = group;
                         MapDynamicObjects[dynamic_index].model = model;
                         MapDynamicObjects[dynamic_index].position.vy =
@@ -185,9 +185,9 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                                 MapDynamicObjects[dynamic_index].yaw | 0x8000);
                         else
                             ShadeTrialObjectTerrain(row, column, group, 0);
-                            dynamic_index++;
+                        dynamic_index++;
                     } else if (group == 0x60) {
-                        MapDynamicObjects[dynamic_index].kind = 14;
+                        MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_CUTTABLE;
                         MapDynamicObjects[dynamic_index].model = model;
                         MapDynamicObjects[dynamic_index].position.vy =
                             -((TrialMapLayout[row][column].heights >> 8) * 1000);
@@ -201,9 +201,9 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     } else if (group == 0x50) {
                         group = TrialObjectDefinitions[model].flags & 15;
                         if (group == 1)
-                            MapDynamicObjects[dynamic_index].kind = 15;
+                            MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_RANDOM_ITEM_CONTAINER;
                         else if (group == 2)
-                            MapDynamicObjects[dynamic_index].kind = 11;
+                            MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_ITEM_CONTAINER;
                         else
                             MapDynamicObjects[dynamic_index].kind = 13;
                         MapDynamicObjects[dynamic_index].cell =

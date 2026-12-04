@@ -537,6 +537,8 @@ typedef struct ActorCollision {
 enum ActorCollisionFlags {
     /* Projectile impact feedback is selected by collision-slot order. */
     COLLISION_PAIRED_IMPACT = 0x40,
+    /* Active blast contacts shatter props and trigger explosive chain reactions. */
+    COLLISION_BLAST = 0x100,
     /* Skip solid-object and projectile responses; pickup contacts still exist. */
     COLLISION_NON_SOLID = 0x200,
     COLLISION_REMOVED = 0x400,

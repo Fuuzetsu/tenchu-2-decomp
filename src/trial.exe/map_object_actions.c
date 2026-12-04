@@ -49,8 +49,8 @@ void UpdateMapObjectActions(void)
                     TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | 0x4400;
                 }
                 MapObjectActions[i].state = 0;
-                MapDynamicObjects[target].model = -1;
-                MapDynamicObjects[target].kind = -1;
+                MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;
+                MapDynamicObjects[target].kind = MAP_OBJECT_NONINTERACTIVE;
             }
             break;
         case MAP_ACTION_SINKING_FLOOR:
@@ -82,8 +82,8 @@ void UpdateMapObjectActions(void)
                     TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | 0x4400;
                 }
                 MapObjectActions[i].state = 0;
-                MapDynamicObjects[target].model = -1;
-                MapDynamicObjects[target].kind = -1;
+                MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;
+                MapDynamicObjects[target].kind = MAP_OBJECT_NONINTERACTIVE;
             }
             break;
         case MAP_ACTION_SPEAR_TRAP:

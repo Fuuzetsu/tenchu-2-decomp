@@ -6,7 +6,7 @@ int rand(void);
 void UpdateMapObjectSound(VECTOR *position, int kind, short *phase)
 {
     int tick;
-    if (kind == 16 && CurrentSequence == 128) {
+    if (kind == MAP_DECOR_RANDOM_SOUND && CurrentSequence == 128) {
         *phase = (*phase + 1) & 127;
         if (*phase == 0) {
             if (rand() & 1)
@@ -16,7 +16,7 @@ void UpdateMapObjectSound(VECTOR *position, int kind, short *phase)
                 *phase = 1;
             }
         }
-    } else if (kind == 17) {
+    } else if (kind == MAP_DECOR_PERIODIC_SOUND) {
         tick = VSync(-1);
         *phase += tick - PreviousMapObjectVSync;
         PreviousMapObjectVSync = tick;

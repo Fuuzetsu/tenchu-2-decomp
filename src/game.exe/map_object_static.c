@@ -32,10 +32,10 @@ void DrawStaticMapObjects(int distance)
             }
             range = Maximum3(abs(x), abs(y), abs(z));
             if (range <= (distance * 3 >> 2)) {
-                if ((object->kind & 0x7fff) == 16)
-                    UpdateMapObjectSound(&object->position, 16, &object->phase);
-                else if ((object->kind & 0x7fff) == 17)
-                    UpdateMapObjectSound(&object->position, 17, &object->phase);
+                if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_RANDOM_SOUND)
+                    UpdateMapObjectSound(&object->position, MAP_DECOR_RANDOM_SOUND, &object->phase);
+                else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_PERIODIC_SOUND)
+                    UpdateMapObjectSound(&object->position, MAP_DECOR_PERIODIC_SOUND, &object->phase);
                 else {
                     if (view_y > 1500) {
                         if (CameraReferenceView.vpy > object->position.vy)
@@ -53,18 +53,18 @@ void DrawStaticMapObjects(int distance)
                     if (product == 0)
                         product = 1;
                     if ((x * view_x + y * (view_y / 100) + z * view_z) * 10 / product > 6) {
-                        if ((object->kind & 0x7fff) == 0)
+                        if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_FLAME)
                             DrawMapObjectFlame(&object->position, 0, 4096, &object->phase);
-                        else if ((object->kind & 0x7fff) == 1)
+                        else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_VISUAL_FLAME)
                             DrawMapObjectFlame(&object->position, 1, 4096, &object->phase);
-                        else if ((object->kind & 0x7fff) == 2)
+                        else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_LARGE_VISUAL_FLAME)
                             DrawMapObjectFlame(&object->position, 1, 8192, &object->phase);
-                        else if ((object->kind & 0x7fff) == 3 || (object->kind & 0x7fff) == 5)
+                        else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_RISING_ANIMATION || (object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_FADING_ANIMATION)
                             DrawMapObjectAnimation(&object->position, &object->phase,
-                                                   object->kind & 0x7fff);
-                        else if ((object->kind & 0x7fff) == 4)
+                                                   object->kind & MAP_STATIC_KIND_MASK);
+                        else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_PULSE_SPRITE)
                             DrawMapObjectSprite(&object->position, &object->phase);
-                        else if ((object->kind & 0x7fff) == 6)
+                        else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_SMALL_FLAME)
                             DrawMapObjectFlame(&object->position, 0, 1536, &object->phase);
                     }
                 }

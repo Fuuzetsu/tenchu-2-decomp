@@ -6000,6 +6000,76 @@
         "size": 2720,
         "symbol": "MapModelPageOwners"
       }
+    },
+    {
+      "source": "src/game.exe/map_object_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d388",
+        "size": 28
+      }
+    },
+    {
+      "source": "src/game.exe/map_object_defaults.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d15c",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/map_object_fragments.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6118",
+        "size": 32,
+        "symbol": "MapObjectFragmentBounds"
+      }
+    },
+    {
+      "source": "src/game.exe/map_action_fragments.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a30",
+        "size": 32,
+        "symbol": "MapActionFragmentBounds"
+      }
+    },
+    {
+      "source": "src/game.exe/map_flame_contact.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6268",
+        "size": 88,
+        "symbol": "MapFlameContact"
+      }
+    },
+    {
+      "source": "src/game.exe/map_object_effect_sprites.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6138",
+        "size": 144,
+        "symbol": "MapObjectEffectSprites"
+      }
+    },
+    {
+      "source": "src/game.exe/map_object_fading_sprites.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c61c8",
+        "size": 108,
+        "symbol": "MapObjectFadingSprites"
+      }
+    },
+    {
+      "source": "src/game.exe/map_object_pulse_sprite.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6238",
+        "size": 36,
+        "symbol": "MapObjectPulseSprite"
+      }
     }
   ],
   "game/event.bin": [
@@ -12593,6 +12663,57 @@
       "data": {
         "start": "0x1358",
         "size": 68
+      }
+    },
+    {
+      "source": "src/trial.exe/map_object_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72ad0",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/trial.exe/map_flame_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7265c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/map_object_model_count.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72688",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/map_object_fragments.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcb18",
+        "size": 32,
+        "symbol": "MapObjectFragmentBounds"
+      }
+    },
+    {
+      "source": "src/game.exe/map_action_fragments.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba758",
+        "size": 32,
+        "symbol": "MapActionFragmentBounds"
+      }
+    },
+    {
+      "source": "src/game.exe/map_flame_contact.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcb38",
+        "size": 88,
+        "symbol": "MapFlameContact"
       }
     }
   ],

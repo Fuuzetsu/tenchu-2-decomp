@@ -12,7 +12,7 @@ void DrawMapObjectSprite(VECTOR *position, short *phase)
     *phase = (*phase + 1) & 7;
     scale = (*phase << 7) + 1152;
     memset(&part, 0, sizeof(part));
-    sprite = MapObjectSprite7;
+    sprite = MapObjectPulseSprite;
     setVector((VECTOR *)part.coord.coord.t, position->vx, position->vy, position->vz);
     UpdateModelPart(&part);
     depth = ProjectModelPoint(&part.coord, (long *)&sprite.x);

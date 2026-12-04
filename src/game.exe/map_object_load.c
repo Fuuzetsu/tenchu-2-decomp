@@ -62,14 +62,14 @@ void InitMapObjects(short map)
     strrchr(path, '\\')[1] = 0;
     strcat(path, MapObjectEffectArchive);
     archive = RelocatePointerBundle(LoadFile(path));
-    InitEffectSprite(&MapObjectSprite7, LoadTimImage((unsigned long *)archive->entries[0]), 5);
+    InitEffectSprite(&MapObjectPulseSprite, LoadTimImage((unsigned long *)archive->entries[0]), 5);
     InitEffectSprite(&MapObjectEffectSprites[1], LoadTimImage((unsigned long *)archive->entries[1]), 7);
     InitEffectSprite(&MapObjectEffectSprites[3], LoadTimImage((unsigned long *)archive->entries[2]), 7);
     InitEffectSprite(&MapObjectEffectSprites[0], LoadTimImage((unsigned long *)archive->entries[3]), 7);
     InitEffectSprite(&MapObjectEffectSprites[2], LoadTimImage((unsigned long *)archive->entries[4]), 7);
-    InitEffectSprite(&MapObjectSecondarySprites[2], LoadTimImage((unsigned long *)archive->entries[5]), 5);
-    InitEffectSprite(&MapObjectSecondarySprites[1], LoadTimImage((unsigned long *)archive->entries[6]), 5);
-    InitEffectSprite(&MapObjectSecondarySprites[0], LoadTimImage((unsigned long *)archive->entries[7]), 5);
+    InitEffectSprite(&MapObjectFadingSprites[2], LoadTimImage((unsigned long *)archive->entries[5]), 5);
+    InitEffectSprite(&MapObjectFadingSprites[1], LoadTimImage((unsigned long *)archive->entries[6]), 5);
+    InitEffectSprite(&MapObjectFadingSprites[0], LoadTimImage((unsigned long *)archive->entries[7]), 5);
     FreePointerBundle(archive);
     sprintf(path, MapObjectDirectoryFormat, MapObjectStageDirectory, map);
     strrchr(path, '\\')[1] = 0;
@@ -112,7 +112,7 @@ void InitMapObjects(short map)
     for (i = 0; i < MapStaticObjectCount; i++, row++) {
         MapStaticObjects[i].kind = layout[row].parameter;
         if (layout[row].kind == 0)
-            MapStaticObjects[i].kind |= 0x8000;
+            MapStaticObjects[i].kind |= MAP_STATIC_EFFECT;
         MapStaticObjects[i].position.vx = layout[row].x * 10;
         MapStaticObjects[i].position.vy = layout[row].y * 10;
         MapStaticObjects[i].position.vz = layout[row].z * 10;
@@ -137,7 +137,8 @@ void InitMapObjects(short map)
     }
     for (i = 0; i < MapDynamicObjectCount; i++, row++) {
         MapDynamicObjects[i].kind = layout[row].kind;
-        if (MapDynamicObjects[i].kind >= 4 && MapDynamicObjects[i].kind != 5) {
+        /* Doors and alarms pack model/action indices into the two bytes. */
+        if (MapDynamicObjects[i].kind >= MAP_OBJECT_EXPLOSIVE && MapDynamicObjects[i].kind != MAP_OBJECT_ALARM) {
             model_index = layout[row].parameter;
             MapDynamicObjects[i].state = 0;
             MapDynamicObjects[i].action = 0;
@@ -158,7 +159,7 @@ void InitMapObjects(short map)
         z = ((cosine >> 7) * dimensions[MapDynamicObjects[i].model].offset_x) >> 5;
         ((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vx = MapDynamicObjects[i].position.vx + x;
         ((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vz = MapDynamicObjects[i].position.vz + z;
-        if (MapDynamicObjects[i].kind != 9)
+        if (MapDynamicObjects[i].kind != MAP_OBJECT_ROLLING)
             ((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vy = MapDynamicObjects[i].position.vy +
                 dimensions[MapDynamicObjects[i].model].offset_y;
         else

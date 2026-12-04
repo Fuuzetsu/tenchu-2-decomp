@@ -17,12 +17,12 @@ void DrawDynamicMapObjects(int distance)
     view_y = CameraReferenceView.vry - CameraReferenceView.vpy;
     for (; i < MapDynamicObjectCount; i++) {
         object = &MapDynamicObjects[i];
-        if ((unsigned short)object->kind - 6U < 2)
+        if ((unsigned short)object->kind - (unsigned int)MAP_OBJECT_BREAKING_FLOOR < 2)
             ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
         else
             ModelDrawMode = MODEL_DRAW_FADED;
         y = object->position.vy - CameraActor->position->vy;
-        if (object->kind > 9 && object->kind != 18 && object->action != 0)
+        if (object->kind > MAP_OBJECT_ROLLING && object->kind != MAP_OBJECT_FLAME && object->action != 0)
             object->state++;
         if (object->model < 0) {
             UnregisterMapObjectCollision(i);
@@ -61,9 +61,9 @@ void DrawDynamicMapObjects(int distance)
         if (object->model < 0) {
             UnregisterMapObjectCollision(i);
         } else {
-            if (object->kind != -1)
+            if (object->kind != MAP_OBJECT_NONINTERACTIVE)
                 RegisterMapObjectCollision(i);
-            if (object->kind == 14 && object->action != 0)
+            if (object->kind == MAP_OBJECT_CUTTABLE && object->action != 0)
                 DrawBreakingMapObject(object);
             else {
                 TrialMapObjectModels[object->model]->parts[0].coord.coord.t[0] = object->position.vx;
@@ -75,7 +75,7 @@ void DrawDynamicMapObjects(int distance)
                 TrialMapObjectModels[object->model]->root.coord.flg = 0;
                 UpdateModelPart(&TrialMapObjectModels[object->model]->parts[0]);
                 DrawModelInstance(TrialMapObjectModels[object->model]);
-                if (object->kind == 18) {
+                if (object->kind == MAP_OBJECT_FLAME) {
                     flame_position = *(VECTOR *)object->part.coord.coord.t;
                     /* Trial stores the placement/flame variant in the campaign cell field. */
                     if (object->cell == 0x10)

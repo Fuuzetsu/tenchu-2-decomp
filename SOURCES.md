@@ -1,5 +1,97 @@
 # Provenance
 
+## Map-object roles and shared workspaces (2026-12-05)
+
+Starting at 116447e, the static-effect flag and low kind bits now have names
+separate from dynamic-object and terrain-action IDs. Static entries retain their
+signed-high-bit dispatch: their phase is model pitch for ordinary objects and
+animation/sound state for effects. Named effects distinguish damaging/visual
+flames, the two animation paths, pulse sprite and random/periodic sound. The
+sound distinction follows the handlers, not an inferred asset identity: kind 16
+uses the sequence-128 random delay, while kind 17 shares PreviousMapObjectVSync.
+Their visibility, RNG order, narrow phase arithmetic and shared timing remain
+unchanged. The separate flame-helper argument retains its own numbering.
+
+Dynamic role names follow T2 loading and contact/update paths. Kinds 0/1/2 are
+sliding/paired swinging doors; 4 is explosive, 5 an alarm, 6/7 the break/sink
+floors, 9 the rolling object, 14 the cuttable remnant object, 18 the flame object
+and 20 the breakable terrain blocker. Kind 10 responds to blasts. GAME's kind 11
+always requests an item drop, while 15 performs its one-in-three random test;
+trial retains those IDs without adding drops. Distinct ordinary breakable IDs
+12/13/16 and campaign's special contactless 19 are not given speculative asset
+names. Dynamic and terrain action IDs overlap only where their producers and
+consumers demonstrate it. Trial's floor initializer intentionally carries the
+same numeric kind into both records.
+
+The -1 dynamic kind means noninteractive, not necessarily absent: doors retain
+their model and can still move through their action record. Removing the model
+has a separate -1 sentinel. Sliding activation replaces action/state with X/Z
+velocity; swinging activation preserves the action index and stores a signed
+yaw step. Paired targets retain their byte extraction and opposite sign tests.
+Their movement still occurs on the update that clears the timer. The unsigned
+two-kind interval tests keep unsigned subtraction rather than changing their
+accepted range.
+
+Cuttable objects retain their action latch and attacker/remnant union. Dynamic
+timers advance before visibility rejection; CreateMapObjectRemnant is called
+only when the drawing path observes state one. No deferred initialization is
+added for an object culled on that update. Remnant construction still copies
+three faces selected using only the first three vertex heights, reads the fourth
+vertex for UV adjustment, changes only vertices at -2000 and retains the
+attacker's yaw in the header word. GAME's tick-30 sound remains absent in trial.
+The final kind/model reset and narrow displacement arithmetic are unchanged.
+
+COLLISION_BLAST names the bit set alongside explosions by grenade, fire-arrow
+and mine controllers and consumed by map props and grenade chain reactions.
+The mine still accepts either this bit or PAIRED_IMPACT within its weapon gate.
+Alarm exclusions remain bit-subset tests, not rewritten attack-ID comparisons.
+Explosive objects retain their object-indexed second exclusion and original
+contact flags. GAME's square collision bounds and rotated alarm bounds remain
+distinct from trial's per-kind dimensions. Unsupported trial kinds still leave
+width/height/depth uninitialized; flame objects still skip that registration.
+No new bounds check, initialization, collision or item behavior is introduced.
+
+Fourteen storage units in eleven C files add 74 initialized bytes and 592 BSS
+bytes. GAME's 28-byte object state starts at 8008eb88; trial's 20-byte state at
+800842d0. Separate trial owners cover the two-byte model count at 80083e88 and
+the previous-flame index at 80083e5c. GAME's 20 bytes at 8008e95c contain that -1
+index, "%s", "map.osd" and the zero VSync stamp. Original file contents and
+linked definitions establish their values, order and extents; adjacent gaps
+remain unowned.
+
+Both images now own the two distinct pairs of fragment-bound vectors and their
+88-byte MapFlameContact. Campaign also owns four primary sprites, three fading
+sprites and the pulse sprite (144/108/36 bytes). The former secondary/Sprite7
+names are replaced by their drawing roles. The fourth primary sprite is loaded
+but not selected by the modulo-three animation; it is still part of the array.
+Compile-only constants establish static/dynamic/action record sizes 24/120/112,
+layout/bounds sizes 12/12 and the unchanged dynamic field offsets. The complete
+VECTOR copies, including their fourth components, remain intact. BSS owners lie
+within each original startup clear and do not absorb the sprite gaps.
+
+Cleanup keeps the original ownership split: GAME frees its model instances and
+pointer list; trial frees models through FreeTrialMap. FreeMapObjects does not
+gain a dimensions-array free or clear the stored pointers. Trial's fixed model
+table is still unsized: the placement sentinel and adjacent symbols do not prove
+its declared capacity. Original trial counting/filling order and differing
+action-cap behavior remain intact; misleading indentation on the unconditional
+flame-object index increment is corrected without changing its scope.
+
+Read-only ../tenchu-decomp/src/main.exe/WORLD.C (LoadConstruction, object-record
+case) at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides comparison context.
+Its ornament clones, world slots and model-size data differ from T2's map-object
+records. No T1 type, body or ID mapping is imported. The names above describe T2
+handler roles, not recovered debug symbols or speculative physical prop names.
+
+Evidence is .build/map-object-humanisation-20261205/: source hashes, compiled
+layout constants, original data hashes, linked owner extents, refreshed file
+gaps and required logs. All thirteen images remain exact; 51 build-tool tests
+and Ruff lint/format for 302 Python files pass. The game C review scope grows to
+1066 files, with no new matching-function credit (1500 C instances and twenty
+reviewed handwritten instances remain). Broader terrain/editor, mission-flow,
+standalone and ownership review and all three source-form debts remain open.
+No game runtime checks run.
+
 ## Map cache, streaming and storage boundaries (2026-12-05)
 
 Starting at 6830665, map cell entries now name the low-twelve-bit slot index,

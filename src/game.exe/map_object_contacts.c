@@ -26,7 +26,7 @@ void UpdateMapObjectContacts(void)
             NextModelCollision(0, 0);
             while ((contact = (short)NextModelCollision(&MapDynamicObjects[i].part, -1)) >= 0) {
                 switch (MapDynamicObjects[i].kind) {
-                case 5:
+                case MAP_OBJECT_ALARM:
                     if (ActorCollisions[contact].owner == PlayerActor &&
                         (ActorCollisions[contact].offset.flags & 0x0a) != 0x0a &&
                         (ActorCollisions[contact].offset.flags & 0x0e) != 0x0e &&
@@ -40,9 +40,9 @@ void UpdateMapObjectContacts(void)
                         SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION, PlayerActor->position);
                     }
                     break;
-                case 6:
-                case 7:
-                    if (ActorCollisions[contact].offset.flags & 0x100) {
+                case MAP_OBJECT_BREAKING_FLOOR:
+                case MAP_OBJECT_SINKING_FLOOR:
+                    if (ActorCollisions[contact].offset.flags & COLLISION_BLAST) {
                         SetModelPartCollision(&MapDynamicObjects[i].part, 0);
                         MapObjectFragmentBounds[0] = *(VECTOR *)MapDynamicObjects[i].part.coord.coord.t;
                         MapObjectFragmentBounds[1].vx = MapObjectFragmentBounds[1].vy =
@@ -53,12 +53,12 @@ void UpdateMapObjectContacts(void)
                         if (value >= 0)
                             MapObjectActions[value].state = MAP_ACTION_TRIGGERED | 50;
                         else {
-                            MapDynamicObjects[i].model = -1;
-                            MapDynamicObjects[i].kind = -1;
+                            MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                            MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                         }
                     }
                     break;
-                case 14:
+                case MAP_OBJECT_CUTTABLE:
                     if (MapDynamicObjects[i].action == 0 &&
                         (ActorCollisions[contact].offset.flags & COLLISION_WEAPON) &&
                         !(ActorCollisions[contact].offset.flags & 0x3f)) {
@@ -69,7 +69,7 @@ void UpdateMapObjectContacts(void)
                         MapDynamicObjects[i].action = 1;
                     }
                     break;
-                case 20:
+                case MAP_OBJECT_BREAKABLE_BLOCKER:
                     if (MapDynamicObjects[i].action == 0) {
                         if ((ActorCollisions[contact].offset.flags & COLLISION_WEAPON) &&
                             !(ActorCollisions[contact].offset.flags & 0x3f)) {
@@ -92,12 +92,12 @@ void UpdateMapObjectContacts(void)
                             fragments = CreateFragmentEffect(MapObjectModels[MapDynamicObjects[i].model],
                                                              MapObjectFragmentBounds, &velocity, 10, 7);
                             fragments->age = 45;
-                            MapDynamicObjects[i].model = -1;
-                            MapDynamicObjects[i].kind = -1;
+                            MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                            MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                             GetTerrainHeight(MapDynamicObjects[i].position.vx,
                                              MapDynamicObjects[i].position.vy - 10,
                                              MapDynamicObjects[i].position.vz, 2);
-                        } else if (ActorCollisions[contact].offset.flags & 0x100) {
+                        } else if (ActorCollisions[contact].offset.flags & COLLISION_BLAST) {
                             SetModelPartCollision(&MapDynamicObjects[i].part, 0);
                             MapObjectFragmentBounds[0] = *(VECTOR *)MapDynamicObjects[i].part.coord.coord.t;
                             MapObjectFragmentBounds[1].vx = MapObjectFragmentBounds[1].vy =
@@ -105,8 +105,8 @@ void UpdateMapObjectContacts(void)
                             PlayActorSound(&MapDynamicObjects[i].position, 0x38);
                             CreateFragmentEffect(MapObjectModels[MapDynamicObjects[i].model],
                                                  MapObjectFragmentBounds, &velocity, 180, 10);
-                            MapDynamicObjects[i].model = -1;
-                            MapDynamicObjects[i].kind = -1;
+                            MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                            MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                             GetTerrainHeight(MapDynamicObjects[i].position.vx,
                                              MapDynamicObjects[i].position.vy - 10,
                                              MapDynamicObjects[i].position.vz, 2);
@@ -117,8 +117,8 @@ void UpdateMapObjectContacts(void)
                             TerrainLastNode->material &= 0xf0ff;
                     }
                     break;
-                case 11:
-                case 15:
+                case MAP_OBJECT_ITEM_CONTAINER:
+                case MAP_OBJECT_RANDOM_ITEM_CONTAINER:
                     if ((ActorCollisions[contact].offset.flags & COLLISION_WEAPON) &&
                         !(ActorCollisions[contact].offset.flags & 0x3f)) {
                         RumbleActor(ActorCollisions[contact].owner, 2, 1);
@@ -139,23 +139,24 @@ void UpdateMapObjectContacts(void)
                         fragments = CreateFragmentEffect(MapObjectModels[MapDynamicObjects[i].model],
                                                          MapObjectFragmentBounds, &velocity, 10, 7);
                         fragments->age = 45;
-                        MapDynamicObjects[i].model = -1;
-                        if (MapDynamicObjects[i].kind == 11 || rand() % 3 == 0)
+                        MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                        if (MapDynamicObjects[i].kind == MAP_OBJECT_ITEM_CONTAINER || rand() % 3 == 0)
                             DropHeldActorItem(0, (VECTOR *)MapDynamicObjects[i].part.coord.coord.t, 1);
-                    } else if (ActorCollisions[contact].offset.flags & 0x100) {
+                    } else if (ActorCollisions[contact].offset.flags & COLLISION_BLAST) {
                         SetModelPartCollision(&MapDynamicObjects[i].part, 0);
                         MapObjectFragmentBounds[0] = *(VECTOR *)MapDynamicObjects[i].part.coord.coord.t;
                         MapObjectFragmentBounds[1].vx = MapObjectFragmentBounds[1].vy =
                             MapObjectFragmentBounds[1].vz = 0;
                         CreateFragmentEffect(MapObjectModels[MapDynamicObjects[i].model],
                                              MapObjectFragmentBounds, &velocity, 180, 10);
-                        MapDynamicObjects[i].model = -1;
-                        if (MapDynamicObjects[i].kind == 11 || rand() % 3 == 0)
+                        MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                        if (MapDynamicObjects[i].kind == MAP_OBJECT_ITEM_CONTAINER || rand() % 3 == 0)
                             DropHeldActorItem(0, (VECTOR *)MapDynamicObjects[i].part.coord.coord.t, 1);
                     } else
                         break;
-                    MapDynamicObjects[i].kind = -1;
+                    MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                     break;
+                /* Other breakable layout IDs share the blade response. */
                 case 12:
                 case 13:
                 case 16:
@@ -179,41 +180,41 @@ void UpdateMapObjectContacts(void)
                         fragments = CreateFragmentEffect(MapObjectModels[MapDynamicObjects[i].model],
                                                          MapObjectFragmentBounds, &velocity, 10, 7);
                         fragments->age = 45;
-                        MapDynamicObjects[i].model = -1;
-                        MapDynamicObjects[i].kind = -1;
+                        MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                        MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                         break;
                     }
                     /* fall through */
-                case 10:
-                    if (ActorCollisions[contact].offset.flags & 0x100) {
+                case MAP_OBJECT_BLAST_BREAKABLE:
+                    if (ActorCollisions[contact].offset.flags & COLLISION_BLAST) {
                         SetModelPartCollision(&MapDynamicObjects[i].part, 0);
                         MapObjectFragmentBounds[0] = *(VECTOR *)MapDynamicObjects[i].part.coord.coord.t;
                         MapObjectFragmentBounds[1].vx = MapObjectFragmentBounds[1].vy =
                             MapObjectFragmentBounds[1].vz = 0;
                         CreateFragmentEffect(MapObjectModels[MapDynamicObjects[i].model],
                                              MapObjectFragmentBounds, &velocity, 180, 10);
-                        MapDynamicObjects[i].model = -1;
-                        MapDynamicObjects[i].kind = -1;
+                        MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                        MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                     }
                     break;
-                case 4:
+                case MAP_OBJECT_EXPLOSIVE:
                     if ((ActorCollisions[contact].offset.flags & COLLISION_BODY) ||
                         ((ActorCollisions[contact].offset.flags & COLLISION_WEAPON) &&
                          (ActorCollisions[contact].offset.flags & 0x3f) != 10 &&
                          /* Retail indexes this exclusion by the object, not its contact. */
                          (ActorCollisions[i].offset.flags & 0x3f) != 18)) {
                         SpawnExplosion((VECTOR *)MapDynamicObjects[i].part.coord.coord.t, 0);
-                        MapDynamicObjects[i].model = -1;
-                        MapDynamicObjects[i].kind = -1;
+                        MapDynamicObjects[i].model = MAP_OBJECT_NO_MODEL;
+                        MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                         ActorCollisions[MapDynamicObjects[i].part.rotation.pad].offset.flags = 0x5007;
                         SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION,
                             &MapDynamicObjects[i].position);
                     }
                     break;
-                case 0:
+                case MAP_OBJECT_SLIDING_DOOR:
                     if (ActorCollisions[contact].offset.flags & COLLISION_BODY) {
                         SetModelPartCollision(&MapDynamicObjects[i].part, 0);
-                        MapDynamicObjects[i].kind = -1;
+                        MapDynamicObjects[i].kind = MAP_OBJECT_NONINTERACTIVE;
                         if (!(MapObjectActions[MapDynamicObjects[i].action].state & MAP_ACTION_TRIGGERED))
                             MapObjectActions[MapDynamicObjects[i].action].state = MAP_ACTION_TRIGGERED;
                         value = MapObjectDimensions[MapDynamicObjects[i].model].half_width;
@@ -225,16 +226,16 @@ void UpdateMapObjectContacts(void)
                         MapDynamicObjects[i].state = ((-rcos(MapDynamicObjects[i].yaw + 1024) >> 7) * value) >> 5;
                     }
                     break;
-                case 1:
-                case 2:
+                case MAP_OBJECT_SWING_DOOR:
+                case MAP_OBJECT_SWING_DOOR_ALT:
                     if (ActorCollisions[contact].offset.flags & COLLISION_BODY) {
                         targets = MapObjectActions[MapDynamicObjects[i].action].target;
                         value = targets;
                         second = (targets >> 8) & 255;
                         value &= 255;
-                        if ((unsigned short)MapDynamicObjects[value].kind - 1U < 2) {
+                        if ((unsigned short)MapDynamicObjects[value].kind - (unsigned int)MAP_OBJECT_SWING_DOOR < 2) {
                             SetModelPartCollision(&MapDynamicObjects[value].part, 0);
-                            MapDynamicObjects[value].kind = -1;
+                            MapDynamicObjects[value].kind = MAP_OBJECT_NONINTERACTIVE;
                             direction = MapDynamicObjects[value].yaw == 0 ?
                                 CurrentCollisionDistance.vz : CurrentCollisionDistance.vx;
                             step = -32;
@@ -242,9 +243,9 @@ void UpdateMapObjectContacts(void)
                                 step = 32;
                             MapDynamicObjects[value].state = step;
                         }
-                        if ((unsigned short)MapDynamicObjects[second].kind - 1U < 2) {
+                        if ((unsigned short)MapDynamicObjects[second].kind - (unsigned int)MAP_OBJECT_SWING_DOOR < 2) {
                             SetModelPartCollision(&MapDynamicObjects[second].part, 0);
-                            MapDynamicObjects[second].kind = -1;
+                            MapDynamicObjects[second].kind = MAP_OBJECT_NONINTERACTIVE;
                             direction = MapDynamicObjects[second].yaw == 0 ?
                                 CurrentCollisionDistance.vz : CurrentCollisionDistance.vx;
                             step = -32;

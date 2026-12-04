@@ -12,7 +12,7 @@ void DrawMapObjectAnimation(VECTOR *position, short *phase, int kind)
 
     *phase = (*phase + 1) & 63;
     memset(&part, 0, sizeof(part));
-    if (kind == 3) {
+    if (kind == MAP_DECOR_RISING_ANIMATION) {
         scale = (*phase << 7) + 1024;
         frame = *phase >> 3;
         sprite = MapObjectEffectSprites[(short)(frame % 3)];
@@ -21,7 +21,7 @@ void DrawMapObjectAnimation(VECTOR *position, short *phase, int kind)
     } else {
         scale = (*phase << 4) + 3082;
         frame = *phase >> 2;
-        sprite = MapObjectSecondarySprites[(short)(frame % 3)];
+        sprite = MapObjectFadingSprites[(short)(frame % 3)];
         sprite.r = sprite.g = sprite.b = 128 - (unsigned char)*phase * 2;
         part.coord.coord.t[1] = position->vy - sprite.h * scale / 256;
     }

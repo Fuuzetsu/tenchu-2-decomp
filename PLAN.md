@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,055 distinct game C sources, six assembly sources and their shared headers
+all 1,066 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,18 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Map objects now distinguish static-effect IDs, dynamic-object roles and terrain
+actions. Noninteractive objects can retain a visible model; doors, floor actions,
+breakable props, flames and blast contacts keep their original update order and
+GAME/TRIAL differences. Fourteen owners add 74 file bytes and 592 BSS bytes for
+object state/defaults, two fragment workspaces, shared flame contacts and campaign
+effect sprites. The fading/pulse sprite names now describe their consumers.
+Trial's object-model table capacity remains unresolved; no bound is inferred
+from its neighboring storage. Evidence is .build/map-object-humanisation-20261205/.
+All thirteen exact images, 51 build-tool tests and Ruff lint/format for 302 Python
+files pass. Continue terrain, mission flow, other controllers, trial/editor and
+standalone review, remaining ownership and all three source-form debts.
 
 Map cache/streaming now names arena partitions, cell residency/allocation errors,
 pending-cell state and audio phases. The original extra-page reservation,

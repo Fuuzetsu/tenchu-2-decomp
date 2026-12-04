@@ -39,7 +39,7 @@ remove:
             if (!(object->flags & 1)) {
                 if (rand() & 3) {
                     object->ticks = 256;
-                    ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
+                    ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
                     SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
                     SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
                         (VECTOR *)object->part.coord.coord.t);
@@ -60,10 +60,10 @@ draw:
             flags = ActorCollisions[ticks].offset.flags;
             if (flags & COLLISION_BODY)
                 goto explode;
-            if (flags & 0x100) {
+            if (flags & COLLISION_BLAST) {
 explode:
                 object->ticks = 256;
-                ActorCollisions[object->part.rotation.pad].offset.flags |= 0x100;
+                ActorCollisions[object->part.rotation.pad].offset.flags |= COLLISION_BLAST;
                 SpawnExplosion((VECTOR *)object->part.coord.coord.t, 1);
                 SetActorAlertPosition(ACTOR_ALERT_THREE_QUARTER_DURATION,
                     (VECTOR *)object->part.coord.coord.t);

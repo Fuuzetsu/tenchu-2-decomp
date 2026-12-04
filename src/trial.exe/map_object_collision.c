@@ -8,18 +8,18 @@ void RegisterMapObjectCollision(int object)
     ActorCollision *contact, *contacts;
 
     if (MapDynamicObjects[object].part.rotation.pad == -1 &&
-        MapDynamicObjects[object].kind != 18) {
+        MapDynamicObjects[object].kind != MAP_OBJECT_FLAME) {
         MapDynamicObjects[object].part.rotation.pad = -1;
         collision = SetModelPartCollision(&MapDynamicObjects[object].part, 1);
         contacts = ActorCollisions;
         contact = &contacts[collision];
         contact->offset.flags = COLLISION_OBJECT;
         contact->owner = (Actor *)&MapDynamicObjects[object];
-        if (MapDynamicObjects[object].kind == 4) {
+        if (MapDynamicObjects[object].kind == MAP_OBJECT_EXPLOSIVE) {
             width = 1000;
             height = 400;
             depth = 1000;
-        } else if (MapDynamicObjects[object].kind == 5) {
+        } else if (MapDynamicObjects[object].kind == MAP_OBJECT_ALARM) {
             value = 1000; /* Half-width before yaw rotation. */
             projection = value * rcos(MapDynamicObjects[object].yaw) >> 12;
             half_depth = 10;
@@ -28,20 +28,20 @@ void RegisterMapObjectCollision(int object)
             depth = projection + (value * rsin(MapDynamicObjects[object].yaw) >> 12);
             height = 500;
             contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
-        } else if ((unsigned short)(MapDynamicObjects[object].kind - 6) < 2) {
+        } else if ((unsigned short)(MapDynamicObjects[object].kind - MAP_OBJECT_BREAKING_FLOOR) < 2) {
             width = 1000;
             height = 5;
             depth = 1000;
             contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
-        } else if (MapDynamicObjects[object].kind == 14) {
+        } else if (MapDynamicObjects[object].kind == MAP_OBJECT_CUTTABLE) {
             width = 30;
             height = 4000;
             depth = 30;
-        } else if (MapDynamicObjects[object].kind == 15) {
+        } else if (MapDynamicObjects[object].kind == MAP_OBJECT_RANDOM_ITEM_CONTAINER) {
             width = 500;
             height = MapDynamicObjects[object].cell + 300;
             depth = 500;
-        } else if (MapDynamicObjects[object].kind == 11) {
+        } else if (MapDynamicObjects[object].kind == MAP_OBJECT_ITEM_CONTAINER) {
             height = MapDynamicObjects[object].cell + 300;
             value = (MapDynamicObjects[object].yaw >> 10) & 3;
             if (value == 0 || value == 2) {

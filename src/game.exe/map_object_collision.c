@@ -10,7 +10,7 @@ void RegisterMapObjectCollision(int object)
     if (MapDynamicObjects[object].part.rotation.pad == -1) {
         MapDynamicObjects[object].part.rotation.pad = -1;
         collision = SetModelPartCollision(&MapDynamicObjects[object].part, 1);
-        if (MapDynamicObjects[object].kind != 5) {
+        if (MapDynamicObjects[object].kind != MAP_OBJECT_ALARM) {
             width = MapObjectDimensions[MapDynamicObjects[object].model].half_width;
             depth = MapObjectDimensions[MapDynamicObjects[object].model].half_depth;
             if (width < depth)
@@ -32,11 +32,11 @@ void RegisterMapObjectCollision(int object)
         contact->offset.flags = COLLISION_OBJECT;
         contact->owner = (Actor *)&MapDynamicObjects[object];
         /* These keep contact records without blocking actor movement. */
-        if (MapDynamicObjects[object].kind == 20)
+        if (MapDynamicObjects[object].kind == MAP_OBJECT_BREAKABLE_BLOCKER)
             contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
-        else if (MapDynamicObjects[object].kind == 5)
+        else if (MapDynamicObjects[object].kind == MAP_OBJECT_ALARM)
             contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
-        else if ((unsigned short)(MapDynamicObjects[object].kind - 6) < 2)
+        else if ((unsigned short)(MapDynamicObjects[object].kind - MAP_OBJECT_BREAKING_FLOOR) < 2)
             contact->offset.flags = COLLISION_OBJECT | COLLISION_NON_SOLID;
     }
 }

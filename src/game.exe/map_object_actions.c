@@ -52,8 +52,8 @@ void UpdateMapObjectActions(void)
                     TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | 0x4400;
                 }
                 MapObjectActions[i].state = 0;
-                MapDynamicObjects[target].model = -1;
-                MapDynamicObjects[target].kind = -1;
+                MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;
+                MapDynamicObjects[target].kind = MAP_OBJECT_NONINTERACTIVE;
             }
             break;
         case MAP_ACTION_SINKING_FLOOR:
@@ -85,8 +85,8 @@ void UpdateMapObjectActions(void)
                     TerrainCurrentNode->material = (unsigned char)MapObjectActionCount | 0x4400;
                 }
                 MapObjectActions[i].state = 0;
-                MapDynamicObjects[target].model = -1;
-                MapDynamicObjects[target].kind = -1;
+                MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;
+                MapDynamicObjects[target].kind = MAP_OBJECT_NONINTERACTIVE;
             }
             break;
         case MAP_ACTION_SPEAR_TRAP:
@@ -107,7 +107,7 @@ void UpdateMapObjectActions(void)
             if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 300)
                 MapObjectActions[i].state = 0;
             break;
-        case 0:
+        case MAP_ACTION_SLIDING_DOOR:
             MapObjectActions[i].state++;
             if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 25)
                 MapObjectActions[i].state = 0;
@@ -115,8 +115,8 @@ void UpdateMapObjectActions(void)
             MapDynamicObjects[target].position.vx += MapDynamicObjects[target].action;
             MapDynamicObjects[target].position.vz += MapDynamicObjects[target].state;
             break;
-        case 1:
-        case 2:
+        case MAP_ACTION_SWING_DOOR:
+        case MAP_ACTION_SWING_DOOR_ALT:
             MapObjectActions[i].state++;
             if ((MapObjectActions[i].state & MAP_ACTION_TICK_MASK) > 32)
                 MapObjectActions[i].state = 0;
@@ -141,7 +141,7 @@ void UpdateMapObjectActions(void)
                 MapObjectActions[i].state = 0;
                 first = MapDynamicObjects[target].part.rotation.pad;
                 if (first != -1)
-                    ActorCollisions[first].offset.flags = 0x1000;
+                    ActorCollisions[first].offset.flags = COLLISION_OBJECT;
                 PlayActorSound(&MapDynamicObjects[target].position, 0x33);
                 MapActionFragmentBounds[0] = *(VECTOR *)MapDynamicObjects[target].part.coord.coord.t;
                 MapActionFragmentBounds[1].vx = MapActionFragmentBounds[1].vz = 0;
@@ -149,8 +149,8 @@ void UpdateMapObjectActions(void)
                 CreateFragmentEffect(MapObjectModels[MapDynamicObjects[target].model],
                     MapActionFragmentBounds, &velocity, 180, 10);
                 MapObjectActions[i].state = 0;
-                MapDynamicObjects[target].model = -1;
-                MapDynamicObjects[target].kind = -1;
+                MapDynamicObjects[target].model = MAP_OBJECT_NO_MODEL;
+                MapDynamicObjects[target].kind = MAP_OBJECT_NONINTERACTIVE;
                 SetActorAlertPosition(ACTOR_ALERT_FULL_DURATION,
                     &MapDynamicObjects[target].position);
             } else {

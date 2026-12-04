@@ -23,8 +23,8 @@ void DrawBreakingMapObject(MapDynamicObject *object)
         FreeMapObjectRemnant(object->breakage.remnant);
         object->state = 0;
         object->action = 0;
-        object->kind = -1;
-        object->model = -1;
+        object->kind = MAP_OBJECT_NONINTERACTIVE;
+        object->model = MAP_OBJECT_NO_MODEL;
     } else {
         if (object->state == 30)
             PlayActorSound(&object->position, 0x2d);

@@ -18,7 +18,7 @@ void DrawDynamicMapObjects(int distance)
     for (; i < MapDynamicObjectCount; i++) {
         object = &MapDynamicObjects[i];
         ModelDrawMode = MODEL_DRAW_FADED;
-        if ((unsigned short)object->kind - 6U < 2)
+        if ((unsigned short)object->kind - (unsigned int)MAP_OBJECT_BREAKING_FLOOR < 2)
             ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
         if (MapAlternateLayout == 0) {
             x = object->position.vx - CameraActor->position->vx;
@@ -29,7 +29,7 @@ void DrawDynamicMapObjects(int distance)
             y = object->position.vy - CameraReferenceView.vry;
             z = object->position.vz - CameraReferenceView.vrz;
         }
-        if (object->kind > 9 && object->kind != 18 && object->action != 0)
+        if (object->kind > MAP_OBJECT_ROLLING && object->kind != MAP_OBJECT_FLAME && object->action != 0)
             object->state++;
         if (object->model < 0)
             goto hidden;
@@ -60,15 +60,15 @@ void DrawDynamicMapObjects(int distance)
 hidden:
             UnregisterMapObjectCollision(i);
         } else {
-            if (object->kind != -1 && object->kind != 19)
+            if (object->kind != MAP_OBJECT_NONINTERACTIVE && object->kind != 19)
                 RegisterMapObjectCollision(i);
-            if (object->kind == 14 && object->action != 0)
+            if (object->kind == MAP_OBJECT_CUTTABLE && object->action != 0)
                 DrawBreakingMapObject(object);
             else {
                 MapObjectModels[object->model]->parts[0].coord.coord.t[0] = object->position.vx;
                 MapObjectModels[object->model]->parts[0].coord.coord.t[1] = object->position.vy;
                 MapObjectModels[object->model]->parts[0].coord.coord.t[2] = object->position.vz;
-                if (object->kind == 9)
+                if (object->kind == MAP_OBJECT_ROLLING)
                     MapObjectModels[object->model]->parts[0].rotation.vx = object->position.pad;
                 else
                     MapObjectModels[object->model]->parts[0].rotation.vx = 0;
@@ -77,7 +77,7 @@ hidden:
                 MapObjectModels[object->model]->root.coord.flg = 0;
                 UpdateModelPart(&MapObjectModels[object->model]->parts[0]);
                 DrawModelInstance(MapObjectModels[object->model]);
-                if (object->kind == 18) {
+                if (object->kind == MAP_OBJECT_FLAME) {
                     flame_position = *(VECTOR *)object->part.coord.coord.t;
                     flame_position.vy = object->position.vy +
                         MapObjectDimensions[object->model].offset_y * 2 - 150;
