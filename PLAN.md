@@ -48,6 +48,20 @@ Ruff lint/format checks for 302 Python files. SDK and humanisation coverage are
 unchanged. Continue matching GAME LoadMissionActors and the trial mission-edit
 list while the unused-storage convention remains unresolved.
 
+The latest source-contract investigation adds no match. A full-width map work
+parameter with a separate short index, a paired standing/crouching component
+setter, and two integer-return forms all retain the loader's exact 196-byte
+cast filter but fail to recover its copy/range registers. An integer declaration
+without a return emits canonical text; returning the final forget range instead
+changes arithmetic/store order. Keep the void declaration and tracked range
+source. For the edit list, a preset do/while loop adds an entry guard, spills
+the raw count and expands the function to 5,120 bytes/frame 136. Keep its for
+loop and recovered count snapshot. Full comparisons and ordinary/diagnostic
+object identities are indexed in
+.build/remaining-source-contracts-20261204/evidence.json. These results rule
+out the tested parameter, return and loop-entry explanations; the two remaining
+instruction-level problems and the pending unused-storage decision are unchanged.
+
 UpdateTrialMissionEditList retains a 5,076-byte draft, replacing the former
 5,036-byte source. A separate 16-bit display-count snapshot and a
 complete preset-title RGB operation recover the raw count in S6, the second

@@ -1,5 +1,38 @@
 # Provenance
 
+## Loader source contracts and preset loop entry (2026-12-04)
+
+Starting at ff1b636, five isolated source hypotheses remain unadopted. The
+complete evidence index is .build/remaining-source-contracts-20261204/evidence.json;
+each candidate directory also retains its source, full compiler dumps and a
+comparison against the hash-checked original image. Ordinary and diagnostic
+objects agree for every candidate. The pinned compiler profiles are unchanged.
+
+| Candidate directory and source | Text/frame bytes | Result |
+| --- | ---: | --- |
+| mission-map-work-20261204/mission_map_work.c | 1068/192 | Full-width working parameter with short map index: half-distance stays V0, copy scratch stays T3..T6; prologue save order changes |
+| mission-component-operation-20261204/mission_component_operation.c | 1068/192 | Paired standing/crouching component setter: same wrong half/magic allocation; moves seven state-reset stores |
+| mission-return-contract-20261204/mission_int_fallthrough.c | 1068/192 | Integer declaration with fallthrough: identical canonical text |
+| mission-return-contract-20261204/mission_return_forget.c | 1068/192 | Explicit final forget-range return: changes recognition/forget arithmetic and store order |
+| edit-preset-loop-entry-20261204/edit_preset_do_loop.c | 5120/136 | Preset do/while: adds an entry guard, spills the raw count and delays loop invariant setup |
+
+All directory paths in the table are under .build/. Every loader candidate
+retains the exact cast-filter span 8002f980..8002fa44, SHA-256
+d3effc03e649837dac04ad70edd104b603a7a54004ec7478b8ab670b30b19db8.
+The caller in src/game.exe/mission.c ignores the loader's return register;
+the original epilogue happens to retain the last range value in V0. Neither
+tested integer-return form provides evidence to change the void prototype.
+The preset-loop result also rules out that tested entry shape as a fix for
+the font/table lifetime problem. Matching coverage remains 1,467 game C
+instances with 33 unmatched instances in 14 families.
+
+Read-only T1 references at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+src/main.exe/{STAGE,THINK}.C and include/psxsdk/libgpu.h. No implementation
+or type was imported. The cached GCC 2.8.1 cse.c, local-alloc.c and sched.c
+retain the compiler archive provenance recorded below. This documentation-only
+increment uses git diff --check; fa3c95b's passing implementation checks remain
+current. No game runtime checks run.
+
 ## Mission-edit drawing switch comparison (2026-12-04)
 
 At fa3c95b, .build/edit-draw-switch-20261204/edit_draw_switch.c expresses the
