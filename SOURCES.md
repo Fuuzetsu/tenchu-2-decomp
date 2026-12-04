@@ -1,5 +1,52 @@
 # Provenance
 
+## External game workspace ownership (2026-12-05)
+
+Starting at 3c2c420, the first nine instructions at each original entry establish
+the following zero-clear ranges. They store zero, advance by four, compare the
+advanced address with the end and loop; the endpoint itself is excluded.
+
+| Image | Entry | Clear start | Clear end / module load address |
+| --- | --- | --- | --- |
+| GAME | 800810c0 | 8008ea30 | 800d0610 |
+| TRIAL | 800595f8 | 800841a0 | 800cc2c8 |
+| MENU | 8012bb04 | 801394e8 | 80178870 |
+| SAVE | 801adc00 | 801b99d8 | 801f4de0 |
+| Boot | 8002e65c | 80036370 | 800707e8 |
+
+Their complete file-backed tails within those ranges contain only zeros. This
+is static instruction/data evidence; none of the startup code is executed,
+decompiled further or changed. Its review unblocks specific game-owned storage.
+Read-only ../tenchu-decomp/tools/reloc_bss_lane.py at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was consulted for the distinction between
+sector padding and startup-cleared storage. No sibling implementation is imported.
+
+The new manifest BSS ownership applies only beyond the complete file payload and
+within a recorded clear range. GNU ld places each object's BSS/COMMON input in a
+NOLOAD section, asserting its extent and base symbol. Object-symbol inspection
+also requires a real uninitialized definition: an absolute PROVIDE fallback
+cannot establish source ownership. Initialized source data still has to be owned
+and byte-matched; the new path cannot discard it as BSS. Public source compilation
+checks these definitions without disc inputs. Six new build-tool tests exercise
+range/overlap rules, coverage separation, real COMMON linking, retained file
+bytes, initializer rejection and wrong/missing source definitions. They assemble
+and link synthetic tool inputs; they do not run game code.
+
+PadPorts[4] is now defined in C for all five executables. InitPadControl supplies
+packets 2/3 to PadInitDirect, ReadPadPorts copies them to normalized ports 0/1,
+and ResetPadPorts clears all 152 bytes. The original addresses are GAME 800934e8,
+TRIAL 80088c60, MENU 8013dea8, SAVE 801eaf90 and boot 8003aca0. Boot also owns
+DebugMenuSelections[8] at 8003ac00/32 and DebugMenuTitles[8][8] at 8003ac20/64,
+bounded by the existing debug-menu loops and copies. Separate source objects
+preserve their addresses under COMMON allocation; no compiler option is changed.
+
+This adds 856 bytes of external storage ownership across seven units, with no
+new file-byte or function credit. All thirteen images match; 49 build-tool tests
+and Ruff lint/format for 302 Python files pass. The disc-free CI source check
+compiles 1,527 units. Evidence, startup-loop hashes and linked BSS symbols are in
+.build/storage-ownership-20261204/. The review scope has 957 distinct game C
+sources. Other game storage and humanisation remain incomplete.
+
 ## Shared engine state and sound voice conventions (2026-12-04)
 
 Starting at 0ee639e, ten new C sources and 41 data units own 1,214 initialized

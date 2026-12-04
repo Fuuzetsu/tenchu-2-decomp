@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -131,15 +132,22 @@ def source_coverage(units):
             "sdata_bytes",
             "data_bytes",
             "data_units",
+            "bss_bytes",
+            "bss_units",
         )
     }
     for unit in units:
         kind = source_kind(unit)
         coverage[f"{kind}_text_bytes"] += unit.get("size", 0)
-        coverage[f"{kind}_{'units' if 'size' in unit else 'data_units'}"] += 1
+        if "size" in unit:
+            coverage[f"{kind}_units"] += 1
+        elif any(section in unit for section in ("rodata", "sdata", "data")):
+            coverage[f"{kind}_data_units"] += 1
         coverage[f"{kind}_rodata_bytes"] += unit.get("rodata", {}).get("size", 0)
         coverage[f"{kind}_sdata_bytes"] += unit.get("sdata", {}).get("size", 0)
         coverage[f"{kind}_data_bytes"] += unit.get("data", {}).get("size", 0)
+        coverage[f"{kind}_bss_bytes"] += unit.get("bss", {}).get("size", 0)
+        coverage[f"{kind}_bss_units"] += int("bss" in unit)
     return coverage
 
 
@@ -205,6 +213,54 @@ def compile_fixture(
     return code
 
 
+def owned_bss(units, spec):
+    """Validate external zero storage against the original startup clear range.
+
+    File-backed zero spans retain ordinary data ownership. These reservations
+    start beyond the complete payload, so NOLOAD cannot hide any original bytes.
+    """
+    spans = []
+    for index, unit in enumerate(units):
+        if "bss" not in unit:
+            continue
+        if "bss" not in spec:
+            raise ValueError("BSS ownership requires a reviewed startup clear range")
+        bounds, span = spec["bss"], unit["bss"]
+        first, last = int(bounds["start"], 0), int(bounds["end"], 0)
+        address, size = int(span["address"], 0), span["size"]
+        payload_end = int(spec["load"], 0) - spec["header_size"] + spec["size"]
+        symbol = span.get("symbol", "")
+        if (
+            first % 4
+            or last % 4
+            or first >= last
+            or address % 4
+            or type(size) is not int
+            or size <= 0
+            or address < max(first, payload_end)
+            or address + size > last
+            or not isinstance(symbol, str)
+            or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", symbol)
+        ):
+            raise ValueError(f"invalid external BSS span: {unit['source']}")
+        spans.append((index, address, size))
+    spans.sort(key=lambda span: span[1])
+    for previous, current in zip(spans, spans[1:]):
+        if current[1] < previous[1] + previous[2]:
+            raise ValueError("overlapping external BSS spans")
+    return spans
+
+
+def require_bss_symbol(obj, symbol):
+    """An absolute linker fallback is not a source definition of storage."""
+    output = run([PREFIX + "nm", "-P", obj], stdout=subprocess.PIPE, text=True).stdout
+    for line in output.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] == symbol and fields[1] in ("B", "S", "C"):
+            return
+    raise ValueError(f"{obj}: missing source-owned BSS symbol {symbol}")
+
+
 def owned_spans(units, spec):
     """Validate all source sections together, including data preceding its code."""
     spans = []
@@ -236,7 +292,7 @@ def owned_spans(units, spec):
             for name in ("rodata", "sdata", "data")
             if name in unit
         ]
-        if not sections:
+        if not sections and "bss" not in unit:
             raise ValueError("source must own at least one section")
         for section, span in sections:
             start, size = int(span["start"], 0), span["size"]
@@ -258,6 +314,7 @@ def owned_spans(units, spec):
                 f"overlapping source span: {units[index]['source']} {section}"
             )
         cursor = start + size
+    owned_bss(units, spec)
     return spans
 
 
@@ -271,6 +328,7 @@ def build(target, spec):
         json.loads(manifest.read_text()).get(target, []) if manifest.exists() else []
     )
     spans = owned_spans(units, spec)
+    bss_spans = owned_bss(units, spec)
     work = Path(".build") / target
     work.mkdir(parents=True, exist_ok=True)
     base = int(spec.get("load", "0"), 0) - spec["header_size"]
@@ -323,6 +381,20 @@ def build(target, spec):
         )
         cursor = start + size
     raw(cursor, len(data) - cursor)
+    reservations = []
+    for index, address, size in bss_spans:
+        unit, obj = units[index], inputs[index + 1]
+        require_bss_symbol(obj, unit["bss"]["symbol"])
+        name = f".unit{index}_bss"
+        reservations.append(
+            f'  {name} {address:#x} (NOLOAD) : SUBALIGN(1) {{ "{obj}"(.bss .sbss COMMON) }}'
+        )
+        assertions.extend(
+            [
+                f'ASSERT(SIZEOF({name}) == {size}, "{unit["source"]}: wrong BSS size")',
+                f'ASSERT({unit["bss"]["symbol"]} == {address:#x}, "{unit["source"]}: shifted BSS symbol")',
+            ]
+        )
     assembly = work / "raw.s"
     assembly.write_text("\n".join(raw_lines) + "\n")
     run([PREFIX + "as", *ASFLAGS, "-o", inputs[0], assembly])
@@ -336,7 +408,9 @@ def build(target, spec):
         + "\n".join(f'INPUT("{obj}")' for obj in inputs)
         + f"\nSECTIONS {{\n  .image {base:#x} : SUBALIGN(1) {{\n"
         + "\n".join(sections)
-        + "\n  }\n  .unexpected : { *(.text .data .rodata .sdata .sbss .bss COMMON) }\n"
+        + "\n  }\n"
+        + "\n".join(reservations)
+        + "\n  .unexpected : { *(.text .data .rodata .sdata .sbss .bss COMMON) }\n"
         + "  .rel.dyn : { *(.rel.dyn) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
         + f'ASSERT(SIZEOF(.image) == {len(data)}, "wrong image size")\n'
@@ -383,6 +457,11 @@ def build(target, spec):
                 summary += f"; {label} data {coverage[f'{kind}_data_bytes']} bytes"
             if coverage[f"{kind}_data_units"]:
                 summary += f" / {coverage[f'{kind}_data_units']} data-only units"
+            if coverage[f"{kind}_bss_bytes"]:
+                summary += (
+                    f"; {label} BSS {coverage[f'{kind}_bss_bytes']} bytes"
+                    f" / {coverage[f'{kind}_bss_units']} units"
+                )
     print(
         summary,
         flush=True,

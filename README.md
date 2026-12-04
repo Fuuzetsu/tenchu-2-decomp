@@ -86,6 +86,11 @@ reviewed handwritten source, links at retail addresses and compares every output
 byte. A few retained complete SDK objects use their separately recorded GCC 2.7.2
 profile. Source units must fit their declared code/data spans.
 
+Reviewed uninitialized workspaces beyond the file payload link as BSS without
+extending the image. Their addresses and extents must fit the original startup
+clear range. This storage coverage is reported separately from matching code
+and initialized data; it does not count as additional recovered file bytes.
+
 Public GitHub Actions CI uses no game files. It scans Git contents and history,
 checks for secrets, runs build-tool tests and lint, and compiles all declared
 source with the pinned toolchain. Exact retail comparison remains the local

@@ -9,7 +9,14 @@ import json
 from pathlib import Path
 import os
 
-from build import ROOT, compile_assembly, compile_c, owned_spans, source_kind
+from build import (
+    ROOT,
+    compile_assembly,
+    compile_c,
+    owned_spans,
+    require_bss_symbol,
+    source_kind,
+)
 
 
 def main():
@@ -26,14 +33,16 @@ def main():
             work = Path(".build/source-check") / target / str(index)
             source = Path(unit["source"])
             if source_kind(unit) == "asm":
-                compile_assembly(source, work)
+                obj = compile_assembly(source, work)
             else:
-                compile_c(
+                obj = compile_c(
                     source,
                     work,
                     unit.get("gp_externs", ()),
                     small_data_limit=spec.get("small_data_limit", 8),
                 )
+            if "bss" in unit:
+                require_bss_symbol(obj, unit["bss"]["symbol"])
         total += len(units)
         print(f"{target}: {len(units)} source units compile", flush=True)
     print(

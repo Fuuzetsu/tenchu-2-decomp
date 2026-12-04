@@ -1,11 +1,17 @@
+from contextlib import redirect_stdout
+import hashlib
+import io
+import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import ROOT, compile_c, owned_spans, source_coverage
+from build import ROOT, build, compile_c, owned_bss, owned_spans, source_coverage
 
 
 class CompilerProfileTest(unittest.TestCase):
@@ -184,12 +190,16 @@ class SourceOwnershipTest(unittest.TestCase):
                 "c_sdata_bytes": 0,
                 "c_data_bytes": 0,
                 "c_data_units": 0,
+                "c_bss_bytes": 0,
+                "c_bss_units": 0,
                 "asm_text_bytes": 64,
                 "asm_units": 1,
                 "asm_rodata_bytes": 8,
                 "asm_sdata_bytes": 0,
                 "asm_data_bytes": 0,
                 "asm_data_units": 0,
+                "asm_bss_bytes": 0,
+                "asm_bss_units": 0,
             },
         )
 
@@ -248,6 +258,138 @@ class SourceOwnershipTest(unittest.TestCase):
         for data in ({"start": "0x1000", "size": 4}, {"start": "0x1800", "size": 0}):
             with self.assertRaises(ValueError):
                 owned_spans([dict(self.unit, data=data)], self.spec)
+
+
+class ExternalStorageTest(unittest.TestCase):
+    def setUp(self):
+        self.spec = {
+            "load": "0x80010000",
+            "header_size": 2048,
+            "size": 8192,
+            "bss": {"start": "0x80011700", "end": "0x80012000"},
+        }
+        self.unit = {
+            "source": "workspace.c",
+            "functions": [],
+            "bss": {"address": "0x80011800", "size": 152, "symbol": "Workspace"},
+        }
+
+    def test_external_storage_has_no_code_or_file_byte_credit(self):
+        self.assertEqual(owned_spans([self.unit], self.spec), [])
+        self.assertEqual(owned_bss([self.unit], self.spec), [(0, 0x80011800, 152)])
+        coverage = source_coverage([self.unit])
+        self.assertEqual(coverage["c_bss_bytes"], 152)
+        self.assertEqual(coverage["c_bss_units"], 1)
+        self.assertEqual(coverage["c_text_bytes"], 0)
+        self.assertEqual(coverage["c_units"], 0)
+        self.assertEqual(coverage["c_data_bytes"], 0)
+        self.assertEqual(coverage["c_data_units"], 0)
+
+    def test_reservations_cannot_hide_payload_or_escape_startup_clear(self):
+        for address, size in (
+            (0x80011700, 16),
+            (0x800117FC, 16),
+            (0x80011801, 16),
+            (0x80011800, 0),
+            (0x80011800, True),
+            (0x80011FFC, 8),
+        ):
+            span = dict(self.unit["bss"], address=hex(address), size=size)
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                owned_spans([dict(self.unit, bss=span)], self.spec)
+        unreviewed = {key: value for key, value in self.spec.items() if key != "bss"}
+        with self.assertRaisesRegex(ValueError, "reviewed startup"):
+            owned_spans([self.unit], unreviewed)
+
+    def test_storage_owners_require_a_symbol_and_cannot_overlap(self):
+        for symbol in (None, "", "Workspace; . = 0", "Workspace+4"):
+            span = dict(self.unit["bss"], symbol=symbol)
+            with self.subTest(symbol=symbol), self.assertRaises(ValueError):
+                owned_spans([dict(self.unit, bss=span)], self.spec)
+        other = {
+            "source": "other.c",
+            "bss": {"address": "0x80011804", "size": 16, "symbol": "Other"},
+        }
+        with self.assertRaisesRegex(ValueError, "overlapping external"):
+            owned_spans([self.unit, other], self.spec)
+        with self.assertRaisesRegex(ValueError, "claim functions"):
+            owned_spans([dict(self.unit, functions=["not_code"])], self.spec)
+
+    def link_storage(self, assembly, size=12, fallback=False):
+        """Exercise GNU ld/objcopy on synthetic tool input, never game code."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "storage.s"
+            source.write_text(assembly)
+            original = root / "original.bin"
+            original.write_bytes(b"synthetic-input!")
+            spec = {
+                "path": str(original),
+                "load": "0x80010000",
+                "header_size": 0,
+                "size": original.stat().st_size,
+                "sha256": hashlib.sha256(original.read_bytes()).hexdigest(),
+                "bss": {"start": "0x80010010", "end": "0x80010100"},
+            }
+            unit = {
+                "source": str(source),
+                "kind": "asm",
+                "functions": [],
+                "bss": {"address": "0x80010020", "size": size, "symbol": "Workspace"},
+            }
+            (root / "config").mkdir()
+            (root / "config/units.json").write_text(json.dumps({"synthetic": [unit]}))
+            if fallback:
+                (root / "config/synthetic.symbols.ld").write_text(
+                    "PROVIDE(Workspace = 0x80010020);\n"
+                )
+
+            def quiet_run(args, **kwargs):
+                kwargs.setdefault("stdout", subprocess.PIPE)
+                kwargs.setdefault("stderr", subprocess.PIPE)
+                return subprocess.run(
+                    [str(arg) for arg in args],
+                    check=True,
+                    **kwargs,
+                )
+
+            previous = Path.cwd()
+            try:
+                os.chdir(root)
+                with (
+                    patch("build.run", side_effect=quiet_run),
+                    redirect_stdout(io.StringIO()),
+                ):
+                    build("synthetic", spec)
+                self.assertEqual(
+                    (root / ".build/synthetic/image.bin").read_bytes(),
+                    original.read_bytes(),
+                )
+            finally:
+                os.chdir(previous)
+
+    def test_common_storage_links_without_extending_the_image(self):
+        self.link_storage(".comm Workspace,12,4\n")
+
+    def test_link_rejects_initializer_and_wrong_extent(self):
+        for assembly, size, diagnostic in (
+            (".comm Workspace,12,4\n.data\n.word 1\n", 12, b"unowned source"),
+            (".comm Workspace,12,4\n", 16, b"wrong BSS size"),
+        ):
+            with self.subTest(assembly=assembly, size=size):
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    self.link_storage(assembly, size)
+                self.assertIn(diagnostic, error.exception.stderr)
+
+    def test_absolute_fallback_cannot_replace_a_storage_definition(self):
+        for assembly in (
+            ".comm Other,12,4\n",
+            ".globl Workspace\nWorkspace = 0x80010020\n.bss\n.space 12\n",
+            ".data\n.globl Workspace\nWorkspace: .space 12\n",
+        ):
+            with self.subTest(assembly=assembly):
+                with self.assertRaisesRegex(ValueError, "source-owned BSS symbol"):
+                    self.link_storage(assembly, fallback=True)
 
 
 if __name__ == "__main__":

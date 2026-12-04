@@ -7,7 +7,12 @@
     "gp": "0x800362fc",
     "header_size": 2048,
     "size": 151552,
-    "sha256": "36fe40823dff11eff002421769d6dad76d4161aa4be294fa310a9e89f8ca5205"
+    "sha256": "36fe40823dff11eff002421769d6dad76d4161aa4be294fa310a9e89f8ca5205",
+    "bss": {
+      "start": "0x80036370",
+      "end": "0x800707e8",
+      "evidence": "Original entry at 0x8002e65c clears words from start through end-4 before game initialization; all payload bytes in this range are zero."
+    }
   },
   "game.exe": {
     "disc_path": "TENCHU2/GAME.EXE",
@@ -17,7 +22,12 @@
     "gp": "0x8008e464",
     "header_size": 2048,
     "size": 514048,
-    "sha256": "3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b"
+    "sha256": "3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b",
+    "bss": {
+      "start": "0x8008ea30",
+      "end": "0x800d0610",
+      "evidence": "Original entry at 0x800810c0 clears words from start through end-4 before game initialization; all payload bytes in this range are zero."
+    }
   },
   "menu.exe": {
     "disc_path": "TENCHU2/MENU.EXE",
@@ -27,7 +37,12 @@
     "gp": "0x80139320",
     "header_size": 2048,
     "size": 237568,
-    "sha256": "11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8"
+    "sha256": "11ce0de09c116e1efc6b22bba13844953f45a65693dca09a11edba7989aa77a8",
+    "bss": {
+      "start": "0x801394e8",
+      "end": "0x80178870",
+      "evidence": "Original entry at 0x8012bb04 clears words from start through end-4 before game initialization; all payload bytes in this range are zero."
+    }
   },
   "save.exe": {
     "disc_path": "TENCHU2/SAVE.EXE",
@@ -37,7 +52,12 @@
     "gp": "0x801b98a0",
     "header_size": 2048,
     "size": 182272,
-    "sha256": "1de3bd005e8613f837739b2ad7a1b1b0e7504b431b17995c46f86af0fc129128"
+    "sha256": "1de3bd005e8613f837739b2ad7a1b1b0e7504b431b17995c46f86af0fc129128",
+    "bss": {
+      "start": "0x801b99d8",
+      "end": "0x801f4de0",
+      "evidence": "Original entry at 0x801adc00 clears words from start through end-4 before game initialization; all payload bytes in this range are zero."
+    }
   },
   "trial.exe": {
     "disc_path": "TENCHU2/TRIAL.EXE",
@@ -47,7 +67,12 @@
     "gp": "0x80083a44",
     "header_size": 2048,
     "size": 471040,
-    "sha256": "68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e"
+    "sha256": "68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e",
+    "bss": {
+      "start": "0x800841a0",
+      "end": "0x800cc2c8",
+      "evidence": "Original entry at 0x800595f8 clears words from start through end-4 before game initialization; all payload bytes in this range are zero."
+    }
   },
   "game/datamng.bin": {
     "volume_path": "o:\\cdimage\\game\\module\\datamng.bin",

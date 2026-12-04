@@ -1,6 +1,6 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current work: humanisation after the final byte match (2026-12-04)
+## Current work: humanisation after the final byte match (2026-12-05)
 
 All **1,500 inventoried game C instances now match**, alongside twenty separately
 reviewed handwritten game functions. There are no remaining nonmatching game
@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 954 distinct game C sources, six assembly sources and their shared headers
+all 957 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -35,7 +35,7 @@ no hidden-boundary precedent. These searches are bounded heuristics, not proofs
 that no other source idiom exists.
 
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
-with the editor compiled from C. `./dev.sh ./Build test` passes 43 build-tool tests
+with the editor compiled from C. `./dev.sh ./Build test` passes 49 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
 
 The first humanisation increment names effect kinds and dispatch handlers in
@@ -159,9 +159,25 @@ the standalone builds share their first map. Named audio constants preserve the
 different absolute-voice and ring-index conventions, including ambient voices
 0..3. All thirteen images, 43 build-tool tests and Ruff lint/format for 302 Python
 files pass. Evidence and the refreshed unowned-span inventory are under
-.build/engine-state-20261204/. This does not claim ownership of boot's debug cache
-or pad workspaces beyond the image payload; their storage boundaries still need
-review, along with remaining game constants/state and the two menu source forms.
+.build/engine-state-20261204/. That initialized-data increment left boot's debug
+cache and pad workspaces beyond the image payload for the storage review below.
+Other game constants/state and the two menu source forms remain unfinished.
+
+External workspace ownership is now supported (2026-12-05). The five original
+startup loops establish their zero-clear ranges; each ends at its module-load
+address. The build links C BSS/COMMON storage outside the file payload as NOLOAD,
+checks its source symbol/address/extent and rejects payload overlap or a region
+outside the reviewed clear range. Initialized data remains subject to the full
+byte comparison. All five four-port pad arrays and boot's two debug-history
+arrays now have definitions, adding 856 bytes of external storage ownership and
+zero file-byte coverage. No library body is recovered or changed.
+
+All thirteen images still match, 49 build-tool tests and Ruff lint/format for
+302 Python files pass, and the disc-free source check compiles all 1,527 declared
+units. Evidence is .build/storage-ownership-20261204/. Continue other typed game
+workspaces and initialized data, source review and the two menu source-shape
+issues. This closes the seven specific external storage owners above, not all
+BSS or whole-scope humanisation.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

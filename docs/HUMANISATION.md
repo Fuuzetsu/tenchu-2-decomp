@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 954 distinct game C files and six distinct assembly
+The manifest currently owns 957 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -93,8 +93,16 @@ the review scope, not completed humanisation.
   its temporary voices 0..3 and restores the previous effect voice. Initialized
   allocator/cleanup state, background colors and three debug-menu history caches
   also have source owners. These 41 units add 1,214 matching bytes. Boot's debug
-  history and the pad workspaces lie beyond their file payloads and remain under
-  storage-boundary review.
+  history and the pad workspaces lie beyond their file payloads; the following
+  increment resolves those specific storage owners.
+
+- External workspaces: four PadPort records in each executable retain the two
+  normalized ports and two input packets populated by PadInitDirect. ResetPadPorts
+  clears their complete 152-byte extent. Boot's eight selections and eight title
+  keys occupy another 96 bytes. These seven owners define 856 bytes of storage
+  within the original startup clear ranges and beyond the file payloads. They
+  link as BSS/COMMON without adding file bytes or matching-function credit.
+  Other external game workspaces still need ownership and boundary review.
 
 ## Known source-recovery debt
 

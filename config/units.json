@@ -5287,6 +5287,15 @@
         "start": "0x7d3f0",
         "size": 96
       }
+    },
+    {
+      "source": "src/game.exe/pad_workspaces.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800934e8",
+        "size": 152,
+        "symbol": "PadPorts"
+      }
     }
   ],
   "game/event.bin": [
@@ -11114,6 +11123,15 @@
         "start": "0x72b68",
         "size": 96
       }
+    },
+    {
+      "source": "src/game.exe/pad_workspaces.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088c60",
+        "size": 152,
+        "symbol": "PadPorts"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -13784,6 +13802,15 @@
         "start": "0x39db0",
         "size": 96
       }
+    },
+    {
+      "source": "src/game.exe/pad_workspaces.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013dea8",
+        "size": 152,
+        "symbol": "PadPorts"
+      }
     }
   ],
   "save.exe": [
@@ -14626,6 +14653,15 @@
         "start": "0x2c1b8",
         "size": 8
       }
+    },
+    {
+      "source": "src/game.exe/pad_workspaces.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801eaf90",
+        "size": 152,
+        "symbol": "PadPorts"
+      }
     }
   ],
   "slps_030.40": [
@@ -15129,6 +15165,33 @@
       "sdata": {
         "start": "0x24b34",
         "size": 19
+      }
+    },
+    {
+      "source": "src/game.exe/pad_workspaces.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003aca0",
+        "size": 152,
+        "symbol": "PadPorts"
+      }
+    },
+    {
+      "source": "src/slps_030.40/debug_menu_selections.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ac00",
+        "size": 32,
+        "symbol": "DebugMenuSelections"
+      }
+    },
+    {
+      "source": "src/slps_030.40/debug_menu_titles.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ac20",
+        "size": 64,
+        "symbol": "DebugMenuTitles"
       }
     }
   ],
