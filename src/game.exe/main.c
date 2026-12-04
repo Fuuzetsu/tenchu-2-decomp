@@ -10,6 +10,9 @@
 int main(void)
 {
     int i;
+    /* Original frame reserves SP+0x10..0x17 without accessing it.
+     * The former local's type and purpose are unknown. */
+    unsigned char unused_stack[8];
 
     ResetCallback();
     InitFileSystem(1);

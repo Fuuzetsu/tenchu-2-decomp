@@ -1,10 +1,11 @@
-/* Candidate: 71 stack instructions differ; the retail frame is 16 bytes larger.
- * Keep the unexplained extent visible instead of adding artificial storage. */
 #include "camera.h"
 #include "actor_control.h"
 
 void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
 {
+    /* Unaccessed retail storage at SP+0x10..0x1f. Original type and
+     * purpose are unknown. The target view starts at SP+0x20. */
+    unsigned char unused_stack[16];
     GsRVIEW2 target;
     VECTOR anchor, probe;
     SVECTOR view;

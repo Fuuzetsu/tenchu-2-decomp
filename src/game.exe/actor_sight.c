@@ -1,12 +1,14 @@
 #include "actor_ai.h"
 
-/* Retail reserves 120 stack bytes; this draft reserves 104. */
-
 int abs(int value);
 
 int CheckActorSight(Actor *actor)
 {
-    VECTOR delta, player_delta, position;
+    VECTOR delta, player_delta;
+    /* Unaccessed retail storage at SP+0x30..0x3f. Original type and
+     * purpose are unknown. The ray origin follows at SP+0x40. */
+    unsigned char unused_stack[16];
+    VECTOR position;
     SVECTOR step;
     Actor *target;
     ActorThinking *thinking;

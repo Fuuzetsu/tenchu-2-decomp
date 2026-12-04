@@ -29,7 +29,11 @@ void UpdateCurrentActorPhysics(void)
     ModelPart *body = &CurrentActor->model->parts[0];
     VECTOR *query;
     Actor *other;
+    /* Retail leaves SP+0x18..0x27 and SP+0x38..0x3f unaccessed.
+     * The original declarations and purposes are unknown. */
+    unsigned char unused_before_previous[16];
     VECTOR previous;
+    unsigned char unused_after_previous[8];
     short result, wall_angle;
     int index;
 #if TRIAL_ACTOR_CONTROLS

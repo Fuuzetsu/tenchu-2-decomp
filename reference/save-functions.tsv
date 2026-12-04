@@ -87,7 +87,7 @@
 801908fc	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 
 # Reviewed shared drafts; no matching C credit.
-8018fd64	240	LoadFilePack	Complete shared nonmatching/game.exe/file_pack_load.c; original frame 112 versus 32 in draft; relocation-only body comparison
-801901c8	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
-80191bf8	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
+8018fd64	240	LoadFilePack	Exact C in src/game.exe/file_pack_load.c; Original unused 80-byte local interval documented; complete text matches in GAME/TRIAL/MENU/SAVE/boot. Original unused-local types/purposes remain unknown.
+801901c8	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.
+80191bf8	268	SelectMenuFont	Exact C in src/menu.exe/font_select.c; Original unused 80-byte interval before upload locals documented; complete text and 32-byte palette match in TRIAL/MENU/SAVE. Original unused-local types/purposes remain unknown.
 80194174	5288	UpdateSaveScreen	Complete 5288-byte C and 208-byte switch-data match in src/save.exe/screen.c; shared copy cursors and cleanup-pointer lifetime recover both payload copies; original 104-byte frame

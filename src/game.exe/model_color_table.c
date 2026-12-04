@@ -2,10 +2,11 @@
 
 void *memcpy(void *target, const void *source, unsigned int bytes);
 
-/* Both loops and the backup copy agree; the original retains an unused
- * 32-byte frame that this draft does not explain. */
 unsigned int *SetModelColors(short bank, unsigned char *rgb)
 {
+    /* The leaf function reserves 32 bytes without accessing them.
+     * The original local type and purpose are unknown. */
+    unsigned char unused_stack[32];
     short index;
 
     CurrentModelColors = ModelColorTables[bank];

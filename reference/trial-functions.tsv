@@ -15,7 +15,7 @@
 80015528	128	LoadFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800155a8	60	FileExists	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800155e4	380	FindPackedFile	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-80015760	240	LoadFilePack	Complete shared main C draft; eight frame/save words differ (32-byte versus 112-byte frame); four executable callers, actual packed lookup and map resource ownership verified
+80015760	240	LoadFilePack	Exact C in src/game.exe/file_pack_load.c; Original unused 80-byte local interval documented; complete text matches in GAME/TRIAL/MENU/SAVE/boot. Original unused-local types/purposes remain unknown.
 80015850	52	LoadModule	Verified shared file-read C; target relocations, module destination and full image match
 80015884	80	LoadDiscFile	Verified shared file-read C; target relocations, module destination and full image match
 800158d4	196	BeginFileRead	Verified shared file-read C; target relocations, module destination and full image match
@@ -59,7 +59,7 @@
 80018260	40	DrawBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018288	92	FreeBackground	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800182e4	264	SetModelColorEffect	Exact shared C with trial blue-channel wrap/zero-to-255 variant; indexed traversal, retained red/green, two-bank backup/restore and repeated mode transitions verified
-800183ec	308	SetModelColors	Complete shared nonmatching/game.exe/model_color_table.c emits 304/308 bytes; branch-local RGB cursor and per-loop bank initialization recover all non-stack instructions after alignment; original unused 32-byte frame remains unresolved
+800183ec	308	SetModelColors	Exact C in src/game.exe/model_color_table.c; Original unused 32-byte leaf frame documented; complete text matches in GAME/TRIAL/MENU. Original unused-local types/purposes remain unknown.
 80018520	100	InitModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80018584	48	UpdateModelPart	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 800185b4	48	UpdateModelPartZYX	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -92,7 +92,7 @@
 8001ca38	440	FindAimTarget	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001cbf0	712	UpdateAndDrawActors	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001ceb8	1572	UpdateActor	Reviewed trial variant: no map exemptions for water avoidance, post-pose camera distance gate for categories 00/10, external input module; exact C
-8001d4dc	4504	UpdateCurrentActorPhysics	Complete shared physics draft; trial effect-death drops, smaller recovery steps and low player probe verified; 44 differing words including frame layout, not matching coverage
+8001d4dc	4504	UpdateCurrentActorPhysics	Exact C in src/trial.exe/actor_physics.c; Original unused intervals around previous position documented; complete GAME/TRIAL text and 104-byte frame match. Original unused-local types/purposes remain unknown.
 8001e674	2340	UpdateActorActivation	Exact shared C; trial corpse-aware quota, kind-10 exemptions, 6000-unit threshold and small-population resume rules verified
 8001ef98	292	SetActorCollision	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 8001f0bc	76	PlayActorVoice	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
@@ -367,13 +367,13 @@
 80040da0	260	VectorCosineS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
 80040ea4	512	SmoothCameraVector	Exact shared main C; full-width length then short delta, wrapped speed/history arithmetic, division traps and carried state verified
 800410a4	676	MakeCameraDifference	Exact shared main C and placement caller 80041f30; trial GP/state, live mode/action changes and temporary smoothing restoration verified
-80041348	1308	TransformCameraEndpoints	Complete shared main C draft; verified trial calls, scratchpad and origin table; 33 stack instructions differ because frame is 16 bytes shorter
+80041348	1308	TransformCameraEndpoints	Exact C in src/game.exe/camera_endpoints.c; Original unused sixteen-byte interval before transform flag documented; complete text and 80-byte frame match. Original unused-local types/purposes remain unknown.
 80041864	1320	ClipCameraRay	Exact shared main C; placement/stealth callers, trial sequence/terrain globals, ceiling loops, ray fractions and aliases verified
-80041d8c	748	SolveCameraPlacement	Complete shared main C draft; trial mode/terrain/history bindings and placement callers verified; eight frame/save words differ and retained stack data remains unresolved
+80041d8c	748	SolveCameraPlacement	Exact C in src/game.exe/camera_placement.c; Original unused sixteen-byte interval after point vectors documented; complete text and 144-byte frame match; original unwritten view fields retained. Original unused-local types/purposes remain unknown.
 80042078	172	RotateVectorS	Verified GAME.EXE shared C; identical fixed instructions/field offsets, relocated TRIAL calls/globals and exact target rebuild
-80042124	1500	MakeFirstPersonCameraDifference	Complete shared main C draft; trial input, aiming, terrain and SDK bindings verified; 71 stack-offset instructions differ, no non-stack differences
+80042124	1500	MakeFirstPersonCameraDifference	Exact C in src/game.exe/camera_first_person.c; Original unused sixteen-byte interval before target view documented; complete text and 136-byte frame match. Original unused-local types/purposes remain unknown.
 80042700	480	SelectStealthCamera	Exact shared main C and dispatcher calls 80042b00/80042edc; actual trial RNG, preferred/rotating/fallback search and live mutations verified
-800428e0	3460	UpdateCamera	Complete shared policy with trial reverse/freeze/death variants; non-stack instructions and 16 small-data bytes match; 14 frame/save instructions differ; raw reverse mode reads unwritten local words
+800428e0	3460	UpdateCamera	Exact C in src/trial.exe/camera_update.c; Original unused sixteen-byte local interval documented; complete text and sixteen initializer bytes match; original unwritten trial reverse-mode fields retained. Original unused-local types/purposes remain unknown.
 80043664	180	InitCamera	Exact shared main C and nine trial callers; null/owner handling, overlapping VECTOR copies, actual color restoration and update callback verified
 80043718	1344	UpdateMapObjectActions	Exact trial action timers and terrain collapse with 64-byte switch table; static model list, no campaign door/rolling branches, retained vector padding and live callback reads
 80043c58	168	FindMapObjectAction	Exact shared main C; trial contact caller 80047e60, 112-byte action rows and signed count/argument narrowing verified
@@ -425,7 +425,7 @@
 8004cd90	132	FindTrialTerrainVariant	Exact trial C; decoder caller 8004cee4, signed model/entry counts, first matching tile, aliased outputs and default zero pair verified
 8004ce14	612	DecodeTrialMap	Exact C in src/trial.exe/map_decode.c; complete 48-byte frame and instruction match; advancing two-byte input cells, mission-record placement offsets and signed height comparison; duplicate placement tags/counts and terrain replacement retained
 8004d078	3872	PrepareTrialTerrainFaces	Exact complete C in src/trial.exe/terrain_faces.c, including original 136-byte frame; three-side occupancy stores, neighbor height limits, shading, culling, water UV updates and branch-local slope-band merge pointers retained
-8004df98	4536	BuildTrialTerrainChunk	Complete behavior-checked C draft emits 4524 bytes, 1672-byte versus 1680-byte frame; caller 8004f21c, actual rotated/shared vertices, face remapping, scratchpad, resize/compaction and four full map lifetimes verified
+8004df98	4536	BuildTrialTerrainChunk	Exact C in src/trial.exe/terrain_chunk.c; Original unused sixteen-byte interval between tiles and bounds documented; all 4536 text bytes and sixteen local corner-initializer bytes match. Original unused-local types/purposes remain unknown.
 8004f150	444	BuildTrialTerrainModels	Exact trial C; caller 80049a00, 1024 lighting updates then sixteen chunk requests, translation/transform updates and live short count; actual chunk geometry verified in four full map lifetimes
 8004f30c	256	DrawTrialTerrain	Exact trial C; caller 80049d18, visibility/object order, sixteen live signature tests, ignored draw failures and eight RNG color writes; rendering supplied in fixture
 8004f40c	112	FreeTrialTerrainModels	Exact trial C; caller 8004ccb4, live chunk count and model pointer reload after header free, ordered model release and count reset verified
@@ -533,7 +533,7 @@
 80058294	696	InitMenuCardFileHeader	Exact shared C; 512-byte on-card header, optional format-string title, 28 reserved zero bytes, palette and three icon frames; next function is separate
 800591c0	432	AllocateMenuGlyph	Exact shared C; signed per-frame cursor, wide-glyph alignment, page-edge padding, original divisors and wrapping; caller verifies font VRAM allocation
 80058eb0	648	DrawMenuGlyph	Exact shared C at src/menu.exe/font_glyph.c; all 648 bytes and original frame/register allocation; ASCII/Shift-JIS lookup, 4-bit upload and textured quad retained
-80058b80	268	SelectMenuFont	Complete shared nonmatching/menu.exe/font_select.c; exact 268-byte length and 32-byte palette, 26 differing stack-offset words from original 144-byte versus draft 64-byte frame
+80058b80	268	SelectMenuFont	Exact C in src/menu.exe/font_select.c; Original unused 80-byte interval before upload locals documented; complete text and 32-byte palette match in TRIAL/MENU/SAVE. Original unused-local types/purposes remain unknown.
 # Shared presentation helpers: complete MENU/TRIAL instruction comparisons.
 8005854c	324	SetTrialMenuImageArchive	Exact shared C with 68 cache entries rather than MENU's 48; signed-short relocated archive count, live bounds, sprite/background cleanup and freeing order retained
 80058690	348	DrawMenuImageLayout	Exact shared C; eight changed original words are relocated calls/jumps; ten-byte image records, flip bits, sprite slicing and background priority retained
@@ -605,4 +605,4 @@
 80040660	8	ControlItemUnlock	Exact src/trial.exe/item_unlock.c; ItemHandlers[27] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
 8002ec28	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 # Existing shared draft omitted from earlier trial reference counts.
-80015bc4	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
+80015bc4	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.

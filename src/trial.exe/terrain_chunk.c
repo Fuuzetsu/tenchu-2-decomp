@@ -8,9 +8,6 @@ typedef struct TrialTerrainVertex {
     struct TrialTerrainVertex *shared;
 } TrialTerrainVertex;
 
-/* The code still differs in stack offsets: retail reserves sixteen more bytes
- * between tiles and bounds. Keep this outside matching coverage until the
- * original local-storage layout is recovered. */
 ModelInstance *BuildTrialTerrainChunk(short column, short row)
 {
     ModelFace faces[44];
@@ -18,6 +15,9 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
     TrialMapCell *cell, *neighbor;
     SVECTOR *scratch_vertex = (SVECTOR *)0x1f800000;
     ModelFace *scratch_face = (ModelFace *)0x1f800008;
+    /* Unaccessed retail storage at SP+0x5e8..0x5f7, between tiles and
+     * bounds. Its original type and purpose are unknown. */
+    unsigned char unused_stack[16];
     TrialTerrainBounds bounds = TrialTerrainChunkBounds;
     SVECTOR *output_vertex;
     ModelFace *output_face;

@@ -2,10 +2,15 @@
 #include "actor_ai.h"
 #include "model_draw.h"
 
-/* The original reserves 232 stack bytes; this draft needs 40. */
 void LoadMissionActors(short character, short map)
 {
+    /* The common GAME/trial gap at SP+0x10..0x4f has no accesses.
+     * Its original declarations and purpose are unknown. */
+    unsigned char unused_stack[64];
     VECTOR start;
+    /* GAME's pathname occupies this same SP+0x60..0xdf interval;
+     * trial retains the interval without using it. */
+    char path[128];
     int distance;
 
     start.vx = 0;

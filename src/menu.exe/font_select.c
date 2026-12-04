@@ -1,8 +1,10 @@
 #include "menu_font.h"
 
-/* The original reserves 144 stack bytes; this draft needs 64. */
 void SelectMenuFont(short font)
 {
+    /* Original unused interval SP+0x10..0x5f; its former local
+     * type and purpose are unknown. The upload locals follow it. */
+    unsigned char unused_stack[80];
     RECT region;
     /* Transparent index zero; every drawn pixel uses full white with STP set. */
     unsigned short palette[16] = {

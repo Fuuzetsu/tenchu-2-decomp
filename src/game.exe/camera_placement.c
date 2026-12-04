@@ -1,5 +1,3 @@
-/* Candidate: eight stack instructions differ; the retail frame is 16 bytes larger.
- * The mode-15 copy retains the original unwritten view words. */
 #include "camera.h"
 #include "actor_control.h"
 
@@ -7,6 +5,9 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
 {
     GsRVIEW2 target;
     VECTOR points[4];
+    /* Unaccessed retail storage at SP+0x70..0x7f. Original type and
+     * purpose are unknown. */
+    unsigned char unused_stack[16];
     int fraction = 4096;
     int height;
 

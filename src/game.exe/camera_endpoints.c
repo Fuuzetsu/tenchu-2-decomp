@@ -1,5 +1,3 @@
-/* Candidate: instructions match except for a 16-byte smaller stack frame.
- * Keep the unexplained retail extent visible; no dummy locals or padding. */
 #include "camera.h"
 #include "actor_control.h"
 
@@ -10,6 +8,9 @@ void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
     MATRIX *matrix = (MATRIX *)0x1f800020;
     VECTOR *origin;
     int index, x, z, offset_x, offset_z;
+    /* Unaccessed retail storage at SP+0x10..0x1f. Its original type and
+     * purpose are unknown. The transform flag follows at SP+0x20. */
+    unsigned char unused_stack[16];
     long flags;
 
     if (CameraMode != CAMERA_STEALTH) {

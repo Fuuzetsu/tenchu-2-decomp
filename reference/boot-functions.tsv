@@ -50,8 +50,8 @@
 80016258	356	ShowBootLogo	Exact C; acquired background, eight-step fades, signed-byte fade-in threshold, ninety-tick hold, input skip and disposal; no reachability claim
 
 # Remaining boot engine helpers; library callees remain opaque.
-800136c4	240	LoadFilePack	Complete shared nonmatching/game.exe/file_pack_load.c draft; all twelve changed original words versus GAME are relocated globals/calls/internal jumps
-80013b28	1380	FindDiscFile	Complete shared nonmatching/game.exe/file_disc.c draft; original 1380-byte length, all non-stack instructions exact; 37 words differ only by the 56/64-byte frame and eight-byte local/saved-register offsets; no added padding
+800136c4	240	LoadFilePack	Exact C in src/game.exe/file_pack_load.c; Original unused 80-byte local interval documented; complete text matches in GAME/TRIAL/MENU/SAVE/boot. Original unused-local types/purposes remain unknown.
+80013b28	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.
 800144d4	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
 800153c0	108	InitAudioSystem	Exact boot C; initial master-volume mute and existing engine lifecycle, with bank loading left empty by the original boot build
 8001542c	52	ShutdownAudioSystem	Exact boot C; original empty bank entry followed by sound-system shutdown

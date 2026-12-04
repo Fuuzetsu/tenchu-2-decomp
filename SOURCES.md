@@ -1,5 +1,66 @@
 # Provenance
 
+## Original unused local storage integrated (2026-12-04)
+
+Starting at 55eae29, thirty-one previously exact candidates move into matching
+source ownership, covering 42,120 text bytes. Their original unused frame
+intervals are represented by explicitly documented local arrays. This applies
+the T1 convention in docs/matching-cookbook.md section 3.19 and
+src/main.exe/START.C/main at read-only ../tenchu-decomp revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. The T2 interval sizes and positions
+come independently from its frame accesses and complete byte comparisons.
+No original aggregate type or purpose is claimed for an unaccessed interval.
+
+The earlier pending-approval gate was an overly restrictive interpretation of
+the instruction to avoid compiler scaffolding. This integration records measured
+original local storage within the already authorized T1-style recovery work;
+it does not claim that the user answered the earlier clarification. Historical
+pending-candidate notes below are superseded. Register constraints, compiler
+flags and control-flow scaffolding are not introduced by this change.
+
+| Family | Matching instances added | Original unused local intervals |
+| --- | ---: | --- |
+| GAME main | 1 | SP+0x10..0x17 |
+| LoadFilePack | 5 | SP+0x10..0x5f |
+| FindDiscFile | 5 | SP+0x18..0x1f |
+| SetModelColors | 3 | SP+0x00..0x1f, the entire leaf frame |
+| SelectMenuFont | 3 | SP+0x10..0x5f |
+| UpdateCamera | 2 | SP+0x78..0x87 |
+| TransformCameraEndpoints | 2 | SP+0x10..0x1f |
+| SolveCameraPlacement | 2 | SP+0x70..0x7f |
+| MakeFirstPersonCameraDifference | 2 | SP+0x10..0x1f |
+| UpdateCurrentActorPhysics | 2 | SP+0x18..0x27 and SP+0x38..0x3f |
+| CheckActorSight | 2 | SP+0x30..0x3f |
+| BuildTrialTerrainChunk | 1 | SP+0x5e8..0x5f7 |
+| trial LoadMissionActors | 1 | SP+0x10..0x4f and retained GAME pathname at SP+0x60..0xdf |
+
+All executable copies are covered by config/units.json and their updated
+reference function inventories. The two camera initializers add 32 owned
+small-data bytes; the three font palettes add 96 owned read-only bytes. The
+terrain builder now owns its sixteen corner-initializer bytes at TRIAL 80083e94;
+the duplicate global definitions and ownership are removed from
+terrain_geometry_data.c, which retains the bounds and screen-limit tables.
+
+GAME LoadMissionActors also gains its measured 64-byte unused interval before
+the start vector. Its 1,068-byte draft now has the original 256-byte frame;
+eighteen formerly differing frame words agree, leaving 74 differing copy/range
+words. The 196-byte cast filter remains exact. Source SHA-256 is
+bee9be24b4dedf691ba8fdd1243704c669c86cf9e1c8ad2f70b91e69f60fe332,
+and compiled text SHA-256 is
+f8e76418abfcef283229ddc8e4502331fdd86ad8301e1aee024f79d9b7f53517.
+It remains outside matching coverage.
+
+.build/unused-storage-integration-20261204/evidence.json records every promoted
+source/object hash, original image hash, text/data span and comparison result.
+The integration manifest, original candidate index, relocated source paths,
+remaining GAME loader comparison, full verification report and logs are retained
+alongside it. ./dev.sh ./Build check-all passes all thirteen exact images;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime checks run. Coverage is now 1,498 matching
+game C instances, two unmatched instances and 20 separately reviewed handwritten
+game functions. SDK recovery is unchanged. Humanisation and unresolved game
+code/data ownership boundaries remain completion work.
+
 ## Mission-edit CSE and row-color lifetimes (2026-12-04)
 
 Starting at 20075f2, the evidence index

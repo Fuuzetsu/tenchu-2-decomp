@@ -3,6 +3,9 @@
 
 short LoadFilePack(char *name)
 {
+    /* The original reserves SP+0x10..0x5f without accessing it.
+     * The former local's type and purpose are unknown. */
+    unsigned char unused_stack[80];
     int index;
 
     if (name == 0 && PackedFiles != 0)

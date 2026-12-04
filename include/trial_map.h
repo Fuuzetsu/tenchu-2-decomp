@@ -93,7 +93,6 @@ extern TrialPackedCell TrialPackedMap[32 * 32];
 extern TrialMapPlacement TrialMapPlacements[20];
 extern ModelHeader TrialTerrainHeaderTemplate;
 extern const TrialTerrainBounds TrialTerrainChunkBounds;
-extern TrialTerrainCorners TrialTerrainCornerX, TrialTerrainCornerZ;
 extern short TrialTerrainScreenLimits[6][2];
 extern short TrialTerrainGroupCount, TrialTerrainModelCount, TrialTerrainChunkCount;
 extern short TrialLayoutObjectCount, TrialPlacementCount;

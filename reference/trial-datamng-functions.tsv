@@ -1,7 +1,7 @@
 # address	size	name	identity evidence
 # Reviewed trial data-overlay boundaries; four semantic names remain unresolved.
 800cc50c	48	InitMissionEquipment	Reviewed trial instructions and behavior-table/caller identity; exact C and initial AttackDefinitions pointer at 800d8a2c
-800cc53c	312	LoadMissionActors	Reviewed trial player/AI initialization and sight-range arithmetic; complete C draft differs only in stack offsets
+800cc53c	312	LoadMissionActors	Exact C in src/trial/datamng.bin/mission_actors.c; Complete trial text and 232-byte frame match; original unused common 64-byte interval and retained pathname storage documented. Original unused-local types/purposes remain unknown.
 800cc674	248	SetupActorThinking	Exact C; named direct-input and four-field AI selectors; exact 17-entry registration table at 800d9980 and initial CurrentActorThinking pointer at 800d9a60
 800cc76c	6292	UpdateCurrentActorInput	Exact complete trial dispatcher and copied-actor perception; unchanged radar assignment retains the discarded category-10 read after late store elimination; original 408-byte frame
 800ce000	76	AlertActorDamage	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
@@ -9,7 +9,7 @@
 800ce10c	100	SetActorAlertPosition	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce170	64	GetFlatMoveSpeed	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ce1b0	32	IsInsideOpenRange	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
-800ce1d0	1840	CheckActorSight	Reviewed shared main C draft; only stack offsets differ in trial
+800ce1d0	1840	CheckActorSight	Exact C in src/game.exe/actor_sight.c; Original unused sixteen-byte interval before ray origin documented; complete GAME/trial-module text and 120-byte frame match. Original unused-local types/purposes remain unknown.
 800ce900	500	GetActorMovementInput	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build
 800ceaf4	432	GetActorChaseInput	Exact shared src/game.exe/actor_chase_input.c compiled with G0; signed-short idle result and shared exit preserve the complete trial body
 800ceca4	168	GetActorRadarValue	Verified shared GAME C compiled with G0; fixed instructions, module references and exact target build

@@ -10,6 +10,9 @@ void *memcpy(void *destination, const void *source, unsigned int size);
 
 void LoadMissionActors(short character, short map)
 {
+    /* GAME and trial reserve SP+0x10..0x4f without accessing it.
+     * The original declarations and purpose are unknown. */
+    unsigned char unused_stack[64];
     VECTOR start;
     char path[128];
     char *layout;

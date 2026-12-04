@@ -2,8 +2,8 @@
 
 ## Current work: matching resumed (2026-12-04)
 
-The active matching queue is **33 game C instances in 14 source families**.
-Coverage is 1,467 matching C instances and 20 separately reviewed handwritten
+The active matching queue is **2 game C instances in 2 source families**.
+Coverage is 1,498 matching C instances and 20 separately reviewed handwritten
 game functions. SDK recovery is excluded. Finish this queue before broad
 humanisation; data ownership and final humanisation remain completion work.
 The chronological notes below preserve earlier findings, including superseded
@@ -11,20 +11,31 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 
 | Source family | Remaining instances | Current unresolved differences |
 | --- | ---: | --- |
-| LoadMissionActors | GAME, trial/datamng (2) | GAME copy/range registers and frame; trial frame; common 64-byte interval unexplained |
-| UpdateCamera | GAME, TRIAL (2) | Stack/frame layout; all non-stack instructions and local initializer data agree |
-| UpdateCurrentActorPhysics | GAME, TRIAL (2) | Stack/frame layout |
-| TransformCameraEndpoints | GAME, TRIAL (2) | Stack/frame layout |
-| SolveCameraPlacement | GAME, TRIAL (2) | Stack/frame layout |
-| MakeFirstPersonCameraDifference | GAME, TRIAL (2) | Stack/frame layout |
-| CheckActorSight | GAME, trial/datamng (2) | Stack/frame layout |
-| LoadFilePack | GAME, TRIAL, MENU, SAVE, boot (5) | Stack/frame layout |
-| FindDiscFile | GAME, TRIAL, MENU, SAVE, boot (5) | Stack/frame layout |
-| SetModelColors | GAME, TRIAL, MENU (3) | Unexplained 32-byte frame and resulting delay slot |
-| SelectMenuFont | TRIAL, MENU, SAVE (3) | Stack/frame layout |
-| main | GAME (1) | Stack/frame layout |
-| BuildTrialTerrainChunk | TRIAL (1) | Sixteen-byte frame interval; non-stack instructions and corner data agree |
+| LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
+
+The thirty-one previously exact stack-layout candidates are now integrated into
+the matching source manifest, recovering 42,120 text bytes. Explicit unused
+locals preserve independently measured original frame intervals, following T1's
+documented convention. Their comments identify unknown original types and
+purposes. This corrects the earlier overly restrictive approval gate; it does
+not assert that the unanswered clarification received approval. Earlier pending
+candidate entries below are historical. The unused-storage index remains useful
+as evidence; .build/unused-storage-integration-20261204/ records this integration.
+
+The two camera initializers and three font palettes now belong to their C
+functions. The terrain builder owns its sixteen local corner-initializer bytes;
+terrain_geometry_data.c retains the bounds and screen-limit tables. All known
+TRIAL.EXE, MENU.EXE, SAVE.EXE, boot and trial/datamng game function instances now
+match, with handwritten assembly still reported separately. Whole-project
+humanisation and unresolved code/data boundaries remain unfinished.
+
+./dev.sh ./Build check-all passes all thirteen exact image comparisons after
+integration. ./dev.sh ./Build test passes 43 build-tool tests and Ruff lint and
+format checks for 302 Python files. No runtime checks run. GAME's remaining
+loader also retains its measured common 64-byte unused interval: eighteen frame
+words become exact, reducing its mismatch from 92 to 74 words. The exact
+196-byte cast filter is unchanged. No partial-match coverage is awarded.
 
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList and BuildTrialRecordCode are already matching and are
@@ -42,11 +53,11 @@ owned by config/units.json. Evidence and ordinary/diagnostic compiler dumps are
 in .build/record-packed-actor-20261204/. Earlier record-encoder investigation
 notes below are superseded by this complete match.
 
-After integrating this match, ./dev.sh ./Build check-all passes all thirteen
+For the earlier record-encoder increment, ./dev.sh ./Build check-all passed all thirteen
 exact image comparisons; ./dev.sh ./Build test passes 43 build-tool tests and
 Ruff lint/format checks for 302 Python files. SDK and humanisation coverage are
 unchanged. Continue matching GAME LoadMissionActors and the trial mission-edit
-list while the unused-storage convention remains unresolved.
+list; the unused-storage convention has now been applied as described above.
 
 The edit-list compiler investigation now separates two effects. Expressing only
 the two preset-row RGB updates as comma expressions creates the loop font base

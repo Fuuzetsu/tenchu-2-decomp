@@ -19,22 +19,22 @@ emulator checks are not an additional requirement.
 
 ## Progress
 
-As of 2026-12-04: **1,467 matching game C function instances**, **33 nonmatching
+As of 2026-12-04: **1,498 matching game C function instances**, **2 nonmatching
 drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
 images. Shared functions count separately in each image. Another 36 existing
 matching SDK instances are tracked separately and excluded from these counts.
 
 | Image | Matching game C functions | Remaining drafts |
 | --- | ---: | ---: |
-| GAME.EXE | 503 | 11 |
-| TRIAL.EXE | 513 | 10 |
-| MENU.EXE | 129 | 4 |
-| SAVE.EXE | 76 | 3 |
-| SLPS_030.40 (boot) | 51 | 2 |
+| GAME.EXE | 513 | 1 |
+| TRIAL.EXE | 523 | 0 |
+| MENU.EXE | 133 | 0 |
+| SAVE.EXE | 79 | 0 |
+| SLPS_030.40 (boot) | 53 | 0 |
 | game/event.bin | 39 | 0 |
 | game/datamng.bin | 7 | 0 |
 | game/movie.bin | 11 | 0 |
-| trial/datamng.bin | 48 | 2 |
+| trial/datamng.bin | 50 | 0 |
 | trial/mapmake.bin | 42 | 0 |
 | trial/menulay.bin | 26 | 1 |
 | menu/movie.bin | 11 | 0 |
@@ -45,6 +45,9 @@ boundary auditing and humanisation remain unfinished, even where all currently
 identified functions match. Preserved original bytes and nonmatching drafts do
 not count as recovered C. Each full build retains uncovered spans from the user's
 original files, so an exact rebuilt image alone does not mean complete recovery.
+Where original frames contain unaccessed local storage, explicit unused arrays
+preserve the measured layout, following Tenchu 1. Comments identify the intervals
+and leave their original types and purposes unknown.
 
 Generate the current per-image report without any game files:
 

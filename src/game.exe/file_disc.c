@@ -3,10 +3,12 @@
 unsigned int strlen(const char *string);
 void *memcpy(void *destination, const void *source, unsigned int size);
 
-/* Complete 1380-byte body; only the 56/64-byte frame still differs. */
 int FindDiscFile(char *name)
 {
     FileKey key;
+    /* Original unused interval SP+0x18..0x1f; the former local's
+     * type and purpose cannot be recovered from its accesses. */
+    unsigned char unused_stack[8];
     int index = CdlModeSpeed;
     int first_file;
     int *header;

@@ -4987,6 +4987,144 @@
       "functions": [
         "ControlShuriken"
       ]
+    },
+    {
+      "start": "0x54a44",
+      "size": 360,
+      "source": "src/game.exe/main.c",
+      "functions": [
+        "main"
+      ]
+    },
+    {
+      "start": "0x395c",
+      "size": 240,
+      "source": "src/game.exe/file_pack_load.c",
+      "functions": [
+        "LoadFilePack"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x3dc0",
+      "size": 1380,
+      "source": "src/game.exe/file_disc.c",
+      "functions": [
+        "FindDiscFile"
+      ],
+      "gp_externs": [
+        "VolumeFileCount",
+        "VolumeDirectoryCount",
+        "VolumeCacheSlot",
+        "VolumePage",
+        "VolumeSector"
+      ]
+    },
+    {
+      "start": "0x6638",
+      "size": 308,
+      "source": "src/game.exe/model_color_table.c",
+      "functions": [
+        "SetModelColors"
+      ],
+      "gp_externs": [
+        "CurrentModelColors"
+      ]
+    },
+    {
+      "start": "0x4f2d0",
+      "size": 3916,
+      "source": "src/game.exe/camera_update.c",
+      "functions": [
+        "UpdateCamera"
+      ],
+      "gp_externs": [
+        "CameraActor",
+        "CameraAimPitch",
+        "CameraAimYaw",
+        "CameraDeathStyle",
+        "CameraHeldAction",
+        "CameraHeldYaw",
+        "CameraHoldTicks",
+        "CameraLastMode",
+        "CameraMode",
+        "CameraOrbitAngle",
+        "CameraSnap"
+      ],
+      "sdata": {
+        "start": "0x7d1a8",
+        "size": 16
+      }
+    },
+    {
+      "start": "0xb9d8",
+      "size": 4416,
+      "source": "src/game.exe/actor_physics.c",
+      "functions": [
+        "UpdateCurrentActorPhysics"
+      ],
+      "gp_externs": [
+        "CurrentActor",
+        "CurrentActorPosition",
+        "CurrentActorMotion",
+        "CurrentActorRotation",
+        "CurrentActorVelocity",
+        "CurrentWaterDepth",
+        "CurrentWaterSurface",
+        "CurrentWaterBottom"
+      ]
+    },
+    {
+      "start": "0x4dd38",
+      "size": 1308,
+      "source": "src/game.exe/camera_endpoints.c",
+      "functions": [
+        "TransformCameraEndpoints"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraActor"
+      ]
+    },
+    {
+      "start": "0x4e77c",
+      "size": 748,
+      "source": "src/game.exe/camera_placement.c",
+      "functions": [
+        "SolveCameraPlacement"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraActor",
+        "CameraSnap"
+      ]
+    },
+    {
+      "start": "0x4eb14",
+      "size": 1500,
+      "source": "src/game.exe/camera_first_person.c",
+      "functions": [
+        "MakeFirstPersonCameraDifference"
+      ],
+      "gp_externs": [
+        "CameraActor",
+        "CameraAimPitch",
+        "CameraAimYaw"
+      ]
+    },
+    {
+      "start": "0x1ff48",
+      "size": 1836,
+      "source": "src/game.exe/actor_sight.c",
+      "functions": [
+        "CheckActorSight"
+      ],
+      "gp_externs": [
+        "ActorFacingAngle"
+      ]
     }
   ],
   "game/event.bin": [
@@ -8807,10 +8945,6 @@
         "start": "0x1614",
         "size": 16
       },
-      "sdata": {
-        "start": "0x72694",
-        "size": 16
-      },
       "data": {
         "start": "0x68aa0",
         "size": 24
@@ -10428,6 +10562,156 @@
       "functions": [
         "ControlShuriken"
       ]
+    },
+    {
+      "start": "0x3f60",
+      "size": 240,
+      "source": "src/game.exe/file_pack_load.c",
+      "functions": [
+        "LoadFilePack"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x43c4",
+      "size": 1380,
+      "source": "src/game.exe/file_disc.c",
+      "functions": [
+        "FindDiscFile"
+      ],
+      "gp_externs": [
+        "VolumeFileCount",
+        "VolumeDirectoryCount",
+        "VolumeCacheSlot",
+        "VolumePage",
+        "VolumeSector"
+      ]
+    },
+    {
+      "start": "0x6bec",
+      "size": 308,
+      "source": "src/game.exe/model_color_table.c",
+      "functions": [
+        "SetModelColors"
+      ],
+      "gp_externs": [
+        "CurrentModelColors"
+      ]
+    },
+    {
+      "start": "0x47380",
+      "size": 268,
+      "source": "src/menu.exe/font_select.c",
+      "functions": [
+        "SelectMenuFont"
+      ],
+      "gp_externs": [
+        "MenuFontSprite",
+        "MenuSelectedFont"
+      ],
+      "rodata": {
+        "start": "0x1bcc",
+        "size": 32
+      }
+    },
+    {
+      "start": "0x310e0",
+      "size": 3460,
+      "source": "src/trial.exe/camera_update.c",
+      "functions": [
+        "UpdateCamera"
+      ],
+      "gp_externs": [
+        "CameraActor",
+        "CameraAimPitch",
+        "CameraAimYaw",
+        "CameraDeathStyle",
+        "CameraHeldAction",
+        "CameraHeldYaw",
+        "CameraHoldTicks",
+        "CameraLastMode",
+        "CameraMode",
+        "CameraOrbitAngle",
+        "CameraSnap"
+      ],
+      "sdata": {
+        "start": "0x72628",
+        "size": 16
+      }
+    },
+    {
+      "start": "0xbcdc",
+      "size": 4504,
+      "source": "src/trial.exe/actor_physics.c",
+      "functions": [
+        "UpdateCurrentActorPhysics"
+      ],
+      "gp_externs": [
+        "CurrentActor",
+        "CurrentActorPosition",
+        "CurrentActorMotion",
+        "CurrentActorRotation",
+        "CurrentActorVelocity",
+        "CurrentWaterDepth",
+        "CurrentWaterSurface",
+        "CurrentWaterBottom"
+      ]
+    },
+    {
+      "start": "0x2fb48",
+      "size": 1308,
+      "source": "src/game.exe/camera_endpoints.c",
+      "functions": [
+        "TransformCameraEndpoints"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraActor"
+      ]
+    },
+    {
+      "start": "0x3058c",
+      "size": 748,
+      "source": "src/game.exe/camera_placement.c",
+      "functions": [
+        "SolveCameraPlacement"
+      ],
+      "gp_externs": [
+        "CameraMode",
+        "CameraActor",
+        "CameraSnap"
+      ]
+    },
+    {
+      "start": "0x30924",
+      "size": 1500,
+      "source": "src/game.exe/camera_first_person.c",
+      "functions": [
+        "MakeFirstPersonCameraDifference"
+      ],
+      "gp_externs": [
+        "CameraActor",
+        "CameraAimPitch",
+        "CameraAimYaw"
+      ]
+    },
+    {
+      "start": "0x3c798",
+      "size": 4536,
+      "source": "src/trial.exe/terrain_chunk.c",
+      "functions": [
+        "BuildTrialTerrainChunk"
+      ],
+      "gp_externs": [
+        "TrialTerrainMergeFaces"
+      ],
+      "sdata": {
+        "start": "0x72694",
+        "size": 16
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -11039,6 +11323,22 @@
         "start": "0xbd94",
         "size": 120
       }
+    },
+    {
+      "start": "0x1f08",
+      "size": 1840,
+      "source": "src/game.exe/actor_sight.c",
+      "functions": [
+        "CheckActorSight"
+      ]
+    },
+    {
+      "start": "0x274",
+      "size": 312,
+      "source": "src/trial/datamng.bin/mission_actors.c",
+      "functions": [
+        "LoadMissionActors"
+      ]
     }
   ],
   "trial/mapmake.bin": [
@@ -12868,6 +13168,60 @@
         "MenuStageCount",
         "OptionsLargeFontData"
       ]
+    },
+    {
+      "start": "0x3aa4",
+      "size": 240,
+      "source": "src/game.exe/file_pack_load.c",
+      "functions": [
+        "LoadFilePack"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x3f08",
+      "size": 1380,
+      "source": "src/game.exe/file_disc.c",
+      "functions": [
+        "FindDiscFile"
+      ],
+      "gp_externs": [
+        "VolumeFileCount",
+        "VolumeDirectoryCount",
+        "VolumeCacheSlot",
+        "VolumePage",
+        "VolumeSector"
+      ]
+    },
+    {
+      "start": "0x666c",
+      "size": 308,
+      "source": "src/game.exe/model_color_table.c",
+      "functions": [
+        "SetModelColors"
+      ],
+      "gp_externs": [
+        "CurrentModelColors"
+      ]
+    },
+    {
+      "start": "0xae2c",
+      "size": 268,
+      "source": "src/menu.exe/font_select.c",
+      "functions": [
+        "SelectMenuFont"
+      ],
+      "gp_externs": [
+        "MenuFontSprite",
+        "MenuSelectedFont"
+      ],
+      "rodata": {
+        "start": "0xcf4",
+        "size": 32
+      }
     }
   ],
   "save.exe": [
@@ -13571,6 +13925,49 @@
       "gp_externs": [
         "MenuFontSprite"
       ]
+    },
+    {
+      "start": "0x2564",
+      "size": 240,
+      "source": "src/game.exe/file_pack_load.c",
+      "functions": [
+        "LoadFilePack"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x29c8",
+      "size": 1380,
+      "source": "src/game.exe/file_disc.c",
+      "functions": [
+        "FindDiscFile"
+      ],
+      "gp_externs": [
+        "VolumeFileCount",
+        "VolumeDirectoryCount",
+        "VolumeCacheSlot",
+        "VolumePage",
+        "VolumeSector"
+      ]
+    },
+    {
+      "start": "0x43f8",
+      "size": 268,
+      "source": "src/menu.exe/font_select.c",
+      "functions": [
+        "SelectMenuFont"
+      ],
+      "gp_externs": [
+        "MenuFontSprite",
+        "MenuSelectedFont"
+      ],
+      "rodata": {
+        "start": "0x838",
+        "size": 32
+      }
     }
   ],
   "slps_030.40": [
@@ -13959,6 +14356,33 @@
         "BackgroundBlue",
         "CurrentOrderingTable",
         "CurrentDrawPackets"
+      ]
+    },
+    {
+      "start": "0x1ec4",
+      "size": 240,
+      "source": "src/game.exe/file_pack_load.c",
+      "functions": [
+        "LoadFilePack"
+      ],
+      "gp_externs": [
+        "PackedFiles",
+        "FilePackSize"
+      ]
+    },
+    {
+      "start": "0x2328",
+      "size": 1380,
+      "source": "src/game.exe/file_disc.c",
+      "functions": [
+        "FindDiscFile"
+      ],
+      "gp_externs": [
+        "VolumeFileCount",
+        "VolumeDirectoryCount",
+        "VolumeCacheSlot",
+        "VolumePage",
+        "VolumeSector"
       ]
     }
   ],

@@ -9,6 +9,9 @@ void UpdateCamera(void)
     SVECTOR rotation;
     SVECTOR left = { 750, 0, -750, 0 };
     SVECTOR right = { -750, 0, -750, 0 };
+    /* Retail reserves SP+0x78..0x87 without accesses. Original type and
+     * purpose are unknown; this declaration represents that storage. */
+    unsigned char unused_stack[16];
     VECTOR *hit;
     int selection;
     int drawn, front_left, front_right, back_left, back_right;
