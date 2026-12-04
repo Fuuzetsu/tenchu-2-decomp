@@ -76,6 +76,19 @@ original A0 copy and emits 1,260 bytes. Keep the fourteen-word draft. Evidence i
 .build/{record-array-base,record-padding-pointer-scope}-20261204/evidence.json.
 These investigations change neither implementation nor matching coverage.
 
+The record allocation follow-up rules out sharing the name address and return
+seed in one scalar: its long lifetime assigns S7 and adds masks. Using the name
+pointer for termination protects it from spilling but assigns S0; pointer-based
+padding bounds retain arithmetic absent from the original. Explicit signed byte
+wrapping gets S2 but retains remainder correction, while unsigned wrapping
+returns to S0 and loses the loop-base copy. Nested symbol/group operations change
+the loop counter and eliminate the original kill spill. Pinned GCC 2.7.2 also
+fails, changing the frame to 120 bytes and generating different copies/loops.
+Evidence is .build/record-allocation-review-20261204/evidence.json. Keep the
+fourteen-word draft and existing compiler profile. Its common-pointer spill is
+a three-reference tie; increasing pointer references alone is insufficient
+because its allocation priority then exceeds the two seed nibbles.
+
 New record probes also remain unadopted. A word-sized packed seed still spills
 the name pointer; using the same pointer for the live-record name source gives it
 five references over twelve instructions and the wrong S0 allocation; an int-return

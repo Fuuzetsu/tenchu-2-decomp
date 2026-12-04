@@ -1,5 +1,52 @@
 # Provenance
 
+## Record name allocation and compiler-origin follow-up (2026-12-04)
+
+Starting at 48bdb1c, seven individual diagnostic hypotheses for
+BuildTrialRecordCode (trial/menulay.bin 800d09c8/1264) remain rejected. Ignored
+.build/record-allocation-review-20261204/evidence.json records the verified image
+hash, source/text/object hashes, full-span differences and per-topic evidence
+directories. Every diagnostic object equals its ordinary compilation. The tracked
+source remains f2bde7d798449626e84fab3265792ebb786de2418abcd708a765a83bb30c0426;
+its retained output still differs in fourteen words, with all final 968 bytes
+from 800d0af0 exact. No matching coverage is added.
+
+A shared scalar for the name address and packed return seed has five references
+across 234 instructions, receives S7 and adds two masks (1,272 bytes/frame 128).
+Using the common pointer to write the terminator gives four references over
+eleven instructions and prevents its spill, but assigns S0 and changes the store
+base (1,264/frame 128). Pointer-distance bounds similarly give S0 and retain
+subtraction/variable comparisons (1,276/frame 128).
+
+A padding-body cursor with explicit signed modulo 256 extends the pointer to
+four references over 23 instructions and gives it S2. The remainder correction
+survives, however, and input/padding registers differ (1,288/frame 128). Unsigned
+modulo removes that correction but leaves a mask on the high nibble, assigns S0 at a
+seventeen-instruction lifetime and loses the separate loop-base copy
+(1,264/frame 128). Neither is adopted. Nested symbol-append/group-transpose
+operations raise the low/high reference counts to 36/40, but put the name pointer
+in S1 and change the counter lifetimes enough to remove the original kill spill
+(1,252/frame 120). The previously exact suffix must remain intact.
+
+An isolated compiler-origin comparison uses the already pinned cc1-272 from
+flake.nix, archive SHA-256
+500a459b3485e885a8d302cac23c2a4632f3900e03a09153f6190699fd723571.
+All other compiler options, G0 addressing and assembler settings are unchanged.
+The common-pointer source emits 1,264 bytes but a 120-byte frame, different copy
+addresses and a pointer-induction padding loop. This rejects that compiler
+explanation; no source profile changes. Cached GCC 2.8.1 global.c and
+reload1.c::order_regs_for_reload confirm separate allocation priority and spill
+cost calculations, including the lower-register tie break. The name/kill tie
+cannot be solved merely by retaining the right number of pointer references.
+
+Read-only T1 docs/{matching-cookbook,compiler-facts}.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied allocation, lifetime and complete
+operation-macro precedents; no sibling code is imported or modified. Only plan
+and provenance notes change, so implementation checks are not rerun. No game
+runtime checks or humanisation pass ran. Coverage remains 1,466 matching game C
+instances, 34 drafts and twenty reviewed handwritten functions; the unused-stack
+convention question is still pending.
+
 ## Edit-list title, color and loop allocation constraints (2026-12-04)
 
 Starting at 64cfe9b, UpdateTrialMissionEditList in trial/menulay.bin remains
