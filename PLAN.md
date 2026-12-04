@@ -14,7 +14,21 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
-The latest source-boundary review leaves this queue and both tracked drafts
+The subsequent expression review also leaves both drafts unchanged. Eight
+complete comparisons are indexed in
+.build/remaining-expression-review-20261204/evidence.json. Widening only the
+half-distance expression and publishing crouching ranges before standing ranges
+emit canonical text. Copying the standing struct retains additional memory
+operations. A wide recognition local retains two extra instructions; signed
+halving through an inline helper or an in-place division retains the unwanted
+eight-byte spill. For the menu, an empty-count guard behaves like the earlier
+nonpositive-count guard: the display snapshot loses the second promotion, while
+the raw count retains a branch absent from retail. All eight ordinary objects
+agree with their compiler-dump builds; no candidate is adopted. Keep the two
+source-lifetime problems ahead of humanisation. Implementation gates remain
+those of 96ff2b7; this review changes only documentation and ignored artifacts.
+
+The preceding source-boundary review leaves this queue and both tracked drafts
 unchanged. Sixteen source comparisons and one older-compiler comparison are
 indexed in .build/remaining-source-boundaries-20261204/evidence.json. Computing
 all six loader ranges before publication, naming the array owner, using a

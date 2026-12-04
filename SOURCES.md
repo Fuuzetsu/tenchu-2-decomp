@@ -1,5 +1,46 @@
 # Provenance
 
+## Remaining expression and count-boundary review (2026-12-04)
+
+Starting at 6710376, eight further complete comparisons leave both tracked
+drafts and the compiler profiles unchanged. The hash-checked image slices,
+source/object hashes and comparisons are indexed in
+.build/remaining-expression-review-20261204/evidence.json. All eight ordinary
+objects agree byte for byte with their diagnostic compiler-dump builds. None
+is a match or adds coverage; no game runtime checks run.
+
+| Candidate | Text bytes | Frame bytes | Result |
+| --- | ---: | ---: | --- |
+| Loader, widened shift expression | 1,068 | 256 | Canonical text, 74 differing words |
+| Loader, copy then scale the standing struct | 1,108 | 256 | Keeps the copy and three field reloads |
+| Loader, publish crouching before standing | 1,068 | 256 | Canonical text, 74 differing words |
+| Loader, inline signed-halving helper | 1,068 | 264 | Retains the dead-USE spill and wrong allocation |
+| Loader, wide recognition local | 1,076 | 256 | Retains a register-pair copy and high-word extension |
+| Loader, divide the working radius in place | 1,068 | 264 | Identical text to the signed-halving helper |
+| Menu, empty-count helper with display snapshot | 5,060 | 128 | Same text as the earlier nonpositive-count guard |
+| Menu, empty-count helper with raw count | 5,056 | 128 | Retains an extra conditional branch |
+
+The loader candidates retain the exact 196-byte cast filter. A wide RHS alone
+narrows before allocation and supplies no extra interference. A genuinely wide
+local instead occupies a register pair and keeps instructions absent from the
+original; it does not explain the original single-register half-distance.
+Moving signed division into a helper, or consuming the working radius after
+preserving forgetting distance, does not remove the earlier dead-USE issue.
+Sources and pass dumps remain under the ignored mission-recognition-width,
+mission-range-copy and mission-half-helper directories dated 20261204.
+The menu candidates are under .build/edit-preset-empty-count-20261204/.
+
+Read-only T1 references at 78c1d9725eb5bd7da87b974ab87a3395f36619d8
+include src/main.exe/HUMAN.C::SearchSight/SightProfiles,
+src/main.exe/WORLD.C::leLayoutEnemy and docs/compiler-facts.md. T1's three
+sight-distance fields support the existing component interpretation, but its
+fixed profile initializers do not supply T2's radius-dependent setup. No sibling
+source is imported or modified. Compiler reasoning uses expr.c, stmt.c, sched.c
+and config/mips/mips.h from the previously recorded GCC 2.8.1 archive, SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+The small-data flag depends on complete declaration size; specifying a section
+alone does not provide a different address-splitting rule in that source.
+
 ## Remaining source boundaries (2026-12-04)
 
 Starting at 96ff2b7, the two function drafts, matching manifest and compiler
