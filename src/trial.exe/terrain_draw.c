@@ -10,7 +10,7 @@ void DrawTrialTerrain(void)
 
     UpdateTrialTerrainVisibility();
     DrawMapObjects(ModelDepthLimit << 4);
-    ModelDrawMode = 3;
+    ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
     for (row = 0; row < 4; row++) {
         for (column = 0; column < 4; column++, model++) {
             if ((*model)->header->signature)

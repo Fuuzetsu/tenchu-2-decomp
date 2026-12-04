@@ -26,7 +26,7 @@ void InitTrialMenuPreviews(void)
     int i, count;
     unsigned char *unlocked;
 
-    ModelDrawMode = 1;
+    ModelDrawMode = MODEL_DRAW_FADED;
     LoadTrialMenuMotion(0, 0);
     SetupMotionRegist(TrialMenuPreviewRegistry);
     for (i = 0; i < 3; i++) {

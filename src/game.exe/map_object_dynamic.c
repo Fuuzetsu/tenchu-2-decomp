@@ -17,9 +17,9 @@ void DrawDynamicMapObjects(int distance)
     view_y = CameraReferenceView.vry - CameraReferenceView.vpy;
     for (; i < MapDynamicObjectCount; i++) {
         object = &MapDynamicObjects[i];
-        ModelDrawMode = 1;
+        ModelDrawMode = MODEL_DRAW_FADED;
         if ((unsigned short)object->kind - 6U < 2)
-            ModelDrawMode = 3;
+            ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
         if (MapAlternateLayout == 0) {
             x = object->position.vx - CameraActor->position->vx;
             y = object->position.vy - CameraActor->position->vy;
@@ -34,7 +34,7 @@ void DrawDynamicMapObjects(int distance)
         if (object->model < 0)
             goto hidden;
         if ((int)MapObjectModels[object->model]->header->signature >= 700)
-            ModelDrawMode |= 0x8000;
+            ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
         else {
             if (view_y > 1500) {
                 if (CameraReferenceView.vpy > object->position.vy) {

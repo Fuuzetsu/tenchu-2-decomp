@@ -10,7 +10,7 @@ void UpdateStoryActors(int frame, int draw)
     int count = StoryScript->actor_count - 1;
     VECTOR feet[2];
 
-    ModelDrawMode = 1;
+    ModelDrawMode = MODEL_DRAW_FADED;
     for (actor = 0; actor < count; actor++)
     {
         if (StoryActorMotions[actor].is_sprite)

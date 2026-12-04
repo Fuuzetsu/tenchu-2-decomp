@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 968 distinct game C sources, six assembly sources and their shared headers
+all 970 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -190,6 +190,19 @@ sector. All thirteen images, 49 build-tool tests and Ruff lint/format for
 302 Python files pass. Evidence is .build/file-render-storage-20261205/.
 This adds no file-byte or function credit. Continue actor/effect/model workspaces,
 other initialized game data and humanisation, including the two menu source forms.
+
+The model-renderer review now names seven draw modes, their object-check and
+vertex-clip flags, and the two color banks across gameplay, story, trial and menu
+callers. Sky/backdrop retain their exact unmasked mode tests, and unsupported
+masked modes remain unchecked. Shared renderer defaults and the three saved-color
+workspaces gain source owners; MENU also reuses the existing mutable color-table
+initializer. Seven units add 2,108 file bytes and 6,144 external BSS bytes, with
+no matching-function credit. All thirteen exact image comparisons, 49 build-tool
+tests and Ruff lint/format for 302 Python files pass. Evidence is
+.build/model-render-humanisation-20261205/.
+The editor-list whole-row inline helper separately compiles to 5,036 rather than
+5,072 bytes and is rejected; .build/edit-list-humanisation-20261205/ records it.
+The two menu source shapes and other game-data/storage boundaries remain open.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

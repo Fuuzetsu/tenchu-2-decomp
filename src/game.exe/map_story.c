@@ -33,12 +33,12 @@ void LoadStoryMap(short map)
         strcat(MapResourcePath, MapFogFile);
     if (FileExists(MapResourcePath)) {
         data = LoadFile(MapResourcePath);
-        SetModelColors(0, data + 20);
-        SetModelColors(1, data + 20);
+        SetModelColors(MODEL_COLOR_OBJECTS, data + 20);
+        SetModelColors(MODEL_COLOR_WORLD, data + 20);
         vfree(data);
     } else {
-        SetModelColors(0, 0);
-        SetModelColors(1, 0);
+        SetModelColors(MODEL_COLOR_OBJECTS, 0);
+        SetModelColors(MODEL_COLOR_WORLD, 0);
     }
     if (MapSettings[map].flags & MAP_BACKDROP) {
         strrchr(MapResourcePath, '\\')[1] = 0;

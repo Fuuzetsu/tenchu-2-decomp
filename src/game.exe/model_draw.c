@@ -9,12 +9,12 @@ int DrawModelInstance(ModelInstance *model)
 
     ModelVertexBuffer = model->header->vertex_count < 126
         ? (ProjectedVertex *)0x1f800000 : ModelVertexStorage;
-    switch (ModelDrawMode & 15)
+    switch (ModelDrawMode & MODEL_DRAW_MODE_MASK)
     {
-    case 0:
-    case 1:
-    case 6:
-        if (!(ModelDrawMode & 0x8000))
+    case MODEL_DRAW_TEXTURED:
+    case MODEL_DRAW_FADED:
+    case MODEL_DRAW_WIREFRAME:
+        if (!(ModelDrawMode & MODEL_DRAW_SKIP_OBJECT_CHECKS))
         {
             result = ProjectModelPoint(&model->parts[0].coord, 0);
             if (result < 0)
@@ -29,16 +29,16 @@ int DrawModelInstance(ModelInstance *model)
             GsSetLsMatrix(&matrix);
             ProjectModelVertices(&parts[index]);
         }
-        CurrentModelColors = ModelColorTables[0];
+        CurrentModelColors = ModelColorTables[MODEL_COLOR_OBJECTS];
         break;
 
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        CurrentModelColors = ModelColorTables[1];
+    case MODEL_DRAW_TERRAIN_BLEND:
+    case MODEL_DRAW_TERRAIN_OPAQUE:
+    case MODEL_DRAW_SKY:
+    case MODEL_DRAW_BACKDROP:
+        CurrentModelColors = ModelColorTables[MODEL_COLOR_WORLD];
         GsGetLs(&model->parts[0].coord, &matrix);
-        if (ModelDrawMode == 5)
+        if (ModelDrawMode == MODEL_DRAW_BACKDROP)
         {
             ProjectModelVerticesSoftware(parts, &matrix);
             ModelOrderingBias = -1;
@@ -47,7 +47,7 @@ int DrawModelInstance(ModelInstance *model)
             return 0;
         }
         GsSetLsMatrix(&matrix);
-        if (ModelDrawMode == 4)
+        if (ModelDrawMode == MODEL_DRAW_SKY)
             ProjectModelVertices(parts);
         else
             ProjectModelVerticesClamped(parts);

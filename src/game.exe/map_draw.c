@@ -22,7 +22,7 @@ void DrawMap(void)
         background_view.rz = CameraReferenceView.rz;
         GsSetRefView2(&background_view);
         depth = ModelDepthLimit;
-        ModelDrawMode = 4;
+        ModelDrawMode = MODEL_DRAW_SKY;
         ModelDepthLimit = 2047;
         DrawModelInstance(MapSecondBackground);
         if ((MapSettings[ResidentMap].flags & MAP_ROTATING_SKY) && !(GameTick & 1)) {
@@ -35,16 +35,16 @@ void DrawMap(void)
     }
     GsSetRefView2(&CameraReferenceView);
     if (MapSettings[ResidentMap].flags & MAP_BACKDROP) {
-        ModelDrawMode = 5;
+        ModelDrawMode = MODEL_DRAW_BACKDROP;
         DrawModelInstance(MapBackdrop);
     }
     if (MapAlternateLayout &&
         (ResidentMap == 5 || ResidentMap == 6 || CurrentSequence == 126))
-        ModelDrawMode = 0x8003;
+        ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE | MODEL_DRAW_SKIP_OBJECT_CHECKS;
     else if (MapSettings[ResidentMap].flags & MAP_SKY)
-        ModelDrawMode = 0x8002;
+        ModelDrawMode = MODEL_DRAW_TERRAIN_BLEND | MODEL_DRAW_SKIP_OBJECT_CHECKS;
     else
-        ModelDrawMode = 0x8003;
+        ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE | MODEL_DRAW_SKIP_OBJECT_CHECKS;
     SetScratchpadStack((void *)0x1f8003fc);
     UpdateMapVisibility();
     ResetScratchpadStack();
@@ -63,8 +63,8 @@ void DrawMap(void)
         MapAllCellsLoaded = 1;
     if (ResidentMap != 0 && ResidentMap != 2 && ResidentMap != 9 &&
         ResidentMap != 14 && ResidentMap != 16 && ResidentMap != 18) {
-        depth = (unsigned char)SavedModelColorTables[0][200];
-        horizontal = (unsigned char)SavedModelColorTables[0][255] - depth;
+        depth = (unsigned char)SavedModelColorTables[MODEL_COLOR_OBJECTS][200];
+        horizontal = (unsigned char)SavedModelColorTables[MODEL_COLOR_OBJECTS][255] - depth;
         horizontal = (horizontal * ((rand() & 31) + 32)) >> 6;
         for (i = 248; i < 256; i++) {
             vertical = rsin(i * 128 - 28544) + 4096;

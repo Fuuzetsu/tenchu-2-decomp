@@ -49,8 +49,15 @@ typedef struct ModelInstance {
     ModelPart parts[1];
 } ModelInstance;
 
-extern unsigned int ModelColorTables[2][256];
-extern unsigned int SavedModelColorTables[2][256];
+enum {
+    MODEL_COLOR_OBJECTS = 0,
+    MODEL_COLOR_WORLD = 1,
+    MODEL_COLOR_BANK_COUNT = 2,
+    MODEL_COLOR_COUNT = 256
+};
+
+extern unsigned int ModelColorTables[MODEL_COLOR_BANK_COUNT][MODEL_COLOR_COUNT];
+extern unsigned int SavedModelColorTables[MODEL_COLOR_BANK_COUNT][MODEL_COLOR_COUNT];
 extern unsigned int *CurrentModelColors;
 extern int ModelColorEffect;
 

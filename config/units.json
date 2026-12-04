@@ -5395,6 +5395,23 @@
         "size": 8192,
         "symbol": "ModelVertexStorage"
       }
+    },
+    {
+      "source": "src/game.exe/model_draw_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cce0",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/model_saved_colors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c26a8",
+        "size": 2048,
+        "symbol": "SavedModelColorTables"
+      }
     }
   ],
   "game/event.bin": [
@@ -11330,6 +11347,23 @@
         "size": 8192,
         "symbol": "ModelVertexStorage"
       }
+    },
+    {
+      "source": "src/game.exe/model_draw_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722c0",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/model_saved_colors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b7e20",
+        "size": 2048,
+        "symbol": "SavedModelColorTables"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -14107,6 +14141,31 @@
         "address": "0x8016b028",
         "size": 8192,
         "symbol": "ModelVertexStorage"
+      }
+    },
+    {
+      "source": "src/game.exe/model_draw_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b98",
+        "size": 20
+      }
+    },
+    {
+      "source": "src/game.exe/model_saved_colors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016d028",
+        "size": 2048,
+        "symbol": "SavedModelColorTables"
+      }
+    },
+    {
+      "source": "src/game.exe/model_color_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x2fe38",
+        "size": 2048
       }
     }
   ],

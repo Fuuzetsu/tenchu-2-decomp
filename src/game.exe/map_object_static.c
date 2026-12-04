@@ -19,7 +19,7 @@ void DrawStaticMapObjects(int distance)
     view_z = (CameraReferenceView.vrz - CameraReferenceView.vpz) / 100;
     for (; i < MapStaticObjectCount; i++) {
         object = &MapStaticObjects[i];
-        ModelDrawMode = 1;
+        ModelDrawMode = MODEL_DRAW_FADED;
         if ((short)object->kind < 0) {
             if (MapAlternateLayout == 0) {
                 x = object->position.vx - CameraActor->position->vx;
@@ -80,7 +80,7 @@ void DrawStaticMapObjects(int distance)
                 z = object->position.vz - CameraReferenceView.vrz;
             }
             if ((int)MapObjectModels[(short)object->kind]->header->signature >= 700)
-                ModelDrawMode |= 0x8000;
+                ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
             else {
                 if (view_y > 1500) {
                     if (CameraReferenceView.vpy > object->position.vy)
@@ -105,7 +105,7 @@ void DrawStaticMapObjects(int distance)
                 MapObjectModels[(short)object->kind]->parts[0].rotation.vy = object->yaw;
                 MapObjectModels[(short)object->kind]->parts[0].rotation.vz = 0;
                 MapObjectModels[(short)object->kind]->root.coord.flg = 0;
-                ModelDrawMode |= 0x8000;
+                ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
                 UpdateModelPart(&MapObjectModels[(short)object->kind]->parts[0]);
                 DrawModelInstance(MapObjectModels[(short)object->kind]);
             }

@@ -18,10 +18,10 @@ ModelInstance *CreateModelInstance(ModelHeader *header)
         for (index = 0, parts = header->parts; index < header->part_count; index++)
             parts[index].vertices =
                 (SVECTOR *)(base + (unsigned int)parts[index].vertices);
-        if (ModelColorTables[0][0] == 0xff)
+        if (ModelColorTables[MODEL_COLOR_OBJECTS][0] == 0xff)
         {
-            SetModelColors(0, 0);
-            SetModelColors(1, 0);
+            SetModelColors(MODEL_COLOR_OBJECTS, 0);
+            SetModelColors(MODEL_COLOR_WORLD, 0);
         }
     }
     parts = header->parts;

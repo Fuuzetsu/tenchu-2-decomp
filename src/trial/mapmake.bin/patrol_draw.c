@@ -48,7 +48,7 @@ void DrawTrialEditorPatrol(short editing)
                 &TrialEditorPlacementScale);
     depth = ProjectModelPoint(&TrialEditorPatrolMarkerModel->parts[0].coord,
                               (long *)points[0]);
-    ModelDrawMode = 1;
+    ModelDrawMode = MODEL_DRAW_FADED;
     if (!editing)
         DrawModelInstance(TrialEditorPatrolMarkerModel);
     for (step = 0; step < placement->route_count; step++) {

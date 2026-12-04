@@ -154,11 +154,11 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
     }
 
     if (mode && !(cell->action & 0x4f8))
-        ModelDrawMode = 6;
+        ModelDrawMode = MODEL_DRAW_WIREFRAME;
     else if (cell->action & 8)
-        ModelDrawMode = 0;
+        ModelDrawMode = MODEL_DRAW_TEXTURED;
     else
-        ModelDrawMode = 3;
+        ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
     for (i = 0; i < count; i++)
         ShadeTrialTerrainFace(cell, &faces[i], samples);
 

@@ -12,20 +12,20 @@ void SetModelColorEffect(int mode)
         if (mode)
         {
             memcpy(SavedModelColorTables, ModelColorTables, sizeof(ModelColorTables));
-            for (index = 0; index < 256; index++)
+            for (index = 0; index < MODEL_COLOR_COUNT; index++)
             {
 #ifdef TRIAL_MODEL_BLUE_WRAP
                 /* Trial wraps the channel and replaces a wrapped zero with 255. */
-                blue = ((ModelColorTables[0][index] & 0xff0000) + 0x200000) & 0xff0000;
-                low = ModelColorTables[0][index] & 0xffff;
-                ModelColorTables[0][index] = low | (blue ? blue : 0xff0000);
-                ModelColorTables[1][index] = ModelColorTables[0][index];
+                blue = ((ModelColorTables[MODEL_COLOR_OBJECTS][index] & 0xff0000) + 0x200000) & 0xff0000;
+                low = ModelColorTables[MODEL_COLOR_OBJECTS][index] & 0xffff;
+                ModelColorTables[MODEL_COLOR_OBJECTS][index] = low | (blue ? blue : 0xff0000);
+                ModelColorTables[MODEL_COLOR_WORLD][index] = ModelColorTables[MODEL_COLOR_OBJECTS][index];
 #else
-                blue = (ModelColorTables[0][index] & 0xff0000) + 0x200000;
-                low = ModelColorTables[0][index] & 0xffff;
+                blue = (ModelColorTables[MODEL_COLOR_OBJECTS][index] & 0xff0000) + 0x200000;
+                low = ModelColorTables[MODEL_COLOR_OBJECTS][index] & 0xffff;
                 if (blue > 0xf70000)
                     blue = 0xf70000;
-                ModelColorTables[1][index] = ModelColorTables[0][index] = low | blue;
+                ModelColorTables[MODEL_COLOR_WORLD][index] = ModelColorTables[MODEL_COLOR_OBJECTS][index] = low | blue;
 #endif
             }
             ModelColorEffect = mode;

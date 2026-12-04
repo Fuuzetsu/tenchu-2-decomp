@@ -222,9 +222,9 @@ void UpdateMissionTraining(short updating)
         }
         TrainingMarker->root.rotation.vy += 30;
         UpdateModelPart(&TrainingMarker->root);
-        ModelDrawMode = 0;
+        ModelDrawMode = MODEL_DRAW_TEXTURED;
         DrawModelInstance(TrainingMarker);
-        ModelDrawMode = 6;
+        ModelDrawMode = MODEL_DRAW_WIREFRAME;
         DrawModelInstance(TrainingMarker);
     }
 }

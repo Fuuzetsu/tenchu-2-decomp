@@ -15,7 +15,7 @@ void DrawTrialEditorScene(void)
     short ground_height, height;
 
     DrawTrialEditorHUD();
-    ModelDrawMode = 0;
+    ModelDrawMode = MODEL_DRAW_TEXTURED;
     if (TrialEditorMode == TRIAL_EDITOR_TERRAIN)
         DrawTrialEditorTerrainPalette();
     else
@@ -52,11 +52,11 @@ void DrawTrialEditorScene(void)
             ScaleMatrix(&model->parts[0].coord.coord, &TrialEditorPlacementScale);
             TrialEditorDrawModel = *model;
             if (selected) {
-                SetModelColors(0, (unsigned char *)TrialEditorFogImageData + 20);
-                SetModelColors(1, (unsigned char *)TrialEditorFogImageData + 20);
+                SetModelColors(MODEL_COLOR_OBJECTS, (unsigned char *)TrialEditorFogImageData + 20);
+                SetModelColors(MODEL_COLOR_WORLD, (unsigned char *)TrialEditorFogImageData + 20);
                 GsGetLs(&TrialEditorDrawModel.parts[0].coord, &matrix);
                 cursor_matrix = matrix;
-                if (ModelDrawMode == 6 || TrialEditorTerrainView == 2 ||
+                if (ModelDrawMode == MODEL_DRAW_WIREFRAME || TrialEditorTerrainView == 2 ||
                     ((cell->action & 0x40) && cell->object == 63) ||
                     (cell->action & 0x88))
                     draw_cursor = 1;
@@ -68,7 +68,7 @@ void DrawTrialEditorScene(void)
                     ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
                 model->parts[0].coord.coord.t[2] =
                     (31000 - (row + TrialEditorVisibleOrigin[1]) * 2000) >> 1;
-                ModelDrawMode = 1;
+                ModelDrawMode = MODEL_DRAW_FADED;
                 model->parts[0].coord.coord.t[1] = -((cell->heights >> 8) * 500);
                 model->parts[0].rotation.vy = cell->object_rotation << 10;
                 model->root.coord.flg = 0;
@@ -80,9 +80,9 @@ void DrawTrialEditorScene(void)
             if (selected) {
                 ground_height = cell->heights >> 8;
                 height = ground_height;
-                SetModelColors(0, 0);
-                SetModelColors(1, 0);
-                ModelDrawMode = 3;
+                SetModelColors(MODEL_COLOR_OBJECTS, 0);
+                SetModelColors(MODEL_COLOR_WORLD, 0);
+                ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
                 if (cell->object != 63)
                     height = ground_height + (TrialObjectDefinitions[cell->object].heights.packed >> 8);
                 /* The last placement model is the spinning cursor marker. */
@@ -106,7 +106,7 @@ void DrawTrialEditorScene(void)
                 DrawModelInstance(TrialEditorPlacementModels[17]);
             }
             if (cell->placement != 255) {
-                ModelDrawMode = 3;
+                ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
                 DrawTrialEditorPlacement(&TrialEditorDrawModel.parts[0], cell);
             }
         }

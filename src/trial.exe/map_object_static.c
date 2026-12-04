@@ -17,12 +17,12 @@ void DrawStaticMapObjects(int distance)
     view_y = CameraReferenceView.vry - CameraReferenceView.vpy;
     for (; i < MapStaticObjectCount; i++) {
         object = &MapStaticObjects[i];
-        ModelDrawMode = 1;
+        ModelDrawMode = MODEL_DRAW_FADED;
         if ((short)object->kind < 0)
             continue;
         y = object->position.vy - CameraActor->position->vy;
         if ((int)TrialMapObjectModels[(short)object->kind]->header->signature >= 2000) {
-            ModelDrawMode |= 0x8000;
+            ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
             x = object->position.vx - CameraActor->position->vx;
             z = object->position.vz - CameraActor->position->vz;
             range = Maximum3(abs(x), abs(y), abs(z));
@@ -30,7 +30,7 @@ void DrawStaticMapObjects(int distance)
                 continue;
         } else {
             if ((int)TrialMapObjectModels[(short)object->kind]->header->signature >= 700)
-                ModelDrawMode |= 0x8000;
+                ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
             else {
                 if (view_y > 1500) {
                     if (CameraReferenceView.vpy > object->position.vy)

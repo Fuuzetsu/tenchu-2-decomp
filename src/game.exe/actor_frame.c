@@ -19,16 +19,16 @@ void UpdateAndDrawActors(void)
         if (actor == PlayerActor) {
             if (actor->state == ACTOR_STATE_LEDGE || actor->motion.action == ACTOR_ACTION_WATER_CLIMB_OUT)
                 ModelOrderingBias = -10;
-            ModelDrawMode = 0x8000;
+            ModelDrawMode = MODEL_DRAW_TEXTURED | MODEL_DRAW_SKIP_OBJECT_CHECKS;
         } else
-            ModelDrawMode = 0x8001;
+            ModelDrawMode = MODEL_DRAW_FADED | MODEL_DRAW_SKIP_OBJECT_CHECKS;
         DrawModelInstance(actor->model);
         if (actor->health > 0 && (actor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL) {
             SetScratchpadStack((void *)0x1f8003fc);
             DrawActorShadow(actor);
             ResetScratchpadStack();
         }
-        ModelDrawMode = 0xc001;
+        ModelDrawMode = MODEL_DRAW_FADED | MODEL_DRAW_SKIP_OBJECT_CHECKS | MODEL_DRAW_SKIP_VERTEX_CLIP;
         if (actor->weapons[0])
             DrawModelInstance(actor->weapons[0]);
         if (actor->weapons[1])

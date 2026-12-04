@@ -14,7 +14,7 @@ unsigned int *SetModelColors(short bank, unsigned char *rgb)
     {
         unsigned int *colors;
         unsigned char *source = rgb;
-        for (index = 0, colors = CurrentModelColors; index < 256; index += 2)
+        for (index = 0, colors = CurrentModelColors; index < MODEL_COLOR_COUNT; index += 2)
         {
             colors[index] = (source[2] << 16) | (source[1] << 8) | source[0];
             colors[index + 1] = (source[5] << 16) | (source[4] << 8) | source[3];
@@ -24,7 +24,7 @@ unsigned int *SetModelColors(short bank, unsigned char *rgb)
     else
     {
         unsigned int *colors;
-        for (index = 0, colors = CurrentModelColors; index < 256; index++)
+        for (index = 0, colors = CurrentModelColors; index < MODEL_COLOR_COUNT; index++)
             colors[index] = index * 0x10101;
     }
     memcpy(SavedModelColorTables, ModelColorTables, sizeof(ModelColorTables));

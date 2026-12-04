@@ -1,5 +1,60 @@
 # Provenance
 
+## Model rendering modes and color ownership (2026-12-05)
+
+Starting at 3589b54, the original T2 DrawModelInstance, DrawModelFaces and both
+batch projectors establish seven low-nibble modes. Modes 0/1/6 visit every model
+part and select color bank zero; modes 2..5 use the first part and bank one.
+The face table selects textured, distance-faded, blended terrain, opaque terrain,
+sky, backdrop and wireframe handlers. Both terrain handlers subdivide near faces;
+the blended path uses an extra fog pass unless texture-page bit 15 selects the
+opaque body. The sky/backdrop quad handler uses ordering entry 2,046 plus caller
+bias, while triangles retain the ordinary textured handler. Only exact mode 5
+uses the software projector and temporary bias -1; only exact mode 4 uses the
+unclamped GTE projector in that arm. The new names retain these unmasked tests,
+the signed short mode, and unchecked masked values 7..15.
+
+Mode bit 15 skips both the object-origin rejection and packet-space check in
+DrawModelInstance's object arm. Bit 14 independently skips screen/depth clip-flag
+construction in the GTE batch projectors. Actor models use the first; attached
+weapons use both. Neither suppresses face backface tests. Other callers retain
+their exact values, including the bit-15 decoration on terrain modes where the
+object-arm checks are already absent. Color bank names describe their selection
+in DrawModelInstance, not an exclusive restriction on who can load a palette.
+
+The unchanged 2 x 256 mutable color initializer starts with the single 0xff
+sentinel. MENU's complete 2,048-byte object agrees with GAME/TRIAL and now reuses
+src/game.exe/model_color_data.c. The creator still initializes both banks only
+when first relocating a model and seeing that sentinel. SetModelColors saves both
+banks, including an unchanged other bank; the underwater path also saves/restores
+both. Its GAME saturation and TRIAL wrapping/zero-replacement behavior are unchanged.
+
+Renderer state at GAME 8008e4e0, TRIAL 80083ac0 and MENU 80139398 owns twenty bytes
+each: zero color effect, zero eight-byte projection origin, the executable's
+ModelVertexStorage pointer, textured mode zero and ordering bias zero. The next
+motion-library pointer is excluded. SavedModelColorTables occupies 2,048 BSS
+bytes at GAME 800c26a8, TRIAL 800b7e20 and MENU 8016d028. Its extent follows both
+complete-bank copies and the adjacent object origins; no gap is absorbed.
+Seven new units add 2,108 initialized bytes and 6,144 external storage bytes.
+Two new C files increase the distinct game C review scope to 970; function
+coverage remains 1,500 matching C instances and twenty reviewed handwritten ones.
+
+Read-only ../tenchu-decomp/src/main.exe/3DCTRL.C (DrawModel), model.h and tuning.h
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 were consulted. T1's DrawModel delegates
+to its TMD renderer and does not establish T2's mode layout; no sibling source
+is imported, and all new names are inferred from the T2 handlers/callers above.
+.build/model-render-humanisation-20261205/ records source hashes, linked storage,
+file spans and check logs. All thirteen exact image comparisons, 49 build-tool
+tests and Ruff lint/format for 302 Python files pass. SDK code is unchanged;
+no runtime checks run.
+
+Separately, extracting both editor-list title/row drawing arms into one inline
+helper with one white-color operation still compiles to 5,036 instead of 5,072
+bytes. It does not replace the current matching reconstruction or resolve the
+redundant color join. The rejected source, compiler output and evidence are in
+.build/edit-list-humanisation-20261205/. The progress-save volatile access issue
+also remains open.
+
 ## File-cache and rendering workspaces (2026-12-05)
 
 Starting at 53d7ac8, eleven new C sources own 1,008,876 BSS bytes across 53 units

@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 968 distinct game C files and six distinct assembly
+The manifest currently owns 970 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -112,6 +112,16 @@ the review scope, not completed humanisation.
   vertex arrays also have owners; adjacent unexplained storage and unchecked
   indices remain intact. These 53 units own 1,008,876 BSS bytes across images,
   without adding function or initialized-data coverage.
+
+- Model rendering: seven named modes expose the object/world color-bank split,
+  terrain subdivision/blending, sky and software-backdrop paths, and editor
+  wireframes. Object checks and per-vertex clip flags are distinct; the actor
+  weapon path skips both. The unmasked sky/backdrop comparisons, unchecked
+  dispatcher indices, signed mode storage and original rejection behavior stay
+  intact. Renderer defaults, all three saved-color arrays and MENU's mutable
+  color initializer now have owners: 2,108 file bytes and 6,144 BSS bytes across
+  seven units. This reviews the renderer interface and these storage objects,
+  not every rendering caller or all remaining model-related state.
 
 ## Known source-recovery debt
 

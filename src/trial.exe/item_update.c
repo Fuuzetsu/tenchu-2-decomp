@@ -18,7 +18,7 @@ void UpdateItems(void)
         HeldItemModel->root.coord.flg = 0;
         HeldItemModel->root.coord.super = &PlayerActor->model->parts[11].coord;
         UpdateModelPartZYX(&HeldItemModel->parts[0]);
-        ModelDrawMode = 1;
+        ModelDrawMode = MODEL_DRAW_FADED;
         DrawModelInstance(HeldItemModel);
     }
     while (slot = slot->next)
