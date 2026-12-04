@@ -5223,6 +5223,70 @@
         "start": "0x10e0",
         "size": 4
       }
+    },
+    {
+      "source": "src/game.exe/memory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cc64",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/cleanup_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cc68",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/file_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cc84",
+        "size": 44
+      }
+    },
+    {
+      "source": "src/game.exe/pad_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccb0",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/game.exe/graphics_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccd8",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/game.exe/audio_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccc8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7cc70",
+        "size": 19
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_history.c",
+      "functions": [],
+      "data": {
+        "start": "0x7d3f0",
+        "size": 96
+      }
     }
   ],
   "game/event.bin": [
@@ -10978,6 +11042,78 @@
         "start": "0x1004",
         "size": 4
       }
+    },
+    {
+      "source": "src/game.exe/pad_button_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x65980",
+        "size": 240
+      }
+    },
+    {
+      "source": "src/game.exe/memory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72244",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/cleanup_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72248",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/file_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72264",
+        "size": 44
+      }
+    },
+    {
+      "source": "src/game.exe/pad_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72290",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/game.exe/graphics_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722b8",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/game.exe/audio_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722a8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72250",
+        "size": 19
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_history.c",
+      "functions": [],
+      "data": {
+        "start": "0x72b68",
+        "size": 96
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -13576,6 +13712,78 @@
         "start": "0xcf0",
         "size": 4
       }
+    },
+    {
+      "source": "src/menu.exe/pad_button_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x2fd48",
+        "size": 60
+      }
+    },
+    {
+      "source": "src/game.exe/memory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b20",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/cleanup_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b24",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/file_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b40",
+        "size": 44
+      }
+    },
+    {
+      "source": "src/game.exe/pad_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b6c",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/game.exe/graphics_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b90",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/slps_030.40/audio_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b84",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39b2c",
+        "size": 19
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_history.c",
+      "functions": [],
+      "data": {
+        "start": "0x39db0",
+        "size": 96
+      }
     }
   ],
   "save.exe": [
@@ -14362,6 +14570,62 @@
         "start": "0x834",
         "size": 4
       }
+    },
+    {
+      "source": "src/menu.exe/pad_button_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x24534",
+        "size": 60
+      }
+    },
+    {
+      "source": "src/game.exe/memory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0a0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/cleanup_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0d0",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/file_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0a4",
+        "size": 44
+      }
+    },
+    {
+      "source": "src/game.exe/pad_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1a0",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/game.exe/graphics_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0d8",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/slps_030.40/audio_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c1b8",
+        "size": 8
+      }
     }
   ],
   "slps_030.40": [
@@ -14801,6 +15065,70 @@
       "sdata": {
         "start": "0x8a4",
         "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/pad_button_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x1d030",
+        "size": 60
+      }
+    },
+    {
+      "source": "src/game.exe/memory_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24afc",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/cleanup_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b2c",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/file_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b00",
+        "size": 44
+      }
+    },
+    {
+      "source": "src/game.exe/pad_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b48",
+        "size": 22
+      }
+    },
+    {
+      "source": "src/game.exe/graphics_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b68",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/slps_030.40/audio_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b60",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/debug_menu_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b34",
+        "size": 19
       }
     }
   ],

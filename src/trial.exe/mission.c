@@ -528,7 +528,7 @@ objectives:
                 countdown > 4 && alarm) {
                 SoundEffectNote -= rand() % 4;
                 PlaySoundEffect(106, 127);
-                SoundEffectNote = 36;
+                SoundEffectNote = SOUND_DEFAULT_NOTE;
             } else if (countdown == 130 && TrialMissionHeaderData.time_limit_seconds != 0 &&
                        TrialElapsedTicks >= TrialMissionHeaderData.time_limit_seconds * 30)
                 PlayXaTrack(7);

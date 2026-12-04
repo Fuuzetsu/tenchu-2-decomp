@@ -313,7 +313,7 @@ short RunMission(void)
                 GameTick % 30 == 0 && rand() % 3 == 0) {
                 SoundEffectNote -= rand() % 4;
                 PlaySoundEffect(47, 127);
-                SoundEffectNote = 36;
+                SoundEffectNote = SOUND_DEFAULT_NOTE;
             }
             i = 0;
             if (outcome >= 0)

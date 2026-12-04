@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 944 distinct game C sources, six assembly sources and their shared headers
+all 954 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -151,6 +151,17 @@ confirms that ordinary scalar accesses still differ at twelve opening words;
 replacing the counter reset with memset emits an extra call and sixteen bytes.
 Neither candidate is adopted. Evidence is
 .build/progress-save-humanisation-20261204/; the volatile-access debt remains.
+
+Shared engine state now owns another 1,214 bytes across 41 units: file phases and
+counters, allocator/cleanup state, controller defaults, background colors, audio
+defaults and debug-menu state/history. TRIAL reuses all four GAME control maps;
+the standalone builds share their first map. Named audio constants preserve the
+different absolute-voice and ring-index conventions, including ambient voices
+0..3. All thirteen images, 43 build-tool tests and Ruff lint/format for 302 Python
+files pass. Evidence and the refreshed unowned-span inventory are under
+.build/engine-state-20261204/. This does not claim ownership of boot's debug cache
+or pad workspaces beyond the image payload; their storage boundaries still need
+review, along with remaining game constants/state and the two menu source forms.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

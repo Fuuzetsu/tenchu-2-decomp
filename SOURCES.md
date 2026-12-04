@@ -1,5 +1,45 @@
 # Provenance
 
+## Shared engine state and sound voice conventions (2026-12-04)
+
+Starting at 0ee639e, ten new C sources and 41 data units own 1,214 initialized
+bytes. All five executables share the exact eleven-field file state: null pack
+and buffer, FILE_READ_IDLE (-1), no fixed buffer/callback, and zero read/volume
+counters. InitFileSystem, BeginFileRead, PollFileRead and the pack/volume callers
+establish these field types and roles. The allocator tail and cleanup count are
+separate four-/two-byte objects; trailing alignment is not claimed as storage.
+
+Controller state keeps port numbers 0/0x10, disabled vibration counters -1/-1,
+clear actuator flags, the identity mapping and actuator alignment 0,1,255,255,255,255.
+InitPadControl, ReadPadPorts and SetPadVibration consume these values directly.
+All four trial button maps at 80077180/240 equal GAME's existing tables. MENU,
+SAVE and boot each contain only the identical first 60-byte map, at 8012f548,
+801b1d34 and 8002e830. The original PadButtonMapping pointers identify those
+previously unnamed tables. A shared initializer preserves the signed mask fields
+and zero sentinels; no alternate standalone presets are invented.
+
+SoundEffectNote starts at 36 in every executable. GAME/TRIAL NextSoundVoice
+starts at actual voice 4, advances after playback and wraps at 24. Standalone
+playback starts with index -1, advances modulo 20 before playback and adds four.
+Named constants retain both conventions. UpdateAmbientSound temporarily uses
+voices 0..3 and restores the saved effect voice; its pitch variations and every
+reset to the default note retain their ordering. Separate eight-byte state
+definitions preserve the different initial voice values. No Sony sound routine
+is recovered or changed.
+
+Background RGB and deferred-image state begin at zero in all five executables.
+Four debug menus share the next-title index and remaining two format strings.
+GAME/TRIAL/MENU also own their zero history arrays: eight int selections followed
+by eight eight-byte title keys, as bounded by DebugMenu's loops and string copies.
+Boot's history and the controller workspaces are outside their file payloads;
+they are not included in this initialized-data increment.
+
+No sibling code or knowledge is imported. Source/span hashes, the refreshed
+unowned-span inventory and successful logs are in .build/engine-state-20261204/.
+All thirteen images match; 43 build-tool tests and Ruff lint/format for 302 Python
+files pass. Game C matching remains 1,500 instances, with 954 distinct C files in
+the review scope. No game runtime checks run.
+
 ## Standalone resource paths and overlay destinations (2026-12-04)
 
 Starting at fc5af71, six new C files and eleven data units recover 548 bytes.

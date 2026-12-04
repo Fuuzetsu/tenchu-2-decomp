@@ -32,6 +32,14 @@ enum XaState {
     XA_PLAYING
 };
 
+/* Ambient playback temporarily uses voices 0..3. Effects rotate through 4..23. */
+enum {
+    SOUND_DEFAULT_NOTE = 36,
+    SOUND_FIRST_EFFECT_VOICE = 4,
+    SOUND_EFFECT_VOICE_COUNT = 20,
+    SOUND_EFFECT_VOICE_LIMIT = SOUND_FIRST_EFFECT_VOICE + SOUND_EFFECT_VOICE_COUNT
+};
+
 extern char DeathMusicPath[];
 extern XaTrack MissionMusicTracks[20];
 extern short SoundEffectLevel, SoundEffectBank, SoundEffectNote, NextSoundVoice;

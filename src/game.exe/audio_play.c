@@ -34,8 +34,8 @@ int PlaySoundEffect(int sound, int parameters)
     value = SsUtKeyOnV(NextSoundVoice, SoundEffectBank, program, sound & 15,
                         SoundEffectNote, 0, levels.left, levels.right);
     NextSoundVoice++;
-    if (NextSoundVoice >= 24)
-        NextSoundVoice = 4;
+    if (NextSoundVoice >= SOUND_EFFECT_VOICE_LIMIT)
+        NextSoundVoice = SOUND_FIRST_EFFECT_VOICE;
     SoundProgramTicks[program] = GameTick;
     return (short)value;
 }

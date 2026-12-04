@@ -33,7 +33,7 @@ void UpdateAmbientSound(void)
         sound = (rand() & 1) + 43;
 play_variant:
         PlaySoundEffect(sound, 63);
-        SoundEffectNote = 36;
+        SoundEffectNote = SOUND_DEFAULT_NOTE;
     }
     NextSoundVoice = saved_voice;
 }

@@ -504,3 +504,6 @@ PROVIDE(MenuSelectedFont = 0x80139470);
 
 /* Fixed module destination retained by this executable's file loader. */
 PROVIDE(OverlayLoadAddress = 0x80178870);
+
+/* Default game button mapping referenced by the pad state initializer. */
+PROVIDE(GamePadButtonMapping = 0x8012f548);

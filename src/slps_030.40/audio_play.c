@@ -8,7 +8,7 @@ int PlaySoundEffect(int sound, int parameters)
     int pan_angle;
     struct { int total, attenuation, left, right; } levels;
 
-    NextSoundVoice = (NextSoundVoice + 1) % 20;
+    NextSoundVoice = (NextSoundVoice + 1) % SOUND_EFFECT_VOICE_COUNT;
     pan_angle = parameters >> 8;
     levels.total = ((parameters & 127) * SoundEffectLevel) >> 7;
     levels.attenuation = abs((rsin(pan_angle) * levels.total) >> 12);
@@ -19,6 +19,6 @@ int PlaySoundEffect(int sound, int parameters)
         levels.right = levels.total;
         levels.left = levels.total - levels.attenuation;
     }
-    return SsUtKeyOnV(NextSoundVoice + 4, SoundEffectBank, (short)(sound >> 4),
+    return SsUtKeyOnV(NextSoundVoice + SOUND_FIRST_EFFECT_VOICE, SoundEffectBank, (short)(sound >> 4),
                         sound & 15, SoundEffectNote, 0, levels.left, levels.right);
 }

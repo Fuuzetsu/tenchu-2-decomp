@@ -214,3 +214,6 @@ PROVIDE(DebugMenuTitles = 0x8003ac20);
 
 /* Fixed module destination retained by this executable's file loader. */
 PROVIDE(OverlayLoadAddress = 0x800707e8);
+
+/* Default game button mapping referenced by the pad state initializer. */
+PROVIDE(GamePadButtonMapping = 0x8002e830);
