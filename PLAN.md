@@ -21,12 +21,28 @@ for 302 Python files pass. No game runtime checks run.
 
 | Source family | Remaining instances | Current unresolved differences |
 | --- | ---: | --- |
-| UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
+| UpdateTrialMissionEditList | trial/menulay (1) | Data operations, registers and count promotions agree by drawing block; ordinary/preset block order and exit jumps differ; 5080/5072 bytes |
 
-Continue with the actual source boundary around the preset title and row setup.
-The short row-parameter helper adds narrowing and spills (5,108 bytes); an int
-parameter emits the unchanged draft. Neither is adopted. Humanisation follows
-this final match; the menu must still compile to its complete original bytes.
+The current draft recovers the title boundary with ordinary control flow: after
+drawing an ordinary list, jump to the common mission-details panel. The preset
+title and rows follow that completed branch. This gives the first font address
+its original A0 lifetime, the loop font S2, gray S0 and the table S3. Both signed
+count promotions, the SP+0x54 bound and FP sprite also agree. The first-color
+do/while wrapper and unsigned display-count snapshot are removed; removing them
+individually leaves the complete compiled text unchanged.
+
+It is still a nonmatching draft. It emits ordinary rows before preset rows, the
+reverse of retail. A read-only comparison at corresponding block positions,
+with each internal branch/jump target mapped explicitly, finds 1,266 of 1,268
+original words equal. The two residual words exchange a jump and a NOP; an extra
+eight-byte ordinary-list exit jumps over the preset block and repeats the font
+HIGH in its delay slot. This correspondence explains the residual and does not
+count as a byte match. The complete ordinary output is 5,080 bytes/frame 128.
+Evidence is .build/edit-ordinary-draw-exit-20261204/evidence.json, with the block
+comparison in block-comparison.json. Moving the ordinary handler later restores
+the earlier nonmatching address lifetimes, so merely moving the source blocks
+does not solve it. Continue recovering the control-flow layout before broad
+humanisation; no artificial labels or guards are justified.
 
 The European menu supplies a second source constraint. Its selected-title setup
 at 800d3ab8 and JP 800ce8f4 share 47 instructions, including every register and
@@ -36,16 +52,15 @@ Both builds use a separate first font address, reload the selection address and
 move row setup before the title call. The complete EU function differs and is
 not a matching-source claim; JP retains its four 18-pixel rows.
 
-Four further source comparisons leave the tracked draft unchanged. Grouping the
-title and rows spills the sprite (5,052 bytes); sharing a font owner between the
-two white updates retains the first font across the call (5,080). Combining the
-row bounds emits canonical text, while separating highlight preparation from
-drawing removes the intended join too early (5,076). Their ordinary objects
-equal their compiler-dump builds. Evidence and regional provenance are indexed
-in .build/edit-regional-source-20261204/evidence.json. Continue from the real
-source lifetime/control-flow constraint, without inventing aliases or guards.
-Coverage and the compiler profile are unchanged; the implementation gates remain
-those of 62a7f89. This checkpoint runs no game runtime checks.
+The preceding regional/source comparisons are indexed in
+.build/edit-regional-source-20261204/evidence.json. Their 5,076-byte draft is
+superseded by the control-flow recovery above. Two additional compiler controls
+do not supply a profile fix: loop unrolling emits 5,152 bytes, and Sony PsyQ 4.4's
+C++ frontend emits the earlier canonical C text exactly. The pinned profile and
+matching coverage remain unchanged. All thirteen image comparisons, 43 build-tool
+tests and Ruff lint/format checks for 302 Python files pass after this draft
+update. The image build still preserves assembly for this unmatched function;
+passing it is not a new source match. No game runtime checks run.
 
 ## Earlier two-function investigation (2026-12-04)
 

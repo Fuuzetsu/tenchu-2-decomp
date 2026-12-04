@@ -1,5 +1,86 @@
 # Provenance
 
+## Edit-list drawing-block recovery (2026-12-04)
+
+Starting at 9d2e57f, the nonmatching UpdateTrialMissionEditList draft uses a
+completed ordinary-list branch followed by a jump to the common details panel.
+The preset title and row loop follow that branch. This creates the real source
+join needed by the first font address, without changing compiler state, adding
+an alias or adding a guard. Its complete 5,080-byte output has the original
+128-byte frame, count promotions, spills and data-operation registers. The source
+still differs in block placement and jumps; no matching instance is added.
+
+Tracked source SHA-256:
+4a129f76743e32434a6290eec3c275e7885b73531418400691f1e4f169291d9a.
+Compiled text SHA-256:
+2b865225d07e011bb4591a7ee9c027735b3ab21fc4c494820b2e2bc57a99413c.
+Its ordinary and compiler-dump objects are identical, SHA-256
+8042400014423a7526b57ce403bacbb83574d71c14379710aee934bc36f768e7.
+The original 5,072-byte text retains SHA-256
+859145c7d273cea85f8cb14073a177a7cd1bf4721bad6bb4efdae9ea04503173,
+from the hash-checked JP module
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266.
+Evidence, source comparisons and verification logs are indexed in
+.build/edit-ordinary-draw-exit-20261204/evidence.json.
+
+The read-only compare_blocks.py compares these emitted regions against their
+corresponding retail regions, checking every opcode and register and explicitly
+mapping each internal branch or jump destination:
+
+| Region | Compiled start | Retail start | Bytes |
+| --- | --- | --- | ---: |
+| Prefix and preset color | 800cdbf0 | 800cdbf0 | 3436 |
+| Ordinary rows | 800ce95c | 800ceadc | 216 |
+| Preset rows | 800cea3c | 800ce95c | 384 |
+| Details, messages and footer | 800cebbc | 800cebb4 | 1036 |
+
+Across these regions, 1,266 of the original 1,268 words agree after only logical
+control-flow target mapping. The first preset color ends with a jump over the
+ordinary block where retail has a NOP at 800ce954. The final preset color falls
+through with a NOP where retail jumps over ordinary rows at 800cead4. Compiled
+800cea34..800cea3c additionally contains an ordinary-list exit jump and a repeated
+font HIGH in its delay slot. This is a diagnostic correspondence, not rearranged
+output accepted as a matching compilation. block-comparison.json records every
+mapped target and both residual words. Raw positional comparison still differs.
+
+Removing the first-color do/while wrapper leaves all 5,080 bytes unchanged.
+Removing the unsigned display-count snapshot afterward also leaves them
+unchanged: the genuine join independently preserves both count promotions.
+Both removals are adopted in the nonmatching draft. The preset row RGB updates
+retain comma-expression order; replacing them with the int-parameter color
+helper exchanges S0/S2 in fourteen words. Moving the ordinary code to a later
+labelled handler emits the earlier 5,076-byte draft identically, because the
+intervening join disappears too early. These results narrow the remaining work
+to source control-flow layout, without proving any particular original helper.
+
+Two compiler controls remain unadopted. Enabling loop unrolling emits 5,152
+bytes and changes additional menu code. Sony PsyQ 4.4's CC1PLPSX C++ frontend
+emits exactly the earlier 5,076-byte canonical C text. The C++ comparison wraps
+the unchanged preprocessed declarations/statements in extern "C" solely to
+preserve symbol linkage. Its compiler SHA-256 is
+70319c94de27924f5720af361afd2aa7e6de051a7718e0c1a7f07b57fa92109c,
+extracted from the previously recorded PsyQ 4.4 archive with SHA-256
+72e73934bab0d51933eb95af514afb14f3d432f01530eac3ddb16dfbb57ab66c.
+It runs through the previously recorded pinned wibo executable. The input,
+flags, assembly and full text comparison are retained in ignored
+.build/edit-cxx-origin-control-20261204/. Neither control changes the build
+profile, adds an SDK recovery task or executes game code.
+
+Read-only T1 context at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 includes
+docs/matching-cookbook.md, src/main.exe/HUMAN.C::GetNearestHumanoid and
+include/psxsdk/libgpu.h's comma-expression color macros. These supply compiler
+and source-idiom context, not an imported T2 implementation. The cached GCC
+2.8.1 jump.c, cse.c, stmt.c, integrate.c and loop.c retain their recorded archive
+provenance. No sibling files are modified.
+
+All thirteen image comparisons pass ./dev.sh ./Build check-all. The 43 build-tool
+tests and Ruff lint/format checks for 302 Python files pass ./dev.sh ./Build test.
+The image build preserves assembly for the unmatched edit list; these gates
+do not promote the draft. Coverage remains 1,499 matching game C instances,
+one unmatched instance and twenty reviewed handwritten functions. Humanisation
+and data ownership remain completion work. No game runtime checks run.
+
 ## Regional edit-list comparison (2026-12-04)
 
 Starting at 62a7f89, read-only comparison of the European trial menu adds a
