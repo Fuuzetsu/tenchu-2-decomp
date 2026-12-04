@@ -14,6 +14,20 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+The latest owner/return review adds no match. Five source comparisons and an
+unchanged matching trial baseline are indexed in
+.build/remaining-owners-and-returns-20261204/evidence.json. The trial notice clear
+has an output dependence on the preceding player-ID store; GAME's placement
+loop separates those operations. Inline owner parameters do not reproduce that
+dependence. Captured constructor inputs avoid a stack copy but still allocate
+recognition incorrectly; returning the standing struct retains two copies.
+A shared menu font-owner pointer changes spills, and an unsigned title-count
+guard retains an extra branch. Existing background/button/font globals explain
+the adjacent data; they provide no evidence for a larger font-owner declaration.
+Both drafts, coverage and compiler profiles remain unchanged. Continue recovering
+the two source constraints before humanisation; implementation gates remain those
+of 96ff2b7.
+
 The latest store/scheduler review adds no match. Ten complete source comparisons
 are indexed in .build/remaining-store-boundaries-20261204/evidence.json and
 .build/remaining-scheduler-review-20261204/evidence.json. Constructors, a single

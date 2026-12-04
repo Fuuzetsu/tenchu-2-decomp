@@ -1,5 +1,50 @@
 # Provenance
 
+## Remaining owners, returns and trial comparison (2026-12-04)
+
+Starting at daeb32a, five source hypotheses remain unmatched. The existing trial
+loader is also compiled as a comparison baseline, not a new recovered function.
+All six ordinary objects equal their compiler-dump builds. Hash-checked image
+slices, source/object hashes and full text comparisons are indexed in
+.build/remaining-owners-and-returns-20261204/evidence.json. No compiler state is
+modified, no game code runs, and no candidate or declaration change is adopted.
+
+| Comparison | Text bytes | Frame bytes | Result |
+| --- | ---: | ---: | --- |
+| Existing trial loader | 312 | 232 | Remains exact; already counted |
+| GAME, captured inputs to a crouching constructor | 1,068 | 256 | 79 differing words; recognition still in V0 |
+| GAME, inline notice/range owner parameters | 1,068 | 256 | Canonical text, 74 differing words |
+| Menu, shared font owner for highlighted titles | 5,076 | 136 | Different saved registers and spills |
+| GAME, inline standing-struct return | 1,132 | 288 | Two temporary copies and subsequent field reloads |
+| Menu, unsigned title-only count guard | 5,060 | 128 | Extra ANDI and conditional branch |
+
+The trial trace in .build/mission-trial-tail-comparison-20261204/ explains a real
+dependency absent from GAME's final block. Its player-pointer load feeds the
+player-ID store, UID 70; the notice clear, UID 85, has an output dependence on
+that store and priority two. GAME's placement loop intervenes between the ID
+store and range initialization. This is evidence about the different schedules,
+not justification for adding another store to GAME. Its source comparisons
+retain the exact 196-byte cast filter. Capturing the three inputs before the
+crouching constructor removes that constructor's temporary copy but leaves
+different address and arithmetic scheduling. A standing-struct return instead
+retains two copies, so neither explains the missing scalar interference.
+
+The font neighborhood review uses existing symbols and src/menu.exe/
+button_prompts.c, font_select.c, font_state.c and font_region_init.c. The pointer
+and signed font index are followed by MenuButtonPromptY, initialized to 100, at
+TRIAL 800840f6, MENU 80139472 and SAVE 801b98f2. The preceding background/button
+pointers and the separately addressed font regions do not support replacing the
+scalar font declaration with a guessed aggregate. No data ownership is added.
+The unsigned title helper retains a zero-count branch after RGB publication;
+this does not recover the original branch-free title boundary.
+
+Read-only T1 consultation remains at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; no sibling code is imported or changed.
+Compiler reasoning uses the previously recorded GCC 2.8.1 sched.c,
+local-alloc.c and jump.c. This documentation-only checkpoint leaves the matching
+manifest and humanisation coverage unchanged; implementation gates from 96ff2b7
+remain current.
+
 ## Remaining stores and scheduler observation (2026-12-04)
 
 Starting at 63360fe, ten further complete comparisons leave both tracked drafts,
