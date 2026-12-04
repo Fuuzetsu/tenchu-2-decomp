@@ -1041,7 +1041,6 @@ PROVIDE(TrialMenuPageBackground = 0x8008432c);
 PROVIDE(TrialMenuInput = 0x80084330);
 PROVIDE(TrialMenuPressedInput = 0x80084332);
 PROVIDE(TrialMenuPreviousInput = 0x80084334);
-PROVIDE(TrialMenuTransitionStarted = 0x8008434c);
 PROVIDE(TrialMissionSettingsData = 0x800bad18);
 PROVIDE(TrialMenuWorkingSettings = 0x800c1628);
 PROVIDE(TrialMenuNameSprite = 0x800c15c0);

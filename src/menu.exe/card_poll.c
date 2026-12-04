@@ -6,11 +6,11 @@ int PollMenuMemoryCard(int port)
     int status, accepted = 1, operation;
 
     /* Pending requests take priority over the alternating idle scan. */
-    status = SyncMenuMemoryCard(1);
+    status = SyncMenuMemoryCard(MENU_CARD_SYNC_POLL);
     switch (status) {
-    case 0:
+    case MENU_CARD_SYNC_BUSY:
         break;
-    case -1:
+    case MENU_CARD_SYNC_IDLE:
         if (port < 0)
             break;
         MenuCardActivePort = MenuCardPort;
@@ -36,8 +36,8 @@ int PollMenuMemoryCard(int port)
             MenuCardLastPort = MenuCardPort;
             break;
         default:
-            if (MenuCardIdleTicks++ >= 5) {
-                if (port > 1)
+            if (MenuCardIdleTicks++ >= MENU_CARD_IDLE_SCAN_TICKS) {
+                if (port > MENU_CARD_PORT_COUNT - 1)
                     MenuCardScanPort ^= 1;
                 else {
                     MenuCardScanPort = port;
@@ -47,18 +47,19 @@ int PollMenuMemoryCard(int port)
                 accepted = MemCardExist(MenuCardScanPort << 4);
                 MenuCardActivePort = MenuCardScanPort;
             } else
-                MenuCardOperation = 0;
+                MenuCardOperation = MENU_CARD_OP_NONE;
             break;
         }
+        /* Automatic existence scans leave this explicit-request slot empty. */
         MenuCardActiveOperation = MenuCardOperation;
-        MenuCardOperation = 0;
+        MenuCardOperation = MENU_CARD_OP_NONE;
         if (!accepted) {
-            MenuCardResult = -1;
-            MenuCardActiveOperation = 0;
+            MenuCardResult = MENU_CARD_RESULT_REJECTED;
+            MenuCardActiveOperation = MENU_CARD_OP_NONE;
             MenuCardFlags[MenuCardActivePort] = MENU_CARD_DAMAGED;
         }
         break;
-    case 1:
+    case MENU_CARD_SYNC_COMPLETE:
         if (MenuCardCompletionCallback)
             MenuCardCompletionCallback();
         switch (MenuCardCommand) {
@@ -103,7 +104,7 @@ int PollMenuMemoryCard(int port)
             switch (MenuCardResult) {
             case MENU_CARD_RESULT_OK:
             case MENU_CARD_RESULT_NEW:
-                if (ReadMenuCardDirectory(MenuCardActivePort) == 0)
+                if (ReadMenuCardDirectory(MenuCardActivePort) == MENU_CARD_RESULT_OK)
                     MenuCardFlags[MenuCardActivePort] &= ~MENU_CARD_UNFORMATTED;
                 break;
             case MENU_CARD_RESULT_UNFORMATTED:
@@ -128,8 +129,8 @@ int PollMenuMemoryCard(int port)
             break;
         }
         if (port < 0) {
-            MenuCardActiveOperation = 0;
-            MenuCardOperation = 0;
+            MenuCardActiveOperation = MENU_CARD_OP_NONE;
+            MenuCardOperation = MENU_CARD_OP_NONE;
         }
         MenuCardIdleTicks = 0;
         break;

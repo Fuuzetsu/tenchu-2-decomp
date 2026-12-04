@@ -54,7 +54,7 @@ int UpdateTrialMissionSaveList(short initial_phase)
             TrialMenuFileSaveMode = TRIAL_FILE_SAVE_NONE;
             result = TRIAL_MENU_RETURN_CALLER;
             TrialMenuSwitchPending = 1;
-            TrialMenuTransitionStarted = 1;
+            MenuCardSkipNextScan = 1;
         }
     }
     if (TrialMenuInitializePage) {
@@ -94,7 +94,7 @@ wait_for_card:
             PlaySoundEffect(3, 127);
             TrialMenuSwitchPending = 1;
             result = TRIAL_MENU_RETURN_CALLER;
-            TrialMenuTransitionStarted = 1;
+            MenuCardSkipNextScan = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             if (count > 0) {
@@ -150,7 +150,7 @@ wait_for_card:
             if (TrialMenuSaveListIndex >= TRIAL_LIST_CARD_1) {
                 waiting = 1;
                 TrialMenuSaveListWait = 30;
-                TrialMenuTransitionStarted = 1;
+                MenuCardSkipNextScan = 1;
             }
         }
 clamp_selection:

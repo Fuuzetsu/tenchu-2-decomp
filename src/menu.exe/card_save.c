@@ -54,7 +54,7 @@ int UpdateMenuCardSave(void)
         sprintf(message, MenuCardMessages[MENU_CARD_MESSAGE_CHECKING], MenuCardPortLabel);
         DrawCenteredMenuText(message, 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        if (MenuCardSaveTicks++ <= 60 || MenuCardActiveOperation)
+        if (MenuCardSaveTicks++ <= MENU_CARD_CHECK_TICKS || MenuCardActiveOperation)
             break;
         MenuCardSaveTicks = 0;
         if (MenuCardFlags[0] & MENU_CARD_MISSING) {
@@ -71,7 +71,7 @@ int UpdateMenuCardSave(void)
                 break;
         }
         if (file_index >= MenuCardDirectoryCounts[0]) {
-            if (MenuCardBlocksUsed[0] == 15)
+            if (MenuCardBlocksUsed[0] == MENU_CARD_USABLE_BLOCKS)
                 MenuCardSaveState = MENU_CARD_SAVE_FULL;
             else
                 MenuCardSaveState = MENU_CARD_SAVE_CONFIRM_CREATE;
@@ -152,8 +152,8 @@ int UpdateMenuCardSave(void)
     case MENU_CARD_SAVE_CREATE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_WRITING], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        SyncMenuMemoryCard(0);
-        if (MemCardCreateFile(0, MenuSaveFileName, 1) == 0) {
+        SyncMenuMemoryCard(MENU_CARD_SYNC_WAIT);
+        if (MemCardCreateFile(0, MenuSaveFileName, 1) == MENU_CARD_RESULT_OK) {
             MenuCardSaveState = MENU_CARD_SAVE_WRITE;
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             MenuCardSaveBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
@@ -239,9 +239,9 @@ int UpdateMenuCardSave(void)
     case MENU_CARD_SAVE_OVERWRITE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_WRITING], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        if (MenuCardSaveTicks++ <= 60 || MenuCardActiveOperation)
+        if (MenuCardSaveTicks++ <= MENU_CARD_CHECK_TICKS || MenuCardActiveOperation)
             break;
-        if (MenuCardResult == 0) {
+        if (MenuCardResult == MENU_CARD_RESULT_OK) {
             MenuCardSaveBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
             InitMenuCardFileHeader((MenuCardFileHeader *)MenuCardSaveBuffer, MenuSaveTitle);
             /* The unused tail of the 8192-byte allocation is left untouched. */
@@ -283,7 +283,7 @@ int UpdateMenuCardSave(void)
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
         if (MenuCardFlags[0] & MENU_CARD_WRITE_PENDING)
             break;
-        if (MenuCardResult == 0)
+        if (MenuCardResult == MENU_CARD_RESULT_OK)
             MenuCardSaveState = MENU_CARD_SAVE_DONE;
         else
             MenuCardSaveState = MENU_CARD_SAVE_FAILED;
@@ -372,8 +372,8 @@ int UpdateMenuCardSave(void)
     case MENU_CARD_SAVE_FORMAT:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMATTING], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        SyncMenuMemoryCard(0);
-        if (MemCardFormat(0) == 0)
+        SyncMenuMemoryCard(MENU_CARD_SYNC_WAIT);
+        if (MemCardFormat(0) == MENU_CARD_RESULT_OK)
             MenuCardSaveState = MENU_CARD_SAVE_FORMAT_DONE;
         else
             MenuCardSaveState = MENU_CARD_SAVE_FORMAT_FAILED;

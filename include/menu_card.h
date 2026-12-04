@@ -4,6 +4,27 @@
 #include "menu.h"
 #include "save_state.h"
 
+enum MenuCardLimits {
+    MENU_CARD_PORT_COUNT = 2,
+    MENU_CARD_DIRECTORY_ENTRIES = 15,
+    MENU_CARD_USABLE_BLOCKS = 15,
+    MENU_CARD_BLOCK_SHIFT = 13,
+    MENU_CARD_IDLE_SCAN_TICKS = 5,
+    MENU_CARD_CHECK_TICKS = 60
+};
+
+/* The game polls the SDK; these names describe only its call interface. */
+enum MenuCardSyncMode {
+    MENU_CARD_SYNC_WAIT = 0,
+    MENU_CARD_SYNC_POLL = 1
+};
+
+enum MenuCardSyncStatus {
+    MENU_CARD_SYNC_IDLE = -1,
+    MENU_CARD_SYNC_BUSY = 0,
+    MENU_CARD_SYNC_COMPLETE = 1
+};
+
 /* The SDK directory ABI is 40 bytes; the game reads the name and byte size. */
 typedef struct MenuCardDirectoryEntry {
     char name[20];
@@ -23,6 +44,8 @@ typedef struct MenuCardFileHeader {
 } MenuCardFileHeader;
 
 enum MenuCardResultCode {
+    /* Assigned by the game when the SDK declines to start a request. */
+    MENU_CARD_RESULT_REJECTED = -1,
     MENU_CARD_RESULT_OK = 0,
     MENU_CARD_RESULT_MISSING = 1,
     MENU_CARD_RESULT_DAMAGED = 2,
@@ -128,7 +151,7 @@ enum MenuCardMessage {
 };
 
 enum MenuSaveFileLayout {
-    MENU_SAVE_BLOCK_BYTES = 8192,
+    MENU_SAVE_BLOCK_BYTES = 1 << MENU_CARD_BLOCK_SHIFT,
     MENU_SAVE_PAYLOAD_OFFSET = 512,
     MENU_SAVE_ICON_ONE_FRAME = 0x11,
     MENU_SAVE_ICON_THREE_FRAMES = 0x13
@@ -142,8 +165,10 @@ enum MenuCardChoice {
 extern char *MenuCardMessages[48], *MenuCardChoices[];
 extern const char MenuSaveFileName[13];
 extern char MenuCardFileName[], MenuCardPortLabel[];
-extern MenuCardDirectoryEntry MenuCardDirectory[2][15];
-extern int MenuCardResult, MenuCardDirectoryCounts[], MenuCardActiveOperation;
+extern MenuCardDirectoryEntry MenuCardDirectory[MENU_CARD_PORT_COUNT][MENU_CARD_DIRECTORY_ENTRIES];
+extern int MenuCardResult, MenuCardDirectoryCounts[];
+/* Idle scans do not publish an active explicit request here. */
+extern int MenuCardActiveOperation;
 extern int MenuCardTransferBytes, MenuCardTransferOffset;
 extern void *MenuCardTransferBuffer;
 extern int MenuCardLoadState, MenuCardLoadTicks;

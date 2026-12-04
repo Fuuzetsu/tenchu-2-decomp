@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,183 distinct game C files and six distinct assembly
+The manifest currently owns 1,195 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -360,8 +360,22 @@ the review scope, not completed humanisation.
   file bytes and 1,024 BSS bytes for retained state, complete sprite slices,
   the glyph buffer, sprite caches, font regions and record-number quad. The
   unsupported 256-entry stage-array declarations are now unsized. Stage/image
-  capacities, the default font sprite allocation and card/save/boot controllers
-  remain separate work; bitmap assets and SDK implementations stay excluded.
+  capacities and the default font sprite allocation remain open; card/save/boot
+  controllers are reviewed below. Bitmap assets and SDK implementations stay
+  excluded.
+
+- Card/save/boot controllers: thirty-eight function instances cover the game
+  card service/dialogs, standalone save and executable handoff, boot flow and
+  shared save initialization/checksum. Polling states, two-port/card limits
+  and initial inventory identities now have names. Trial list transitions and
+  the card poller use the same skip-next-scan word; its misleading separate
+  TransitionStarted alias is removed. Rising-bit dialog input, exact-word boot
+  skipping, old-state missing guards, retained choices, postincrement waits,
+  callback/request order, incomplete checksum coverage and unused save-block
+  tails remain unchanged. Thirty-two new owners add 305 file bytes and 3,600
+  BSS bytes for directories, request/counter state and independent dialogs.
+  The existing trial skip owner is renamed, not counted again. Filename-buffer
+  capacity remains unresolved; card icons remain assets and the SDK stays opaque.
 
 ## Function review coverage
 
@@ -371,14 +385,16 @@ the review scope, not completed humanisation.
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
 | Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Descriptor/path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage/image capacities, default font sprite allocation and remaining state. Card/save/boot controllers and other executable functions are separate scopes. |
+| Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename-buffer capacity and other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
 The per-function notes and source hashes are recorded in
 `.build/trial-editor-humanisation-20261205/function-review.json`,
 `.build/trial-menu-humanisation-20261205/function-review.json`,
-`.build/trial-menu-resident-humanisation-20261205/function-review.json` and
-`.build/standalone-menu-humanisation-20261205/function-review.json`; source
+`.build/trial-menu-resident-humanisation-20261205/function-review.json`,
+`.build/standalone-menu-humanisation-20261205/function-review.json` and
+`.build/card-save-boot-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

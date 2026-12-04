@@ -26,7 +26,7 @@ int UpdateMenuCardLoad(void)
         sprintf(message, MenuCardMessages[MENU_CARD_MESSAGE_CHECKING], MenuCardPortLabel);
         DrawCenteredMenuText(message, 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        if (MenuCardLoadTicks++ <= 60 || MenuCardActiveOperation)
+        if (MenuCardLoadTicks++ <= MENU_CARD_CHECK_TICKS || MenuCardActiveOperation)
             break;
         if (MenuCardFlags[0] & MENU_CARD_MISSING) {
             MenuCardLoadState = MENU_CARD_LOAD_MISSING;
@@ -86,7 +86,8 @@ int UpdateMenuCardLoad(void)
         if (MenuCardFlags[0] & MENU_CARD_READ_PENDING)
             break;
         loaded_save = (GameSaveState *)(MenuCardLoadBuffer + MENU_SAVE_PAYLOAD_OFFSET);
-        if (MenuCardResult == 0 && CalculateSaveChecksum(loaded_save) == loaded_save->checksum) {
+        if (MenuCardResult == MENU_CARD_RESULT_OK &&
+            CalculateSaveChecksum(loaded_save) == loaded_save->checksum) {
             memcpy(SaveState, loaded_save, sizeof(GameSaveState));
             MenuCardLoadState = MENU_CARD_LOAD_DONE;
         } else

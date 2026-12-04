@@ -113,6 +113,7 @@ enum MenuSaveOptionsMode {
 };
 
 enum MenuCardRequest {
+    MENU_CARD_OP_NONE = 0,
     MENU_CARD_OP_EXIST = 1,
     MENU_CARD_OP_ACCEPT = 2,
     MENU_CARD_OP_READ = 3,

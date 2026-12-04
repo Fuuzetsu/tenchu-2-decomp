@@ -3,6 +3,7 @@
 #include "graphics.h"
 #include "memory.h"
 #include "pad.h"
+#include "menu.h"
 
 extern int GameTick;
 
@@ -28,7 +29,7 @@ void ShowBootLogo(void)
     do {
         previous = buttons;
         buttons = ReadPadPorts();
-        if (!previous && (buttons == 8 || buttons == 0x2000))
+        if (!previous && (buttons == MENU_BUTTON_START || buttons == MENU_BUTTON_CONFIRM))
             break;
         switch (phase) {
         case BOOT_LOGO_FADE_IN:

@@ -64,7 +64,7 @@ int UpdateTrialMissionPlayList(void)
             PlaySoundEffect(3, 127);
             TrialMenuSwitchPending = 1;
             result = TRIAL_MENU_TITLE;
-            TrialMenuTransitionStarted = 1;
+            MenuCardSkipNextScan = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             if (count > 0) {
@@ -119,7 +119,7 @@ int UpdateTrialMissionPlayList(void)
             if (TrialMenuPlayListIndex >= TRIAL_LIST_CARD_1) {
                 waiting = 1;
                 TrialMenuSaveListWait = 30;
-                TrialMenuTransitionStarted = 1;
+                MenuCardSkipNextScan = 1;
             }
         } else if (TrialMenuPressedInput & MENU_BUTTON_L1) {
             PlaySoundEffect(4, 127);
@@ -129,7 +129,7 @@ int UpdateTrialMissionPlayList(void)
             if (TrialMenuPlayListIndex >= TRIAL_LIST_CARD_1) {
                 waiting = 1;
                 TrialMenuSaveListWait = 30;
-                TrialMenuTransitionStarted = 1;
+                MenuCardSkipNextScan = 1;
             }
         }
         if (TrialMenuPlayListSelection >= count)

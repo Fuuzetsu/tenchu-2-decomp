@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,183 distinct game C sources, six assembly sources and their shared headers
+all 1,195 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,23 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The card/save/boot review now covers 38 function instances in twenty distinct
+sources, retaining 22,960 matching text bytes. This includes game-authored card
+polling/dialogs, standalone save/handoff, boot movies/logo/clear and shared save
+initialization/checksum. TrialMenuTransitionStarted was another alias for the
+card service's MenuCardSkipNextScan word; all consumers now use that real role
+and the duplicate alias is removed. Polling states/limits and initial inventory
+items have names. Thirty-two new owners add 305 file bytes and 3,600 BSS bytes
+for three two-port directories, request/counter state and independent dialogs.
+The existing trial skip owner is renamed without counting its bytes again.
+Rising-bit dialog input, exact-word boot skipping, checksum coverage of only
+forty save bytes, unused block tails and all retry/order distinctions remain.
+Evidence is .build/card-save-boot-humanisation-20261205/. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. Continue remaining gameplay/effect/item controllers and story/movie code,
+unresolved storage and the three trial-overlay source-form debts. The card
+filename workspace capacity remains unresolved; icons remain excluded assets.
 
 Thirty-three standalone MENU flow/font/drawing functions now have recorded
 source reviews, plus thirty shared SAVE/TRIAL instances: 28,792 matching text

@@ -256,7 +256,7 @@ def initialize(machine, row):
         put(machine, at, bytes((i * 29 + 37) & 255 for i in range(size)))
     for name in set(MENU_GP) | {
         "TrialMenuRefreshPage",
-        "TrialMenuTransitionStarted",
+        "MenuCardSkipNextScan",
         "TrialMenuBackground",
         "TrialMenuPageBackground",
         "TrialMissionMode",

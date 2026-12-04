@@ -3,6 +3,7 @@
 #include "graphics.h"
 #include "movie.h"
 #include "pad.h"
+#include "menu.h"
 
 void RunBootMovie(char *path, int frames)
 {
@@ -20,7 +21,7 @@ void RunBootMovie(char *path, int frames)
         PresentFrame(-1);
         previous = buttons;
         buttons = ReadPadPorts();
-        if (!previous && (buttons == 8 || buttons == 0x2000))
+        if (!previous && (buttons == MENU_BUTTON_START || buttons == MENU_BUTTON_CONFIRM))
             break;
     } while (frame < frames - 3);
     SetGameMovieVolume(0);

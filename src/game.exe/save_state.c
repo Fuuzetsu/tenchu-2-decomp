@@ -38,10 +38,10 @@ void InitSaveState(void)
     for (index = 0; index < 3; index++)
     {
         memset(state->stock[index], 255, sizeof(state->stock[index]));
-        state->stock[index][1] = 3;
-        state->stock[index][12] = 5;
-        state->stock[index][4] = 10;
-        state->stock[index][5] = 10;
-        state->stock[index][15] = 0;
+        state->stock[index][ITEM_HEALING_POTION] = 3;
+        state->stock[index][ITEM_COLORED_RICE] = 5;
+        state->stock[index][ITEM_SHURIKEN] = 10;
+        state->stock[index][ITEM_CALTROPS] = 10;
+        state->stock[index][ITEM_HEALING_RICE] = 0;
     }
 }

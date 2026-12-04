@@ -21,12 +21,13 @@ int PollStartupMemoryCard(void)
         switch (StartupCardState) {
         case STARTUP_CARD_INIT:
         case STARTUP_CARD_CHECK:
-        /* These original exclusions have no action case below. */
-        case 11:
-        case 12:
+        /* The startup guard retains these save-dialog exclusions without
+         * corresponding action cases in this controller. */
+        case MENU_CARD_SAVE_DONE:
+        case MENU_CARD_SAVE_FAILED:
         case STARTUP_CARD_FORMAT_FAILED:
         case STARTUP_CARD_FORMAT_DONE:
-        case 21:
+        case MENU_CARD_SAVE_FULL:
             break;
         default:
             if (StartupCardBuffer) {
@@ -47,7 +48,7 @@ int PollStartupMemoryCard(void)
         StartupCardTicks = 0;
         StartupCardState = STARTUP_CARD_SYNC;
     case STARTUP_CARD_SYNC:
-        SyncMenuMemoryCard(0);
+        SyncMenuMemoryCard(MENU_CARD_SYNC_WAIT);
         if (MenuCardCommand == MENU_CARD_OP_EXIST) {
             if (MenuCardResult == MENU_CARD_RESULT_MISSING)
                 StartupCardState = STARTUP_CARD_MISSING;
@@ -59,7 +60,7 @@ int PollStartupMemoryCard(void)
         sprintf(message, MenuCardMessages[MENU_CARD_MESSAGE_CHECKING], MenuCardPortLabel);
         DrawCenteredMenuText(message, 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        if (StartupCardTicks++ <= 60 || MenuCardActiveOperation)
+        if (StartupCardTicks++ <= MENU_CARD_CHECK_TICKS || MenuCardActiveOperation)
             break;
         StartupCardTicks = 0;
         StartupCardChecked = 1;
@@ -127,7 +128,8 @@ int PollStartupMemoryCard(void)
         if (MenuCardFlags[0] & MENU_CARD_READ_PENDING)
             break;
         loaded_save = (GameSaveState *)(StartupCardBuffer + MENU_SAVE_PAYLOAD_OFFSET);
-        if (MenuCardResult == 0 && CalculateSaveChecksum(loaded_save) == loaded_save->checksum) {
+        if (MenuCardResult == MENU_CARD_RESULT_OK &&
+            CalculateSaveChecksum(loaded_save) == loaded_save->checksum) {
             memcpy(SaveState, loaded_save, sizeof(GameSaveState));
             StartupCardState = STARTUP_CARD_DONE;
         } else
@@ -175,8 +177,8 @@ int PollStartupMemoryCard(void)
     case STARTUP_CARD_FORMAT:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMATTING], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_KEEP_INSERTED], 0, 10, -1);
-        SyncMenuMemoryCard(0);
-        if (MemCardFormat(0) == 0)
+        SyncMenuMemoryCard(MENU_CARD_SYNC_WAIT);
+        if (MemCardFormat(0) == MENU_CARD_RESULT_OK)
             StartupCardState = STARTUP_CARD_FORMAT_DONE;
         else
             StartupCardState = STARTUP_CARD_FORMAT_FAILED;

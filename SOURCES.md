@@ -1,5 +1,67 @@
 # Provenance
 
+## Card/save/boot review and shared scan-suppression state (2026-12-05)
+
+Starting at bf06f59, the game-authored card service/dialogs, standalone SAVE
+controller/handoff, boot main/movie/logo/clear, and shared save initialization
+and checksum receive recorded source reviews. These 38 function instances in
+twenty distinct source files retain 22,960 exact text bytes. The checksum's
+menulay instance also belonged to the earlier overlay read-through; scope
+counts are not additive global humanisation totals. Authority is the original
+JP images pinned in config/images.json, their linked callers/data and the
+existing matching implementations. Individual notes, source/image hashes and
+link evidence are in .build/card-save-boot-humanisation-20261205/.
+
+TrialMenuTransitionStarted and MenuCardSkipNextScan named the same word at
+8008434c. The play/edit/save list pages only write it; PollMenuMemoryCard consumes
+it after clearing MISSING, and only for an unsolicited existence result. Explicit
+checks bypass this suppression. All list references now use MenuCardSkipNextScan,
+the old linker alias is removed and the existing owner moves to the shared card
+source directory. The dispatcher already used the correct name. Its real linked
+definition and the overlay references retain 8008434c. The dormant legacy tool's
+identifier is updated without running its game fixtures.
+
+Polling modes/status, no-request/rejection values, two ports, fifteen directory
+entries/usable blocks, block rounding and existing delay thresholds now have
+names. Automatic scans still leave the explicit active-request slot empty;
+positive-port completion retains that slot until the original later clear.
+Callback-before-command handling, missing guards before polling, counter
+postincrements, create/format frame steps and request/filename/flag ordering
+remain unchanged. Startup retains unused save-dialog exclusions and unentered
+format cases. Standalone SAVE retains its distinct reset/skip/reinsert paths
+and omission of MENU's create-time CHECK_AGAIN store. Dialogs accept newly
+pressed button bits; boot skipping still compares complete input words and
+retains uninitialized first history.
+
+Save initialization names the five initial inventory items using the existing
+ItemKind identities, preserving counts and store order. Its reverse flag clear
+remains after the whole-state memset. The checksum still starts at 128 and sums
+only six initial words plus four mission-statistics words: records, inventory
+and most of the save remain unchecked. Both save writers mutate that checksum
+before confirmation, copy the original aligned/unaligned sixteen-byte chunks
+and eight-byte tail, and leave the rest of their 8 KiB allocation untouched.
+Read-only ../tenchu-decomp/src/main.exe/SaveSI.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies the already recorded chunk-copy
+precedent; its demo-symbol annotation does not establish T2 local declarations.
+No new sibling code/type is imported and no sibling file is changed.
+
+Thirty-two new unit instances across twelve new source files plus reuse of the
+renamed skip owner add 305 file bytes and 3,600 BSS bytes. Each of MENU/SAVE/TRIAL
+has two 600-byte directory strides and a fifteen-entry SDK request, establishing
+its 1,200-byte buffer. Command/result/count/flag, polling/request/transfer and
+independent load/save/startup definitions preserve original values, including
+request port one. The all-files pattern and first-port label also have owners.
+Complete bounds on the small counter externs changed code generation and failed
+fixed text-span assertions; their original incomplete extern declarations are
+retained, with two-port bounds on the new definitions. The rejected header/log
+are recorded locally; no compiler exception or function extent is changed.
+The existing trial skip word is not counted again. Filename-buffer capacity
+remains unresolved; adjacent space does not establish its full allocation.
+Card palette/icon bytes remain excluded assets and SDK calls stay opaque.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. No game runtime check runs.
+
 ## Standalone menu flows and shared drawing storage (2026-12-05)
 
 Starting at 0af4697, 33 MENU functions in 32 source files receive recorded

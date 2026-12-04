@@ -277,7 +277,7 @@ enum TrialMenuSaveListPhase {
 extern short TrialMenuSaveListIndex, TrialMenuSaveListPhase;
 extern short TrialMenuSaveListSelection, TrialMenuSaveListFirst;
 extern short TrialMenuSelectedList;
-extern int TrialMenuSelectedPort, TrialMenuSaveListWait, TrialMenuTransitionStarted;
+extern int TrialMenuSelectedPort, TrialMenuSaveListWait;
 
 void RunTrialSession(void);
 void LoadTrialMenu(void);
