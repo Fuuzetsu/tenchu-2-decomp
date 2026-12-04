@@ -51,7 +51,6 @@ void LoadMissionActors(short character, short map)
         }
     }
     distance = ModelDepthLimit * 16;
-    ActorNoticePosition.pad = 0;
     ActorSightRanges[0].notice = distance - 4000;
     ActorSightRanges[0].recognize = distance >> 1;
     ActorSightRanges[0].forget = distance + 2000;
@@ -65,4 +64,5 @@ void LoadMissionActors(short character, short map)
     ActorNearestDistance = 0;
     ActorVisibility = ACTOR_SIGHT_UNCHANGED;
     ActorPlayerInput = 0;
+    ActorNoticePosition.pad = 0;
 }

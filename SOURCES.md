@@ -1,5 +1,60 @@
 # Provenance
 
+## Complete GAME mission-loader match (2026-12-04)
+
+Starting at 276e40c, LoadMissionActors at GAME 8002f6f4 now matches its complete
+1,068-byte original text. The source moves the existing ActorNoticePosition.pad
+clear after the seven AI-state resets. It adds no operations or qualifiers and
+uses the unchanged pinned compiler/assembler profile. The source is promoted to
+src/game.exe/mission_actors.c and owns file offset 0x1def4 in config/units.json.
+Its original 256-byte frame, accessed local offsets and documented unused
+SP+0x10..0x4f interval remain unchanged.
+
+Original and compiled text SHA-256:
+2f0f56b2ba0b7ee7ec12feccf945e50d74b4b51be18b6527ad08a689ca27069a.
+Source SHA-256:
+af5ce525f9e0430c8c609ec0e9187b1fe5172d0c739e15b1aa16826be882cb07.
+The hash-checked GAME image is
+3bbc636c1d18dba2827b61dab84ae247218d7073eab7482ce382d15402dd829b.
+The ordinary object equals the compiler-dump object, SHA-256
+cd411b9ce62de2008c0f1ac665c86c0863a79f652992e5043fe076a03bee131e.
+Full comparisons, allocation observation and verification logs are indexed in
+.build/mission-final-notice-clear-20261204/evidence.json.
+
+The earlier scheduler trace showed that independent reset stores are selected
+in reverse source order during backward scheduling. Moving the notice clear to
+the end moves its address lifetime into the half-distance lifetime. A read-only
+observer confirms that the half remains live over allocator slots 24..58, while
+the notice address now occupies V0 over 40..42 instead of 18..20. The half receives
+T0 and the division constant T1; the other allocation priorities remain correct.
+This also recovers the earlier memcpy scratch registers and the complete
+epilogue. Observed compiler assembly equals ordinary compiler output. No compiler
+state modification, macro boundary or artificial dependence is used in the match.
+
+Six earlier comparisons in the same evidence index remain unadopted. Ordered
+notice/range stores, in-place crouching-field scaling and rounded halving all
+emit the canonical 1,068-byte/74-word-difference draft. The rounding addition
+survives CSE2 but disappears in combine. A statement operation around the seven
+resets emits 1,068 bytes with 44 differing words and places all seven resets
+before the epilogue loads. For the remaining menu, a short row argument in the
+selected-title helper retains additional narrowing and spills (5,108 bytes);
+an int row argument emits canonical 5,076-byte text. Neither menu source is
+adopted. These results do not justify arbitrary guards or address aliases.
+
+Read-only T1 context at verified revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/main.exe/WORLD.C::leLayoutEnemy,
+src/trial.exe/DrawTrialMissionList.c and docs/matching-cookbook.md. T1 supplies
+scalar initialization and compiler-reasoning context, not this T2 implementation.
+No sibling code or types are imported. GCC 2.8.1 sched.c, local-alloc.c, cse.c and
+emit-rtl.c retain the previously recorded archive provenance.
+
+All thirteen image comparisons pass ./dev.sh ./Build check-all. The 43 build-tool
+tests, Ruff lint and formatting for 302 Python files pass ./dev.sh ./Build test.
+The legacy loader-check script receives only its moved source path; no game
+runtime check is run. Coverage is now 1,499 matching game C instances, one
+unmatched menu instance and twenty separately reviewed handwritten functions.
+SDK coverage is unchanged. Humanisation and data ownership remain unfinished.
+
 ## Remaining initializer boundaries (2026-12-04)
 
 Starting at 4e116e9, nine ordinary source comparisons and two compiler controls

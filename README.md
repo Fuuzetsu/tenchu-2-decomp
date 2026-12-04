@@ -19,14 +19,14 @@ emulator checks are not an additional requirement.
 
 ## Progress
 
-As of 2026-12-04: **1,498 matching game C function instances**, **2 nonmatching
+As of 2026-12-04: **1,499 matching game C function instances**, **1 nonmatching
 drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
 images. Shared functions count separately in each image. Another 36 existing
 matching SDK instances are tracked separately and excluded from these counts.
 
 | Image | Matching game C functions | Remaining drafts |
 | --- | ---: | ---: |
-| GAME.EXE | 513 | 1 |
+| GAME.EXE | 514 | 0 |
 | TRIAL.EXE | 523 | 0 |
 | MENU.EXE | 133 | 0 |
 | SAVE.EXE | 79 | 0 |

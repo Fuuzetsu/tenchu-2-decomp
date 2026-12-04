@@ -440,9 +440,7 @@ def main():
         )
     code[LOAD] = (
         LOADER_CODE,
-        compile_fixture(
-            ROOT / "nonmatching/game.exe/mission_actors.c", LOADER_CODE, GP
-        ),
+        compile_fixture(ROOT / "src/game.exe/mission_actors.c", LOADER_CODE, GP),
     )
     machines = [
         LoaderMachine(original),

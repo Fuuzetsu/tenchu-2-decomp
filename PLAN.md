@@ -1,18 +1,37 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current work: matching resumed (2026-12-04)
+## Current work: one remaining match (2026-12-04)
 
-The active matching queue is **2 game C instances in 2 source families**.
-Coverage is 1,498 matching C instances and 20 separately reviewed handwritten
-game functions. SDK recovery is excluded. Finish this queue before broad
-humanisation; data ownership and final humanisation remain completion work.
-The chronological notes below preserve earlier findings, including superseded
-counts and next steps. Use this queue and the current manifest when choosing work.
+The active matching queue is **1 game C instance in 1 source family**:
+UpdateTrialMissionEditList in trial/menulay.bin. Coverage is **1,499 matching C
+instances** and 20 separately reviewed handwritten game functions; SDK recovery
+is excluded. Finish this last match before broad humanisation. Complete data
+ownership and humanisation remain completion work across every image.
+
+GAME LoadMissionActors now matches all 1,068 bytes at 8002f6f4 under the unchanged
+compiler profile. Its ordinary scalar source clears ActorNoticePosition.pad
+**after** the seven AI-state resets. This changes the first scheduler's ordering
+of independent stores, makes the half-distance overlap the notice-clear address,
+and recovers the original registers, earlier copies, epilogue and 256-byte frame.
+The source is promoted to src/game.exe/mission_actors.c and owned in the manifest;
+no statement macro, qualifier, extra work or compiler-state change is required.
+Evidence is .build/mission-final-notice-clear-20261204/evidence.json.
+All thirteen image comparisons, 43 build-tool tests and Ruff lint/format checks
+for 302 Python files pass. No game runtime checks run.
 
 | Source family | Remaining instances | Current unresolved differences |
 | --- | ---: | --- |
-| LoadMissionActors | GAME (1) | Tracked draft: 74 differing words; complete range-operation candidate: 38, with the first 848 bytes exact; both have the original 1,068-byte length and 256-byte frame |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
+
+Continue with the actual source boundary around the preset title and row setup.
+The short row-parameter helper adds narrowing and spills (5,108 bytes); an int
+parameter emits the unchanged draft. Neither is adopted. Humanisation follows
+this final match; the menu must still compile to its complete original bytes.
+
+## Earlier two-function investigation (2026-12-04)
+
+The loader findings below are superseded by the complete scalar-source match.
+They remain as historical investigation records, not the current work queue.
 
 The range-operation comparison now obtains the loader's half-distance in T0
 and division constant in T1 without modifying compiler state. Its first 848

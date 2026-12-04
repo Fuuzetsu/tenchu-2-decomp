@@ -5125,6 +5125,24 @@
       "gp_externs": [
         "ActorFacingAngle"
       ]
+    },
+    {
+      "start": "0x1def4",
+      "size": 1068,
+      "source": "src/game.exe/mission_actors.c",
+      "functions": [
+        "LoadMissionActors"
+      ],
+      "gp_externs": [
+        "ActorAlertTimer",
+        "ActorFacingAngle",
+        "ActorNearestDistance",
+        "ActorPlayerInput",
+        "ActorRadarValue",
+        "ActorThinkingFlags",
+        "ActorVisibility",
+        "GameDifficulty"
+      ]
     }
   ],
   "game/event.bin": [
