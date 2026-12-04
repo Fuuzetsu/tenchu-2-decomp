@@ -10712,6 +10712,22 @@
         "start": "0x72694",
         "size": 16
       }
+    },
+    {
+      "source": "src/menu.exe/font_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x728f0",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_mission_lists.c",
+      "functions": [],
+      "data": {
+        "start": "0x68ae0",
+        "size": 16
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -13222,6 +13238,14 @@
         "start": "0xcf4",
         "size": 32
       }
+    },
+    {
+      "source": "src/menu.exe/font_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39c6c",
+        "size": 6
+      }
     }
   ],
   "save.exe": [
@@ -13967,6 +13991,14 @@
       "rodata": {
         "start": "0x838",
         "size": 32
+      }
+    },
+    {
+      "source": "src/menu.exe/font_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c0ec",
+        "size": 6
       }
     }
   ],

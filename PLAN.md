@@ -14,6 +14,26 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+The edit-list declaration review recovers 34 additional initialized data bytes:
+its four mission-list pointers in TRIAL, and the six-byte font pointer/selection
+state in TRIAL, MENU and SAVE. These are matching data, not additional function
+matches. The two card-cache backing addresses have separate symbols; their full
+extents remain unclaimed. All thirteen image comparisons, 43 build-tool tests
+and Ruff checks for 302 Python files pass. Evidence is
+.build/menu-state-ownership-20261204/evidence.json.
+
+Six further source comparisons leave both function drafts unchanged. Deriving
+forgetting distance from recognition retains an extra shift; a recognition-only
+statement macro serializes the range stores. Loading then scaling one depth
+scalar emits canonical text. Inline title-color statement helpers, with or
+without an explicit return, also emit canonical text. Passing the signed display
+snapshot into the guarded preset helper removes its extra guard but loses the
+required second promotion. Evidence is
+.build/remaining-source-lifetime-20261204/evidence.json. The recovered data and
+its writers support the existing mutable list table and scalar font pointer;
+they provide no basis for inventing address aliases to defeat CSE. Continue the
+two source lifetime problems before humanisation.
+
 The original Sony compiler comparison now covers both holdouts directly.
 PsyQ 4.3 (2.8.0 SN32 build 4.0.0007) and 4.4 (2.8.1 SN32 build 4.0.0010)
 emit exactly the same complete text as pinned native cc1-281 for these sources.

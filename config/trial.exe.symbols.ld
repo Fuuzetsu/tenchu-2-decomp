@@ -1306,6 +1306,8 @@ PROVIDE(TrialMenuMapNames = 0x8007a924);
 PROVIDE(strcat = 0x80071dc0);
 PROVIDE(UpdateTrialMissionCache = 0x80057650);
 PROVIDE(TrialMenuMissionLists = 0x8007a2e0);
+PROVIDE(TrialMenuCardSettings0 = 0x800c05c0);
+PROVIDE(TrialMenuCardSettings1 = 0x800c0dc0);
 PROVIDE(TrialMenuMissionCounts = 0x80083efc);
 PROVIDE(TrialMenuCardFileNames = 0x800c0240);
 

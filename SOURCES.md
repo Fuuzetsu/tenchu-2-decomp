@@ -1,5 +1,62 @@
 # Provenance
 
+## Mission-list and font initializer ownership (2026-12-04)
+
+Starting at 16a60ac, the declaration review for UpdateTrialMissionEditList
+recovers 34 game-authored data bytes without changing function coverage.
+
+| Source | Image and address | Owned bytes |
+| --- | --- | ---: |
+| src/trial.exe/menu_mission_lists.c | TRIAL 8007a2e0 | 16 |
+| src/menu.exe/font_state.c | TRIAL 800840f0 | 6 |
+| src/menu.exe/font_state.c | MENU 8013946c | 6 |
+| src/menu.exe/font_state.c | SAVE 801b98ec | 6 |
+
+The list initializer contains the working-settings pointer, a null preset-list
+pointer and two card-cache pointers. src/trial/menulay.bin/preview_init.c assigns
+the allocated preset list; src/trial.exe/mission_cache.c and menu_file_transfer.c
+use the two port entries as writable settings arrays. The new linker symbols
+identify the original backing addresses 800c05c0 and 800c0dc0 separately. Neither
+their spacing nor this initializer establishes their full storage extents, so
+those BSS ranges receive no new ownership claim. Existing list/count declarations
+and the nonmatching function are unchanged.
+
+The shared font initializer contains a null sprite pointer and selected-font
+value -1. src/menu.exe/font_select.c supplies the matching writers and publishes
+MenuFontDefaultSprite only for a nonnegative selection. The adjacent halfword
+after MenuSelectedFont is not included in these six-byte spans. This data does
+not justify a second font-pointer alias or a volatile declaration.
+
+All new spans are compared with hash-verified original images. The complete
+evidence index, source/object hashes, thirteen-image verification and unchanged
+function-coverage report are in .build/menu-state-ownership-20261204/.
+./dev.sh ./Build check-all passes all thirteen exact image comparisons;
+./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format for 302
+Python files. No game runtime checks, compiler-profile changes or SDK recovery
+run. Coverage remains 1,498 matching game C functions, two unmatched drafts and
+20 separately reviewed handwritten functions.
+
+The source follow-up is indexed separately in
+.build/remaining-source-lifetime-20261204/evidence.json. Three loader comparisons
+retain the exact cast filter but fail overall: deriving forgetting distance
+from twice recognition leaves a shift (1,072 bytes); a complete recognition
+statement macro serializes standing stores (1,068 bytes); loading and scaling
+the working depth separately emits the canonical 1,068 bytes. All retain the
+256-byte frame. The two inline title-color statement-operation forms, with and
+without an explicit return, emit the canonical 5,076-byte edit-list text.
+Passing the signed display snapshot into the guarded preset helper emits 5,060
+bytes/frame 128, removing the extra guard but also the required second count
+promotion. None of these candidates is adopted or awarded matching coverage.
+Ordinary and diagnostic objects agree wherever diagnostic compilation was run.
+
+Read-only T1 context remains at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+docs/matching-cookbook.md sections 2, 3.8 and 3.9, and
+src/main.exe/WORLD.C::leLayoutEnemy. Cached GCC 2.8.1 stmt.c, expr.c, jump.c and
+emit-rtl.c come from the previously recorded archive. Its expand_decl confirms
+that optimized scalar locals already get user registers without the register
+keyword; no register-keyword experiment or explicit register constraint is used.
+No sibling implementation is imported or modified.
+
 ## Original compiler comparisons and source follow-up (2026-12-04)
 
 Starting at e9fe7cd, both tracked drafts and the matching manifest remain
