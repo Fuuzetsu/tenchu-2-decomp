@@ -19,7 +19,7 @@ emulator checks are not an additional requirement.
 
 ## Progress
 
-As of 2026-12-03: **1,464 matching game C function instances**, **36 nonmatching
+As of 2026-12-04: **1,467 matching game C function instances**, **33 nonmatching
 drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
 images. Shared functions count separately in each image. Another 36 existing
 matching SDK instances are tracked separately and excluded from these counts.
@@ -34,9 +34,9 @@ matching SDK instances are tracked separately and excluded from these counts.
 | game/event.bin | 39 | 0 |
 | game/datamng.bin | 7 | 0 |
 | game/movie.bin | 11 | 0 |
-| trial/datamng.bin | 47 | 3 |
+| trial/datamng.bin | 48 | 2 |
 | trial/mapmake.bin | 42 | 0 |
-| trial/menulay.bin | 24 | 3 |
+| trial/menulay.bin | 26 | 1 |
 | menu/movie.bin | 11 | 0 |
 | open/movie.bin | 11 | 0 |
 

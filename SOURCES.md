@@ -1,5 +1,52 @@
 # Provenance
 
+## Complete trial record encoder match (2026-12-04)
+
+Starting at 88a534a, BuildTrialRecordCode now matches all 1,264 bytes at
+trial/menulay.bin 800d09c8, including the original 128-byte frame. The source
+is src/trial/menulay.bin/record_code.c, SHA-256
+36013b0040407c62ffdfba3f3ded8ca36233e2c0d4648775af965aea4fe94135.
+Its original and compiled text SHA-256 is
+3909bfb5a11bb48dc74e4aa58d47ca4a4392f1f28b79ddfde74ab511afce525a;
+the input image SHA-256 remains
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266.
+
+Keep the input character ID separate from the packed actor byte used in the
+checksums and transpose. In the compiler dumps, the packed byte has two
+references over 93 instructions and initially occupies T7. The returned seed
+therefore takes S2 before reload computes spill costs, sharing that register
+with the earlier name pointer. Their combined cost protects the name pointer;
+reload spills the kill byte at SP+0x50 instead. The name pointer can now be
+assigned once at the common input join, recovering the original first-rand
+NOP and the setup immediately before strlen. Reading the supplied record's
+character before its kill count fixes the remaining seven load/scheduling words.
+The prior exact 968-byte encoding suffix remains exact. No register binding,
+compiler profile change, dummy operation or unused local is involved.
+
+Evidence is .build/record-packed-actor-20261204/evidence.json, with source,
+text and object hashes for each individual hypothesis. The exact pre-integration
+candidate is record_actor_code_input_order.c; its ordinary and diagnostic
+objects are identical, SHA-256
+ec12d70b9fa37b2d39df0fa1b81600b284c889fcfe118829bdf4d95604c56091.
+Integration changes only its stale draft comment. Earlier byte-parameter padding
+helpers emit 1,248/1,252 bytes and lose the kill spill; reusing the RNG work scalar
+reproduces the common-pointer rejection; moving the input-name capture still
+allocates S0. Those candidates remain ignored and unadopted.
+
+Read-only T1 reference: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, docs/matching-cookbook.md,
+especially its scalar-lifetime and consumed-value examples. These informed
+the compiler reasoning; no T1 encoder implementation or symbol was imported.
+The cached GCC 2.8.1 global/reload sources have the archive provenance recorded
+below. T2's complete original bytes and callers establish this implementation.
+
+After integration, ./dev.sh ./Build check-all passes all thirteen exact image
+comparisons; ./dev.sh ./Build test passes 43 build-tool tests and Ruff lint/format
+checks for 302 Python files. Logs and the metadata progress report are in the
+same ignored directory. Coverage is 1,467 matching game C instances, 33 remaining
+instances in 14 families and 20 reviewed handwritten game functions. SDK and
+humanisation coverage are unchanged; no game runtime checks run.
+
 ## Mission-edit table pointer comparison (2026-12-04)
 
 At 5acd705, .build/edit-table-owner-20261204/edit_ordinary_table_owner.c names

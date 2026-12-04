@@ -2,8 +2,8 @@
 
 ## Current work: matching resumed (2026-12-04)
 
-The active matching queue is **34 game C instances in 15 source families**.
-Coverage is 1,466 matching C instances and 20 separately reviewed handwritten
+The active matching queue is **33 game C instances in 14 source families**.
+Coverage is 1,467 matching C instances and 20 separately reviewed handwritten
 game functions. SDK recovery is excluded. Finish this queue before broad
 humanisation; data ownership and final humanisation remain completion work.
 The chronological notes below preserve earlier findings, including superseded
@@ -25,10 +25,28 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | main | GAME (1) | Stack/frame layout |
 | BuildTrialTerrainChunk | TRIAL (1) | Sixteen-byte frame interval; non-stack instructions and corner data agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
-| BuildTrialRecordCode | trial/menulay (1) | Fourteen words around record-input loads and the common name-pointer join; packing and complete suffix agree |
 
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
-UpdateTrialMissionPlayList are already matching and are not in this queue.
+UpdateTrialMissionPlayList and BuildTrialRecordCode are already matching and are
+not in this queue.
+
+BuildTrialRecordCode now matches all 1,264 bytes at trial/menulay.bin 800d09c8,
+with its original 128-byte frame. Keep the input character ID and packed actor
+byte in distinct byte scalars, set the name pointer at the common input join,
+and read the supplied record's character before its kill count. The separate
+packed value makes the returned seed share S2 with the name pointer before
+reload chooses scratch registers; the kill byte spills at SP+0x50 instead of
+the name pointer. This resolves all fourteen remaining words without changing
+the already exact encoding suffix or the compiler profile. The source is now
+owned by config/units.json. Evidence and ordinary/diagnostic compiler dumps are
+in .build/record-packed-actor-20261204/. Earlier record-encoder investigation
+notes below are superseded by this complete match.
+
+After integrating this match, ./dev.sh ./Build check-all passes all thirteen
+exact image comparisons; ./dev.sh ./Build test passes 43 build-tool tests and
+Ruff lint/format checks for 302 Python files. SDK and humanisation coverage are
+unchanged. Continue matching GAME LoadMissionActors and the trial mission-edit
+list while the unused-storage convention remains unresolved.
 
 UpdateTrialMissionEditList retains a 5,076-byte draft, replacing the former
 5,036-byte source. A separate 16-bit display-count snapshot and a
@@ -101,8 +119,8 @@ between tile pointers and bounds; trial actors retain the common sixty-four-byte
 gap and GAME's unused pathname interval. These are measured layouts, not recovered
 original declarations. T1's camera/sight declarations do not establish their types.
 
-Only three instances still have non-stack instruction differences: GAME
-LoadMissionActors, UpdateTrialMissionEditList and BuildTrialRecordCode. The loader's
+Only two instances still have non-stack instruction differences: GAME
+LoadMissionActors and UpdateTrialMissionEditList. The loader's
 reused scan index and three-parameter range setter emit canonical text. Reusing
 its comparison key recovers the copy scratch registers but changes the already
 exact cast-filter instructions, so it is rejected. Evidence is

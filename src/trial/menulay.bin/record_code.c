@@ -9,8 +9,7 @@ void *memcpy(void *destination, const void *source, unsigned int bytes);
 #define RECORD_BIT(value, bit, place) \
     ((((unsigned char)(value) >> (bit)) & 1) << (place))
 
-/* Complete 1264-byte draft with the original 128-byte frame.
- * Fourteen words still differ around the record-input/name-pointer join. */
+/* Encode a live or saved record as 24 six-bit symbols and two check symbols. */
 int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission, unsigned char seed)
 {
     int time;
@@ -21,7 +20,7 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     unsigned char stage, character, stealth_kills, low, high, length;
     char *name_start;
     int i, count;
-    unsigned char encoded_seed;
+    unsigned char encoded_seed, actor_code;
 
     if (!record) {
         stage = TrialMenuSelectedMission;
@@ -30,21 +29,20 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
         stealth_kills = MissionStats->stealth_kills;
         character = SaveState->selected_character;
         memcpy(name, TrialMissionSettingsData.records[TrialMenuRecordIndex].name, 8);
-        name_start = name;
         low = rand() & 15;
         high = rand() & 15;
     } else {
         stage = mission;
         time = record->time_ticks;
         effort = record->effort;
-        stealth_kills = record->stealth_kills;
         character = record->character;
+        stealth_kills = record->stealth_kills;
         memcpy(name, record->name, 8);
-        name_start = name;
         low = seed & 15;
         high = seed >> 4;
     }
     name[8] = 0;
+    name_start = name;
     length = strlen(name_start);
     i = length;
     if (i < 8) {
@@ -57,13 +55,13 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     /* The code uses three little-endian time bytes and both effort bytes. */
     *(int *)time_bytes = time;
     *(unsigned short *)effort_bytes = effort;
-    character = stealth_kills | character << 6;
+    actor_code = stealth_kills | character << 6;
     count = 0;
     encoded_seed = low | high << 4;
 
     /* Keep the three checksum nibbles and their byte groupings intact. */
     low |= ((stage + name[0] + name[2] + name[6] + effort_bytes[0] + low) & 15) << 4;
-    high |= ((name[1] + character + name[4] + time_bytes[1] + name[3] + high) & 15) << 4;
+    high |= ((name[1] + actor_code + name[4] + time_bytes[1] + name[3] + high) & 15) << 4;
     length |= ((time_bytes[2] + effort_bytes[1] + time_bytes[0] + name[5] + name[7] + low + high) & 15) << 4;
 
     for (i = 0; i < 8; i++) {
@@ -75,7 +73,7 @@ int BuildTrialRecordCode(TrialEditorMissionRecord *record, unsigned char mission
     }
     for (i = 0; i < 8; i++) {
         unsigned char symbol = RECORD_BIT(name[1] ^ high, i, 0) |
-            RECORD_BIT(character ^ low, i, 1) | RECORD_BIT(high, i, 2) |
+            RECORD_BIT(actor_code ^ low, i, 1) | RECORD_BIT(high, i, 2) |
             RECORD_BIT(name[4] ^ low, i, 3) | RECORD_BIT(time_bytes[1] ^ low, i, 4) |
             RECORD_BIT(name[3] ^ high, i, 5);
         symbols[count++] = symbol;

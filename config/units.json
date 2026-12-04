@@ -14265,6 +14265,14 @@
         "start": "0x100",
         "size": 236
       }
+    },
+    {
+      "start": "0x4700",
+      "size": 1264,
+      "source": "src/trial/menulay.bin/record_code.c",
+      "functions": [
+        "BuildTrialRecordCode"
+      ]
     }
   ],
   "menu/movie.bin": [
