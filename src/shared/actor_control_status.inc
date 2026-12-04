@@ -65,7 +65,7 @@ short UpdateCurrentActorStatus(void)
     {
         RumbleActor(CurrentActor, 4, 1);
         if ((CurrentActor->kind & 0xf0) == 0xe0 || (CurrentActor->kind & 0xf0) == 0xf0)
-            CurrentActor->flags &= ~0xf00;
+            CurrentActor->flags &= ~ACTOR_STATUS_MASK;
         if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_ANIMAL ||
             CurrentActor->kind == ACTOR_KIND_TIGER || CurrentActor->kind == ACTOR_KIND_NINJA_DOG)
         {
@@ -87,7 +87,7 @@ short UpdateCurrentActorStatus(void)
                 CurrentAction = ACTOR_ACTION_HURT_FRONT;
                 CurrentActionSpeed = 1;
             }
-            CurrentActor->flags &= ~0xf00;
+            CurrentActor->flags &= ~ACTOR_STATUS_MASK;
         }
     }
     return result;

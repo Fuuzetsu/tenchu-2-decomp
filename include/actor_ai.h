@@ -153,7 +153,7 @@ void SetActorPlacementThinking(int index, unsigned short thinking);
 void ImportActorLayout(char *layout);
 void ExportActorLayout(char *layout, int size);
 
-extern char ActorRouteFullMessage[];
+extern char ActorRouteFullMessage[], ActorRouteSlotFullText[];
 extern DebugMenuEntry ActorRouteErrorMenu[];
 extern char ActorRouteStayText[], ActorRouteLeftText[], ActorRouteRightText[];
 extern char ActorRouteEmptyText[], ActorRouteBackText[];

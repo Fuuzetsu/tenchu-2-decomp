@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 935 distinct game C sources, six assembly sources and their shared headers
+all 938 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -133,8 +133,13 @@ orders and their different slot-zero/slot-five origins. Spawn origins, the item
 marker registry and the shared identity matrix have typed initializers too.
 All thirteen image comparisons, 43 build-tool tests and Ruff lint/format for
 302 Python files pass. Evidence is .build/actor-table-ownership-20261204/.
-The next data work is the retained actor route/thinking debug tables and other
-primary-image gaps; the menu source-shape debt remains unchanged.
+The retained actor route/thinking debug tables now own another 373 matching bytes
+in three C sources. Their original labels, shared empty string, unchecked nibble
+indices and route formatting remain intact. Item/status callers now use the named
+four-effect mask; colored-rice state/contact tests retain their original order
+and redundant checks. All thirteen images, 43 build-tool tests and Ruff lint/format
+for 302 Python files pass. Evidence is .build/actor-debug-data-20261204/.
+Other primary-image gaps and the two menu source-shape issues remain open.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

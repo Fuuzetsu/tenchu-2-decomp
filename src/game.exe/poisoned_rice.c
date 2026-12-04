@@ -144,7 +144,7 @@ void ControlPoisonedRice(ItemSlot *slot)
                 if (object->target.actor)
                     RestoreActorIdleThinking(object->target.actor);
                 CurrentActor = ActorCollisions[collision].owner;
-                if (!(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
+                if (!(CurrentActor->flags & ACTOR_STATUS_MASK) && CurrentActor->state < ACTOR_STATE_JUMP &&
                     CurrentActor->motion.action != ACTOR_ACTION_WATER_JUMP_OUT &&
                     (!(CurrentActor->flags & ACTOR_AWARENESS_MASK) || CurrentActor == object->owner)) {
                     CurrentActorRotation = CurrentActor->rotation;

@@ -5183,6 +5183,38 @@
         "start": "0x70544",
         "size": 16
       }
+    },
+    {
+      "source": "src/game.exe/actor_debug_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x71ec0",
+        "size": 116
+      },
+      "sdata": {
+        "start": "0x7d088",
+        "size": 136
+      }
+    },
+    {
+      "source": "src/game.exe/actor_route_error_text.c",
+      "functions": [],
+      "data": {
+        "start": "0x112c",
+        "size": 29
+      }
+    },
+    {
+      "source": "src/game.exe/actor_route_text.c",
+      "functions": [],
+      "data": {
+        "start": "0x1160",
+        "size": 59
+      },
+      "sdata": {
+        "start": "0x7d064",
+        "size": 33
+      }
     }
   ],
   "game/event.bin": [

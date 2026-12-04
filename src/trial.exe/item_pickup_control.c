@@ -58,7 +58,7 @@ void ControlItemPickup(ItemSlot *slot)
                     if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
                         CurrentActor->kind != ACTOR_KIND_TIGER && CurrentActor->kind != ACTOR_KIND_NINJA_DOG &&
                         (slot->item != TRIAL_ITEM_DOCUMENT || CurrentActor == PlayerActor) &&
-                        !(CurrentActor->flags & 0xf00) && CurrentActor->state < ACTOR_STATE_JUMP &&
+                        !(CurrentActor->flags & ACTOR_STATUS_MASK) && CurrentActor->state < ACTOR_STATE_JUMP &&
                         CurrentActor->motion.action != ACTOR_ACTION_WATER_JUMP_OUT) {
                         CurrentActorRotation = CurrentActor->rotation;
                         CurrentActorMotion = &CurrentActor->motion;

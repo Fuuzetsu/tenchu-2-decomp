@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 935 distinct game C files and six distinct assembly
+The manifest currently owns 938 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -70,6 +70,13 @@ the review scope, not completed humanisation.
   spawn origins, identity matrices and trial's six-slot item-marker registry
   complete this 7,270-byte ownership increment; rice and resurrection still
   inspect five marker slots while reset clears all six.
+
+- Actor debug/status interfaces: route action labels, error-menu entries and the
+  four thinking-nibble label arrays now own 373 exact bytes. Empty entries share
+  the same string and array indices remain unchecked. The UI's historical names
+  do not establish new AI function identities. Item pickup, resurrection and
+  status recovery now share a named mask for poison, burning, confusion and sleep;
+  colored-rice state/contact predicates preserve their original redundant checks.
 
 ## Known source-recovery debt
 

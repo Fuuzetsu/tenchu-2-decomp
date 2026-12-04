@@ -1380,3 +1380,6 @@ PROVIDE(SdkInvSquareRootTable = 0x80088b3c);
 PROVIDE(SdkMatrixStackState = 0x80088cd4);
 PROVIDE(SdkMatrixErrors = 0x80088f58);
 PROVIDE(SdkMatrixSavedReturn = 0x80088cc8);
+
+/* Retained route-allocation error label used by ActorRouteErrorMenu. */
+PROVIDE(ActorRouteSlotFullText = 0x8001292c);

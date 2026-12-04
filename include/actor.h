@@ -323,7 +323,8 @@ enum ActorStatusFlag {
     ACTOR_POISONED = 0x100,
     ACTOR_BURNING = 0x200,
     ACTOR_CONFUSED = 0x400,
-    ACTOR_SLEEPING = 0x800
+    ACTOR_SLEEPING = 0x800,
+    ACTOR_STATUS_MASK = ACTOR_POISONED | ACTOR_BURNING | ACTOR_CONFUSED | ACTOR_SLEEPING
 };
 
 /* Actor.flags: AI, equipment, terrain/contact results and visibility. Input logic

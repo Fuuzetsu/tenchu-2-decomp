@@ -74,15 +74,17 @@ void ControlColoredRice(ItemSlot *slot)
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
             if (ActorCollisions[collision].offset.flags & COLLISION_BODY) {
                 CurrentActor = ActorCollisions[collision].owner;
-                if (CurrentActor == object->owner && CurrentActor->state < 6 &&
+                if (CurrentActor == object->owner && CurrentActor->state < ACTOR_STATE_JUMP &&
                     CurrentActor->motion.action != ACTOR_ACTION_WATER_JUMP_OUT) {
                     ItemMarkerPositions[object->state] = 0;
-                    if (!(CurrentActor->flags & 0xf00) && CurrentActor->state != 10 &&
-                        CurrentActor->state != 11) {
+                    if (!(CurrentActor->flags & ACTOR_STATUS_MASK) &&
+                        CurrentActor->state != ACTOR_STATE_HURT &&
+                        CurrentActor->state != ACTOR_STATE_DEATH) {
                         CurrentActorRotation = CurrentActor->rotation;
                         CurrentActorMotion = &CurrentActor->motion;
                         if (CameraMode != CAMERA_WAIT_RECOVERY && CameraMode != CAMERA_HOLD &&
-                            !(CurrentActor->flags & 0x7000))
+                            !(CurrentActor->flags &
+                                (ACTOR_AIRBORNE | ACTOR_IN_WATER | ACTOR_BLOCKER_CONTACT)))
                             ChangeCurrentActorAction(ACTOR_ACTION_PICKUP_ITEM, 1);
                         CurrentActor->inventory[slot->item]++;
                         NotifyItemPickup(slot->item);

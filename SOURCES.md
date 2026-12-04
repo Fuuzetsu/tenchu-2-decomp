@@ -1,5 +1,31 @@
 # Provenance
 
+## Actor debug data and status predicates (2026-12-04)
+
+Starting at c26a3bf, three GAME C sources own 373 more data bytes. The route-error
+menu and four thinking-label arrays occupy 800836c0/116; their small string
+literals occupy 8008e888/136. Route error strings are at 8001292c/29, route
+format/separator strings at 80012960/59 and five route action labels at
+8008e864/33. Compiler literal ordering and all shared empty-string pointers agree
+with the original image. Trailing alignment bytes stay outside these owners.
+
+actor_route_append.c supplies the error-menu pair. FormatActorRoute selects the
+five action names, divides x/z by 1000 and prints the point/wait fields.
+SetActorPlacementMenuText indexes the 9/5/8/3 label arrays with the four thinking
+nibbles; these arrays have no sentinels or new bounds checks. Their historical UI
+labels are retained without using them as proof of AI function names.
+
+The existing poison/burning/confusion/sleep bits form ACTOR_STATUS_MASK. Named
+uses replace their raw combined mask in status recovery, resurrection and item
+pickup. Colored-rice pickup also names the existing jump/hurt/death states and
+airborne/water/blocker contacts. Its redundant state exclusions and operation
+order remain intact. No sibling code or knowledge is imported.
+
+.build/actor-debug-data-20261204/ contains source/span hashes and successful check
+logs. All thirteen images match; 43 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks run. Game function coverage stays
+at 1,500 matching C instances, with 938 distinct game C files in the review scope.
+
 ## Trial combat tables and actor initialization data (2026-12-04)
 
 Starting at fd82013, twelve data-only units add 7,270 source-owned bytes across

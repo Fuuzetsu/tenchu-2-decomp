@@ -22,7 +22,7 @@ void *ResurrectActor(Actor *actor, Actor *attacker)
     object = &slot->object;
     if (actor->health < actor->max_health)
         actor->health = actor->max_health;
-    actor->flags &= 0xfffff0ff;
+    actor->flags &= ~ACTOR_STATUS_MASK;
     for (i = 0; i < 5; i++) {
         if (ItemMarkerPositions[i]) {
             x = (ItemMarkerPositions[i]->vx - actor->position->vx) >> 8;
