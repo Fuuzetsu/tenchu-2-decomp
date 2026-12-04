@@ -74,6 +74,11 @@ a pointer-to-pointer font helper spills the raw count again. Neither is adopted.
 Continue from the current 5,076-byte source and these allocation constraints;
 the older edit-list notes below describe its predecessors and rejected probes.
 
+Rewriting the current count-corrected drawing selection as a switch with one
+preset case and an ordinary-list default emits identical 5,076-byte text. Its
+case labels do not separate the font/table lifetimes. This is unadopted; evidence
+and full dumps are in .build/edit-draw-switch-20261204/.
+
 An explicit final return in the first RGB inline helper supplies no required
 CSE join and reproduces the rejected 5,092-byte/144-byte-frame text. Disabling
 the second CSE pass in an ignored compiler diagnostic separates the first font

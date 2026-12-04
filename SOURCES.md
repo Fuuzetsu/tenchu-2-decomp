@@ -1,5 +1,25 @@
 # Provenance
 
+## Mission-edit drawing switch comparison (2026-12-04)
+
+At fa3c95b, .build/edit-draw-switch-20261204/edit_draw_switch.c expresses the
+preset/ordinary drawing selection as one switch case plus default, retaining
+both count promotions, the preset RGB operation and all state-store corrections.
+It emits byte-identical tracked text: 5,076 bytes/frame 128, SHA-256
+ed9a87f7ef5f95a6df1f1ad297de2e0e51c75c8285946086c73f322109d27ab9.
+The case labels do not stop CSE from retaining the first font/table addresses
+across the title call. This source is not adopted. Ordinary and diagnostic
+objects agree, SHA-256
+91c17960ac2ed80f02bccae1b3e7020a63e0f5a2789825e449c1995b02268496;
+evidence.json and full dumps are in the same ignored directory.
+
+The matching T2 play-list implementation provides the neighboring drawing
+comparison. Read-only T1 docs/matching-cookbook.md and
+include/psxsdk/libgpu.h at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 provide
+source-form context; no accessor, alias, guard or compiler-option change is
+introduced. This documentation-only follow-up uses git diff --check and retains
+fa3c95b's passing implementation checks and coverage. No runtime checks run.
+
 ## Complete trial record encoder match (2026-12-04)
 
 Starting at 88a534a, BuildTrialRecordCode now matches all 1,264 bytes at
