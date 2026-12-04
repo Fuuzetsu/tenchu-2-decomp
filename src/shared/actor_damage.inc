@@ -370,7 +370,7 @@ void ControlCurrentActorDamage(void)
         if (!CurrentActor->health && CurrentActor->inventory[ITEM_RESURRECTION])
         {
             CurrentActor->inventory[ITEM_RESURRECTION]--;
-            if (CurrentWaterDepth == -1)
+            if (CurrentWaterDepth == WATER_NONE)
                 ResurrectActor(CurrentActor, attacker);
             else
             {
@@ -402,7 +402,7 @@ void ControlCurrentActorDamage(void)
         if (CurrentActor->inventory[ITEM_RESURRECTION])
         {
             CurrentActor->inventory[ITEM_RESURRECTION]--;
-            if (CurrentWaterDepth == -1)
+            if (CurrentWaterDepth == WATER_NONE)
                 ResurrectActor(CurrentActor, attacker);
             else
             {

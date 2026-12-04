@@ -22,13 +22,13 @@ short GetActorMovementInput(int x, int z)
     if (!(ActorThinkingFlags & ACTOR_AWARENESS_MASK) &&
         (ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)))
     {
-        if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != 0x80000000)
+        if (CurrentActorThinking->floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING)
             return input;
         if (!CurrentActorThinking->forced_input)
         {
-            if ((input & PAD_RIGHT) && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != 0x80000000)
+            if ((input & PAD_RIGHT) && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != TERRAIN_MISSING)
                 CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | (PAD_RIGHT << 16);
-            else if ((input & PAD_LEFT) && CurrentActorThinking->floor_heights[ACTOR_LEFT] != 0x80000000)
+            else if ((input & PAD_LEFT) && CurrentActorThinking->floor_heights[ACTOR_LEFT] != TERRAIN_MISSING)
                 CurrentActorThinking->forced_input = (600 / CurrentActor->turn + 1) | (PAD_LEFT << 16);
             else
                 input = 0;

@@ -331,6 +331,8 @@ enum ActorStatusFlag {
  * caches the same bits in ActorThinkingFlags; collision-record flags have a
  * separate meaning. Physics refreshes the contact bits each tick. */
 enum ActorFlags {
+    /* Skip the terrain-gap airborne/gravity branch; floor contacts still apply. */
+    ACTOR_SKIP_FREE_FALL = 0x4,
     /* Retired by the activation budget; excluded from updates and targeting. */
     ACTOR_SUSPENDED = 0x8,
     ACTOR_AI_ENABLED = 0x10,
@@ -351,6 +353,15 @@ enum ActorFlags {
     /* Conditional attack/stealth swaps; ordinary draw/sheath swaps ignore it. */
     ACTOR_WEAPON_SWAP_ACTIVE = 0x200000,
     ACTOR_PLAYER_CONTACT = 0x400000
+};
+
+/* Physics clears the contact results and bit 23, whose other role is unknown.
+ * Visibility and the weapon-swap latch survive this reset. */
+enum { ACTOR_PHYSICS_RESET_MASK = 0x00cff000 };
+
+enum {
+    ACTOR_BREATH_MAX = 100,
+    PLAYER_TRAVEL_EFFORT_STEP = 2000
 };
 
 /* The high nibble selects combat AI; the ranged handler separately inspects
@@ -520,7 +531,7 @@ struct Actor {
     unsigned char unknown165[3];
 };
 
-enum { ACTOR_COLLISION_CAPACITY = 64 };
+enum { ACTOR_COLLISION_CAPACITY = 64, ACTOR_COLLISION_NONE = 0xff };
 
 typedef struct ActorCollision {
     ModelPart *part;

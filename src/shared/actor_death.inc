@@ -92,7 +92,7 @@ void ControlCurrentActorDeath(void)
                 CurrentActorVelocity->vy = 0;
             }
             else if (GameTick % 10 == 0 && rand() % 3 == 0)
-                SpawnCurrentActorSplash(3);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
         }
         else if (PlayerActor->motion.action == ACTOR_ACTION_READY_DRAG_BODY && PlayerActor->target == CurrentActor)
         {
@@ -156,7 +156,7 @@ void ControlCurrentActorDeath(void)
             splash.vy = CurrentWaterSurface;
             SpawnWaterSplash(&splash, 0x200);
             if (rand() & 1)
-                SpawnCurrentActorSplash(2);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
         }
         break;
     case ACTOR_ACTION_DEATH_STEALTH_FRONT - ACTOR_ACTION_DEATH_SPECIAL_BASE:

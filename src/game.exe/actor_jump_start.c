@@ -60,5 +60,5 @@ void StartCurrentActorJump(void)
     }
     if (CurrentActor->terrain.height <= (short)CurrentActor->height &&
         (CurrentActor->flags & ACTOR_IN_WATER))
-        SpawnCurrentActorSplash(0);
+        SpawnCurrentActorSplash(ACTOR_SPLASH_SMALL);
 }

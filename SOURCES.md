@@ -1,5 +1,55 @@
 # Provenance
 
+## Actor movement, water and update dispatch (2026-12-05)
+
+Starting at fa174be, this pass reviews 46 C function instances in 28 sources:
+23 GAME instances (30,584 text bytes), 21 TRIAL instances (28,612 bytes) and
+two trial actor-module helpers (564 bytes), totaling 59,760 exact text bytes.
+Scope includes action/velocity helpers, update/drawing dispatch, physics,
+normal/ready/crouch movement, jumping/falling, floor alignment, water/swimming,
+recovery, splash effects and transition actions. Original JP images pinned in
+config/images.json and the matching T2 implementations/callers are authoritative.
+Per-function notes and source hashes are in
+.build/actor-movement-humanisation-20261205/. Earlier actor/motion/interface
+reviews overlap; these are not additive global completion counts.
+
+Bit two bypasses the terrain-gap airborne/gravity branch, while floor contact
+still applies. Physics preserves visibility and weapon-swap state while clearing
+its contact results and the still-unidentified bit 23. The missing collision
+index, absent-water state, water-depth thresholds, breath capacity and splash
+modes now have names. Water classification still narrows the bottom/surface
+difference to a signed short. Gravity still tests below 400 before adding 20,
+so it can pass the threshold. Missing-floor/stationary-wall escape steps remain
+64/256 in GAME and 16/64 in TRIAL. The separate trial idle-clearance probe and
+fatal-floor exception stay distinct. Contact indexing and the reused body-hit
+angle that also gates prop response retain their original narrowing and order.
+
+TRIAL retains backward-swimming rejection and its initial escape vector after
+the later dive/entry probes. Dive completion can overwrite the shallow-water
+idle request; grappling keeps its one-sided yaw test. Breath byte wrapping,
+negative stroke-loop counters, splash RNG/alerts and item use stay unchanged.
+Some offscreen actors still update their pose, and TRIAL applies its additional
+range cull afterward. Travel awards at most one effort point per update after
+the strict greater-than threshold. Head tracking leaves old pitch at zero delta.
+Jump fallback can retain a requested action after accepting the neutral clip.
+Landing's blocked path still clears X/Y but leaves Z for friction. GAME corpse
+search, map-specific events and TRIAL's empty floor-alignment entry remain.
+
+Read-only T1 comparison uses the gravity/floor branch of
+../tenchu-decomp/src/main.exe/HUMAN.C::DefaultActionHumanoid, humanoid.h attribute
+definitions and tuning.h at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. The same
+20/400 comparison-and-increment idiom is present, but T1's float bit, terrain
+layout and contact rules differ. No T1 flag value, layout or implementation is
+imported, and no sibling repository is modified. T2 bit two is named for its
+observed branch effect, without claiming T1's broader floating-creature role.
+
+No new storage owners or SDK implementations are added. Constructor, HUD,
+medicine and damage/hurt/death consumers receive interface naming only; this
+does not certify their complete controllers. Required check-all passes all
+thirteen exact images, and test passes 51 build-tool tests plus Ruff lint/format
+for 302 Python files. No runtime checks run. Remaining actor behavior/resources,
+storage capacities and the three trial source-form debts stay open.
+
 ## Shared engine state and frame/file/input helpers (2026-12-05)
 
 Starting at 642e1ec, 91 C function instances in fourteen distinct sources receive

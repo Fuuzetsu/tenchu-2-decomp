@@ -6,6 +6,18 @@
 int abs(int value);
 int rand(void);
 
+enum {
+    FALL_ACCELERATION = 20,
+    FALL_SPEED_THRESHOLD = 400,
+#if TRIAL_ACTOR_CONTROLS
+    MISSING_FLOOR_ESCAPE_STEP = 16,
+    STATIONARY_WALL_ESCAPE_STEP = 64
+#else
+    MISSING_FLOOR_ESCAPE_STEP = 64,
+    STATIONARY_WALL_ESCAPE_STEP = 256
+#endif
+};
+
 static inline void TurnAwayFromContact(int dx, int dz)
 {
     SVECTOR *rotation = CurrentActorRotation;
@@ -51,8 +63,8 @@ void UpdateCurrentActorPhysics(void)
     CurrentActorPosition->vy += CurrentActorVelocity->vy;
     CurrentActorRotation->vy &= 0xfff;
     CurrentActor->last_vertical_velocity = CurrentActorVelocity->vy;
-    CurrentActor->hit_collision = 255;
-    CurrentActor->flags &= 0xff300fff;
+    CurrentActor->hit_collision = ACTOR_COLLISION_NONE;
+    CurrentActor->flags &= ~ACTOR_PHYSICS_RESET_MASK;
     if (CurrentActor->state == ACTOR_STATE_ATTACK)
         query = GetModelWorldPoint(&body->coord, 0);
     else
@@ -100,7 +112,7 @@ death:
         DropActorTrialItems(CurrentActor);
 #endif
     }
-    CurrentWaterDepth = -1;
+    CurrentWaterDepth = WATER_NONE;
     material = terrain->material & TERRAIN_CLASS_MASK;
     if (material == TERRAIN_WATER || material == TERRAIN_SUBMERGED)
     {
@@ -113,13 +125,14 @@ death:
         }
         else if (terrain->height <= (short)CurrentActor->height)
         {
-            CurrentWaterBottom = GetTerrainHeight(query->vx, CurrentWaterSurface + 10, query->vz, 2);
+            CurrentWaterBottom = GetTerrainHeight(query->vx, CurrentWaterSurface + 10, query->vz, TERRAIN_HEIGHT_UNCACHED);
             if (CurrentWaterBottom == TERRAIN_MISSING)
                 CurrentWaterBottom = CurrentWaterSurface;
+            /* Classification uses the narrowed signed-halfword depth. */
             result = CurrentWaterBottom - CurrentWaterSurface;
-            if (result < 501)
+            if (result < WATER_SHALLOW_MAX_DEPTH + 1)
                 CurrentWaterDepth = WATER_SHALLOW;
-            else if (result <= 1000)
+            else if (result <= WATER_WADING_MAX_DEPTH)
                 CurrentWaterDepth = WATER_WADING;
             else
                 CurrentWaterDepth = WATER_SWIMMING;
@@ -151,12 +164,13 @@ death:
             CurrentActorVelocity->vy = 0;
         }
     }
-    else if (!(CurrentActor->flags & 4) && terrain->height > (short)CurrentActor->height)
+    else if (!(CurrentActor->flags & ACTOR_SKIP_FREE_FALL) && terrain->height > (short)CurrentActor->height)
     {
         if (!(CurrentActor->flags & ACTOR_IN_WATER))
             CurrentActor->flags |= ACTOR_AIRBORNE;
-        if (CurrentActorVelocity->vy < 400)
-            CurrentActorVelocity->vy += 20;
+        /* The test precedes the increment; this does not clamp to 400. */
+        if (CurrentActorVelocity->vy < FALL_SPEED_THRESHOLD)
+            CurrentActorVelocity->vy += FALL_ACCELERATION;
     }
     else if (CurrentActorVelocity->vy > 0 ||
              (CurrentActorVelocity->vy == 0 && terrain->height < (short)CurrentActor->height))
@@ -184,18 +198,13 @@ death:
                                   CurrentActorPosition->vz, 200, 0)->blocked;
             if (result != 0)
             {
-#if TRIAL_ACTOR_CONTROLS
-                CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * 16;
-                CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * 16;
-#else
-                CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * 64;
-                CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * 64;
-#endif
+                CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * MISSING_FLOOR_ESCAPE_STEP;
+                CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * MISSING_FLOOR_ESCAPE_STEP;
             }
         }
         else
 #if TRIAL_ACTOR_CONTROLS
-        if (effect != 19)
+        if (effect != MAP_ACTION_FATAL_FALL)
 #endif
         {
             previous = CurrentActor->previous;
@@ -207,11 +216,7 @@ death:
                 if (CurrentActorVelocity->vx * TerrainEscapeDirections[result][0] < 0)
                     CurrentActorPosition->vx = previous.vx;
                 if (CurrentActorVelocity->vx == 0 && CurrentActorVelocity->vz == 0)
-#if TRIAL_ACTOR_CONTROLS
-                    CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * 64;
-#else
-                    CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * 256;
-#endif
+                    CurrentActorPosition->vx += TerrainEscapeDirections[result][0] * STATIONARY_WALL_ESCAPE_STEP;
             }
             result = ProbeTerrain(previous.vx, previous.vy, CurrentActorPosition->vz,
                                   (short)CurrentActor->width, 0)->blocked;
@@ -220,11 +225,7 @@ death:
                 if (CurrentActorVelocity->vz * TerrainEscapeDirections[result][1] < 0)
                     CurrentActorPosition->vz = previous.vz;
                 if (CurrentActorVelocity->vx == 0 && CurrentActorVelocity->vz == 0)
-#if TRIAL_ACTOR_CONTROLS
-                    CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * 64;
-#else
-                    CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * 256;
-#endif
+                    CurrentActorPosition->vz += TerrainEscapeDirections[result][1] * STATIONARY_WALL_ESCAPE_STEP;
             }
             wall_angle = TerrainWallAngles[terrain->blocked];
             if (wall_angle != -1 &&

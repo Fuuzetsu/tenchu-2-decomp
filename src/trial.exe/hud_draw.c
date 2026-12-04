@@ -25,7 +25,7 @@ void DrawTrialMissionHud(void)
         HudPlayerFill.g += 31;
     }
     DrawSprite(&HudPlayerFill, 1);
-    if (PlayerActor->breath != 100) {
+    if (PlayerActor->breath != ACTOR_BREATH_MAX) {
         count = PlayerActor->breath * 51 / 100;
         setXYWH(&HudBreathQuad, -113, 83, count, 2);
         DrawFlatQuad(&HudBreathQuad, 1, 0);

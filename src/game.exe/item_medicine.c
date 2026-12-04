@@ -25,6 +25,6 @@ int UseActorHealingRice(Actor *actor)
 
 int RestoreActorBreath(Actor *actor)
 {
-    actor->breath = 100;
+    actor->breath = ACTOR_BREATH_MAX;
     return 0;
 }

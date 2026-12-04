@@ -457,6 +457,17 @@ the review scope, not completed humanisation.
   three query vectors. Directory and cleanup-table capacities remain unresolved.
   This overlaps earlier interface and vector reviews.
 
+- Actor movement and water: 46 C instances in 28 sources cover action/velocity
+  helpers, update/drawing dispatch, physics, normal/ready/crouch movement,
+  jumping/falling, floor alignment, water/swimming, recovery, splashes and
+  transitions. Named physics flags retain the unknown cleared bit 23. Water
+  states, depth thresholds, splash modes, breath capacity and travel effort now
+  have explicit identities. Signed depth narrowing, gravity overshoot, separate
+  wall escape steps, TRIAL's retained dive escape vector, offscreen pose updates,
+  jump fallback and partial landing-velocity reset remain. No storage is added.
+  Changed constructor/HUD/medicine/damage callers receive interface names only;
+  damage, hurt/death and other behavior/resource controllers remain separate.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -472,6 +483,7 @@ the review scope, not completed humanisation.
 | Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Animation-pointer array capacity, the 36 bytes after seven drawn portraits and other unexplained storage remain; glyph artwork and Sony implementations stay preserved. |
 | Model/motion helpers, scalar geometry and handwritten rendering | 109 C instances in 29 distinct sources, 26,660 text bytes; separately, 20 handwritten instances in six sources, 24,900 bytes | Existing unidentified stack storage and broader data ownership remain explicit. Earlier motion/render interface reviews overlap; changed map/item callers are not additional complete reviews. |
 | Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup-table capacities, other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
+| Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -485,8 +497,9 @@ The per-function notes and source hashes are recorded in
 `.build/specialized-effects-humanisation-20261205/function-review.json`,
 `.build/item-controller-humanisation-20261205/function-review.json`,
 `.build/story-movie-humanisation-20261205/function-review.json`,
-`.build/model-motion-render-humanisation-20261205/function-review.json` and
-`.build/engine-state-humanisation-20261205/function-review.json`; source
+`.build/model-motion-render-humanisation-20261205/function-review.json`,
+`.build/engine-state-humanisation-20261205/function-review.json` and
+`.build/actor-movement-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

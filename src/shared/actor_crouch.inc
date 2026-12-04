@@ -178,9 +178,9 @@ void ControlCurrentActorCrouch(void)
     if (CurrentActorMotion->count == 1 &&
         CurrentActorMotion->action != ACTOR_ACTION_CROUCH_IDLE)
     {
-        if (CurrentWaterDepth != -1 &&
+        if (CurrentWaterDepth != WATER_NONE &&
             CurrentActor->terrain.height <= (short)CurrentActor->height)
-            SpawnCurrentActorSplash(2);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
         else
             PlayActorVoice(CurrentActor, ACTOR_SOUND_MOVEMENT_START);
     }
@@ -252,6 +252,6 @@ void ControlCurrentActorCrouch(void)
             CurrentActionSpeed = 1;
         }
     }
-    if (!CurrentActorMotion->count && CurrentWaterDepth != -1)
-        SpawnCurrentActorSplash(3);
+    if (!CurrentActorMotion->count && CurrentWaterDepth != WATER_NONE)
+        SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
 }

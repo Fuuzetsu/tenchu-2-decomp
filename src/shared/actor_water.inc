@@ -16,7 +16,7 @@ short ControlCurrentActorWater(void)
         CurrentActionSpeed = 1;
         ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);
         CurrentActorMotion->count = CurrentActorMotion->motion->time - 1;
-        SpawnCurrentActorSplash(1);
+        SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
         return 1;
     }
     switch (CurrentWaterDepth)
@@ -139,7 +139,7 @@ recover:
     /* Trial forces kinds 0x10..0x1f with nonzero health into drowning. */
     if ((CurrentActor->kind & 0xf0) == 0x10 && CurrentActor->health != 0)
     {
-        SpawnCurrentActorSplash(1);
+        SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
         CurrentAction = ACTOR_ACTION_DEATH_DROWN;
         CurrentActionSpeed = 1;
         ChangeCurrentActorAction(CurrentAction, CurrentActionSpeed);

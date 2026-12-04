@@ -46,10 +46,10 @@ void UpdateActor(Actor *actor)
         PlayerTravel += SquareRoot0(CurrentActorVelocity->vx * CurrentActorVelocity->vx +
                                     CurrentActorVelocity->vy * CurrentActorVelocity->vy +
                                     CurrentActorVelocity->vz * CurrentActorVelocity->vz);
-        if (PlayerTravel > 2000)
+        if (PlayerTravel > PLAYER_TRAVEL_EFFORT_STEP)
         {
             MissionStats->effort++;
-            PlayerTravel %= 2000;
+            PlayerTravel %= PLAYER_TRAVEL_EFFORT_STEP;
         }
         result = 1;
     }
@@ -129,7 +129,7 @@ void UpdateActor(Actor *actor)
         }
     }
     actor = CurrentActor->target;
-    if (!actor || (CurrentActor->flags & 0xf03) != 2 ||
+    if (!actor || (CurrentActor->flags & (ACTOR_STATUS_MASK | ACTOR_AWARENESS_MASK)) != ACTOR_AWARENESS_COMBAT ||
         (CurrentActor->state != ACTOR_STATE_READY && CurrentActor->state != ACTOR_STATE_ATTACK))
         return;
 track:

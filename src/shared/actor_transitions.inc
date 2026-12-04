@@ -127,8 +127,8 @@ void ControlCurrentActorTransitions(void)
             CurrentActorRotation->vz = 0;
             CurrentActorRotation->vx = 0;
             RumbleActor(CurrentActor, 2, 1);
-            if (CurrentWaterDepth != -1)
-                SpawnCurrentActorSplash(1);
+            if (CurrentWaterDepth != WATER_NONE)
+                SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
             else if (CurrentActorMotion->count == 1)
             {
                 SpawnSmoke(CurrentActorPosition, SMOKE_DUST);

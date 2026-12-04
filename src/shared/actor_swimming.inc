@@ -42,7 +42,7 @@ void ControlCurrentActorSwimming(void)
     {
     case ACTOR_ACTION_WATER_WADE_FORWARD - ACTOR_ACTION_WATER_BASE:
     case ACTOR_ACTION_WATER_WADE_BACKWARD - ACTOR_ACTION_WATER_BASE:
-        if (CurrentWaterDepth < 1 ||
+        if (CurrentWaterDepth < WATER_WADING ||
             (CurrentAction == ACTOR_ACTION_WATER_WADE_FORWARD && !(CurrentInput & PAD_UP)) ||
             (CurrentAction == ACTOR_ACTION_WATER_WADE_BACKWARD && !(CurrentInput & PAD_DOWN)))
             RecoverCurrentActor();
@@ -53,7 +53,7 @@ void ControlCurrentActorSwimming(void)
         else if (CurrentInput & (PAD_LEFT | PAD_RIGHT))
             TurnSwimmer(CurrentActor->turn);
         if (CurrentActorMotion->count == 0 || CurrentActorMotion->count == CurrentActorMotion->motion->time / 2)
-            SpawnCurrentActorSplash(2);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
         break;
     case ACTOR_ACTION_WATER_SURFACE - ACTOR_ACTION_WATER_BASE:
         if (CurrentActorMotion->loop > 0)
@@ -63,10 +63,10 @@ void ControlCurrentActorSwimming(void)
             CurrentActorRotation->vx = 0;
         }
         else if (CurrentActorMotion->count == 1)
-            SpawnCurrentActorSplash(2);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
         else if (rand() % 5 == 0)
         {
-            SpawnCurrentActorSplash(3);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
             CurrentActorRotation->vx /= 2;
         }
         break;
@@ -91,7 +91,7 @@ void ControlCurrentActorSwimming(void)
             CurrentAction = ACTOR_ACTION_WATER_CLIMB_OUT;
             CurrentActionSpeed = 1;
         }
-        else if ((CurrentInput & PAD_JUMP) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
+        else if ((CurrentInput & PAD_JUMP) && CurrentWaterBottom - CurrentWaterSurface >= WATER_DIVE_MIN_DEPTH)
         {
             CurrentAction = ACTOR_ACTION_WATER_DIVE;
             CurrentActionSpeed = 1;
@@ -109,16 +109,16 @@ void ControlCurrentActorSwimming(void)
             CurrentActorPosition->vz += escape.vz;
         }
         if (CurrentActorMotion->count == 0)
-            SpawnCurrentActorSplash(2);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
         break;
     }
     case ACTOR_ACTION_WATER_IDLE - ACTOR_ACTION_WATER_BASE:
-        if ((CurrentInput & PAD_CROUCH) && CurrentWaterBottom - CurrentWaterSurface >= 1000)
+        if ((CurrentInput & PAD_CROUCH) && CurrentWaterBottom - CurrentWaterSurface >= WATER_WADING_MAX_DEPTH)
         {
             CurrentAction = ACTOR_ACTION_WATER_HIDE;
             CurrentActionSpeed = 1;
         }
-        else if ((CurrentInput & PAD_JUMP) && CurrentWaterBottom - CurrentWaterSurface >= 2000)
+        else if ((CurrentInput & PAD_JUMP) && CurrentWaterBottom - CurrentWaterSurface >= WATER_DIVE_MIN_DEPTH)
         {
             CurrentAction = ACTOR_ACTION_WATER_DIVE;
             CurrentActionSpeed = 1;
@@ -168,7 +168,7 @@ void ControlCurrentActorSwimming(void)
     case ACTOR_ACTION_WATER_JUMP_OUT - ACTOR_ACTION_WATER_BASE:
         if (CurrentActorMotion->count == 1)
         {
-            SpawnCurrentActorSplash(1);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
             if ((CurrentInput & PAD_ATTACK) && CurrentActor->kind != ACTOR_KIND_TATSUMARU)
                 EquipCurrentActorWeapon(WEAPON_DRAW);
         }
@@ -258,7 +258,7 @@ void ControlCurrentActorSwimming(void)
                 CurrentActionSpeed = 1;
                 CurrentActorMotion->mask = MOTION_MASK_NO_ROOT;
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_GRAPPLE_PULL);
-                SpawnCurrentActorSplash(1);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
                 break;
             default:
                 CurrentAction = ACTOR_ACTION_WATER_IDLE;
@@ -270,13 +270,13 @@ void ControlCurrentActorSwimming(void)
     }
     case ACTOR_ACTION_WATER_CLIMB_OUT - ACTOR_ACTION_WATER_BASE:
         if (CurrentActorMotion->count == 1)
-            SpawnCurrentActorSplash(2);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
         else if (CurrentActorMotion->loop > 0)
             RecoverCurrentActor();
         if (CurrentActorMotion->count >= 40)
         {
             i = 45;
-            if (CurrentWaterDepth != -1)
+            if (CurrentWaterDepth != WATER_NONE)
                 CurrentActorVelocity->vy = -15;
             else
                 i = 20;
@@ -306,14 +306,14 @@ void ControlCurrentActorSwimming(void)
         if (CurrentWaterDepth == WATER_SWIMMING)
         {
             if (CurrentActorMotion->count == 1)
-                SpawnCurrentActorSplash(2);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
             else if (CurrentActorMotion->loop > 0)
-                SpawnCurrentActorSplash(4);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_FOOTSTEP);
             else if (rand() % 5 == 0)
-                SpawnCurrentActorSplash(3);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
         }
         CurrentActorPosition->vy += 150;
-        if (CurrentWaterBottom - CurrentWaterSurface <= 1000)
+        if (CurrentWaterBottom - CurrentWaterSurface <= WATER_WADING_MAX_DEPTH)
         {
             CurrentAction = ACTOR_ACTION_WATER_IDLE;
             CurrentActionSpeed = 1;
@@ -334,7 +334,7 @@ void ControlCurrentActorSwimming(void)
     case ACTOR_ACTION_WATER_ENTER - ACTOR_ACTION_WATER_BASE:
         if (CurrentActorMotion->count == 1)
         {
-            SpawnCurrentActorSplash(1);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
             if (CurrentActor->kind == ACTOR_KIND_TATSUMARU && (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE))
                 SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
         }
@@ -344,7 +344,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActionSpeed = 1;
         }
         else if (rand() % 5 == 0)
-            SpawnCurrentActorSplash(3);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
         for (i = 0; i < 4; i++)
         {
             value = GetTerrainHeight(CurrentActorPosition->vx + SwimProbeCorners[i][0] * 1000,
@@ -383,7 +383,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActionSpeed = 1;
         }
         if (CurrentActorMotion->count == 0 && (rand() & 1))
-            SpawnCurrentActorSplash(5);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_BUBBLES);
         break;
     case ACTOR_ACTION_UNDERWATER_STEER - ACTOR_ACTION_WATER_BASE:
         if ((CurrentInput & PAD_JUMP) && (~CurrentActor->pad.previous & PAD_JUMP))
@@ -415,7 +415,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActorVelocity->vy /= 2;
         }
         if (CurrentActorMotion->count == 0 && (rand() & 1))
-            SpawnCurrentActorSplash(5);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_BUBBLES);
         break;
     case ACTOR_ACTION_UNDERWATER_TURN - ACTOR_ACTION_WATER_BASE:
         if (CurrentActorRotation->vx)
@@ -428,7 +428,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActionSpeed = 1;
             CurrentActorRotation->vy += 2048;
             CurrentActor->model->parts[0].rotation.vy = 0;
-            SpawnCurrentActorSplash(5);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_BUBBLES);
         }
         break;
     case ACTOR_ACTION_UNDERWATER_STROKE - ACTOR_ACTION_WATER_BASE:
@@ -476,7 +476,7 @@ void ControlCurrentActorSwimming(void)
                 CurrentActorMotion->loop = 0;
         }
         if (CurrentActorMotion->count == 1 && (rand() & 1))
-            SpawnCurrentActorSplash(5);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_BUBBLES);
         if ((CurrentInput & (PAD_JUMP | PAD_CROUCH)) == (PAD_JUMP | PAD_CROUCH))
         {
             CurrentAction = ACTOR_ACTION_UNDERWATER_TURN;
@@ -519,7 +519,7 @@ void ControlCurrentActorSwimming(void)
         if (CurrentAction != ACTOR_ACTION_WATER_HIDE)
             HideHeldActorItem();
         if (rand() % 10 == 0)
-            SpawnCurrentActorSplash(3);
+            SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
         break;
     case ACTOR_ACTION_UNDERWATER_USE_BREATH_RESTORE - ACTOR_ACTION_WATER_BASE:
         if (CurrentActorMotion->loop > 0)
@@ -538,5 +538,5 @@ void ControlCurrentActorSwimming(void)
     }
     if (CurrentWaterDepth != WATER_SUBMERGED &&
         ((CurrentActorMotion->loop >= 0 && CurrentActorMotion->count == 0) || GameTick % 30 == 0))
-        SpawnCurrentActorSplash(3);
+        SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
 }

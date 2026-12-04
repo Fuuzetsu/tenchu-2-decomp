@@ -37,7 +37,7 @@ Actor *CreateActor(short kind, VECTOR *position)
     actor->sight_range = ((unsigned short)ModelDepthLimit - definition->sight_penalty * 125) * 16;
     actor->skill = definition->skill;
     actor->health = actor->max_health = definition->health;
-    actor->breath = 100;
+    actor->breath = ACTOR_BREATH_MAX;
     actor->previous = origin;
     actor->home = actor->previous;
     actor->destination = actor->home;

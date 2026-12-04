@@ -5,10 +5,28 @@
 #include "camera.h"
 
 enum ActorWaterDepth {
+    WATER_NONE = -1,
     WATER_SHALLOW = 0,
     WATER_WADING = 1,
     WATER_SWIMMING = 2,
     WATER_SUBMERGED = 3
+};
+
+enum {
+    WATER_SHALLOW_MAX_DEPTH = 500,
+    WATER_WADING_MAX_DEPTH = 1000,
+    WATER_DIVE_MIN_DEPTH = 2000
+};
+
+/* SpawnCurrentActorSplash combines these effects with their original sounds
+ * and alert side effects; RIPPLE alone does not play the movement sound. */
+enum ActorSplashMode {
+    ACTOR_SPLASH_SMALL = 0,
+    ACTOR_SPLASH_LARGE = 1,
+    ACTOR_SPLASH_MOVE_RIPPLE = 2,
+    ACTOR_SPLASH_RIPPLE = 3,
+    ACTOR_SPLASH_FOOTSTEP = 4,
+    ACTOR_SPLASH_BUBBLES = 5
 };
 
 enum ActorStatusResult {
@@ -54,6 +72,8 @@ extern short StealthActions[7][2];
 extern VECTOR StealthAttackOrigin;
 
 extern short CurrentInput;
+/* Passed to UpdateActorVelocity: negative stops X/Z, zero keeps them, positive
+ * recomputes them from the motion. It is not a speed magnitude. */
 extern short CurrentActionSpeed;
 
 enum ActorLedgeResult {

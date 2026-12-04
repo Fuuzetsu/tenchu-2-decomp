@@ -216,7 +216,7 @@ void ControlCurrentActorHurt(void)
             splash.vy = CurrentWaterSurface;
             SpawnWaterSplash(&splash, 0x200);
             if (rand() & 1)
-                SpawnCurrentActorSplash(4);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_FOOTSTEP);
         }
         if (CurrentActorMotion->loop > 0)
         {

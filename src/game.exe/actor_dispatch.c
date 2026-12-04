@@ -15,7 +15,7 @@ int DispatchCurrentActorState(void)
         return 0;
 
     if (CurrentActor == PlayerActor &&
-        (CurrentActor->state == ACTOR_STATE_WATER || CurrentActor->breath != 100))
+        (CurrentActor->state == ACTOR_STATE_WATER || CurrentActor->breath != ACTOR_BREATH_MAX))
     {
         switch (CurrentActorMotion->action)
         {
@@ -54,8 +54,8 @@ int DispatchCurrentActorState(void)
             }
             break;
         default:
-            if (GameTick % 3 == 0 && ++CurrentActor->breath > 99)
-                CurrentActor->breath = 100;
+            if (GameTick % 3 == 0 && ++CurrentActor->breath > ACTOR_BREATH_MAX - 1)
+                CurrentActor->breath = ACTOR_BREATH_MAX;
             break;
         }
     }

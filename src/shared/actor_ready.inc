@@ -158,10 +158,10 @@ void ControlCurrentActorReady(void)
         }
         if (CurrentActorMotion->count == 1)
         {
-            if (CurrentWaterDepth != -1)
+            if (CurrentWaterDepth != WATER_NONE)
             {
-                SpawnCurrentActorSplash(2);
-                SpawnCurrentActorSplash(4);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_MOVE_RIPPLE);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_FOOTSTEP);
             }
             else
             {
@@ -251,7 +251,7 @@ void ControlCurrentActorReady(void)
         case TERRAIN_WATER:
             if (CurrentActor->terrain.height <= (short)CurrentActor->height)
             {
-                SpawnCurrentActorSplash(4);
+                SpawnCurrentActorSplash(ACTOR_SPLASH_FOOTSTEP);
                 break;
             }
         case TERRAIN_EFFECT:
@@ -324,6 +324,6 @@ void ControlCurrentActorReady(void)
         CurrentAction = CurrentActorMotion->action;
         CurrentActionSpeed = 0;
     }
-    if (!CurrentActorMotion->count && CurrentWaterDepth != -1)
-        SpawnCurrentActorSplash(3);
+    if (!CurrentActorMotion->count && CurrentWaterDepth != WATER_NONE)
+        SpawnCurrentActorSplash(ACTOR_SPLASH_RIPPLE);
 }

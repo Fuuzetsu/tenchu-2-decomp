@@ -24,6 +24,19 @@ all 1,285 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The actor movement/water pass records 46 C function instances in 28 sources,
+retaining 59,760 text bytes: 23 GAME, 21 TRIAL and two trial actor-module helpers.
+Physics reset/free-fall flags, missing collision/water states, depth thresholds,
+splash modes, breath capacity and travel-effort steps now have names. Different
+GAME/TRIAL wall escape, swimming and floor-alignment behavior remains intact,
+including short depth classification, gravity overshoot, retained dive escape
+vectors, offscreen pose updates and jump fallback behavior. No storage is added.
+Evidence is .build/actor-movement-humanisation-20261205/. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. Continue damage/hurt/death and remaining actor behavior/resource reviews,
+unresolved storage and the three trial-overlay source-form debts. Changed HUD,
+medicine, constructor and damage callers receive interface naming only.
+
 The shared engine-state pass records 91 C function instances in fourteen sources
 (25,656 text bytes), covering presentation, drawing setup, file lookup/loading,
 cleanup/handoff, input history and vector differences. Forty-nine new owners in
