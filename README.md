@@ -12,15 +12,15 @@ boot and loadable modules. Sony PsyQ/SDK/CRT implementations are preserved
 dependencies, excluded from the completion target. There are no known T2 debug
 symbols: similarities to T1 inform recovery but require verification against T2.
 
-**This is not finished.** Matching the remaining code takes priority over further
-humanisation. Original behavior, arithmetic order, ABI and gameplay glitches are
+**This is not finished.** All currently inventoried game C functions match;
+humanisation and complete code/data ownership are still in progress. Original behavior, arithmetic order, ABI and gameplay glitches are
 preserved. Completion is readable matching source; runtime playthroughs and
 emulator checks are not an additional requirement.
 
 ## Progress
 
-As of 2026-12-04: **1,499 matching game C function instances**, **1 nonmatching
-drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
+As of 2026-12-04: **1,500 matching game C function instances**, **0 nonmatching
+game drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
 images. Shared functions count separately in each image. Another 36 existing
 matching SDK instances are tracked separately and excluded from these counts.
 
@@ -36,9 +36,13 @@ matching SDK instances are tracked separately and excluded from these counts.
 | game/movie.bin | 11 | 0 |
 | trial/datamng.bin | 50 | 0 |
 | trial/mapmake.bin | 42 | 0 |
-| trial/menulay.bin | 26 | 1 |
+| trial/menulay.bin | 27 | 0 |
 | menu/movie.bin | 11 | 0 |
 | open/movie.bin | 11 | 0 |
+
+The final editor-list match retains a redundant color split whose original
+predicate is unknown; this is explicit humanisation debt, not finished source
+recovery. See [the humanisation review](docs/HUMANISATION.md).
 
 These are reviewed, provisional code inventories. Complete data ownership,
 boundary auditing and humanisation remain unfinished, even where all currently

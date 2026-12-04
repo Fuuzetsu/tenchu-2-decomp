@@ -1,0 +1,51 @@
+# Humanisation review
+
+All 1,500 currently inventoried game C instances have byte-matching source.
+The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
+outside this review. A matching count does not certify readability or complete
+ownership of the original images.
+
+The manifest currently owns 914 distinct game C files and six distinct assembly
+files. Shared `.inc` implementations and public headers belong to the review
+alongside their C callers. Data-only C files are included. These counts describe
+the review scope, not completed humanisation.
+
+## Known source-recovery debt
+
+- `src/trial/menulay.bin/edit_list.c`: the selected preset's two color arms
+  produce the exact late-merged retail layout. Both set white. The predicate
+  disappears from the executable, so its original spelling is not established.
+  This is a matching reconstruction, **not completed humanisation**. Recover a
+  direct source form or a justified original distinction while retaining all
+  5,072 bytes. Do not hide the redundant branch in a macro or helper and count
+  that as resolution.
+- `src/trial/menulay.bin/progress_save.c`: review the local volatile views used
+  to order the input-repeat reset and page-initialization handoff. Their ordering
+  is established; whether the qualifiers represent the source remains open.
+- Unnamed fields in shared headers need caller/data review. Keep genuinely
+  unaccessed or unidentified storage explicit; a plausible name alone is not
+  evidence. In particular, review the mission-settings field at offset `0x74`
+  / mission offset `0x274` and the texture-scroll fields at `0x14` / `0x15`.
+
+The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
+data operations agree by corresponding block, but its different block order
+does not provide an alternative byte match.
+
+## Review order
+
+1. Shared gameplay and engine source: actors, combat/AI, physics, camera,
+   collision, maps, rendering, effects, resources and mission flow.
+2. Trial gameplay/editor code and the two menu source-shape items above.
+3. Standalone menu, save, boot, event and movie code, including shared helpers.
+4. Initialized game data and remaining code/data ownership boundaries across
+   all thirteen images.
+
+Review names, types, constants, arithmetic and control flow against the original
+instructions, callers and data. The existing attack-setup one-shot block has
+meaningful rejection exits; hardware GTE assembly and the movie poll timeout
+also require semantic review, not automatic removal because a scanner finds
+them. Document original unused stack intervals without inventing their types.
+
+Verify source changes by byte comparison with the pinned compiler. Required
+`check-all` and build-tool `test` checks remain the commit gates. No runtime
+checks, emulation, replay fixtures or release work are part of humanisation.

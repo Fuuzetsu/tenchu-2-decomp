@@ -1,5 +1,58 @@
 # Provenance
 
+## Complete edit-list byte match; humanisation remains open (2026-12-04)
+
+Starting at dacef55, UpdateTrialMissionEditList matches all 5,072 original bytes
+at 800cdbf0 under the unchanged pinned cc1-281, G0 and maspsx 2.77 profile.
+The module retains SHA-256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266;
+the compiled and original text both have SHA-256
+859145c7d273cea85f8cb14073a177a7cd1bf4721bad6bb4efdae9ea04503173.
+The integrated source SHA-256 is
+fab4c277080008ca8f52cae5e88d8d1b6f363afff0ec4b5a839cc3303ebc24cb;
+ordinary and compiler-dump objects both have SHA-256
+4ad4f44fd208155978b9db7e2ef46b81f39311214a9732696d14efd430a6e7e1.
+Evidence is .build/edit-title-prepare-flow-20261204/evidence.json.
+
+The source puts the same white-color operation in completed/uncompleted record
+arms. The diagnostic dumps retain load UID 2483, branch UID 2485 and join label
+2525 through post-loop CSE and allocation; jump2 removes the branch, its load and
+duplicate color sequence. The surviving join gives the original title and loop
+address lifetimes before that late merge. No compiler-state mutation, output
+rearrangement, per-function flag, assembly barrier or binary patch is involved.
+
+This establishes an exact C reconstruction, **not the original erased
+predicate**. The redundant split remains named humanisation debt in the source
+and docs/HUMANISATION.md. It is not evidence that the original game tested record
+completion there, and it is not counted as completed readable-source recovery.
+Moving a count guard before the color preparation instead emits the unchanged
+5,036-byte structured control and is rejected.
+
+Read-only T1 references at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 include
+docs/compiler-facts.md's jump/cross-jump section, docs/matching-cookbook.md's
+identical-arm diagnostic and later humanisation discussion, and
+src/trial.exe/DrawTrialMissionList.c. The T1 notes specifically distinguish a
+useful compiler diagnostic from a source conclusion; they supply no T2 predicate.
+Cached GCC 2.8.1 cse.c, jump.c and toplev.c retain archive SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+No sibling files are modified and no game runtime checks are run.
+
+Earlier helper probes in .build/edit-inline-count-boundary-20261204/evidence.json
+emit 5,052 bytes/frame 136 for an inline promoted-count renderer, 5,044/128 for
+the returned-settings join with either int or short count, and 5,060/128 for the
+reversed guard. None is adopted. Their guards/joins disappear before the required
+late boundary, or leave different lifetimes. Corrected static scans in
+.build/edit-font-boundary-precedents-20261204/ use manifest file offsets, including
+executable headers. Their three-store pattern finds only this editor in the
+scanned game units; a broader actor candidate has an actual incoming branch and
+does not demonstrate the same erased boundary.
+
+All thirteen exact image comparisons pass `./dev.sh ./Build check-all`, now using
+the edit-list C unit. `./dev.sh ./Build test` passes 43 build-tool tests and Ruff
+lint/format checks for 302 Python files. Logs are retained beside the evidence
+index. Matching coverage is 1,500 game C instances, zero nonmatching game drafts
+and twenty separately reviewed handwritten instances; humanisation is unfinished.
+
 ## Edit-list title return and row-initialization comparisons (2026-12-04)
 
 Starting at 680c146, seven complete ordinary-compiler comparisons (including a

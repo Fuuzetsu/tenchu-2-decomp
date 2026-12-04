@@ -14470,6 +14470,14 @@
       ]
     },
     {
+      "start": "0x1928",
+      "size": 5072,
+      "source": "src/trial/menulay.bin/edit_list.c",
+      "functions": [
+        "UpdateTrialMissionEditList"
+      ]
+    },
+    {
       "start": "0x4d98",
       "size": 396,
       "source": "src/trial/menulay.bin/unlock_presets.c",

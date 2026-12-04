@@ -1,6 +1,44 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current work: one remaining match (2026-12-04)
+## Current work: humanisation after the final byte match (2026-12-04)
+
+All **1,500 inventoried game C instances now match**, alongside twenty separately
+reviewed handwritten game functions. There are no remaining nonmatching game
+drafts in the current inventory. SDK recovery remains excluded. This closes the
+instruction-matching queue, not the full readable-source/data-ownership goal.
+
+UpdateTrialMissionEditList now compiles to all 5,072 original bytes with its
+128-byte frame under the unchanged pinned profile. A duplicated selected-color
+operation supplies a join that survives CSE, allocation and reload, then late
+cross-jumping removes its condition and duplicate stores. The first font dies
+in A0, the loop uses S2, both count promotions and the original block layout
+agree. Ordinary compilation and the compiler-dump build emit identical objects.
+Source is promoted to src/trial/menulay.bin/edit_list.c and its manifest span.
+
+The redundant color split is explicit **humanisation debt**. The final binary
+does not establish the erased predicate; using the existing completed/locked
+record distinction is a reconstruction, not a recovered original condition.
+Do not claim this source shape is fully humanised, or hide it behind a helper.
+The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
+all 914 distinct game C sources, six assembly sources and their shared headers
+and implementations. Continue gameplay/engine humanisation, then the remaining
+trial, standalone and data-ownership work. Keep exact matching throughout.
+
+Evidence is .build/edit-title-prepare-flow-20261204/evidence.json. The preceding
+count-return probes remain rejected, and are indexed separately in
+.build/edit-inline-count-boundary-20261204/evidence.json. The static font/store
+precedent scans in .build/edit-font-boundary-precedents-20261204/ found no matching
+G0 donor for the exact three-store pattern. Their executable offsets include
+the PS-X header; the corrected scans use file offsets from the manifest. An
+apparent single-store actor analogue has a visible incoming branch and supplies
+no hidden-boundary precedent. These searches are bounded heuristics, not proofs
+that no other source idiom exists.
+
+Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
+with the editor compiled from C. `./dev.sh ./Build test` passes 43 build-tool tests
+and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+## Earlier one-function matching investigation (2026-12-04)
 
 The active matching queue is **1 game C instance in 1 source family**:
 UpdateTrialMissionEditList in trial/menulay.bin. Coverage is **1,499 matching C

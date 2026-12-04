@@ -300,6 +300,30 @@ process_transfers:
     if (count > 0) {
         settings = &TrialMenuMissionLists[TrialMenuEditListIndex][TrialMenuEditListSelection];
         if (TrialMenuEditListIndex == 1) {
+            /* Both completed and locked selections use full intensity.
+             * This redundant split preserves the original late-merged layout.
+             * HUMANISATION: the erased predicate is not recoverable from the
+             * final instructions; replace this reconstruction when a direct
+             * source form preserves the same bytes. */
+            if (settings->records[0].time_ticks >= 0)
+                SetEditListTextColor(128);
+            else
+                SetEditListTextColor(128);
+            DrawTrialMenuTextSpan(settings->title, -120,
+                                 (TrialMenuEditListSelection - TrialMenuEditListFirst) * 18 - 50, 32);
+            for (choice = 0; choice < 4; choice++) {
+                if (TrialMenuEditListFirst + choice >= count)
+                    break;
+                if (TrialMenuMissionLists[TrialMenuEditListIndex]
+                        [TrialMenuEditListFirst + choice].records[0].time_ticks >= 0) {
+                    (MenuFontSprite->r = 64, MenuFontSprite->g = 64, MenuFontSprite->b = 64);
+                    sprite->y = choice * 18 - 54;
+                    DrawSprite(sprite, 1);
+                } else
+                    (MenuFontSprite->r = 64, MenuFontSprite->g = 64, MenuFontSprite->b = 64);
+                DrawTrialMenuTextSpan(TrialMenuMissionLists[TrialMenuEditListIndex]
+                    [TrialMenuEditListFirst + choice].title, -120, choice * 18 - 50, 32);
+            }
             SetEditListTextColor(128);
         } else {
             SetEditListTextColor(128);
@@ -312,30 +336,7 @@ process_transfers:
                 DrawTrialMenuTextSpan(TrialMenuMissionLists[TrialMenuEditListIndex]
                     [TrialMenuEditListFirst + choice].title, -120, choice * 18 - 50, 32);
             }
-            /* Ordinary lists have no preset completion-marker pass. */
-            goto draw_mission_details;
         }
-        DrawTrialMenuTextSpan(settings->title, -120,
-                             (TrialMenuEditListSelection - TrialMenuEditListFirst) * 18 - 50, 32);
-        for (choice = 0; choice < 4; choice++) {
-            if (TrialMenuEditListFirst + choice >= count)
-                break;
-            if (TrialMenuMissionLists[TrialMenuEditListIndex]
-                    [TrialMenuEditListFirst + choice].records[0].time_ticks >= 0) {
-                (MenuFontSprite->r = 64,
-                 MenuFontSprite->g = 64,
-                 MenuFontSprite->b = 64);
-                sprite->y = choice * 18 - 54;
-                DrawSprite(sprite, 1);
-            } else
-                (MenuFontSprite->r = 64,
-                 MenuFontSprite->g = 64,
-                 MenuFontSprite->b = 64);
-            DrawTrialMenuTextSpan(TrialMenuMissionLists[TrialMenuEditListIndex]
-                [TrialMenuEditListFirst + choice].title, -120, choice * 18 - 50, 32);
-        }
-        SetEditListTextColor(128);
-draw_mission_details:
         SetEditListTextColor(0);
         DrawMenuText(TrialMenuObjectiveNames[settings->flags & TRIAL_MISSION_OBJECTIVE_MASK], -90, 26);
         if (settings->flags & TRIAL_MISSION_REQUIRE_STEALTH) {
