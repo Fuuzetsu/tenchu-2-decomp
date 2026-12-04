@@ -1,5 +1,81 @@
 # Provenance
 
+## Remaining initializer boundaries (2026-12-04)
+
+Starting at 4e116e9, nine ordinary source comparisons and two compiler controls
+add no function match. Complete hash-checked image comparisons, source/header
+and object hashes are indexed in
+.build/remaining-initializer-boundaries-20261204/evidence.json. Every ordinary
+object equals its compiler-dump build. No candidate, declaration or compiler
+profile is adopted; no game code runs.
+
+| Source comparison | Text/frame bytes | Differing words at common offsets |
+| --- | ---: | ---: |
+| Loader, one scalar for all three standing assignments | 1076/256 | 55 |
+| Loader, working radius reduced by the notice margin | 1068/256 | 74, canonical |
+| Loader, complete depth/notice/range statement operation | 1068/256 | 38 |
+| Loader, radius computed before that operation | 1072/256 | 111 |
+| Loader, named range owner inside the operation | 1068/256 | 38, identical to the operation |
+| Loader, include radar and alert resets in the operation | 1068/256 | 39 |
+| Loader, aggregate notice/placements/routes/ranges | 1056/256 | 145 |
+| Menu, selected-title helper returning text width | 5076/128 | 407, canonical |
+| Menu, title-only guard receiving the raw short count | 5056/128 | 1229 |
+
+The complete range operation is
+.build/mission-sight-range-operation-20261204/mission_sight_range_operation.c.
+Its text SHA-256 is
+f454427472876e6d24d7d0346f7eeb3109a7ee196eea8cc27836f66c65bb8e32.
+All 848 bytes before the range initialization match, including the copies whose
+scratch registers depend on the rest of the function. Recognition uses T0 and
+the division constant T1, with the original arithmetic instruction order.
+The remaining differences include V1/A0 and A2/A3 exchanges, multiply-result
+registers, and the radar reset preceding the epilogue loads. A statement-operation
+comparison does not prove that the original had this macro.
+
+The read-only allocation observer in the same directory reproduces the ordinary
+compiler assembly exactly. Full-radius quantity 1 has 20 weighted references
+over slots 4..46 and is allocated before range-base quantity 11, with 18 over
+30..70. The two product quantities each have 14 references over 40 slots;
+the notice product wins the tie. This explains the remaining register exchanges.
+The operation's loop-end note constrains the first subsequent reset after its
+range instructions; it changes more than the half-distance interference alone.
+Moving the radius calculation outside prevents filling its load delay, while
+including radar/alert resets leaves those stores amid the arithmetic. Do not
+replace these observations with arbitrary boundary or weighting adjustments.
+
+The notice vector, forty placements, twenty routes and two range profiles are
+physically consecutive at GAME 800c3d58, 800c3d68, 800c4128 and 800c4b78.
+An isolated header groups them and retains the first member's linker address.
+Compilation instead shares an adjusted aggregate base, using offsets 0x0c and
+0xe20..0xe34 in the tail and changing the earlier loops. Adjacency therefore
+does not justify adopting that declaration. The menu raw-count guard similarly
+retains a fresh promotion and BLEZ before the title call, rather than recovering
+the required branch-free boundary.
+
+The no-prescheduling control emits 1068/256 bytes with 122 differing words;
+its flags and output are recorded in
+.build/mission-preschedule-control-20261204/mission_no_preschedule_early_half.json.
+It does not justify changing the compiler profile. The cached Sony PsyQ 4.4
+compiler also emits a memset call for the existing notice-clear probe: all
+1,080 bytes equal the native probe, SHA-256
+fb3b5edf836c67d2f81bb0410e3222a711b3cf1496764f0724aae44596d3d2ef.
+Reproduction uses the existing compile.py/assemble.py in
+.build/sony-compiler-origin-20261204/ with mission_notice_clear_memory and G8.
+This rules out a Sony/native inline-memset difference for that source.
+
+Compiler-source reasoning uses the previously recorded GCC 2.8.1 archive:
+expr.c's BUILT_IN_MEMSET validation compares the third argument's type code
+against INTEGER_CST, so the ordinary integer length does not enter its inline
+path. local-alloc.c requires exactly one death for local allocation; the reused
+standing scalar dies three times and remains globally allocated, retaining an
+extra copy and recognition reload. T1 consultation is read-only at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: docs/matching-cookbook.md sections
+3.5, 3.9..3.11 and 3.13, src/main.exe/HUMAN.C and
+src/trial.exe/SelectTrialMission.c and DrawTrialMissionList.c. T1's fixed sight
+profiles do not supply this T2 initializer. No sibling code is imported or changed.
+Implementation gates remain those of 96ff2b7; this checkpoint changes only
+documentation and ignored investigation artifacts.
+
 ## Remaining store republication and state record (2026-12-04)
 
 Starting at 5e1464a, three complete source comparisons add no match. Their

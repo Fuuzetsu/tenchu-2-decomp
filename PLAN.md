@@ -11,8 +11,26 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 
 | Source family | Remaining instances | Current unresolved differences |
 | --- | ---: | --- |
-| LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
+| LoadMissionActors | GAME (1) | Tracked draft: 74 differing words; complete range-operation candidate: 38, with the first 848 bytes exact; both have the original 1,068-byte length and 256-byte frame |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
+
+The range-operation comparison now obtains the loader's half-distance in T0
+and division constant in T1 without modifying compiler state. Its first 848
+bytes, including the earlier copies, match. It remains a nonmatching experiment:
+the operation boundary also changes other allocation priorities and puts the
+radar reset before the epilogue loads. Naming the range owner emits identical
+text. Extending the operation to the radar/alert resets fixes one register pair
+but retains misplaced stores. Do not promote either candidate or tune arbitrary
+statement groups; recover the source lifetime that leaves all seven resets free.
+
+Nine source comparisons, a read-only allocation observation and two compiler
+controls are indexed in
+.build/remaining-initializer-boundaries-20261204/evidence.json. The menu title
+return helper emits canonical text; its raw-count guard retains an extra branch.
+Sony PsyQ 4.4 also leaves the notice memset call, exactly as the native compiler
+does. Both tracked drafts, compiler profiles and coverage remain unchanged.
+Humanisation is still deferred. Implementation gates remain those of 96ff2b7;
+this checkpoint changes documentation and ignored investigation artifacts only.
 
 The latest three source comparisons add no match. Repeating the loader's notice
 clear or recognition publication retains extra stores. GCC's late redundant-store
