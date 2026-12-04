@@ -84,8 +84,8 @@ int UpdateTrialMissionEditList(void)
                 TrialMenuSelectedSettings = &TrialMenuMissionLists
                     [TrialMenuEditListIndex][TrialMenuEditListSelection];
                 TrialMenuWorkingSettings = *TrialMenuSelectedSettings;
-                TrialMenuSettingsChanged = 1;
                 TrialMenuEditListPhase = TRIAL_EDIT_LIST_ACTION;
+                TrialMenuSettingsChanged = 1;
                 TrialMenuSelectedList = TrialMenuEditListIndex;
                 TrialMenuSelectedMission = TrialMenuEditListSelection;
                 TrialMenuMissionListTop = TrialMenuEditListFirst;
@@ -178,8 +178,8 @@ int UpdateTrialMissionEditList(void)
         if (choice == TRIAL_FILE_ACTION_EDIT) {
             if (!TrialMenuSelectedSettings->password[0]) {
                 TrialMenuEditListPhase = TRIAL_TRANSFER_ACTIVE | TRIAL_TRANSFER_ACCEPT_READ;
-                MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardPort = TrialMenuEditListIndex - 2;
+                MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardFlags[TrialMenuEditListIndex - 2] |= MENU_CARD_ACCEPT_PENDING;
                 SetEditMissionReadBuffer();
             } else {

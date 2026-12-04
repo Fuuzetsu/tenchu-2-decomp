@@ -1,5 +1,52 @@
 # Provenance
 
+## Mission-edit transition store-order recovery (2026-12-04)
+
+Starting at cf53df7, two source-order changes in
+nonmatching/trial/menulay.bin/edit_list.c recover the remaining five scheduling
+words before the drawing section. Set TrialMenuEditListPhase before
+TrialMenuSettingsChanged when accepting a mission, and set MenuCardPort before
+MenuCardOperation when beginning an unprotected mission read. No operations,
+variables, types or compiler options are added to the adopted implementation.
+
+The complete comparison is still nonmatching: 5,076 bytes against the original
+5,072 at trial/menulay.bin 800cdbf0, with its original 128-byte frame. The first
+3,196 bytes now agree. Before drawing at 800ce8f0, only the jump at 800ce86c to
+the epilogue shifted by four bytes differs. Over the common full span, 407 words
+differ, down from 412; none of the previously exact words is lost. These are
+positional differences, not a function-match or humanisation claim.
+
+The source SHA-256 is
+095bf257ab5fb6c2eb25f81c5273d43bde6a711a255c01b950e4725925a9393a;
+compiled text SHA-256 is
+ed9a87f7ef5f95a6df1f1ad297de2e0e51c75c8285946086c73f322109d27ab9.
+Ordinary and diagnostic objects are identical, SHA-256
+49fbe0fb452f33ef57f8a2ff83bfe3802aa7b09e0c7c927b3ba01035868b09a8.
+The original image/text hashes are recorded in the preceding draft entry below
+and rechecked by .build/edit-state-order-20261204/evidence.json. That directory
+retains each individual source-order comparison, full compiler dumps and checks.
+
+Two earlier diagnostics in this follow-up are rejected. An explicit final
+return in the first RGB inline helper does not create a CSE join; it reproduces
+the earlier 5,092-byte text with a 144-byte frame. An ignored compilation with
+-fno-rerun-cse-after-loop separates the first font address but keeps an unwanted
+count mask and changes registers throughout its 5,084-byte result. The latter
+is a compiler diagnostic, not a proposed per-function build profile. Its
+ordinary/diagnostic objects also agree. Evidence is indexed in the same JSON,
+with dumps in .build/{edit-color-return,edit-cse-boundary}-20261204/.
+
+Read-only ../tenchu-decomp/docs/{compiler-facts,matching-cookbook}.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies the CSE block/inline-return
+context. Cached GCC 2.8.1 cse.c, sched.c, global.c, local-alloc.c, reload1.c
+and function.c retain the archive provenance already recorded below. No code
+or types are imported from the sibling repository. The record encoder's input,
+pointer-spill and padding evidence was reviewed without changing its source.
+The font/table copy lifetime remains the next edit-list constraint. Coverage
+and manifest ownership are unchanged. ./dev.sh ./Build check-all passes all
+thirteen exact image comparisons; ./dev.sh ./Build test passes 43 build-tool
+tests and Ruff lint/format checks for 302 Python files. No game runtime checks
+are run.
+
 ## Mission-edit count and preset-title draft recovery (2026-12-04)
 
 Starting at e66081d, nonmatching/trial/menulay.bin/edit_list.c now emits 5,076

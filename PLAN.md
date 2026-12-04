@@ -30,18 +30,22 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 UpdateSaveScreen, UpdateMenuCardSave, UpdateTrialProgressSave and
 UpdateTrialMissionPlayList are already matching and are not in this queue.
 
-UpdateTrialMissionEditList now retains a stronger 5,076-byte draft, replacing
-the former 5,036-byte source. A separate 16-bit display-count snapshot and a
+UpdateTrialMissionEditList retains a 5,076-byte draft, replacing the former
+5,036-byte source. A separate 16-bit display-count snapshot and a
 complete preset-title RGB operation recover the raw count in S6, the second
 signed promotion, the row bound at SP+0x54, the sprite in FP and layout-address
-rematerialization. The 128-byte frame is unchanged. The first 604 bytes are
-exact; only six words differ before the main drawing section, versus 807
-positional differences in the old draft. Five are scheduling differences and
-one is a jump to the shifted epilogue. The complete comparison still has 412
+rematerialization. Two subsequent store-order changes recover all five remaining
+scheduling words before drawing: set the action phase before the settings-change
+flag, and select the read port before its card-accept operation. The 128-byte
+frame is unchanged. The first 3,196 bytes are exact; only the jump to the shifted
+epilogue differs before the main drawing section, versus 807 positional
+differences in the old 5,036-byte draft. The complete comparison still has 407
 differing words at common offsets and four extra bytes, so this adds no match.
 Offset counts are not similarity scores; three formerly equal offsets move
-with their instruction sequences. Evidence, compiler dumps and checks are in
-.build/edit-preset-title-scope-20261204/.
+with their instruction sequences in the count/title recovery; the store-order
+follow-up loses no exact words. Evidence, compiler dumps and checks are in
+.build/edit-preset-title-scope-20261204/ and
+.build/edit-state-order-20261204/.
 
 The remaining drawing constraint is the first font-address lifetime. CSE copies
 it into the loop font base after the selected-title call. Local allocation keeps
@@ -51,6 +55,12 @@ and S0 for gray. Grouping the whole title call delays required row setup, while
 a pointer-to-pointer font helper spills the raw count again. Neither is adopted.
 Continue from the current 5,076-byte source and these allocation constraints;
 the older edit-list notes below describe its predecessors and rejected probes.
+
+An explicit final return in the first RGB inline helper supplies no required
+CSE join and reproduces the rejected 5,092-byte/144-byte-frame text. Disabling
+the second CSE pass in an ignored compiler diagnostic separates the first font
+address but leaves an extra count mask and changes allocations throughout the
+5,084-byte result. Neither is adopted; the pinned compiler profile is unchanged.
 
 For this draft increment, ./dev.sh ./Build check-all passes all thirteen exact
 image comparisons, and ./dev.sh ./Build test passes 43 build-tool tests and
