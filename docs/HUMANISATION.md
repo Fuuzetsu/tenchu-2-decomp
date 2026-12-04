@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 923 distinct game C files and six distinct assembly
+The manifest currently owns 929 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -56,6 +56,12 @@ the review scope, not completed humanisation.
   the other five values remain unused. Their array identity is inferred from this
   correspondence. The unchecked direction-table spill into the first entry is
   preserved. This closes the ten-byte nonzero data gap without adding a reader.
+
+- Shared engine paths: allocator/file-error messages, volume/loading paths and
+  debug-menu formats now have source ownership in all five executables. Sound
+  bank paths preserve the distinct GAME/TRIAL directories and shared MENU/SAVE
+  menu bank. Nine data units add 865 matching bytes. Other primary-image data
+  gaps still contain game constants/state as well as excluded library data.
 
 ## Known source-recovery debt
 

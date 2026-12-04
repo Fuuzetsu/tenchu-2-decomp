@@ -5143,6 +5143,22 @@
         "ActorVisibility",
         "GameDifficulty"
       ]
+    },
+    {
+      "source": "src/game.exe/engine_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x800",
+        "size": 134
+      }
+    },
+    {
+      "source": "src/game.exe/audio_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x8a4",
+        "size": 92
+      }
     }
   ],
   "game/event.bin": [
@@ -10790,6 +10806,22 @@
         "start": "0x68ae0",
         "size": 16
       }
+    },
+    {
+      "source": "src/game.exe/engine_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x800",
+        "size": 134
+      }
+    },
+    {
+      "source": "src/trial.exe/audio_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x8a4",
+        "size": 92
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -13340,6 +13372,22 @@
         "start": "0x39c6c",
         "size": 6
       }
+    },
+    {
+      "source": "src/game.exe/engine_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x800",
+        "size": 134
+      }
+    },
+    {
+      "source": "src/menu.exe/audio_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x8a4",
+        "size": 48
+      }
     }
   ],
   "save.exe": [
@@ -14094,6 +14142,22 @@
         "start": "0x2c0ec",
         "size": 6
       }
+    },
+    {
+      "source": "src/save.exe/file_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x800",
+        "size": 50
+      }
+    },
+    {
+      "source": "src/menu.exe/audio_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xc88",
+        "size": 48
+      }
     }
   ],
   "slps_030.40": [
@@ -14510,6 +14574,14 @@
         "VolumePage",
         "VolumeSector"
       ]
+    },
+    {
+      "source": "src/slps_030.40/engine_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x800",
+        "size": 133
+      }
     }
   ],
   "trial/menulay.bin": [

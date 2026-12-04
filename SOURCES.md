@@ -1,5 +1,35 @@
 # Provenance
 
+## Shared engine and audio paths (2026-12-04)
+
+Starting at 2891062, six data-only C sources own 865 more bytes across nine units
+in the five primary executables. GAME/TRIAL/MENU share the exact 134-byte prefix
+of allocation/file messages, loading/volume paths and debug-menu formats. Boot
+has the same strings in its own 133-byte order. SAVE's 50-byte prefix contains
+only the allocation/file messages and volume path. Ordinary array declarations
+preserve their locations and terminating NULs; trailing image padding is not
+absorbed into the strings.
+
+Consumers establish the roles: src/shared/memory.inc reports no-memory;
+file_load.c formats missing files; file_disc.c searches the named disc volume;
+loading_screen.c loads the nine-slice image; system_error.c selects the default
+title; debug_menu.c supplies the title, selection and continuation formats to
+FntPrint. These are Tenchu call-site constants even where a Sony library prints
+or reads them. No library implementation is recovered.
+
+src/shared/audio_bank.inc chooses the menu format for character 255 and otherwise
+formats a mission bank with the character prefix and map. GAME and TRIAL use
+separate game/trial sound directories with the same format and storage offsets.
+MENU/SAVE share the literal menu-bank path used by LoadMenuSound. All four retain
+the same bank-allocation error message. Paths preserve their original case,
+backslashes and disc version suffix; no sound/image assets are included.
+
+No sibling code or knowledge is imported. Source and original span hashes plus
+successful check logs are in .build/engine-path-data-20261204/. All thirteen
+image comparisons, 43 build-tool tests and Ruff lint/format for 302 Python files
+pass. The matching function count is unchanged and no game runtime checks run.
+The source review scope now contains 929 distinct game C files.
+
 ## Trial command-label data and alert initializer boundary (2026-12-04)
 
 Starting at 131fc87, the twelve bytes at trial/mapmake.bin 800d40e8 are retained

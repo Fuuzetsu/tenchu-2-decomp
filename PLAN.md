@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 923 distinct game C sources, six assembly sources and their shared headers
+all 929 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -109,6 +109,20 @@ unchecked and the local tail remains indeterminate. Both modules now have no
 unowned nonzero constants beyond that alignment; zero-state boundaries remain.
 All thirteen images, 43 build-tool tests and Ruff lint/format for 302 Python files
 pass. Evidence is .build/trial-command-data-20261204/evidence.json.
+
+
+Shared engine paths now have six source definitions across nine image units,
+adding 865 matching data bytes in GAME, TRIAL, MENU, SAVE and boot. The common
+allocation/file errors, loading image, debug-menu formats and volume path retain
+their original storage and sharing; boot keeps its different ordering. Mission
+sound-bank paths preserve the GAME/TRIAL directory difference, and MENU/SAVE
+share the same menu-bank source. All thirteen images, 43 build-tool tests and
+Ruff lint/format for 302 Python files pass. Evidence is retained under
+.build/engine-path-data-20261204/. The next ownership work is the other game
+paths/tables and scalar state still preserved in primary-image gaps; the ignored
+.build/data-ownership-20261204/unowned-spans.json records addresses and known
+symbols without copying their bytes. SDK regions and embedded artwork stay out
+of the recovery queue. The two menu source-shape issues remain open.
 
 ## Earlier one-function matching investigation (2026-12-04)
 
