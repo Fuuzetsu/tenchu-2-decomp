@@ -76,6 +76,11 @@ original A0 copy and emits 1,260 bytes. Keep the fourteen-word draft. Evidence i
 .build/{record-array-base,record-padding-pointer-scope}-20261204/evidence.json.
 These investigations change neither implementation nor matching coverage.
 
+A typed long pointer to ActorNoticePosition.pad also emits byte-identical
+canonical loader text (192-byte frame, 92 differing words). The T1 typed-member
+access precedent does not resolve this range schedule. Evidence is
+.build/mission-notice-member-20261204/evidence.json; no source change is adopted.
+
 The record allocation follow-up rules out sharing the name address and return
 seed in one scalar: its long lifetime assigns S7 and adds masks. Using the name
 pointer for termination protects it from spilling but assigns S0; pointer-based

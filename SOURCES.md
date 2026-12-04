@@ -1,5 +1,21 @@
 # Provenance
 
+## Loader notice-field access follow-up (2026-12-04)
+
+At e1e507e, clearing ActorNoticePosition.pad through a typed long pointer was
+compared against GAME LoadMissionActors at 8002f6f4/1068. It emits the unchanged
+canonical text dfc56715f3b093faf3c3156853e2a7ecf9f08d880ec3499c9d9d6b2aaf4235ba:
+192-byte frame and 92 differing words. The ordinary and diagnostic objects agree.
+Ignored .build/mission-notice-member-20261204/evidence.json records full hashes
+and comparison; no source or coverage change is adopted.
+
+Read-only T1 docs/{toolchain,compiler-facts,matching-cookbook}.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied the typed-member access precedent
+and confirmed its recorded comparison of the pinned compiler with Sony's compiler.
+This supplies no new compiler-profile exception. No sibling files, SDK source or
+runtime checks are changed. This note-only increment uses git diff --check;
+implementation gates are not rerun for unchanged implementation.
+
 ## Record name allocation and compiler-origin follow-up (2026-12-04)
 
 Starting at 48bdb1c, seven individual diagnostic hypotheses for
