@@ -1,5 +1,79 @@
 # Provenance
 
+## Mission sound, ambience and XA state (2026-12-05)
+
+Starting at be49997, PlaySoundEffect names the sixteen-program count, four-bit
+program shift and tone mask. Its second argument now describes the packed
+volume/pan value: the low seven bits are level, bit seven is unused, and the
+signed angle starts at bit eight. Original sine, multiplication, shifts, absolute
+value and left/right selection remain in order. Only tones 6..9 in programs
+5..15 use the shared thirty-tick retrigger filter. A failed key-on still advances
+the absolute voice cursor and updates that program's timestamp; no success guard
+or new clamp is added. SoundProgramTicks now owns sixteen words at GAME 80093580
+and TRIAL 80088cf8, bounded by the masked index and the following sample buffer.
+These 128 BSS bytes retain startup clearing and do not gain a sound-bank reset.
+
+Ambient sound IDs now identify the base, first ordinary variant and rare variant
+roles without inventing asset names. A positive interval resets on nonpositive
+elapsed time or expiry. A negative interval keeps the thirty-tick/random gate;
+the variant draw occurs only if the base path did not play. Maps 21/23 retain
+their rare-sound test, and other maps retain their pitch reduction before the
+two-sound selection. Base voices alternate 0/1 and variants 2/3; the previous
+effect cursor is restored afterward. Only the variant path resets the note,
+to SOUND_DEFAULT_NOTE rather than a captured prior value. The two phase shorts
+and tick word now own eight initialized bytes at 8008ea24.
+
+StopXaTrack and affected mission, streaming and resurrection predicates now use
+XA_STOPPED. ResumeXaTrack uses XA_SEEK, preserving the retained read position;
+it does not restart from XaStartSector. Its currently retained body has no C
+caller in the recovered inventory. The callback keeps its existing retry state
+machine, start-to-seek fallthrough and end-position rule: a read reaching the end
+before XA_PLAYING restarts even a nonrepeating track. PlayXaTrack still stops
+first, scans to the zero end-time sentinel, performs packed-BCD sector arithmetic
+in the original order and publishes XA_START twice around setup. LoadXaArchive
+with a null path retains the archive/table state. No callback, retry or cleanup
+behavior is changed.
+
+Shared definitions own SoundEffectBank/Level (four bytes per image), the reset
+word/read position/start/end/current track/offset/state block (26 per image),
+and the table/archive-position pair (eight per image). Their GAME starts are
+8008ea50/8008ea58/8008ea78; TRIAL uses 800841c0/800841c8/800841e8. All initialize
+to their original zero values, including XA_START; the null current track keeps
+the callback inactive. The six bytes between playback state and table pointer
+remain outside these definitions. Compile-only constants establish XaTrack=8,
+CdlLOC=4, VabHdr=32 and the unchanged track-field offsets. The callback's four-byte
+copy from reply byte five still includes the byte beyond its eight-byte array.
+
+MissionMusicRadar owns its initial zero halfword at 8008ea22. The mission still
+checks radar changes only after the stream/audio gates and the 150-tick cadence;
+other radar states update the saved value without requesting tracks 6/8. Trial's
+24-byte table at 8007a184 supplies twelve entries (12,12,12,11,11,11,12,11,13,13,13,12).
+The twelve menu labels and settings unlock loop establish the theme range, and
+the mission selects this table at both playback sites. Its nonrepeating tracks
+keep the original stopped-state restart gate. No imported or edited theme gets
+a new bounds check.
+
+XaDecodedSamples remains an unsized interface. Its following LoadedImage symbol
+is 4096 bytes later in both images, while the previously identified SDK mode-five
+call writes 2048 CD bytes. This establishes the used region but not the original
+declaration or upper-half ownership. No decoded-buffer owner or new SDK source
+is added. The existing SDK-call identification below is reused only for this
+game-workspace boundary; its archived runtime fixture is not run.
+
+Read-only ../tenchu-decomp/src/main.exe/AUDIO.C (PlaySE) at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides comparison context. T1 advances
+the voice before key-on and uses SDK auto-pan; T2 computes the two levels and
+advances afterward. No T1 implementation or sound-object layout is imported.
+
+Evidence is .build/mission-audio-humanisation-20261205/: compiled layout constants,
+source/original-data hashes, linked definitions/extents, refreshed file gaps and
+required logs. Eleven units in seven C files add 110 initialized bytes and 128
+BSS bytes, taking the game C review scope to 1073 files. All thirteen images
+remain exact; 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Matching coverage remains 1500 game C and twenty reviewed handwritten instances.
+Broader mission/controller, trial/editor, standalone and ownership reviews and
+all three source-form debts remain open. No game runtime checks run.
+
 ## Trial radar value policy and conditional update (2026-12-05)
 
 At 52195b4, UpdateCurrentActorInput remains an exact 6292-byte function with the

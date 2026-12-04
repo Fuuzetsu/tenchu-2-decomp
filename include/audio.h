@@ -34,6 +34,9 @@ enum XaState {
 
 /* Ambient playback temporarily uses voices 0..3. Effects rotate through 4..23. */
 enum {
+    SOUND_PROGRAM_COUNT = 16,
+    SOUND_PROGRAM_SHIFT = 4,
+    SOUND_TONE_MASK = 15,
     SOUND_DEFAULT_NOTE = 36,
     SOUND_FIRST_EFFECT_VOICE = 4,
     SOUND_EFFECT_VOICE_COUNT = 20,
@@ -43,7 +46,7 @@ enum {
 extern char DeathMusicPath[];
 extern XaTrack MissionMusicTracks[20];
 extern short SoundEffectLevel, SoundEffectBank, SoundEffectNote, NextSoundVoice;
-extern int SoundProgramTicks[16];
+extern int SoundProgramTicks[SOUND_PROGRAM_COUNT];
 extern short XaPlaybackState;
 extern XaTrack *XaPlayingTrack, *XaTrackTable;
 extern CdlLOC XaArchivePosition, XaReadPosition;
@@ -72,7 +75,9 @@ void SetMasterVolume(short volume);
 void UpdateXaPlayback(void);
 short GetXaSignalLevel(void);
 void UpdateAmbientSound(void);
-int PlaySoundEffect(int sound, int parameters);
+/* sound packs a program/tone pair; volume_and_pan packs a 7-bit level below
+ * an angle starting at bit 8. The caller's signed angle is retained. */
+int PlaySoundEffect(int sound, int volume_and_pan);
 void SsSetSerialVol(char channel, short left, short right);
 void SsSetSerialAttr(char channel, char attribute, char mode);
 void SsSetMVol(short left, short right);

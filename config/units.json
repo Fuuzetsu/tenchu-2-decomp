@@ -6070,6 +6070,55 @@
         "size": 36,
         "symbol": "MapObjectPulseSprite"
       }
+    },
+    {
+      "source": "src/game.exe/sound_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d250",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/xa_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d258",
+        "size": 26
+      }
+    },
+    {
+      "source": "src/game.exe/xa_archive_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d278",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/ambient_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d224",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/mission_music_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d222",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/game.exe/sound_program_ticks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80093580",
+        "size": 64,
+        "symbol": "SoundProgramTicks"
+      }
     }
   ],
   "game/event.bin": [
@@ -12714,6 +12763,47 @@
         "address": "0x800bcb38",
         "size": 88,
         "symbol": "MapFlameContact"
+      }
+    },
+    {
+      "source": "src/game.exe/sound_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729c0",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/xa_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729c8",
+        "size": 26
+      }
+    },
+    {
+      "source": "src/game.exe/xa_archive_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x729e8",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/trial.exe/theme_music.c",
+      "functions": [],
+      "data": {
+        "start": "0x68984",
+        "size": 24
+      }
+    },
+    {
+      "source": "src/game.exe/sound_program_ticks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088cf8",
+        "size": 64,
+        "symbol": "SoundProgramTicks"
       }
     }
   ],

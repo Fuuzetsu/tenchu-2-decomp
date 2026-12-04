@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,066 distinct game C files and six distinct assembly
+The manifest currently owns 1,073 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -257,6 +257,19 @@ the review scope, not completed humanisation.
   remains initialized but unselected; fading and pulse sprites now have role
   names. Loading, drawing, contacts, actions, remnants and cleanup are reviewed;
   the trial model-table capacity and broader terrain/editor catalog remain open.
+
+- Mission sound and XA: sixteen programs and their tone field now have named
+  encoding constants. Signed panning, retrigger filtering and advancement after
+  failed key-on remain intact. Ambience retains the shared voice cursor, ordered
+  random draws and variant-only default-note reset. Stop/resume and affected
+  mission/streaming gates use the existing XA states consistently; resume seeks
+  from the saved read position. Eleven owners add 110 initialized bytes and
+  128 BSS bytes for shared state, program timers, ambience and trial's twelve
+  theme-track entries. Packed BCD arithmetic, retries and the CD reply overread
+  remain unchanged. The decoded-sample buffer's full allocation is unresolved;
+  its 2048-byte active SDK write does not prove the entire 4096-byte interval.
+  This reviews the game sound/XA wrappers and affected music interfaces, not
+  broader mission flow, standalone audio or SDK implementations.
 
 ## Known source-recovery debt
 

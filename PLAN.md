@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,066 distinct game C sources, six assembly sources and their shared headers
+all 1,073 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,18 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Mission sound/XA review now names the program/tone fields and uses the playback
+states consistently in mission, streaming and resurrection gates. Resume keeps
+its saved read position; ambient sound retains its voice borrowing, note reset
+and RNG order. Eleven owners add 110 file bytes and 128 BSS bytes for shared
+playback/effect state, sixteen program timers, ambience and trial's twelve-theme
+music table. XaDecodedSamples remains unsized: the active SDK write covers 2048
+bytes within a 4096-byte interval, which does not establish its full allocation.
+Evidence is .build/mission-audio-humanisation-20261205/. All thirteen exact images,
+51 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+broader mission/controller, trial/editor and standalone review and unresolved
+storage; all three source-form debts remain open.
 
 Map objects now distinguish static-effect IDs, dynamic-object roles and terrain
 actions. Noninteractive objects can retain a visible model; doors, floor actions,

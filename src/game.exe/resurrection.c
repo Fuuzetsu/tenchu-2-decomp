@@ -133,7 +133,7 @@ void ControlResurrection(ItemSlot *slot)
     } else {
         if (MissionStats->objective == MISSION_OBJECTIVE_WEAKEN ||
             MissionStats->objective == MISSION_OBJECTIVE_DEFEAT ||
-            (!MapStreamingBusy && XaPlaybackState == -1))
+            (!MapStreamingBusy && XaPlaybackState == XA_STOPPED))
             ResurrectionReturnTicks++;
         if (ResurrectionReturnTicks < 15) {
             DrawPatternedScreenBlend(255, 0, 1, 4);

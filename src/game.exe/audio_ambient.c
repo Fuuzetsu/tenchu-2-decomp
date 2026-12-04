@@ -3,6 +3,12 @@
 
 int rand(void);
 
+enum {
+    AMBIENT_BASE_SOUND = 42,
+    AMBIENT_VARIANT_FIRST_SOUND = 43,
+    AMBIENT_RARE_VARIANT_SOUND = 47
+};
+
 void UpdateAmbientSound(void)
 {
     short saved_voice = NextSoundVoice;
@@ -20,19 +26,20 @@ void UpdateAmbientSound(void)
         interval = 0;
     if (interval == 0) {
         NextSoundVoice = AmbientBaseVoice = 1 - AmbientBaseVoice;
-        PlaySoundEffect(42, 127);
+        PlaySoundEffect(AMBIENT_BASE_SOUND, 127);
     } else if (rand() % 300 == 0) {
         NextSoundVoice = (AmbientVariantVoice = 1 - AmbientVariantVoice) + 2;
         if (CurrentMap == 21 || CurrentMap == 23) {
             if (rand() % 3 == 0) {
-                sound = 47;
+                sound = AMBIENT_RARE_VARIANT_SOUND;
                 goto play_variant;
             }
         } else
             SoundEffectNote -= rand() % 4;
-        sound = (rand() & 1) + 43;
+        sound = (rand() & 1) + AMBIENT_VARIANT_FIRST_SOUND;
 play_variant:
         PlaySoundEffect(sound, 63);
+        /* The variant resets the note to its default, not a saved prior note. */
         SoundEffectNote = SOUND_DEFAULT_NOTE;
     }
     NextSoundVoice = saved_voice;

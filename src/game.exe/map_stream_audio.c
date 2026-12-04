@@ -8,7 +8,7 @@ void UpdateMapStreamingAudio(void)
         MissionStats->objective == MISSION_OBJECTIVE_DEFEAT)
         return;
     if (MapStreamAudioState == MAP_STREAM_AUDIO_WAIT) {
-        if (XaPlaybackState == -1) {
+        if (XaPlaybackState == XA_STOPPED) {
             MapStreamAudioState = MAP_STREAM_AUDIO_IDLE;
             MapStreamTrack = -1;
         }

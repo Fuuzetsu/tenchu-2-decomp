@@ -8,7 +8,7 @@ char *strrchr(const char *string, int character);
 int sprintf(char *destination, const char *format, ...);
 
 #define ReadSelectedCell() do { \
-    if (XaPlaybackState == -1) { \
+    if (XaPlaybackState == XA_STOPPED) { \
         strrchr(MapResourcePath, '\\')[1] = 0; \
         sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell); \
         FixedFileReadBuffer = 1; \

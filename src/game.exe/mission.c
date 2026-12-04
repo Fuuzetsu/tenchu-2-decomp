@@ -377,7 +377,7 @@ short RunMission(void)
                 break;
             }
         }
-        if (MapStreamingBusy == 0 && XaPlaybackState == -1 && PlayerActor->health != 0) {
+        if (MapStreamingBusy == 0 && XaPlaybackState == XA_STOPPED && PlayerActor->health != 0) {
             if ((unsigned int)(MissionStats->objective - MISSION_OBJECTIVE_WEAKEN) < 2) {
                 switch (MissionTargets[0]->kind) {
                 case 0xef:

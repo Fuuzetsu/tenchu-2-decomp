@@ -483,7 +483,7 @@ objectives:
                 }
                 break;
             }
-            if (!phase && !dying && (GameTick & 3) == 0 && XaPlaybackState == -1)
+            if (!phase && !dying && (GameTick & 3) == 0 && XaPlaybackState == XA_STOPPED)
                 PlayXaTrack(TrialThemeMusic[CurrentMap]);
         } else if (phase == TRIAL_MISSION_SUCCESS_DELAY) {
             if (PlayerActor->state == ACTOR_STATE_ATTACK)

@@ -5,7 +5,7 @@
 void StopXaTrack(void)
 {
     SetXaVolume(0);
-    XaPlaybackState = -1;
+    XaPlaybackState = XA_STOPPED;
     VSyncCallback(0);
     if (XaPlayingTrack)
         while (!CdControl(CdlPause, 0, 0)) {}
@@ -16,7 +16,8 @@ void ResumeXaTrack(void)
 {
     if (XaPlayingTrack) {
         SetXaVolume(-1);
-        XaPlaybackState = 1;
+        /* Resume seeks from the retained read position, not the track start. */
+        XaPlaybackState = XA_SEEK;
         VSyncCallback(UpdateXaPlayback);
     }
 }

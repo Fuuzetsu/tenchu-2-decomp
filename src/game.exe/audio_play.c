@@ -3,9 +3,9 @@
 
 int abs(int value);
 
-int PlaySoundEffect(int sound, int parameters)
+int PlaySoundEffect(int sound, int volume_and_pan)
 {
-    int program = (sound >> 4) & 15;
+    int program = (sound >> SOUND_PROGRAM_SHIFT) & (SOUND_PROGRAM_COUNT - 1);
     int value;
     struct { int total, attenuation, left, right; } levels;
 
@@ -14,12 +14,13 @@ int PlaySoundEffect(int sound, int parameters)
         SsUtAllKeyOff(0);
         return -1;
     }
-    if (program >= 5 && (sound & 15) < 10 && (sound & 15) >= 6 &&
+    /* Only tones 6..9 in programs 5..15 have the shared retrigger delay. */
+    if (program >= 5 && (sound & SOUND_TONE_MASK) < 10 && (sound & SOUND_TONE_MASK) >= 6 &&
         GameTick - SoundProgramTicks[program] < 30)
         return -1;
 
-    value = parameters >> 8;
-    levels.total = ((parameters & 127) * SoundEffectLevel) >> 7;
+    value = volume_and_pan >> 8;
+    levels.total = ((volume_and_pan & 127) * SoundEffectLevel) >> 7;
     levels.attenuation = abs((rsin(value) * levels.total) >> 12);
     if (value & 2048)
     {
@@ -31,7 +32,7 @@ int PlaySoundEffect(int sound, int parameters)
         levels.right = levels.total;
         levels.left = levels.total - levels.attenuation;
     }
-    value = SsUtKeyOnV(NextSoundVoice, SoundEffectBank, program, sound & 15,
+    value = SsUtKeyOnV(NextSoundVoice, SoundEffectBank, program, sound & SOUND_TONE_MASK,
                         SoundEffectNote, 0, levels.left, levels.right);
     NextSoundVoice++;
     if (NextSoundVoice >= SOUND_EFFECT_VOICE_LIMIT)
