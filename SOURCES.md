@@ -1,5 +1,85 @@
 # Provenance
 
+## Trial menu source review and retained state (2026-12-05)
+
+Starting at 8eafc62, all 27 owned functions in trial/menulay.bin receive a source
+review, including the shared save checksum. They retain 30,664 matching text
+bytes. Authority is the configured 33,020-byte JP module at 800cc2c8, SHA-256
+24737f42cf9f945fc5af0d35dc316e646929804bd5f911b60693743615b67266, and resident
+TRIAL.EXE, SHA-256
+68f4ae7fcda79557719e4067f51918a2759e4976039bec6e5012d346ab957a7e.
+The per-function findings and source hashes are recorded in
+.build/trial-menu-humanisation-20261205/function-review.json. This is a complete
+read-through of the owned overlay functions; the edit-list and progress-save
+source-form debts remain open.
+
+The mission-list initializer, preview lifecycle, list controllers and card
+transfer controller establish working/preset/card-one/card-two indices 0..3.
+Negative counts mean unscanned (-3), unformatted (-2) and missing (-1). Four
+visible rows are separate from the four list kinds. Copy-dialog results retain
+their original port-plus-one encoding. List counts are still read before page
+initialization and unlock changes, so the later selection clamps retain their
+stale-count behavior. Duplicate request publications, input priority, highlight
+overdraw, unchecked selection indices and card polling order are unchanged.
+
+Preview initialization and teardown establish three model-data pointers,
+instances and 28-byte motion managers. The preview names correspond to the
+existing actor identities; the original "tatumaru" asset spelling is retained.
+Direction input still updates a forced-character preview before drawing restores
+the forced option. Ayame availability still tests whether the first record time
+is nonzero, rather than using the cleared-record sentinel. Camera Y, the terminal
+motion-key write and the final three action-zero updates remain intact.
+
+The preset loader allocates 32 settings records, populates a compact unlocked
+list and retains original mission indices. The five initial unlocks, ten
+prerequisite pairs, fourteen-entry cheat, office preset and two sixteen-entry
+sets keep their distinct bounds. Record naming copies eight bytes without adding
+a terminator; record generation retains two live RNG calls, nibble checksum
+dependencies, three time bytes, unmasked character/kill packing and 26 output
+symbols. The code renderer still treats lowercase 'a' in its uppercase branch.
+Results preserve signed effort fields and stop at the first negative record.
+
+Card scanning reads the 128-byte settings slice at offset 512 and publishes
+counts before completion; no capacity guard is added. Complete mission reads
+keep their checksum requirement. Copying retains the source/destination polling
+handoff and notice port; deletion and formatting retain their wait states and
+acknowledgements. Campaign progression updates its live checksum before write
+confirmation and leaves the rest of the 8 KiB allocation untouched. The header
+selects one icon frame while copying all three; reserved bytes remain unchanged.
+The checksum itself covers only six leading words and four statistics words.
+
+Twelve file-data units own 42 bytes: the two-byte module results-input gate and
+40 resident bytes for preset/selected pointers, character/port, change/record
+state, card-list counters and saved selection/top indices. The preceding module
+halfword and other neighboring gaps are not absorbed. Seven BSS units own 428
+bytes: model-data/instance arrays (12 each), motion managers (84), unlock/index
+arrays (32 each), and retained/working settings records (128 each). Original
+loops and complete-record copies establish these extents. Link evidence checks
+real source definitions and exact addresses, including BSS within the original
+startup clear range. The resident mission path, card caches and other menu
+workspaces remain outside this increment; the 416-byte icon is an excluded asset.
+
+One reasoned progress-save candidate removes the local volatile views by using
+a common control record spanning entry mode, repeat ticks and page flags. It
+still reads the initialization flag before clearing repeat input, introduces a
+load-delay nop and grows from 5,144 to 5,148 bytes; the 236-byte switch data also
+differs. The candidate is rejected without changing canonical source or the
+pinned compiler. GCC 2.8.1 sched.c memrefs_conflict_p checks constant-offset field
+ranges, so putting disjoint fields in one record does not force ordering. Cached
+compiler source is .build/terrain-light-reasoning-20261203/gcc-2.8.1/sched.c,
+SHA-256 258f23766747b7e4557ed7652667bd2858b5910b02766f4d4f768c043c1bb3c5.
+Candidate source, listings and hashes are indexed in
+.build/progress-control-record-20261205/evidence.json.
+
+Read-only T1 comparison uses ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/trial.exe/UpdateTrialCardSave.c. Its interface and state flow differ; no
+implementation or type is imported. T2 callers and bytes remain authoritative.
+Required check-all passes all thirteen exact images; test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. Link and coverage evidence is
+.build/trial-menu-humanisation-20261205/evidence.json. No game runtime checks,
+SDK recovery, generated outputs or assets are added.
+
 ## Trial map editor source review and workspace ownership (2026-12-05)
 
 Starting at 0b77a5c, the current 42 C functions in trial/mapmake.bin receive a

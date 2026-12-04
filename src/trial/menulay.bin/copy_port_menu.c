@@ -3,30 +3,30 @@
 #include "audio.h"
 #include "pad.h"
 
-/* Returns card port + 1, three for cancel, or zero while choosing. */
+/* Destination results retain the original card-port-plus-one encoding. */
 int UpdateTrialCopyPortMenu(void)
 {
     char *choices[3] = {
         TrialMenuCardMessages[0], TrialMenuCardMessages[1], MenuCardChoices[7]
     };
     char *heading = TrialMenuCardMessages[2];
-    int result = 0;
+    int result = TRIAL_COPY_PORT_PENDING;
     int i;
     GsSPRITE *sprite;
 
     if (!TrialMenuCopyPortInputDisabled) {
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             PlaySoundEffect(3, 127);
-            result = 3;
+            result = TRIAL_COPY_PORT_CANCEL;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialMenuCopyPortSelection == 2)
                 PlaySoundEffect(3, 127);
             else
                 PlaySoundEffect(2, 127);
             switch (TrialMenuCopyPortSelection) {
-            case 0: result = 1; break;
-            case 1: result = 2; break;
-            default: result = 3; break;
+            case 0: result = TRIAL_COPY_PORT_1; break;
+            case 1: result = TRIAL_COPY_PORT_2; break;
+            default: result = TRIAL_COPY_PORT_CANCEL; break;
             }
         } else if (TrialMenuPressedInput & PAD_UP) {
             PlaySoundEffect(5, 127);

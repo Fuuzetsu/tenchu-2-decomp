@@ -6,7 +6,7 @@ void FreeTrialMenuPreviews(void)
 {
     int i;
 
-    vfree(TrialMenuMissionLists[1]);
+    vfree(TrialMenuMissionLists[TRIAL_LIST_PRESETS]);
     vfree(TrialMenuPresetSettings);
     for (i = 0; i < 3; i++) {
         FreeModelInstance(TrialMenuPreviewModels[i]);

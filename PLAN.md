@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,121 distinct game C sources, six assembly sources and their shared headers
+all 1,140 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,21 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+All 27 owned trial menu-overlay functions now have a recorded source review,
+covering previews, list/briefing/results pages, records, unlock codes and card
+transfers. Working/preset/card list identities, negative count states, copy
+destinations and preset-set bounds now have names. Stale-count ordering, forced
+character restoration, record RNG/checksum order, unchecked accesses and card
+handoffs remain unchanged. Nineteen state owners add 42 file bytes and 428 BSS
+bytes. Evidence is .build/trial-menu-humanisation-20261205/. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. The edit-list and progress-save source forms remain unresolved, so this
+is a completed read-through, not a claim that the whole module is humanised.
+A common control-record candidate for progress-save still hoists the flag load
+before the repeat reset and grows to 5,148 bytes; it is rejected and recorded in
+.build/progress-control-record-20261205/. Continue remaining resident trial
+controllers, standalone flows, data ownership and all three source-form debts.
 
 The 42-function trial map editor review now covers lifecycle/menus, mapped input,
 camera/cursor controls, terrain/actor placement, patrol editing/validation and

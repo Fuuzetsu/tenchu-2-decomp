@@ -167,10 +167,16 @@ enum TrialMenuSettingRow {
     TRIAL_SETTING_STEALTH,
     TRIAL_SETTING_TIME_LIMIT
 };
-/* Preset missions 4..15 also gate the twelve editable maps. */
-extern unsigned char TrialMenuPresetUnlocked[32];
+enum {
+    TRIAL_PRESET_COUNT = 32,
+    TRIAL_PRESET_SET_COUNT = 16,
+    TRIAL_MISSION_LIST_ROWS = 4
+};
+/* Preset missions 4..15 also gate the twelve editable maps. Completing a
+ * first-set mission unlocks its partner sixteen entries later. */
+extern unsigned char TrialMenuPresetUnlocked[TRIAL_PRESET_COUNT];
 extern TrialMenuMissionSettings *TrialMenuPresetSettings;
-extern unsigned char TrialMenuPresetMissionIndices[32];
+extern unsigned char TrialMenuPresetMissionIndices[TRIAL_PRESET_COUNT];
 extern short TrialMenuPresetEditingEnabled;
 extern short TrialMenuSettingRow, TrialMenuSettingsTextPending;
 extern char *TrialMenuObjectiveNames[], *TrialMenuCharacterNames[];
@@ -178,9 +184,23 @@ extern char *TrialMenuStealthOptions[], *TrialMenuNoLimitText[];
 extern char TrialMissionFilePrefix[], TrialMissionFileIdFormat[];
 extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
 extern char *TrialMenuMapNames[];
-/* Entry 0 aliases working settings; entries 2/3 mirror the two card ports. */
-extern TrialMenuMissionSettings *TrialMenuMissionLists[];
-extern short TrialMenuMissionCounts[4];
+enum TrialMissionList {
+    TRIAL_LIST_WORKING = 0,
+    TRIAL_LIST_PRESETS = 1,
+    TRIAL_LIST_CARD_1 = 2,
+    TRIAL_LIST_CARD_2 = 3,
+    TRIAL_LIST_COUNT = 4
+};
+/* Negative counts describe a card list before any mission can be selected. */
+enum TrialMissionListStatus {
+    TRIAL_LIST_UNSCANNED = -3,
+    TRIAL_LIST_UNFORMATTED = -2,
+    TRIAL_LIST_MISSING = -1
+};
+/* The working entry aliases WorkingSettings; the card entries have fixed
+ * caches, while the preview loader allocates the unlocked preset list. */
+extern TrialMenuMissionSettings *TrialMenuMissionLists[TRIAL_LIST_COUNT];
+extern short TrialMenuMissionCounts[TRIAL_LIST_COUNT];
 extern char TrialMenuCardFileNames[2][15][24];
 enum TrialMenuCacheOperation {
     TRIAL_CACHE_REMOVE = 1,
@@ -260,8 +280,7 @@ GsSPRITE *GetTrialMenuSprite(int index);
 GsBG *GetTrialMenuBackground(int index);
 void DrawTrialMenuFade(int shade);
 
-/* Remaining page-number names denote verified dispatch identities whose full
- * handlers still need recovery. Most pages live in menulay.bin. */
+/* The resident dispatcher calls these pages in TRIAL.EXE and menulay.bin. */
 int UpdateTrialTitleMenu(void);
 int UpdateTrialMissionPlayList(void);
 int UpdateTrialBriefingPage(int starting_mission);

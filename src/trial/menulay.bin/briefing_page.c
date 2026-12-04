@@ -35,12 +35,12 @@ int UpdateTrialBriefingPage(int starting_mission)
                 PlaySoundEffect(4, 127);
             if (SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) {
                 TrialMenuBriefingCharacter = (TrialMenuBriefingCharacter + 1) % 3;
-                if (TrialMenuBriefingCharacter == 1 && !SaveState->records[1][0].time_tenths)
-                    TrialMenuBriefingCharacter = 2;
+                if (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                    TrialMenuBriefingCharacter = ACTOR_KIND_TATSUMARU;
             } else {
                 TrialMenuBriefingCharacter = (TrialMenuBriefingCharacter + 1) % 2;
-                if (TrialMenuBriefingCharacter == 1 && !SaveState->records[1][0].time_tenths)
-                    TrialMenuBriefingCharacter = 0;
+                if (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                    TrialMenuBriefingCharacter = ACTOR_KIND_RIKIMARU;
             }
             UpdateMotion(&TrialMenuPreviewMotions[TrialMenuBriefingCharacter], 0);
         } else if (TrialMenuPressedInput & PAD_LEFT) {
@@ -48,12 +48,12 @@ int UpdateTrialBriefingPage(int starting_mission)
                 PlaySoundEffect(4, 127);
             if (SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) {
                 TrialMenuBriefingCharacter = (TrialMenuBriefingCharacter + 2) % 3;
-                if (TrialMenuBriefingCharacter == 1 && !SaveState->records[1][0].time_tenths)
-                    TrialMenuBriefingCharacter = 0;
+                if (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                    TrialMenuBriefingCharacter = ACTOR_KIND_RIKIMARU;
             } else {
                 TrialMenuBriefingCharacter = (TrialMenuBriefingCharacter + 1) % 2;
-                if (TrialMenuBriefingCharacter == 1 && !SaveState->records[1][0].time_tenths)
-                    TrialMenuBriefingCharacter = 0;
+                if (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
+                    TrialMenuBriefingCharacter = ACTOR_KIND_RIKIMARU;
             }
             UpdateMotion(&TrialMenuPreviewMotions[TrialMenuBriefingCharacter], 0);
         } else if (TrialMenuPressedInput & MENU_BUTTON_START) {
@@ -66,10 +66,10 @@ int UpdateTrialBriefingPage(int starting_mission)
         TrialMenuBriefingCharacter = TrialMenuSelectedSettings->character_option - 1;
         TrialMenuBriefingLayout[7].flags = 0;
         TrialMenuBriefingLayout[8].flags = 0;
-    } else if ((TrialMenuBriefingCharacter == 2 &&
+    } else if ((TrialMenuBriefingCharacter == ACTOR_KIND_TATSUMARU &&
                 !(SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED)) ||
-               (TrialMenuBriefingCharacter == 1 && !SaveState->records[1][0].time_tenths)) {
-        TrialMenuBriefingCharacter = 0;
+               (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)) {
+        TrialMenuBriefingCharacter = ACTOR_KIND_RIKIMARU;
     }
     if ((TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ASSASSINATE) {
         TrialMenuBriefingLayout[10].flags = MENU_IMAGE_SPRITE;

@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,121 distinct game C files and six distinct assembly
+The manifest currently owns 1,140 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -324,16 +324,30 @@ the review scope, not completed humanisation.
   read-through for this module, not its remaining data-ownership work or the
   broader trial resident/menu scope.
 
+- Trial menu overlay: all 27 owned functions have a recorded source review of
+  previews, list/briefing/results pages, records, unlock codes and card transfers.
+  Working/preset/card list identities, negative count states, four-row paging,
+  copy destinations and preset-set bounds now have names. Stale count snapshots,
+  forced-character restoration, record RNG/checksum order, duplicate request
+  publication, unchecked accesses and original card handoffs remain intact.
+  Nineteen owners add 42 file bytes and 428 BSS bytes for results input, resident
+  selection/card state, three preview resources and both retained settings
+  records. The edit-list and progress-save source-form debts remain unresolved;
+  this read-through does not count them as completed humanisation. Resident
+  paths/card caches and other menu storage remain outside this increment.
+
 ## Module review coverage
 
 | Module | Reviewed function scope | Remaining work in this module |
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, partial/write-only state and unexplained zero storage |
+| `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
 
 This table records completed module-wide read-throughs. Other reviewed increments
 above remain valid without claiming complete coverage of their parent modules.
-The per-function mapmake notes and source hashes are recorded in
-`.build/trial-editor-humanisation-20261205/function-review.json`; the source and
+The per-function notes and source hashes are recorded in
+`.build/trial-editor-humanisation-20261205/function-review.json` and
+`.build/trial-menu-humanisation-20261205/function-review.json`; the source and
 provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
@@ -352,6 +366,11 @@ provenance remain tracked even though generated evidence is ignored.
   load, changes switch data and grows the function to 5,508 bytes. The pinned
   2.8.1 ordinary form retains only twelve differing entry words. Neither replaces
   the matching source or justifies a compiler-profile exception.
+  A common control-record view covering repeat and initialization also fails:
+  it retains load-before-reset ordering and adds four text bytes. Disjoint
+  constant-offset fields do not force a scheduler dependency. See
+  `.build/progress-control-record-20261205/evidence.json`; no shared record or
+  volatile qualifier is thereby established as original source.
 - Unnamed fields in shared headers need caller/data review. Keep genuinely
   unaccessed or unidentified storage explicit; a plausible name alone is not
   evidence. The texture-scroll fields at `0x14` / `0x15` remain unidentified;

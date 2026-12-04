@@ -57,7 +57,7 @@ int UpdateTrialMenuCardTransfer(unsigned short *state)
         if (!MenuCardActiveOperation) {
             if (MenuCardCommand == MENU_CARD_OP_ACCEPT) {
                 TrialMenuCardCachedCount = 0;
-                TrialMenuMissionCounts[MenuCardLastPort + 2] = 0;
+                TrialMenuMissionCounts[MenuCardLastPort + TRIAL_LIST_CARD_1] = 0;
                 TrialMenuCardScanIndex = 0;
                 if (MenuCardFlags[MenuCardLastPort] & MENU_CARD_UNFORMATTED) {
                     MenuCardFlags[MenuCardLastPort] =
@@ -83,16 +83,16 @@ int UpdateTrialMenuCardTransfer(unsigned short *state)
                 MenuCardPort = MenuCardLastPort;
                 strcpy(MenuCardFileName,
                        MenuCardDirectory[MenuCardLastPort][TrialMenuCardScanIndex].name);
-                MenuCardTransferOffset = 512;
-                MenuCardTransferBytes = 128;
+                MenuCardTransferOffset = MENU_SAVE_PAYLOAD_OFFSET;
+                MenuCardTransferBytes = sizeof(TrialMenuMissionSettings);
                 MenuCardOperation = MENU_CARD_OP_READ;
                 MenuCardTransferBuffer =
-                    &TrialMenuMissionLists[MenuCardLastPort + 2][TrialMenuCardCachedCount];
+                    &TrialMenuMissionLists[MenuCardLastPort + TRIAL_LIST_CARD_1][TrialMenuCardCachedCount];
                 MenuCardFlags[MenuCardLastPort] |= MENU_CARD_READ_PENDING;
                 strncpy(TrialMenuCardFileNames[MenuCardLastPort][TrialMenuCardCachedCount],
-                        MenuCardDirectory[MenuCardLastPort][TrialMenuCardScanIndex].name, 24);
+                        MenuCardDirectory[MenuCardLastPort][TrialMenuCardScanIndex].name, sizeof(TrialMenuCardFileNames[0][0]));
                 TrialMenuCardCachedCount++;
-                TrialMenuMissionCounts[MenuCardLastPort + 2]++;
+                TrialMenuMissionCounts[MenuCardLastPort + TRIAL_LIST_CARD_1]++;
                 break;
             }
         }

@@ -35,7 +35,7 @@ int UpdateTrialMissionPlayList(void)
         TrialMenuPlayListPhase = TRIAL_PLAY_LIST_SELECT;
         TrialMenuPlayListSelection = 0;
         TrialMenuPlayListFirst = 0;
-        TrialMenuPlayListIndex = 1;
+        TrialMenuPlayListIndex = TRIAL_LIST_PRESETS;
         TrialMenuInitializePage = 0;
         TrialMenuSaveListWait = 30;
     }
@@ -47,8 +47,8 @@ int UpdateTrialMissionPlayList(void)
     if (MenuCardActiveOperation)
         TrialMenuPlayListPhase |= TRIAL_TRANSFER_ACTIVE;
     if (!TrialMenuSaveListWait) {
-        if (TrialMenuPlayListIndex >= 2 &&
-            (MenuCardFlags[TrialMenuPlayListIndex - 2] & MENU_CARD_REFRESH_PENDING)) {
+        if (TrialMenuPlayListIndex >= TRIAL_LIST_CARD_1 &&
+            (MenuCardFlags[TrialMenuPlayListIndex - TRIAL_LIST_CARD_1] & MENU_CARD_REFRESH_PENDING)) {
             waiting = 1;
             goto process_transfers;
         }
@@ -74,20 +74,20 @@ int UpdateTrialMissionPlayList(void)
                 TrialMenuSelectedMission = TrialMenuPlayListSelection;
                 TrialMenuMissionListTop = TrialMenuPlayListFirst;
                 TrialMenuSelectedSettings = &TrialMenuMissionLists[list][selection];
-                if (list >= 2) {
+                if (list >= TRIAL_LIST_CARD_1) {
                     char *path = TrialMenuCardFileNames
-                        [list - 2][selection];
+                        [list - TRIAL_LIST_CARD_1][selection];
                     unsigned int flags;
                     TrialMenuPlayListPhase = TRIAL_TRANSFER_ACTIVE | TRIAL_TRANSFER_ACCEPT_READ;
-                    MenuCardPort = list - 2;
+                    MenuCardPort = list - TRIAL_LIST_CARD_1;
                     MenuCardOperation = MENU_CARD_OP_ACCEPT;
-                    flags = MenuCardFlags[list - 2];
+                    flags = MenuCardFlags[list - TRIAL_LIST_CARD_1];
                     TrialMenuSelectedPath = path;
                     /* Republish the port before committing the pending flag.
                      * GCC removes one store after allocating its address;
                      * keep both assignments and this read/write ordering. */
-                    MenuCardPort = list - 2;
-                    MenuCardFlags[list - 2] = flags | MENU_CARD_ACCEPT_PENDING;
+                    MenuCardPort = list - TRIAL_LIST_CARD_1;
+                    MenuCardFlags[list - TRIAL_LIST_CARD_1] = flags | MENU_CARD_ACCEPT_PENDING;
                     strcpy(MenuCardFileName, TrialMenuSelectedPath);
                     MenuCardTransferBuffer = &TrialEditorMissionData;
                     MenuCardTransferOffset = 0;
@@ -106,17 +106,17 @@ int UpdateTrialMissionPlayList(void)
         else if (TrialMenuPressedInput & PAD_UP)
             TrialMenuPlayListSelection--;
         else if (TrialMenuPressedInput & PAD_RIGHT) {
-            TrialMenuPlayListSelection += 4;
-            TrialMenuPlayListFirst += 4;
+            TrialMenuPlayListSelection += TRIAL_MISSION_LIST_ROWS;
+            TrialMenuPlayListFirst += TRIAL_MISSION_LIST_ROWS;
         } else if (TrialMenuPressedInput & PAD_LEFT) {
-            TrialMenuPlayListSelection -= 4;
-            TrialMenuPlayListFirst -= 4;
+            TrialMenuPlayListSelection -= TRIAL_MISSION_LIST_ROWS;
+            TrialMenuPlayListFirst -= TRIAL_MISSION_LIST_ROWS;
         } else if (TrialMenuPressedInput & MENU_BUTTON_R1) {
             PlaySoundEffect(4, 127);
             TrialMenuPlayListSelection = 0;
             TrialMenuPlayListFirst = 0;
             TrialMenuPlayListIndex = TrialMenuPlayListIndex % 3 + 1;
-            if (TrialMenuPlayListIndex >= 2) {
+            if (TrialMenuPlayListIndex >= TRIAL_LIST_CARD_1) {
                 waiting = 1;
                 TrialMenuSaveListWait = 30;
                 TrialMenuTransitionStarted = 1;
@@ -126,7 +126,7 @@ int UpdateTrialMissionPlayList(void)
             TrialMenuPlayListSelection = 0;
             TrialMenuPlayListFirst = 0;
             TrialMenuPlayListIndex = (TrialMenuPlayListIndex + 1) % 3 + 1;
-            if (TrialMenuPlayListIndex >= 2) {
+            if (TrialMenuPlayListIndex >= TRIAL_LIST_CARD_1) {
                 waiting = 1;
                 TrialMenuSaveListWait = 30;
                 TrialMenuTransitionStarted = 1;
@@ -134,14 +134,14 @@ int UpdateTrialMissionPlayList(void)
         }
         if (TrialMenuPlayListSelection >= count)
             TrialMenuPlayListSelection = count - 1;
-        if (TrialMenuPlayListSelection >= TrialMenuPlayListFirst + 4)
+        if (TrialMenuPlayListSelection >= TrialMenuPlayListFirst + TRIAL_MISSION_LIST_ROWS)
             TrialMenuPlayListFirst++;
         if (TrialMenuPlayListSelection < 0)
             TrialMenuPlayListSelection = 0;
         if (TrialMenuPlayListSelection < TrialMenuPlayListFirst)
             TrialMenuPlayListFirst = TrialMenuPlayListSelection;
-        if (TrialMenuPlayListFirst >= count - 4) {
-            TrialMenuPlayListFirst = count - 4;
+        if (TrialMenuPlayListFirst >= count - TRIAL_MISSION_LIST_ROWS) {
+            TrialMenuPlayListFirst = count - TRIAL_MISSION_LIST_ROWS;
             if (TrialMenuPlayListFirst < 0)
                 TrialMenuPlayListFirst = 0;
         }
@@ -152,7 +152,7 @@ int UpdateTrialMissionPlayList(void)
             PlaySoundEffect(5, 127);
         if (TrialMenuPlayListFirst > 0)
             TrialMenuPlayListLayout[0].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
-        if (count - TrialMenuPlayListFirst > 4)
+        if (count - TrialMenuPlayListFirst > TRIAL_MISSION_LIST_ROWS)
             TrialMenuPlayListLayout[1].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
     } else if (TrialMenuPlayListPhase == TRIAL_PLAY_LIST_BEGIN_READ) {
         DrawTrialCardReading(-1);
@@ -178,21 +178,21 @@ process_transfers:
         }
     }
     if (!(TrialMenuPlayListPhase & TRIAL_TRANSFER_ACTIVE)) {
-        if (TrialMenuPlayListIndex >= 2) {
-            if (MenuCardFlags[TrialMenuPlayListIndex - 2] & MENU_CARD_MISSING) {
-                TrialMenuMissionCounts[TrialMenuPlayListIndex] = -1;
+        if (TrialMenuPlayListIndex >= TRIAL_LIST_CARD_1) {
+            if (MenuCardFlags[TrialMenuPlayListIndex - TRIAL_LIST_CARD_1] & MENU_CARD_MISSING) {
+                TrialMenuMissionCounts[TrialMenuPlayListIndex] = TRIAL_LIST_MISSING;
                 TrialMenuPlayListPhase = TRIAL_PLAY_LIST_SELECT;
                 TrialMenuPlayListSelection = 0;
                 TrialMenuCardWasMissing = 1;
-            } else if (MenuCardFlags[TrialMenuPlayListIndex - 2] & MENU_CARD_IGNORE_UNFORMATTED) {
-                TrialMenuMissionCounts[TrialMenuPlayListIndex] = -2;
+            } else if (MenuCardFlags[TrialMenuPlayListIndex - TRIAL_LIST_CARD_1] & MENU_CARD_IGNORE_UNFORMATTED) {
+                TrialMenuMissionCounts[TrialMenuPlayListIndex] = TRIAL_LIST_UNFORMATTED;
                 TrialMenuPlayListPhase = TRIAL_PLAY_LIST_SELECT;
                 TrialMenuPlayListSelection = 0;
             }
         }
     }
     if (!TrialMenuSwitchPending)
-        PollMenuMemoryCard(TrialMenuPlayListIndex - 2);
+        PollMenuMemoryCard(TrialMenuPlayListIndex - TRIAL_LIST_CARD_1);
     count = TrialMenuMissionCounts[TrialMenuPlayListIndex];
     DrawBackground(TrialMenuPageBackground, 2047);
     TrialMenuPlayListLayout[11].x = TrialMenuPlayListIndex * 30 + 20;
@@ -213,13 +213,13 @@ process_transfers:
         DrawTrialMenuTextSpan(settings->title, -120,
                              (TrialMenuPlayListSelection - TrialMenuPlayListFirst) * 18 - 50, 32);
         SetPlayListTextColor(64);
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < TRIAL_MISSION_LIST_ROWS; i++) {
             if (TrialMenuPlayListFirst + i >= count)
                 break;
             DrawTrialMenuTextSpan(TrialMenuMissionLists[TrialMenuPlayListIndex]
                 [TrialMenuPlayListFirst + i].title, -120, i * 18 - 50, 32);
-            if (TrialMenuPlayListIndex == 1 &&
-                TrialMenuMissionLists[1][TrialMenuPlayListFirst + i].records[0].time_ticks >= 0) {
+            if (TrialMenuPlayListIndex == TRIAL_LIST_PRESETS &&
+                TrialMenuMissionLists[TRIAL_LIST_PRESETS][TrialMenuPlayListFirst + i].records[0].time_ticks >= 0) {
                 sprite->y = i * 18 - 54;
                 DrawSprite(sprite, 1);
             }
@@ -250,7 +250,7 @@ process_transfers:
             sprite->x = 44;
             sprite->y = 58;
             DrawSprite(sprite, 1);
-            if (TrialMenuPlayListIndex == 1) {
+            if (TrialMenuPlayListIndex == TRIAL_LIST_PRESETS) {
                 sprite = GetTrialMenuSprite(57);
                 sprite->x = -120;
                 sprite->y = 74;
@@ -265,15 +265,15 @@ process_transfers:
     } else if (count == 0) {
         SetPlayListTextColor(128);
         DrawCenteredTrialMenuText(TrialMenuFileMessages[2], 0, -40, -1);
-    } else if (count == -1) {
+    } else if (count == TRIAL_LIST_MISSING) {
         SetPlayListTextColor(128);
-        sprintf(message, TrialMenuCardMessages[3], TrialMenuDigitNames[TrialMenuPlayListIndex - 1]);
+        sprintf(message, TrialMenuCardMessages[TRIAL_CARD_MESSAGE_MISSING], TrialMenuDigitNames[TrialMenuPlayListIndex - 1]);
         DrawCenteredTrialMenuText(message, 0, -40, -1);
-        if (TrialMenuCardMessages[4]) {
-            sprintf(message, TrialMenuCardMessages[4], TrialMenuDigitNames[TrialMenuPlayListIndex - 1]);
+        if (TrialMenuCardMessages[TRIAL_CARD_MESSAGE_MISSING_DETAIL]) {
+            sprintf(message, TrialMenuCardMessages[TRIAL_CARD_MESSAGE_MISSING_DETAIL], TrialMenuDigitNames[TrialMenuPlayListIndex - 1]);
             DrawCenteredTrialMenuText(message, 0, -20, -1);
         }
-    } else if (count == -2) {
+    } else if (count == TRIAL_LIST_UNFORMATTED) {
         SetPlayListTextColor(128);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED], 0, -40, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, -20, -1);

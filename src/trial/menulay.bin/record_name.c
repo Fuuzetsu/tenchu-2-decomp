@@ -23,7 +23,7 @@ int UpdateTrialRecordName(void)
         else {
             memcpy(TrialMenuPresetRecords[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset]],
                    TrialMissionSettingsData.records, sizeof(TrialMissionSettingsData.records));
-            memcpy(TrialMenuMissionLists[1][TrialMenuPlayedPreset].records,
+            memcpy(TrialMenuMissionLists[TRIAL_LIST_PRESETS][TrialMenuPlayedPreset].records,
                    TrialMissionSettingsData.records, sizeof(TrialMissionSettingsData.records));
             memcpy(TrialMenuPresetSettings[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset]].records,
                    TrialMissionSettingsData.records, sizeof(TrialMissionSettingsData.records));
@@ -31,22 +31,22 @@ int UpdateTrialRecordName(void)
              * separately for the preset list previews. */
             seed = BuildTrialRecordCode(0, 0, 0);
             TrialEditorMissionData.record_code_seeds[TrialMenuRecordIndex] = seed;
-            TrialMenuMissionLists[1][TrialMenuPlayedPreset].record_code_seeds[TrialMenuRecordIndex] = seed;
+            TrialMenuMissionLists[TRIAL_LIST_PRESETS][TrialMenuPlayedPreset].record_code_seeds[TrialMenuRecordIndex] = seed;
             TrialMenuPresetSettings[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset]].record_code_seeds[TrialMenuRecordIndex] = seed;
             if (TrialMenuRecordIndex == 0)
                 TrialMenuPresetCodeSeeds[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset]] = seed;
             /* Completing a first-set preset unlocks its second-set partner. */
-            if (TrialMenuPresetMissionIndices[TrialMenuPlayedPreset] < 16) {
-                TrialMenuPresetUnlocked[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset] + 16] =
-                    SaveState->trial_preset_unlocked[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset] + 16] = 1;
-                for (preset = 0, count = 0; preset < 32; preset++) {
+            if (TrialMenuPresetMissionIndices[TrialMenuPlayedPreset] < TRIAL_PRESET_SET_COUNT) {
+                TrialMenuPresetUnlocked[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset] + TRIAL_PRESET_SET_COUNT] =
+                    SaveState->trial_preset_unlocked[TrialMenuPresetMissionIndices[TrialMenuPlayedPreset] + TRIAL_PRESET_SET_COUNT] = 1;
+                for (preset = 0, count = 0; preset < TRIAL_PRESET_COUNT; preset++) {
                     if (TrialMenuPresetUnlocked[preset]) {
-                        TrialMenuMissionLists[1][count] = TrialMenuPresetSettings[preset];
+                        TrialMenuMissionLists[TRIAL_LIST_PRESETS][count] = TrialMenuPresetSettings[preset];
                         TrialMenuPresetMissionIndices[count] = preset;
                         count++;
                     }
                 }
-                TrialMenuMissionCounts[1] = count;
+                TrialMenuMissionCounts[TRIAL_LIST_PRESETS] = count;
             }
         }
         result = TRIAL_MENU_RESULTS;

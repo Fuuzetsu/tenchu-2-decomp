@@ -16,14 +16,14 @@ void CheckTrialPresetUnlockCode(void)
             if (TrialMenuPresetUnlockSequence[TrialMenuPresetUnlockProgress] == -1) {
                 for (preset = 0; preset < 14; preset++)
                     TrialMenuPresetUnlocked[preset] = SaveState->trial_preset_unlocked[preset] = 1;
-                for (preset = 0, count = 0; preset < 32; preset++) {
+                for (preset = 0, count = 0; preset < TRIAL_PRESET_COUNT; preset++) {
                     if (TrialMenuPresetUnlocked[preset]) {
-                        TrialMenuMissionLists[1][count] = TrialMenuPresetSettings[preset];
+                        TrialMenuMissionLists[TRIAL_LIST_PRESETS][count] = TrialMenuPresetSettings[preset];
                         TrialMenuPresetMissionIndices[count] = preset;
                         count++;
                     }
                 }
-                TrialMenuMissionCounts[1] = count;
+                TrialMenuMissionCounts[TRIAL_LIST_PRESETS] = count;
                 PlaySoundEffect(2, 127);
                 TrialMenuPresetUnlockProgress = 0;
             }

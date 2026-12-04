@@ -94,6 +94,13 @@ enum TrialMenuFileAction {
     TRIAL_FILE_ACTION_CANCEL
 };
 extern short TrialMenuFileActionSelection, TrialMenuFileActionInputDisabled;
+/* Accepted destinations are the zero-based card port plus one. */
+enum TrialMenuCopyPortResult {
+    TRIAL_COPY_PORT_PENDING = 0,
+    TRIAL_COPY_PORT_1 = 1,
+    TRIAL_COPY_PORT_2 = 2,
+    TRIAL_COPY_PORT_CANCEL = 3
+};
 extern short TrialMenuCopyPortSelection, TrialMenuCopyPortInputDisabled;
 int UpdateTrialFileActionMenu(void);
 int UpdateTrialCopyPortMenu(void);

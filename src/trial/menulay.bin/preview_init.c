@@ -66,10 +66,10 @@ void InitTrialMenuPreviews(void)
     UpdateMotion(&TrialMenuPreviewMotions[2], 0);
     ShowMissionLoading(8);
     TrialMenuPresetSettings = LoadFile("o:\\cdimage\\trial\\mission\\default.mhd");
-    for (i = 0; i < 32; i++)
+    for (i = 0; i < TRIAL_PRESET_COUNT; i++)
         memcpy(TrialMenuPresetSettings[i].records, TrialMenuPresetRecords[i],
                sizeof(TrialMenuPresetSettings[i].records));
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < TRIAL_PRESET_COUNT; i++) {
         if (SaveState->trial_preset_unlocked[i])
             TrialMenuPresetUnlocked[i] = 1;
         else
@@ -88,14 +88,14 @@ void InitTrialMenuPreviews(void)
                 MISSION_RECORD_UNCLEARED - 2)
             TrialMenuPresetUnlocked[i + 5] = 1;
     }
-    for (i = 0, count = 0; i < 32; i++)
+    for (i = 0, count = 0; i < TRIAL_PRESET_COUNT; i++)
         if (TrialMenuPresetUnlocked[i])
             count++;
-    TrialMenuMissionLists[1] = valloc(32 * sizeof(TrialMenuMissionSettings));
-    TrialMenuMissionCounts[1] = count;
-    for (i = 0, count = 0; i < 32; i++) {
+    TrialMenuMissionLists[TRIAL_LIST_PRESETS] = valloc(TRIAL_PRESET_COUNT * sizeof(TrialMenuMissionSettings));
+    TrialMenuMissionCounts[TRIAL_LIST_PRESETS] = count;
+    for (i = 0, count = 0; i < TRIAL_PRESET_COUNT; i++) {
         if (TrialMenuPresetUnlocked[i]) {
-            TrialMenuMissionLists[1][count] = TrialMenuPresetSettings[i];
+            TrialMenuMissionLists[TRIAL_LIST_PRESETS][count] = TrialMenuPresetSettings[i];
             TrialMenuPresetMissionIndices[count] = i;
             count++;
         }

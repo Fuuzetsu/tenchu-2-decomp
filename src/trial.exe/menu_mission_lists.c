@@ -5,7 +5,7 @@
 extern TrialMenuMissionSettings TrialMenuCardSettings0[];
 extern TrialMenuMissionSettings TrialMenuCardSettings1[];
 
-TrialMenuMissionSettings *TrialMenuMissionLists[4] = {
+TrialMenuMissionSettings *TrialMenuMissionLists[TRIAL_LIST_COUNT] = {
     &TrialMenuWorkingSettings,
     0, /* InitTrialMenuPreviews allocates the unlocked preset list. */
     TrialMenuCardSettings0,
