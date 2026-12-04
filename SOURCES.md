@@ -1,5 +1,60 @@
 # Provenance
 
+## Exact diagnostic constraints for the final two drafts (2026-12-04)
+
+Starting at 39046b3, the two ignored evidence indexes
+.build/mission-half-conflict-20261204/evidence.json and
+.build/edit-label-boundary-20261204/evidence.json record complete comparisons
+against hash-checked GAME.EXE and trial/menulay.bin. The tracked C sources,
+compiler profiles and matching manifest remain unchanged. These experiments
+deliberately mutate compiler state and are **not matching-source recovery**.
+
+For GAME LoadMissionActors at 8002f6f4, a GDB command extends quantity 7's
+requested birth from allocation slot 24 to 18, retaining death 58. It updates
+both qty_birth and find_free_reg's born_index argument after quantity ordering.
+This introduces a conflict with the notice-clear address's V0 interval. The
+half-distance takes T0, the division constant takes T1, and all remaining
+copy/range differences disappear. The complete 1,068-byte diagnostic has the
+original 256-byte frame and text SHA-256
+2f0f56b2ba0b7ee7ec12feccf945e50d74b4b51be18b6527ad08a689ca27069a.
+Only the allocation constraint is changed, not the instruction list or source.
+This is a sufficient mechanism, not proof of the original variable declaration.
+src/game.exe/actor_notice_position.c and actor_input.c copy the complete notice
+VECTOR before setting pad; they support retaining its existing aggregate type.
+
+Four ordinary source probes remain rejected. Pure and compound inline scale
+helpers emit the canonical loader bytes. A helper that stores the standing
+distance and returns the crouching distance retains the wrong half-distance
+register and moves the AI resets. Naming the signed distance/2 result retains
+the dead-USE spill and changes the load/constant order. Ordinary and -da objects
+agree for all four. The already pinned cc1-272 emits 1,060 bytes/frame 248 with
+a different cast filter and ranges; no original-object profile change follows.
+
+For UpdateTrialMissionEditList at 800cdbf0, retain the prior diagnostic's two
+preset-row comma colors and its single new_basic_block call before UID 2522 in
+post-loop CSE. Inserting a fresh unreferenced CODE_LABEL immediately before
+that same instruction removes the last eleven differences. All 5,072 bytes and
+the 128-byte frame agree, with text SHA-256
+859145c7d273cea85f8cb14073a177a7cd1bf4721bad6bb4efdae9ea04503173.
+The label reaches allocation, post-reload CSE and scheduling before its final
+removal. This diagnostic does not establish a source label, guard or helper.
+
+Cached GCC 2.8.1 toplev.c shows reload_cse_regs after the greg dump and before
+sched2 and jump2. reload1.c clears known hard-register values at CODE_LABEL.
+Thus the earlier HIGH-to-A2 selection-address copy is visible after greg but
+must not be attributed specifically to jump optimization. The newly extracted
+toplev.c uses the previously recorded GCC archive SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+Both diagnostics use pinned cc1-281 executable SHA-256
+1a48ec5ac87a146a074a9d66d7a67734a4d1ad56553d02d91e8b71c7fecc2d52.
+
+Read-only context: ../tenchu-decomp docs/matching-cookbook.md and
+docs/toolchain.md at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. No sibling
+implementation is imported. No game code or runtime checker is executed.
+Coverage stays at 1,498 matching game C instances and two drafts, with SDK and
+humanisation unchanged. The prior implementation gates remain current;
+git diff --check validates this documentation-only checkpoint.
+
 ## Original unused local storage integrated (2026-12-04)
 
 Starting at 55eae29, thirty-one previously exact candidates move into matching

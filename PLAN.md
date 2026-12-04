@@ -14,6 +14,35 @@ counts and next steps. Use this queue and the current manifest when choosing wor
 | LoadMissionActors | GAME (1) | 74 copy/range instruction words; original 1,068-byte length and 256-byte frame now agree |
 | UpdateTrialMissionEditList | trial/menulay (1) | Font/table address lifetimes and scheduling; both count promotions and original spill recovered; 5076/5072 bytes |
 
+Both remaining functions now have exact **compiler-state diagnostics**, not
+matching source. Coverage and the tracked drafts are unchanged. In the loader,
+extending local-allocation quantity 7's requested lifetime from slots 24..58 to
+18..58 makes its half-distance conflict with the notice-clear address in V0.
+This alone recovers every original register, schedule and copy instruction:
+all 1,068 bytes match. The next source question is the half-distance's lifetime,
+not a separate memcpy or cast-filter problem. The notice flag belongs to the
+copied VECTOR; its users do not justify splitting it into a scalar alias.
+
+For the edit list, the earlier post-loop CSE reset plus preset-row comma colors
+still leaves eleven words. Adding an unreferenced compiler CODE_LABEL at that
+same boundary, after the title RGB update and before its arguments, recovers
+all 5,072 bytes. This supplies a sufficient allocation/scheduling boundary; it
+does not recover the original C structure or justify an invented guard/label.
+Post-reload CSE runs between the greg and sched2 dumps and clears its known
+register values at code labels. The earlier selection-address copy should not
+be attributed specifically to jump optimization merely because jump2 shows it.
+
+Reproducers and hash-checked complete comparisons are in
+.build/mission-half-conflict-20261204/evidence.json and
+.build/edit-label-boundary-20261204/evidence.json. None of their deliberately
+altered compiler outputs is eligible for source coverage. Pure and compound
+inline crouching-scale helpers emit canonical loader text; a component-output
+helper changes reset scheduling; named signed halving adds a dead-USE spill.
+Pinned 2.7.2 changes the loader's frame, cast filter and other code, so its
+comparison supplies no reason for a compiler-profile change. Continue recovering
+readable C with the unchanged toolchain before humanisation. No runtime checks
+or repeated implementation gates run for this documentation-only investigation.
+
 The thirty-one previously exact stack-layout candidates are now integrated into
 the matching source manifest, recovering 42,120 text bytes. Explicit unused
 locals preserve independently measured original frame intervals, following T1's
