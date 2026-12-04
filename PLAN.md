@@ -51,6 +51,19 @@ promotion (5,044). Sony PsyQ 4.4 reproduces the Boolean helper's native output
 exactly. Evidence is .build/edit-preset-style-result-20261204/evidence.json.
 Keep the ordinary-list-exit draft; neither helper is adopted.
 
+The subsequent boundary comparisons also leave the tracked draft unchanged.
+An early non-preset return gives the same 5,096-byte Boolean-helper output.
+Duplicating the selected-settings lookup into the two drawing arms loses the
+shared prefix. Moving row-counter initialization before the selected-title call
+changes four scheduled words but leaves the unwanted font lifetime. A count
+guard confined to the first RGB update folds to the structured control exactly.
+A single-iteration title-loop diagnostic retains its backedge, and a complete
+preset drawing statement macro spills the sprite without separating the font.
+Evidence is .build/edit-title-return-layout-20261204/evidence.json. None supplies
+a source match; retain the recovered ordinary-list exit and investigate the
+first-title boundary and original block order together. Coverage and compiler
+profiles remain unchanged; humanisation remains deferred.
+
 The European menu supplies a second source constraint. Its selected-title setup
 at 800d3ab8 and JP 800ce8f4 share 47 instructions, including every register and
 instruction order. The nineteen differing words comprise sixteen address/call

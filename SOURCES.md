@@ -1,5 +1,41 @@
 # Provenance
 
+## Edit-list title return and row-initialization comparisons (2026-12-04)
+
+Starting at 680c146, seven complete ordinary-compiler comparisons (including a
+structured control) are indexed in
+.build/edit-title-return-layout-20261204/evidence.json. The JP module and original
+5,072-byte function hashes are checked against config/images.json. Each ordinary
+object equals its compiler-dump object. No implementation, profile or coverage
+change is adopted; the tracked ordinary-list-exit source retains SHA-256
+4a129f76743e32434a6290eec3c275e7885b73531418400691f1e4f169291d9a.
+
+| Source comparison | Text bytes | Result |
+| --- | ---: | --- |
+| Structured if/else, direct count, plain first color, row comma colors | 5,036 | Control; first font is retained across the title call |
+| Boolean style helper with an early non-preset return | 5,096 | Identical to the preceding positive-arm helper; extra result/test remain |
+| Selected-settings lookup in each real drawing arm | 5,060 | Shared retail prefix is lost; lookup is not hoisted |
+| Row-counter initialization before the selected-title call | 5,036 | Four scheduled words differ from the structured control |
+| Single-iteration selected-title loop, diagnostic only | 5,072 | Increment and BLEZ backedge remain; equal length is not a match |
+| Positive-count guard confined to first title RGB setup | 5,036 | Identical to the structured control |
+| Complete preset drawing statement operation | 5,068 | Font remains S0, sprite spills at SP+0x54, second count promotion is absent |
+
+All frames are 128 bytes. The last operation includes the selected title, preset
+rows and final white reset; it does not establish an original macro. Neither it
+nor the one-iteration diagnostic is adopted as compiler scaffolding. The existing
+ordinary-list-exit draft remains the useful constraint: matching data operations
+by corresponding block, but reversed ordinary/preset block order and extra jumps.
+
+Read-only T1 references at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 are
+docs/matching-cookbook.md (branch-local calls, loop motion, early returns and CSE
+boundaries) and src/trial.exe/DrawTrialMissionList.c. The already matching T2
+src/trial/menulay.bin/play_list.c supplies the ordinary row-rendering comparison.
+No sibling code is imported. Cached GCC 2.8.1 cse.c, jump.c, loop.c, stmt.c and
+toplev.c retain archive SHA-256
+3b30fbfdf93e628373d90d174243f3267b0eec9ebe792bb64fd15b8828c2ea4c.
+This is a documentation-only checkpoint checked with git diff --check; the
+implementation gates from d8f757d remain current. No game runtime checks run.
+
 ## Edit-list drawing-block recovery (2026-12-04)
 
 Starting at 9d2e57f, the nonmatching UpdateTrialMissionEditList draft uses a
