@@ -1,5 +1,37 @@
 # Provenance
 
+## Mission-edit table pointer comparison (2026-12-04)
+
+At 5acd705, .build/edit-table-owner-20261204/edit_ordinary_table_owner.c names
+a pointer to TrialMenuMissionLists for the initial selected-settings lookup
+and the ordinary-row loop. The preset loop retains its direct table access.
+This produces 5,072 bytes/frame 128, matching the original size at
+trial/menulay.bin 800cdbf0. Its first 3,348 bytes and final 1,040 bytes from
+800cebb4 agree, leaving 149 differing words at common offsets. It is not adopted:
+the explicit pointer has five references over 188 instructions and crosses
+three calls, still spilling. The ordinary loop now emits a table LUI/ADDIU into
+T4 per iteration; the original retains the table in S3. Twenty-three previously
+exact offsets change, mostly with the shifted ordinary title sequence.
+
+The source SHA-256 is
+809cfaceedf7960eeb1019380528d14615fb08a7261f331d2d54d47a29119308;
+compiled text SHA-256 is
+3fa6367a2cba4b34f4260b86493797b11c68d1c8fbd6d83105eb77c8e08f38ac.
+Ordinary and diagnostic objects are identical, SHA-256
+c67f8bb025ec82b3815dae1500b38e997ad46a38e6b566747b9bd9be5c8f459b.
+Complete dumps and hash-checked original-image comparisons remain in that
+ignored directory. The original image/text hashes and retained 5,076-byte draft
+are recorded in the transition store-order entry below. The table is mutable:
+src/trial/menulay.bin/preview_init.c allocates and assigns its preset entry;
+there is no basis for redeclaring the table contents constant.
+
+The original's fresh selection/font addresses after the preset RGB update,
+and its separate preset-loop table address, remain evidence for investigating
+where CSE's value knowledge ends. An extra guard or global alias solely to
+break CSE would not recover that source structure. No such construct is added.
+This documentation-only follow-up uses git diff --check; implementation,
+coverage and compiler profiles remain unchanged. No game runtime checks run.
+
 ## Actor-loader range ownership follow-up (2026-12-04)
 
 Starting at d0375c8, three individual source/compiler hypotheses for GAME

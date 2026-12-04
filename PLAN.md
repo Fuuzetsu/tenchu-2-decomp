@@ -62,6 +62,14 @@ the second CSE pass in an ignored compiler diagnostic separates the first font
 address but leaves an extra count mask and changes allocations throughout the
 5,084-byte result. Neither is adopted; the pinned compiler profile is unchanged.
 
+An explicit mission-table pointer for initial selection and ordinary rows emits
+5,072 bytes/frame 128, with an exact 3,348-byte prefix and 1,040-byte suffix;
+149 common-offset words differ. It is not adopted: the table still spills,
+now rematerializing into T4 inside each ordinary-row iteration instead of the
+original retained S3. Twenty-three formerly equal offsets also change. Correct
+total length is insufficient. Evidence and dumps are in
+.build/edit-table-owner-20261204/. The tracked 5,076-byte draft remains current.
+
 For this draft increment, ./dev.sh ./Build check-all passes all thirteen exact
 image comparisons, and ./dev.sh ./Build test passes 43 build-tool tests and
 Ruff lint/format checks for 302 Python files. The retained assembly still owns
