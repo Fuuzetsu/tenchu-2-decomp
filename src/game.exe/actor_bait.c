@@ -74,8 +74,8 @@ short ThinkActorBait(void)
         }
         if (!skip)
         {
-            ActorSightRanges[0].notice = CurrentActor->sight_range;
-            ActorSightRanges[1].notice = CurrentActor->sight_range * 7 / 10;
+            ActorSightRanges[ACTOR_SIGHT_STANDING].notice = CurrentActor->sight_range;
+            ActorSightRanges[ACTOR_SIGHT_CROUCHING].notice = CurrentActor->sight_range * 7 / 10;
             if (distance < ActorSightRanges[crouched].notice)
             {
                 position.vy += 400 - (short)CurrentActor->height;

@@ -25,16 +25,16 @@ void LoadMissionActors(short character, short map)
     layout = LoadFile(path);
     start = *(VECTOR *)layout;
     ClearActorPlacements();
-    memcpy(ActorPlacements, layout + 16, 40 * sizeof(ActorPlacement));
-    memcpy(ActorRoutes, layout + 976, 20 * sizeof(ActorRoute));
-    for (i = 0; i < 40; i++)
+    memcpy(ActorPlacements, layout + 16, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
+    memcpy(ActorRoutes, layout + 976, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
+    for (i = 0; i < ACTOR_PLACEMENT_COUNT; i++)
         if (ActorPlacements[i].route != 0)
             ActorRoutes[ActorPlacements[i].route].owner = i;
     vfree(layout);
     PlayerActor = CreateActor(character, &start);
     SetupActorThinking(&PlayerActor->thinking, ACTOR_THINK_PAD1);
     PlayerActor->thinking.id = 0;
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < ACTOR_PLACEMENT_COUNT; i++) {
         placement = &ActorPlacements[i];
         kind = placement->kind;
         if (kind != -1) {
@@ -51,12 +51,12 @@ void LoadMissionActors(short character, short map)
         }
     }
     distance = ModelDepthLimit * 16;
-    ActorSightRanges[0].notice = distance - 4000;
-    ActorSightRanges[0].recognize = distance >> 1;
-    ActorSightRanges[0].forget = distance + 2000;
-    ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
-    ActorSightRanges[1].recognize = ActorSightRanges[0].recognize * 7 / 10;
-    ActorSightRanges[1].forget = ActorSightRanges[0].forget * 7 / 10;
+    ActorSightRanges[ACTOR_SIGHT_STANDING].notice = distance - 4000;
+    ActorSightRanges[ACTOR_SIGHT_STANDING].recognize = distance >> 1;
+    ActorSightRanges[ACTOR_SIGHT_STANDING].forget = distance + 2000;
+    ActorSightRanges[ACTOR_SIGHT_CROUCHING].notice = ActorSightRanges[ACTOR_SIGHT_STANDING].notice * 7 / 10;
+    ActorSightRanges[ACTOR_SIGHT_CROUCHING].recognize = ActorSightRanges[ACTOR_SIGHT_STANDING].recognize * 7 / 10;
+    ActorSightRanges[ACTOR_SIGHT_CROUCHING].forget = ActorSightRanges[ACTOR_SIGHT_STANDING].forget * 7 / 10;
     ActorRadarValue = 0;
     ActorAlertTimer = 0;
     ActorFacingAngle = 0;

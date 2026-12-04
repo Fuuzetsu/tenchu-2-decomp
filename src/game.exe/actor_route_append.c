@@ -20,7 +20,7 @@ void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait)
         route->owner = index;
     } else
         route = &ActorRoutes[placement->route];
-    if (route->count < 8) {
+    if (route->count < ACTOR_ROUTE_POINT_COUNT) {
         route->points[route->count] = *(ActorRoutePoint *)position;
         route->points[route->count].action = action;
         route->points[route->count].wait = wait;

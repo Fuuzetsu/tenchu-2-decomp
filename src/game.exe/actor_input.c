@@ -20,8 +20,8 @@ short UpdateCurrentActorInput(void)
     if (CurrentActor == PlayerActor)
     {
         ActorPreviousRadarValue = ActorRadarValue;
-        ActorRadarValue = -32768;
-        ActorNearestDistance = 0x7fffffff;
+        ActorRadarValue = ACTOR_RADAR_HIDDEN;
+        ActorNearestDistance = ACTOR_RADAR_DISTANCE_NONE;
         ActorUnknownE848 = 0;
         ActorUnknownE84C = 0x7fffffff;
         ActorCombatPhase = 0;
@@ -72,7 +72,7 @@ short UpdateCurrentActorInput(void)
     else if (PlayerActor->health <= 0 && CurrentActor->state != ACTOR_STATE_DEATH)
     {
         input = ThinkActorVictory();
-        ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+        ActorRadarValue = GetActorRadarValue(ACTOR_RADAR_RANGE, ActorNearestDistance);
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
@@ -98,14 +98,14 @@ short UpdateCurrentActorInput(void)
                 {
                     if ((!(CurrentActor->flags & ACTOR_SLEEPING) || CurrentActor->motion.loop >= 0) &&
                         CurrentActor->motion.action != ACTOR_ACTION_HURT_WAKE)
-                        ActorNearestDistance = -32768;
+                        ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
                     else
                     {
                         int distance = GetActorPlayerDistance(CurrentActor);
                         if (distance < ActorNearestDistance)
                             ActorNearestDistance = distance;
                     }
-                    ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+                    ActorRadarValue = GetActorRadarValue(ACTOR_RADAR_RANGE, ActorNearestDistance);
                 }
                 if (CurrentActor->flags & ACTOR_CONFUSED)
                 {
@@ -170,7 +170,7 @@ short UpdateCurrentActorInput(void)
             if (CurrentActor == PlayerActor)
                 ActorPlayerInput = input;
         }
-        ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+        ActorRadarValue = GetActorRadarValue(ACTOR_RADAR_RANGE, ActorNearestDistance);
         UpdatePadHistory(&CurrentActor->pad, input);
         return input;
     }
@@ -178,8 +178,8 @@ short UpdateCurrentActorInput(void)
     {
         if (CurrentActor != PlayerActor && CurrentActor->health > 0 && ActorNearestDistance > 0)
         {
-            ActorNearestDistance = -32768;
-            ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+            ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
+            ActorRadarValue = GetActorRadarValue(ACTOR_RADAR_RANGE, ActorNearestDistance);
             if (!LOCAL_ALERT_ACTOR(CurrentActor))
                 SetActorAlert(ACTOR_ALERT_THREE_QUARTER_DURATION);
         }
@@ -205,7 +205,7 @@ short UpdateCurrentActorInput(void)
         int z = PlayerActor->position->vz - CurrentActorPosition->vz;
 
         if (abs(x) >= 32767 || abs(z) >= 32767)
-            player_distance = 0x7fffffff;
+            player_distance = ACTOR_RADAR_DISTANCE_NONE;
         else
             player_distance = SquareRoot0(x * x + y * y + z * z);
     }
@@ -296,7 +296,7 @@ short UpdateCurrentActorInput(void)
         if (ActorAlertTimer || (ActorThinkingFlags & ACTOR_ALERT_MARKER))
         {
             if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
-                ActorNearestDistance = -32768;
+                ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
             if (ActorThinkingFlags & ACTOR_ALERT_MARKER)
                 input = ThinkActorCorpse();
             else
@@ -305,7 +305,7 @@ short UpdateCurrentActorInput(void)
         else
         {
             if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor) &&
-                player_distance < ActorSightRanges[0].notice)
+                player_distance < ActorSightRanges[ACTOR_SIGHT_STANDING].notice)
                 ActorNearestDistance = -player_distance;
             input = CurrentActorThinking->functions[ACTOR_AWARENESS_SUSPICIOUS]();
         }
@@ -358,7 +358,7 @@ short UpdateCurrentActorInput(void)
             if (CurrentActor->target == PlayerActor)
                 ActorNearestDistance = 0;
             else if (ActorNearestDistance > 0)
-                ActorNearestDistance = -32768;
+                ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
         }
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != ACTOR_ACTION_COMBAT_ALERT)
             ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
@@ -417,7 +417,7 @@ short UpdateCurrentActorInput(void)
         break;
     case ACTOR_AWARENESS_SEARCH:
         if (ActorNearestDistance > 0 && !LOCAL_ALERT_ACTOR(CurrentActor))
-            ActorNearestDistance = -32768;
+            ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
         input = CurrentActorThinking->functions[ACTOR_AWARENESS_SEARCH]();
         if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED || (ActorThinkingFlags & ACTOR_PLAYER_CONTACT))
             ActorThinkingFlags = flags | ACTOR_AWARENESS_COMBAT;
@@ -502,7 +502,7 @@ short UpdateCurrentActorInput(void)
         input &= (0xffff & ~PAD_ATTACK);
     if (CurrentActor->health <= 0 && CurrentActor->state == ACTOR_STATE_DEATH)
         ActorNearestDistance = previous_distance;
-    ActorRadarValue = GetActorRadarValue(24000, ActorNearestDistance);
+    ActorRadarValue = GetActorRadarValue(ACTOR_RADAR_RANGE, ActorNearestDistance);
     CurrentActor->flags = ActorThinkingFlags;
     UpdatePadHistory(&CurrentActor->pad, input);
     return input;

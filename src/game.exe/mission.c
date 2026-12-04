@@ -392,13 +392,13 @@ short RunMission(void)
             } else if (GameTick % 150 == 0 && CurrentMap != 0 &&
                        MissionMusicRadar != ActorRadarValue) {
                 MissionMusicRadar = ActorRadarValue;
-                if (ActorRadarValue == -1)
+                if (ActorRadarValue == ACTOR_RADAR_COMBAT)
                     PlayXaTrack(8);
-                else if (ActorRadarValue == -2)
+                else if (ActorRadarValue == ACTOR_RADAR_ALERTED)
                     PlayXaTrack(6);
             }
         }
-        if (GameTick % 30 == 0 && ActorRadarValue == 0) {
+        if (GameTick % 30 == 0 && ActorRadarValue == ACTOR_RADAR_SUSPICIOUS) {
             PlayActorSound(0, 8);
             RumbleActor(PlayerActor, 3, 1);
         }

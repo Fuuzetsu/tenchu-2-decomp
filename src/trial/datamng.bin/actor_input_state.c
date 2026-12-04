@@ -1,7 +1,7 @@
 #include "actor_ai.h"
 
-/* Initial module values; LoadMissionActors later selects difficulty two and
- * input dispatch publishes per-actor flags, perception and radar state. */
+/* Shared initial values. Mission setup selects the campaign save difficulty
+ * or trial difficulty two; input dispatch publishes perception and radar. */
 Actor *PlayerSpotter = 0;
 int ActorRadarValue = 0;
 int ActorPreviousRadarValue = 0;

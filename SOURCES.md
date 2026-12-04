@@ -1,5 +1,82 @@
 # Provenance
 
+## Actor radar, perception and mission-layout storage (2026-12-05)
+
+Starting at 73a8c6f, GetActorRadarValue and its input/HUD/mission/wall callers
+establish separate radar-distance sentinels and displayed states. The distance
+accumulator starts at INT_MAX on the player's update; normal proximity is
+positive, suspicion can store a negated distance, combat targeting the player
+selects zero, and the -32768 alert marker lies below the fixed 24000-unit range.
+GetActorRadarValue maps these to hidden (-32768), combat (-1), alerted (-2),
+suspicious (0), or an integer proximity percentage. It preserves the strict
+range comparisons and hidden result when truncation produces zero. HUD pulse
+rates, music selection, periodic warning feedback and the previous-frame combat
+check on wall entry retain exactly the same values and order.
+
+The input dispatchers still reset state when the player is processed, retain
+all early returns, and restore the prior distance on the final corpse path.
+The snapshot ActorThinkingFlags remains separate from live actor flags. The
+unused candidate pointer/distance slots remain unidentified: input resets them,
+GAME placement removal also clears the pointer, and no candidate assignment or
+comparison of the second slot has been established. Their eight-byte initial
+state remains zero/INT_MAX. The shared 32-byte input defaults preserve difficulty
+one, with GAME later selecting its save option and trial selecting two.
+
+ActorSightRanges names standing/crouching rows without changing their shared
+mutation. Sight and bait paths replace notice ranges per actor; recognition and
+forget ranges keep their mission-derived values. Crouching retains the 7/10
+scale, nearby obstruction can halve both notice rows, and the existing signed
+short state and boolean indexing remain unchanged. This does not introduce
+per-actor copies or update ordering changes.
+
+The mission loader, import/export copies and clear/free-slot loops establish
+forty 24-byte ActorPlacement records and twenty 132-byte ActorRoute records,
+with eight sixteen-byte points per route. The 3616-byte MissionActorLayout has
+its placement/route fields at 16/976. Route zero is cleared and copied but is
+reserved by FindFreeActorRoute; it remains the no-route value. Imported route
+counts/indices stay unchecked, including CreateActorPatrol's traversal and final
+home-point allocation. The live Actors/VisibleActors array extents are not
+inferred from these distinct mission-layout capacities.
+
+The ten new units have these source-owned extents:
+
+| Object | GAME | TRIAL | Bytes per owner |
+| --- | --- | --- | ---: |
+| Current-actor/pose/water context | 8008eab0 | 80084220 | 32 |
+| Current input/action/speed | 8008ead8 | 80084248 | 6 |
+| Actor input defaults | 8008e820 | already owned in trial/datamng | 32 |
+| Retained candidate slots | 8008e848 | already owned in trial/datamng | 8 |
+| ActorNoticePosition | 800c3d58 | already owned in trial/datamng | 16 |
+| ActorPlacements | 800c3d68 | absent | 960 |
+| ActorRoutes | 800c4128 | absent | 2640 |
+| ActorSightRanges | 800c4b78 | already owned in trial/datamng | 24 |
+
+The first four rows add 116 initialized file bytes across six units; the last
+four add 3640 external BSS bytes. The separate retained gaps around actor context
+and action halfwords are not absorbed. Linked symbols and section sizes establish
+each recovered extent; the original startup clear contains the external objects.
+Six new C files bring the review scope to 1010 distinct game sources, without
+changing the 1500 matching function instances or twenty reviewed handwritten
+instances. SetActorAlertPosition keeps its existing shared implementation;
+its GAME storage definition is separately named actor_notice_storage.c.
+
+Read-only ../tenchu-decomp/src/main.exe/{THINK.C,INFOVIEW.C,infoview.h} at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies comparison context. T1 also uses
+INT_MAX/-32768 threat distances but draws directly from the accumulator with a
+20000-unit range. Its suspicion update and combat conditions differ. T2's
+conversion routine, actual callers and full original bytes establish the names;
+no T1 function body, type or behavior is imported.
+
+The trial input dispatcher's category-10 unchanged-distance assignment remains
+explicit source-recovery debt. Prior .build/trial-radar-store-20261204/ evidence
+shows its store disappearing after allocation and the conditional-value
+alternative failing to match; this increment does not claim to resolve it.
+The two menu source forms and other AI/controller humanisation also remain open.
+.build/actor-radar-humanisation-20261205/ records source hashes, compiled layout
+constants, exact linked owners, a refreshed file-gap inventory and required
+check logs. All thirteen exact image comparisons, 49 build-tool tests and Ruff
+lint/format for 302 Python files pass. No runtime checks run.
+
 ## Gameplay camera modes, interpolation and history (2026-12-05)
 
 Starting at 197c852, CameraIdleModes maps the five normal actions to modes

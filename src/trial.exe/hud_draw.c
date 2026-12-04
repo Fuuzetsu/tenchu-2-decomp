@@ -35,28 +35,28 @@ void DrawTrialMissionHud(void)
     else
         color = (unsigned char)HudPulse * 8 + 32;
     switch (ActorRadarValue) {
-    case 0:
+    case ACTOR_RADAR_SUSPICIOUS:
         HudAwarenessIcons[1].r = color;
         HudAwarenessIcons[1].g = color;
         HudAwarenessIcons[1].b = color;
         DrawSprite(&HudAwarenessIcons[1], 1);
         HudPulse += 2;
         break;
-    case -1:
+    case ACTOR_RADAR_COMBAT:
         HudAwarenessIcons[2].r = color;
         HudAwarenessIcons[2].g = color;
         HudAwarenessIcons[2].b = color;
         DrawSprite(&HudAwarenessIcons[2], 1);
         HudPulse += 4;
         break;
-    case -2:
+    case ACTOR_RADAR_ALERTED:
         HudAwarenessIcons[3].r = color;
         HudAwarenessIcons[3].g = color;
         HudAwarenessIcons[3].b = color;
         DrawSprite(&HudAwarenessIcons[3], 1);
         HudPulse += 4;
         break;
-    case -32768:
+    case ACTOR_RADAR_HIDDEN:
         break;
     default:
         HudAwarenessIcons[0].r = color;

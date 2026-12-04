@@ -9,6 +9,6 @@ int GetActorPlayerDistance(Actor *actor)
     int z = PlayerActor->position->vz - actor->position->vz;
 
     if (abs(x) >= 32767 || abs(z) >= 32767)
-        return 0x7fffffff;
+        return ACTOR_RADAR_DISTANCE_NONE;
     return SquareRoot0(x * x + y * y + z * z);
 }

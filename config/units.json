@@ -5670,6 +5670,74 @@
         "size": 12,
         "symbol": "CameraEyeZHistory"
       }
+    },
+    {
+      "source": "src/game.exe/actor_update_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d2b0",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/game.exe/actor_action_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d2d8",
+        "size": 6
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d020",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/trial/datamng.bin/actor_unused_input_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d048",
+        "size": 8
+      }
+    },
+    {
+      "source": "src/game.exe/actor_notice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3d58",
+        "size": 16,
+        "symbol": "ActorNoticePosition"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_placement_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3d68",
+        "size": 960,
+        "symbol": "ActorPlacements"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_route_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c4128",
+        "size": 2640,
+        "symbol": "ActorRoutes"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_sight_ranges.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c4b78",
+        "size": 24,
+        "symbol": "ActorSightRanges"
+      }
     }
   ],
   "game/event.bin": [
@@ -11905,6 +11973,22 @@
         "address": "0x800ba748",
         "size": 12,
         "symbol": "CameraEyeZHistory"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_update_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a20",
+        "size": 32
+      }
+    },
+    {
+      "source": "src/game.exe/actor_action_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72a48",
+        "size": 6
       }
     }
   ],

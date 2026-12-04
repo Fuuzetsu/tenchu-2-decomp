@@ -61,12 +61,12 @@ int CheckActorSight(Actor *actor)
             return ACTOR_SIGHT_UNSEEN;
         if (target->motion.action == ACTOR_ACTION_WATER_HIDE && actor->state != ACTOR_STATE_WATER)
             return ACTOR_SIGHT_LOST;
-        ActorSightRanges[0].notice = actor->sight_range;
-        ActorSightRanges[1].notice = ActorSightRanges[0].notice * 7 / 10;
+        ActorSightRanges[ACTOR_SIGHT_STANDING].notice = actor->sight_range;
+        ActorSightRanges[ACTOR_SIGHT_CROUCHING].notice = ActorSightRanges[ACTOR_SIGHT_STANDING].notice * 7 / 10;
         if (crouched && (short)FindNearbyCollision(0, 0) != -1)
         {
-            ActorSightRanges[0].notice >>= 1;
-            ActorSightRanges[1].notice >>= 1;
+            ActorSightRanges[ACTOR_SIGHT_STANDING].notice >>= 1;
+            ActorSightRanges[ACTOR_SIGHT_CROUCHING].notice >>= 1;
         }
         if (thinking->target_distance >= ActorSightRanges[crouched].notice)
             return ACTOR_SIGHT_UNSEEN;

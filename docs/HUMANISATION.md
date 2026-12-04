@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,004 distinct game C files and six distinct assembly
+The manifest currently owns 1,010 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -171,6 +171,17 @@ the review scope, not completed humanisation.
   camera and its state interfaces, not the story or map-editor camera handlers.
   Unaccessed stack storage remains documented without inventing its old types.
 
+- Actor perception and layout storage: signed radar distances and HUD outcomes
+  now have separate names, used by input, wall entry, mission music and both
+  HUDs. Standing/crouching sight rows keep their original shared mutation and
+  cached recognition/forget ranges. The 40 placements, 20 routes and eight route
+  points use bounds established by original copies and traversals; route zero
+  stays reserved and imported counts remain unchecked. Current-actor context,
+  action requests, campaign input defaults, alert position, placements, routes
+  and sight ranges gain ten owners: 116 file bytes and 3,640 BSS bytes. This
+  reviews those interfaces and storage, not every AI program. Trial's discarded
+  radar read remains a source-form debt below.
+
 ## Known source-recovery debt
 
 - `src/trial/menulay.bin/edit_list.c`: the selected preset's two color arms
@@ -191,6 +202,12 @@ the review scope, not completed humanisation.
   unaccessed or unidentified storage explicit; a plausible name alone is not
   evidence. The texture-scroll fields at `0x14` / `0x15` remain unidentified;
   the mission-settings version field is reviewed above.
+- `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
+  `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
+  The matching compiler removes its store after allocation. The original source
+  spelling remains unknown; the earlier conditional-value candidate loses four
+  bytes and adds a second category test. Keep this explicit reconstruction under
+  review rather than treating the entire actor input dispatcher as humanised.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order

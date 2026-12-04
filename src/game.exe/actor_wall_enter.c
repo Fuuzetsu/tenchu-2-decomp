@@ -7,7 +7,7 @@ TerrainProbe *TryEnterCurrentActorWall(void)
 
     if (CurrentActor->kind >= 3)
         return 0;
-    if (ActorPreviousRadarValue == -1)
+    if (ActorPreviousRadarValue == ACTOR_RADAR_COMBAT)
         return 0;
     if (CurrentActor->terrain.material & TERRAIN_CLASS_MASK)
         return 0;

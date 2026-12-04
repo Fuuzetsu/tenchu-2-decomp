@@ -4,20 +4,20 @@ int GetActorRadarValue(int range, int distance)
 {
     int value;
 
-    if (distance == 0x7fffffff)
-        value = -32768;
+    if (distance == ACTOR_RADAR_DISTANCE_NONE)
+        value = ACTOR_RADAR_HIDDEN;
     else if (distance == 0)
-        value = -1;
+        value = ACTOR_RADAR_COMBAT;
     else if (distance < -range)
-        value = -2;
+        value = ACTOR_RADAR_ALERTED;
     else if (distance < 0)
-        value = 0;
+        value = ACTOR_RADAR_SUSPICIOUS;
     else if (distance < range)
     {
         value = (range - distance) * 100 / range;
-        value = value ? value : -32768;
+        value = value ? value : ACTOR_RADAR_HIDDEN;
     }
     else
-        value = -32768;
+        value = ACTOR_RADAR_HIDDEN;
     return value;
 }

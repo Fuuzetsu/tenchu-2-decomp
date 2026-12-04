@@ -10,7 +10,7 @@ ActorPlacement *FindNearestActorPlacement(int distance, int *index)
     int y = CameraActor->position->vy;
     int z = CameraActor->position->vz;
 
-    for (i = 0; i < 40; i++, placement++) {
+    for (i = 0; i < ACTOR_PLACEMENT_COUNT; i++, placement++) {
         if (placement->kind != -1) {
             current = SquareRoot0((placement->x - x) * (placement->x - x) +
                                   (placement->y - y) * (placement->y - y) +

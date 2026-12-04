@@ -15,6 +15,12 @@ enum ActorSightResult {
     ACTOR_SIGHT_NOTICED = 2
 };
 
+enum ActorSightPosture {
+    ACTOR_SIGHT_STANDING = 0,
+    ACTOR_SIGHT_CROUCHING = 1,
+    ACTOR_SIGHT_POSTURE_COUNT = 2
+};
+
 /* Fractions of the difficulty-indexed duration. Negative short arguments to
  * SetActorAlert instead supply an explicit, negated tick count. Other values
  * retain the original full-duration fallback. */
@@ -22,6 +28,29 @@ enum ActorAlertDurationMode {
     ACTOR_ALERT_HALF_DURATION = 1,
     ACTOR_ALERT_THREE_QUARTER_DURATION = 2,
     ACTOR_ALERT_FULL_DURATION = 3
+};
+
+/* Positive values are proximity percentages. The other HUD/music outcomes
+ * come from the signed distance accumulator, not directly from sight results. */
+enum ActorRadarResult {
+    ACTOR_RADAR_HIDDEN = -32768,
+    ACTOR_RADAR_ALERTED = -2,
+    ACTOR_RADAR_COMBAT = -1,
+    ACTOR_RADAR_SUSPICIOUS = 0
+};
+
+/* Ordinary positive distances indicate proximity; negative distances indicate
+ * suspicion. Zero selects combat, while the alert sentinel is below -range. */
+enum ActorRadarDistance {
+    ACTOR_RADAR_DISTANCE_ALERTED = -32768,
+    ACTOR_RADAR_DISTANCE_NONE = 0x7fffffff,
+    ACTOR_RADAR_RANGE = 24000
+};
+
+enum ActorLayoutCapacity {
+    ACTOR_PLACEMENT_COUNT = 40,
+    ACTOR_ROUTE_COUNT = 20,
+    ACTOR_ROUTE_POINT_COUNT = 8
 };
 
 typedef struct ActorThinkingRegistration {
@@ -46,13 +75,13 @@ typedef struct ActorRoutePoint {
 
 typedef struct ActorRoute {
     short owner, count;
-    ActorRoutePoint points[8];
+    ActorRoutePoint points[ACTOR_ROUTE_POINT_COUNT];
 } ActorRoute;
 
 typedef struct MissionActorLayout {
     VECTOR start;
-    ActorPlacement actors[40];
-    ActorRoute routes[20];
+    ActorPlacement actors[ACTOR_PLACEMENT_COUNT];
+    ActorRoute routes[ACTOR_ROUTE_COUNT];
 } MissionActorLayout;
 
 extern ActorThinkingRegistration ActorThinkingRegistrations[];
@@ -70,7 +99,7 @@ extern PadCommand ActorCommandTables[3][5];
 #define ActorStandingCommands ActorCommandTables[0]
 #define ActorCrouchingCommands ActorCommandTables[1]
 #define ActorJumpingCommands ActorCommandTables[2]
-extern ActorSightRange ActorSightRanges[2];
+extern ActorSightRange ActorSightRanges[ACTOR_SIGHT_POSTURE_COUNT];
 extern short CorpseObserverIndex;
 extern ActorPlacement ActorPlacements[];
 extern ActorRoute ActorRoutes[];
@@ -82,7 +111,10 @@ extern short ActorCombatPhase, ActorItemOdds[3];
 extern int ActorCombatProbabilities[];
 extern short ActorCombatRanges[2][5];
 extern short ActorPlayerInput;
-extern int ActorNearestDistance, ActorRadarValue, ActorPreviousRadarValue;
+/* Reset when the player is processed, then accumulated in actor update order.
+ * Early input exits and the final corpse restoration retain their old behavior. */
+extern int ActorNearestDistance;
+extern int ActorRadarValue, ActorPreviousRadarValue;
 extern Actor *PlayerSpotter;
 extern Actor *ActorUnknownE848;
 extern int ActorUnknownE84C;

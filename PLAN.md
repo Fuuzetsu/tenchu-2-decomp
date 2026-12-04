@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,004 distinct game C sources, six assembly sources and their shared headers
+all 1,010 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,21 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 49 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+The latest actor review names radar outcomes separately from its signed distance
+accumulator, and names standing/crouching perception rows and mission-layout
+capacities. Ten storage units own 116 file bytes and 3,640 external BSS bytes:
+actor/action context in both resident games, GAME input defaults shared with
+trial/datamng, and GAME alert position, placements, routes and sight ranges.
+The original reserved route zero, unchecked imported counts, early input exits
+and per-actor shared sight mutations remain intact. Evidence is retained in
+.build/actor-radar-humanisation-20261205/. The trial input dispatcher's unchanged
+value assignment is now explicitly listed in the humanisation review alongside
+the two menu source forms; its discarded read matches, but the original source
+spelling is unresolved. All thirteen exact images, 49 build-tool tests and Ruff
+lint/format for 302 Python files pass. Continue AI/controllers and remaining
+game/standalone storage; this is not full actor humanisation or new
+function-matching credit.
 
 The first humanisation increment names effect kinds and dispatch handlers in
 GAME/TRIAL. The former `Effect.priority` is a category used by reclamation and
