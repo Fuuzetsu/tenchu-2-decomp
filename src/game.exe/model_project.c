@@ -11,7 +11,8 @@ int ProjectModelPoint(GsCOORDINATE2 *coordinate, long *screen)
     GsGetLs(coordinate, &matrix);
     GsSetLsMatrix(&matrix);
     depth = RotTransPers(&ProjectionOrigin, (long *)xy, 0, 0) >> 2;
-    if (depth == 0 || depth > ModelDepthLimit || abs(xy[0]) > 320 || abs(xy[1]) > 240)
+    if (depth == 0 || depth > ModelDepthLimit ||
+        abs(xy[0]) > MODEL_OBJECT_CLIP_X || abs(xy[1]) > MODEL_OBJECT_CLIP_Y)
         return -1;
     if (screen)
         *screen = *(long *)xy;

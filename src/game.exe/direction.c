@@ -13,6 +13,7 @@ short GetDirection(long dx, long dz, long rotation)
     signed_difference = difference;
     result = difference;
 
+    /* Select one wrap after halfword narrowing, rather than reducing modulo. */
     if (signed_difference > 2048)
         result = difference - 4096;
     else if (signed_difference <= -2048)

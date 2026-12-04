@@ -9,6 +9,7 @@ int VectorCosineS(SVECTOR *first, SVECTOR *second)
           first->vz * second->vz;
     magnitude = GetVectorLength(first->vx, first->vy, first->vz) *
                 GetVectorLength(second->vx, second->vy, second->vz);
+    /* Only positive dot products trigger rescaling; do not take abs(dot). */
     if (dot > 0x7fffe)
     {
         dot /= 4096;

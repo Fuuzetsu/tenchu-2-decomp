@@ -7,7 +7,7 @@ int DrawModelInstance(ModelInstance *model)
     int result = 1;
     int index;
 
-    ModelVertexBuffer = model->header->vertex_count < 126
+    ModelVertexBuffer = model->header->vertex_count < MODEL_SCRATCHPAD_VERTEX_THRESHOLD
         ? (ProjectedVertex *)0x1f800000 : ModelVertexStorage;
     switch (ModelDrawMode & MODEL_DRAW_MODE_MASK)
     {
@@ -20,7 +20,9 @@ int DrawModelInstance(ModelInstance *model)
             if (result < 0)
                 return -1;
             index = GsGetWorkBase() - DrawPackets[0] - DrawingPage * DRAW_BUFFER_BYTES;
-            if ((unsigned int)index >= (unsigned int)DRAW_BUFFER_BYTES - (model->header->face_count / 2) * 52)
+            /* Retail budgets one GT4 per pair of faces, not worst-case output. */
+            if ((unsigned int)index >= (unsigned int)DRAW_BUFFER_BYTES -
+                    (model->header->face_count / 2) * sizeof(POLY_GT4))
                 return -1;
         }
         for (index = 0; index < model->header->part_count; index++)

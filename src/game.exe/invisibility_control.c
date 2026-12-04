@@ -61,7 +61,7 @@ void ControlInvisibility(ItemSlot *slot)
         model = object->owner->model;
         face = model->header->faces;
         for (i = 0; i < model->header->face_count; i++)
-            face[i].texture_page |= 0x60;
+            face[i].texture_page |= MODEL_FACE_BLEND_MASK;
         ConcealmentMode = CONCEALMENT_INVISIBLE;
     }
 }

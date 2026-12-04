@@ -27,7 +27,9 @@ typedef struct SplineControl {
 
 enum {
     SPLINE_FRACTION_SCALE = 32,
-    SPLINE_BASIS_ROWS = SPLINE_FRACTION_SCALE + 1
+    SPLINE_BASIS_ROWS = SPLINE_FRACTION_SCALE + 1,
+    /* Overlay's local backup: root plus twenty joints, with no runtime bound. */
+    MOTION_OVERLAY_CONTROL_COUNT = 21
 };
 
 /* Four signed 12-bit-fraction weights; the last halfword is not padding. */

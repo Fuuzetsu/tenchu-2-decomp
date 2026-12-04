@@ -6,6 +6,8 @@
 # Clip bits in the output high halfword: 2=far, 4=left, 8=right,
 # 16=top, 32=bottom; zero GTE depth sets all sixteen bits.
 
+.include "model_render_constants.inc"
+
 .macro model_vertex_flags xy, depth, clamp_zero
     srl     $a3, \depth, 4
 .if \clamp_zero
@@ -38,37 +40,37 @@
     andi    $a0, $a0, 0xffff
     or      \xy, \xy, $a0
     j       .Lflags_done_\@
-     lui    $a2, 0xffff
+     lui    $a2, MODEL_CLIP_ZERO_DEPTH
 .Ldepth_nonzero_\@:
 .else
     beqz    \depth, .Lflags_done_\@
-     lui    $a2, 0xffff
+     lui    $a2, MODEL_CLIP_ZERO_DEPTH
 .endif
     subu    $a3, $a3, $s2
     bgez    $a3, .Lclip_left_\@
-     lui    $a2, 2
+     lui    $a2, MODEL_CLIP_FAR
     addu    $a2, $zero, $zero
 .Lclip_left_\@:
     addiu   $a0, $a0, 160
     bgez    $a0, .Lclip_right_\@
-     lui    $a3, 4
+     lui    $a3, MODEL_CLIP_LEFT
     j       .Lclip_top_\@
      or     $a2, $a2, $a3
 .Lclip_right_\@:
     addiu   $a0, $a0, -320
     bltz    $a0, .Lclip_top_\@
-     lui    $a3, 8
+     lui    $a3, MODEL_CLIP_RIGHT
     or      $a2, $a2, $a3
 .Lclip_top_\@:
     addiu   $a1, $a1, 128
     bgez    $a1, .Lclip_bottom_\@
-     lui    $a3, 16
+     lui    $a3, MODEL_CLIP_TOP
     j       .Lflags_done_\@
      or     $a2, $a2, $a3
 .Lclip_bottom_\@:
     addiu   $a1, $a1, -256
     bltz    $a1, .Lflags_done_\@
-     lui    $a3, 32
+     lui    $a3, MODEL_CLIP_BOTTOM
     or      $a2, $a2, $a3
 .Lflags_done_\@:
     or      \depth, \depth, $a2
@@ -105,6 +107,7 @@
     lhu     $t8, %lo(ModelDrawMode)($t8)
     addu    $t7, $zero, $zero  # Original scratch-register initialization.
     lhu     $t0, 6($v0)
+    # Test mode bit 2, including wireframe mode 6; this is not a sky equality.
     andi    $t1, $t8, 4
     bnez    $t1, .Lload_first_triangle_\@
      ori    $s2, $zero, 0x8000
@@ -112,7 +115,7 @@
     lw      $s2, %lo(ModelDepthLimit)($s2)
 .Lload_first_triangle_\@:
     model_load_triangle
-    andi    $t8, $t8, 0x4000
+    andi    $t8, $t8, MODEL_DRAW_SKIP_VERTEX_CLIP
     sll     $t0, $t0, 3
     addu    $v1, $v1, $t0
     .word   0x4a280030  # RTPT

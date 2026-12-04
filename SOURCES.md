@@ -1,5 +1,48 @@
 # Provenance
 
+## Model, motion and handwritten rendering (2026-12-05)
+
+Starting at d7f709d, this pass reviews 109 C function instances in 29 distinct
+sources, retaining 26,660 text bytes, and twenty handwritten game instances in
+six assembly sources, retaining 24,900 bytes. The SAVE ordering compactor is an
+empty C function, counted separately from the handwritten implementation used
+elsewhere. Authority is the JP images pinned in config/images.json, matching
+source, callers and data. Per-function notes and source hashes are recorded in
+.build/model-motion-render-humanisation-20261205/. Earlier motion/render interface
+reviews overlap this scope; changed item/map callers receive interface names,
+not additional complete-controller reviews.
+
+TRIAL's four motion-manager routines have the same comment-stripped C token
+sequence as the existing shared implementation and now include it directly.
+The overlay backup remains root plus twenty joints without a bound check.
+Registry-miss dereferences, incomplete state restoration and the omitted final
+rotation control remain. Spline intervals still narrow through signed bytes;
+direction wrapping, negative cosine scaling and movement padding are unchanged.
+Model allocation still narrows its size through a signed short, and any nonzero
+relocation flag skips rebasing. Joint-origin dimensions remain independent of
+mesh geometry. The draw budget still allows one GT4 per pair of faces.
+
+Named assembler constants describe the two different projection outcode formats,
+depth margin, blend bits, fog range, subdivision threshold and far ordering slot.
+The batch projector still writes complete triples and preprojects an extra triple;
+mode bit two also affects wireframe depth. The software projector keeps its extra
+vertex iteration, signed products and periodic clipping. Packet count bytes stay
+signed in the ordering compactor. Face culling, depth arithmetic, fog writes,
+subdivision rounding, packet gaps and DMA order are unchanged. No handwritten
+instruction, register assignment, delay slot or GTE command is replaced.
+
+Read-only T1 context comes from ../tenchu-decomp/src/main.exe/model.h and
+src/main.exe/eval_spline_gte_.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1 has different model interfaces and
+separate spline-key pointers, while T2 uses adjacent keys. No layout or
+implementation is imported and no sibling repository is modified. No new data
+owner or SDK implementation is added.
+
+Required check-all passes all thirteen exact images. Test passes 51 build-tool
+tests and Ruff lint/format for 302 Python files. No game runtime checks run.
+The three trial-overlay source-form debts and remaining source/data ownership
+review stay open; matching remains 1,500 game C instances.
+
 ## Story engine and movie wrappers (2026-12-05)
 
 Starting at 0448997, 73 game function instances in 42 distinct sources receive

@@ -8,7 +8,7 @@ void InitMapModel(ModelInstance *model, ModelHeader *header)
     ModelPart *part;
     memset(model, 0, sizeof(*model));
     model->header = header;
-    header->relocated |= 0x8000;
+    header->relocated |= MODEL_HEADER_RELOCATED;
     model->header->faces = (ModelFace *)((char *)header + (unsigned int)model->header->faces);
     data = model->header->parts;
     data->vertices = (SVECTOR *)((char *)header + (unsigned int)data->vertices);
@@ -33,7 +33,7 @@ void RebaseMapModel(ModelInstance *model, ModelHeader *header, void *previous)
     int z = model->root.coord.coord.t[2];
     memset(model, 0, sizeof(*model));
     model->header = header;
-    header->relocated |= 0x8000;
+    header->relocated |= MODEL_HEADER_RELOCATED;
     model->header->faces = (ModelFace *)((char *)header + ((char *)model->header->faces - (char *)previous));
     model->header->parts[0].vertices = (SVECTOR *)((char *)header + ((char *)model->header->parts[0].vertices - (char *)previous));
     data = model->header->parts;

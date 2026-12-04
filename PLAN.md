@@ -24,6 +24,19 @@ all 1,275 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
+The model/motion/render pass now records 109 C function instances in 29 distinct
+sources (26,660 text bytes), plus all twenty handwritten game instances in six
+sources (24,900 bytes). TRIAL now shares the already identical motion-manager
+implementation. Model relocation, projection bounds, scratchpad selection,
+clipping, blend, fog and subdivision constants have names. Signed packet counts,
+projection lookahead/extra-vertex behavior, narrowed arithmetic and overlay's
+omitted final joint restore remain unchanged. No new storage is claimed.
+Evidence is .build/model-motion-render-humanisation-20261205/. All thirteen
+images compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python
+files pass. Next address the three explicit trial-overlay source-form debts and
+the remaining source/ownership review. These review counts overlap earlier
+interface passes and are not an additive humanisation total.
+
 Evidence is .build/edit-title-prepare-flow-20261204/evidence.json. The preceding
 count-return probes remain rejected, and are indexed separately in
 .build/edit-inline-count-boundary-20261204/evidence.json. The static font/store

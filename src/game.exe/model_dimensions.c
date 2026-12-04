@@ -3,6 +3,7 @@
 
 int abs(int value);
 
+/* Bounds of accumulated joint origins, not mesh vertices or the current pose. */
 SVECTOR *GetModelDimensions(ModelInstance *model)
 {
     ModelPartHeader *part;

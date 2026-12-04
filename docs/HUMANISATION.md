@@ -436,6 +436,17 @@ the review scope, not completed humanisation.
   behavior is not imported. Opening waits retain their longer limit. Remaining
   animation-pointer/portrait storage and unclassified neighbors stay explicit.
 
+- Model/motion helpers and handwritten rendering: 109 C instances in 29 sources
+  cover model allocation, coordinates, projection, color state, motion setup and
+  playback, splines and scalar geometry. TRIAL now shares the identical manager
+  source. Twenty handwritten instances in six assembly sources have separate
+  reviews. Relocation and parent sentinels, scratchpad selection, object bounds,
+  clipping, fog, subdivision and blend constants now have names. Batch lookahead,
+  software's extra-vertex iteration, signed ordering counts, unchecked indices,
+  narrowed arithmetic, DMA order and overlay's omitted final joint restore remain
+  intact. The empty SAVE compactor remains C. No storage ownership is added;
+  changed item/map callers receive interface naming only.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -449,6 +460,7 @@ the review scope, not completed humanisation.
 | Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |
 | Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |
 | Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Animation-pointer array capacity, the 36 bytes after seven drawn portraits and other unexplained storage remain; glyph artwork and Sony implementations stay preserved. |
+| Model/motion helpers, scalar geometry and handwritten rendering | 109 C instances in 29 distinct sources, 26,660 text bytes; separately, 20 handwritten instances in six sources, 24,900 bytes | Existing unidentified stack storage and broader data ownership remain explicit. Earlier motion/render interface reviews overlap; changed map/item callers are not additional complete reviews. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -460,8 +472,9 @@ The per-function notes and source hashes are recorded in
 `.build/card-save-boot-humanisation-20261205/function-review.json`,
 `.build/effect-weather-humanisation-20261205/function-review.json`,
 `.build/specialized-effects-humanisation-20261205/function-review.json`,
-`.build/item-controller-humanisation-20261205/function-review.json` and
-`.build/story-movie-humanisation-20261205/function-review.json`; source
+`.build/item-controller-humanisation-20261205/function-review.json`,
+`.build/story-movie-humanisation-20261205/function-review.json` and
+`.build/model-motion-render-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

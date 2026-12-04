@@ -17,17 +17,28 @@ struct GsCOORDINATE2 {
 
 typedef struct ModelPart {
     GsCOORDINATE2 coord;
+    /* pad is the collision slot for ordinary parts; the root uses it as Y scale. */
     SVECTOR rotation;
 } ModelPart;
+
+enum {
+    MODEL_PARENT_ROOT = -1,
+    MODEL_HEADER_RELOCATED = 0x8000,
+    MODEL_FACE_BLEND_MASK = 0x60,
+    MODEL_FACE_FORCE_OPAQUE = 0x8000
+};
 
 typedef struct ModelPartHeader {
     short x, y, z, parent;
     unsigned int vertex_count;
+    /* Batched projection uses the first vertex's unsigned pad as output index.
+     * The software projector ignores that index and writes sequentially. */
     SVECTOR *vertices;
 } ModelPartHeader;
 
 typedef struct ModelFace {
     unsigned short palette;
+    /* Blend bits select semitransparency; bit 15 forces opaque terrain faces. */
     short texture_page;
     unsigned char uv[4][2];
     unsigned char shade[4][2]; /* First byte indexes the model color bank. */
@@ -36,7 +47,7 @@ typedef struct ModelFace {
 
 typedef struct ModelHeader {
     unsigned int signature; /* Generated trial chunks reuse this as visibility. */
-    short relocated;
+    short relocated; /* Loaders set bit 15; any nonzero value skips relocation. */
     short part_count;
     short vertex_count, face_count;
     ModelFace *faces;
@@ -53,7 +64,8 @@ enum {
     MODEL_COLOR_OBJECTS = 0,
     MODEL_COLOR_WORLD = 1,
     MODEL_COLOR_BANK_COUNT = 2,
-    MODEL_COLOR_COUNT = 256
+    MODEL_COLOR_COUNT = 256,
+    MODEL_COLOR_UNINITIALIZED = 0xff
 };
 
 extern unsigned int ModelColorTables[MODEL_COLOR_BANK_COUNT][MODEL_COLOR_COUNT];

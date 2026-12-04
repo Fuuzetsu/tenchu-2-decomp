@@ -13,18 +13,19 @@ ModelInstance *CreateModelInstance(ModelHeader *header)
 
     if (header->relocated == 0)
     {
-        header->relocated |= 0x8000;
+        header->relocated |= MODEL_HEADER_RELOCATED;
         header->faces = (void *)(base + (unsigned int)header->faces);
         for (index = 0, parts = header->parts; index < header->part_count; index++)
             parts[index].vertices =
                 (SVECTOR *)(base + (unsigned int)parts[index].vertices);
-        if (ModelColorTables[MODEL_COLOR_OBJECTS][0] == 0xff)
+        if (ModelColorTables[MODEL_COLOR_OBJECTS][0] == MODEL_COLOR_UNINITIALIZED)
         {
             SetModelColors(MODEL_COLOR_OBJECTS, 0);
             SetModelColors(MODEL_COLOR_WORLD, 0);
         }
     }
     parts = header->parts;
+    /* Allocation size retains its original signed-halfword truncation. */
     size = sizeof(ModelInstance) + (header->part_count - 1) * sizeof(ModelPart);
     model = valloc(size);
     memset(model, 0, size);
@@ -35,7 +36,7 @@ ModelInstance *CreateModelInstance(ModelHeader *header)
     {
         part = &model->parts[index];
         part->rotation.pad = -1;
-        InitModelPart(parts[index].parent == -1 ? &model->root.coord
+        InitModelPart(parts[index].parent == MODEL_PARENT_ROOT ? &model->root.coord
                      : &model->parts[parts[index].parent].coord, part);
         part->coord.coord.t[0] = parts[index].x;
         part->coord.coord.t[1] = parts[index].y;

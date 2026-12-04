@@ -107,7 +107,7 @@ short UpdateMotion(MotionManager *manager, short action)
 short OverlayMotion(MotionManager *manager, short action, unsigned int mask)
 {
     MotionManager saved_manager = *manager;
-    SplineControl saved_controls[21];
+    SplineControl saved_controls[MOTION_OVERLAY_CONTROL_COUNT];
     short result, index;
 
     memcpy(saved_controls, manager->control,

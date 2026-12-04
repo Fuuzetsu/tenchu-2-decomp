@@ -14,6 +14,7 @@
 .set noreorder
 .set noat
 .text
+.include "model_render_constants.inc"
 .include "model_faces.inc"
 .globl DrawModelFaces
 .type DrawModelFaces, @function
@@ -42,14 +43,14 @@ DrawModelFaces:
     lw      $s2, %lo(ModelDepthLimit)($s2)
     lui     $s0, %hi(CurrentModelColors)
     addiu   $s0, $s0, %lo(CurrentModelColors)
-    addiu   $s1, $s2, -256
+    addiu   $s1, $s2, -MODEL_FOG_DEPTH_RANGE
     lw      $t7, 4($t0)
     lw      $s0, 0($s0)
     lui     $s3, %hi(.Lface_modes)
     addiu   $s3, $s3, %lo(.Lface_modes)
     sll     $t2, $t2, 2
     addu    $t7, $t7, $t2
-    andi    $t1, $t1, 15
+    andi    $t1, $t1, MODEL_DRAW_MODE_MASK
     sll     $t1, $t1, 3
     addu    $s3, $s3, $t1
     lw      $s4, 4($s3)
@@ -144,7 +145,7 @@ DrawModelFaces:
     sh      $t5, 26($t8)
     .word   0x4b58002d  # AVSZ3; SDK initializes ZSF3 to 0x155.
     mfc2    $t6, $7
-    andi    $t5, $t5, 0x60
+    andi    $t5, $t5, MODEL_FACE_BLEND_MASK
     srl     $t6, $t6, 2
     bnez    $t5, .Ltriangle_colors
      addiu  $t4, $zero, 0x36
@@ -159,7 +160,7 @@ DrawModelFaces:
     sh      $t4, 14($t8)
     sh      $t5, 26($t8)
     face_quad_depth
-    andi    $t5, $t5, 0x60
+    andi    $t5, $t5, MODEL_FACE_BLEND_MASK
     bnez    $t5, .Lquad_colors
      addiu  $t4, $zero, 0x3e
 .Lopaque_quad:
@@ -175,7 +176,7 @@ DrawModelFaces:
     face_textured_vertices 1
     addiu   $t4, $zero, 0x3c
     sb      $t4, 7($t8)
-    addiu   $t6, $zero, 0x1ff8  # Fixed OT entry 2046, plus caller bias.
+    addiu   $t6, $zero, (MODEL_FAR_ORDERING_INDEX * 4)  # Fixed OT entry 2046, plus caller bias.
     face_link_packet 12, 52
 
 .Lfaded_triangle:
@@ -212,36 +213,36 @@ DrawModelFaces:
 .Lfog_triangle:
     sh      $t4, 14($t8)
     sh      $t5, 26($t8)
-    andi    $t4, $t5, 0x8000
+    andi    $t4, $t5, MODEL_FACE_FORCE_OPAQUE
     bnez    $t4, .Lopaque_near_triangle_body
      addiu  $fp, $zero, 0x36
     face_max_depth 0
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     blez    $t4, .Ltriangle_two_colors
      subu   $t4, $t6, $s1
     blez    $t4, .Lopaque_triangle
      nop
 .Ltriangle_two_colors:
     face_fog_vertices 0, 1
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     bltz    $t4, .Lsubdivide_triangle
      sll    $t6, $t6, 2
     face_link_fog 0, 1
 .Lfog_quad:
     sh      $t4, 14($t8)
     sh      $t5, 26($t8)
-    andi    $t4, $t5, 0x8000
+    andi    $t4, $t5, MODEL_FACE_FORCE_OPAQUE
     bnez    $t4, .Lopaque_near_quad_body
      addiu  $fp, $zero, 0x3e
     face_max_depth 1
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     blez    $t4, .Lquad_two_colors
      subu   $t4, $t6, $s1
     blez    $t4, .Lopaque_quad
      nop
 .Lquad_two_colors:
     face_fog_vertices 1, 1
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     bltz    $t4, .Lsubdivide_quad
      sll    $t6, $t6, 2
     face_link_fog 1, 1
@@ -251,14 +252,14 @@ DrawModelFaces:
 .Lopaque_near_triangle_body:
     addiu   $fp, $zero, 0x34
     face_max_depth 0
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     blez    $t4, .Ltriangle_opaque_colors
      subu   $t4, $t6, $s1
     blez    $t4, .Lopaque_triangle
      nop
 .Ltriangle_opaque_colors:
     face_fog_vertices 0, 1
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     bltz    $t4, .Lsubdivide_triangle
      sll    $t6, $t6, 2
     face_link_fog 0, 0
@@ -268,14 +269,14 @@ DrawModelFaces:
 .Lopaque_near_quad_body:
     addiu   $fp, $zero, 0x3c
     face_max_depth 1
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     blez    $t4, .Lquad_opaque_colors
      subu   $t4, $t6, $s1
     blez    $t4, .Lopaque_quad
      nop
 .Lquad_opaque_colors:
     face_fog_vertices 1, 1
-    addiu   $t4, $t6, -400
+    addiu   $t4, $t6, -MODEL_SUBDIVIDE_DEPTH
     bltz    $t4, .Lsubdivide_quad
      sll    $t6, $t6, 2
     face_link_fog 1, 0

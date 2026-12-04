@@ -6,8 +6,19 @@
 
 typedef struct ProjectedVertex {
     short x, y;
+    /* Batch: far/left/right/top/bottom bits, all bits on zero depth.
+     * Software: different X/Y/reject bits and the low halfword of transformed Z.
+     * See model_render_constants.inc; these are not interchangeable outcodes. */
     unsigned short depth, flags;
 } ProjectedVertex;
+
+enum {
+    /* The strict <126 test selects scratchpad; it is not a bounds check. */
+    MODEL_SCRATCHPAD_VERTEX_THRESHOLD = 126,
+    MODEL_VERTEX_STORAGE_COUNT = 1024,
+    MODEL_OBJECT_CLIP_X = 320,
+    MODEL_OBJECT_CLIP_Y = 240
+};
 
 /* Modes 0/1/6 project every part with the object color bank. Modes 2..5
  * use the first part and world colors. The face dispatcher has seven pairs
@@ -35,7 +46,7 @@ enum ModelDrawModeValue {
 extern SVECTOR ProjectionOrigin;
 extern int ModelDepthLimit;
 extern ProjectedVertex *ModelVertexBuffer;
-extern ProjectedVertex ModelVertexStorage[1024];
+extern ProjectedVertex ModelVertexStorage[MODEL_VERTEX_STORAGE_COUNT];
 extern short ModelDrawMode;
 extern short ModelOrderingBias;
 extern short DrawingPage;

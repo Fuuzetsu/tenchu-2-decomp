@@ -16,6 +16,8 @@
 # a0/a1 and a2 are product scratch and row sum. v0/v1 walk input/output.
 # This handwritten leaf preserves its register plan, traps and delay slots.
 
+.include "model_render_constants.inc"
+
 .set noreorder
 .set noat
 .text
@@ -80,14 +82,14 @@ ProjectModelVerticesSoftware:
     lui     $v1, %hi(ModelVertexBuffer)
     lw      $v1, %lo(ModelVertexBuffer)($v1)
     sll     $at, $at, 4
-    addiu   $at, $at, -4000
+    addiu   $at, $at, -MODEL_SOFTWARE_DEPTH_MARGIN
 .Lproject_vertex:
     lh      $t0, 0($v0)
     lh      $t1, 2($v0)
     lh      $t2, 4($v0)
     transform_row $t5, $s6, $s7, $fp, $t8
     bgtz    $t5, .Lproject_front
-     addiu  $a1, $zero, 7
+     addiu  $a1, $zero, MODEL_SOFTWARE_REJECT
     addu    $t3, $zero, $zero
     j       .Lstore_vertex
      addu   $t4, $zero, $zero
@@ -110,7 +112,7 @@ ProjectModelVerticesSoftware:
     bltz    $a0, .Lproject_y
      addiu  $a1, $zero, 0
 .Lclip_x:
-    addiu   $a1, $zero, 1
+    addiu   $a1, $zero, MODEL_SOFTWARE_CLIP_X
 .Lproject_y:
     mult    $t0, $t4
     mflo    $t4
@@ -124,13 +126,13 @@ ProjectModelVerticesSoftware:
     andi    $a0, $a0, 0xff00
     beqz    $a0, .Lclip_depth
      nop
-    ori     $a1, $a1, 2
+    ori     $a1, $a1, MODEL_SOFTWARE_CLIP_Y
 .Lclip_depth:
     # This is trapping SUB, unlike the wrapping transform additions.
     sub     $a0, $t5, $at
     bgtz    $a0, .Lstore_vertex
      nop
-    addiu   $a1, $zero, 7
+    addiu   $a1, $zero, MODEL_SOFTWARE_REJECT
 .Lstore_vertex:
     sh      $t3, 0($v1)
     sh      $t4, 2($v1)
