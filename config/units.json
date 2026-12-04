@@ -5850,6 +5850,122 @@
         "size": 16,
         "symbol": "ResurrectionPosition"
       }
+    },
+    {
+      "source": "src/game.exe/item_image_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c62c0",
+        "size": 28,
+        "symbol": "ItemImage"
+      }
+    },
+    {
+      "source": "src/game.exe/item_icons_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6450",
+        "size": 792,
+        "symbol": "ItemIcons"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_awareness_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6a80",
+        "size": 144,
+        "symbol": "HudAwarenessIcons"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_digit_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6b10",
+        "size": 36,
+        "symbol": "HudDigit"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_tracked_actor_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6b38",
+        "size": 20,
+        "symbol": "HudTrackedActors"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6b50",
+        "size": 24,
+        "symbol": "HudQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_player_fill_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6b68",
+        "size": 36,
+        "symbol": "HudPlayerFill"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_enemy_fill_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6b90",
+        "size": 36,
+        "symbol": "HudEnemyFill"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_breath_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6bb8",
+        "size": 24,
+        "symbol": "HudBreathQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_player_frame_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6bd0",
+        "size": 36,
+        "symbol": "HudPlayerFrame"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_enemy_frame_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6bf8",
+        "size": 36,
+        "symbol": "HudEnemyFrame"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_health_timer_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c6c20",
+        "size": 20,
+        "symbol": "HudHealthTimers"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7d1b8",
+        "size": 4
+      }
     }
   ],
   "game/event.bin": [
@@ -12196,6 +12312,253 @@
         "address": "0x800ba450",
         "size": 512,
         "symbol": "GrapplePoints"
+      }
+    },
+    {
+      "source": "src/game.exe/item_image_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b9f78",
+        "size": 28,
+        "symbol": "ItemImage"
+      }
+    },
+    {
+      "source": "src/game.exe/item_icons_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba138",
+        "size": 792,
+        "symbol": "ItemIcons"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_awareness_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba778",
+        "size": 144,
+        "symbol": "HudAwarenessIcons"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_digit_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba8a8",
+        "size": 36,
+        "symbol": "HudDigit"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_tracked_actor_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba8d0",
+        "size": 20,
+        "symbol": "HudTrackedActors"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_quad_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba8e8",
+        "size": 24,
+        "symbol": "HudQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_player_fill_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba950",
+        "size": 36,
+        "symbol": "HudPlayerFill"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_enemy_fill_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba978",
+        "size": 36,
+        "symbol": "HudEnemyFill"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_breath_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba9f0",
+        "size": 24,
+        "symbol": "HudBreathQuad"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_player_frame_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800baa30",
+        "size": 36,
+        "symbol": "HudPlayerFrame"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_enemy_frame_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800baa58",
+        "size": 36,
+        "symbol": "HudEnemyFrame"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_health_timer_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800baaf0",
+        "size": 20,
+        "symbol": "HudHealthTimers"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_failure_intro_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba808",
+        "size": 36,
+        "symbol": "TrialFailureIntroSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_notice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba830",
+        "size": 36,
+        "symbol": "TrialTimeNoticeSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_time_limit_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba858",
+        "size": 36,
+        "symbol": "TrialTimeLimitSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_notice_template_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba880",
+        "size": 36,
+        "symbol": "TrialTimeNoticeTemplate"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_prompt_action_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba900",
+        "size": 36,
+        "symbol": "TrialPromptActionSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_prompt_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba928",
+        "size": 36,
+        "symbol": "TrialPromptSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_clock_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba9a0",
+        "size": 36,
+        "symbol": "TrialClockSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_prompt_label_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800ba9c8",
+        "size": 36,
+        "symbol": "TrialPromptLabelSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_objective_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800baa08",
+        "size": 36,
+        "symbol": "TrialObjectiveSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_enemy_count_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800baa80",
+        "size": 72,
+        "symbol": "TrialEnemyCountSprites"
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_failure_choice_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800baac8",
+        "size": 36,
+        "symbol": "TrialFailureChoiceSprite"
+      }
+    },
+    {
+      "source": "src/game.exe/hud_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7263c",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72640",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/trial.exe/item_selection_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x72620",
+        "size": 2
+      }
+    },
+    {
+      "source": "src/trial.exe/item_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x105c",
+        "size": 571
+      }
+    },
+    {
+      "source": "src/trial.exe/hud_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x1358",
+        "size": 68
       }
     }
   ],

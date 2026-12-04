@@ -14,11 +14,11 @@ void InitHud(void)
     HudEnemyFrame.y = -92;
     HudEnemyFill.x = -120;
     HudEnemyFill.y = -92;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HUD_AWARENESS_ICON_COUNT; i++) {
         HudAwarenessIcons[i].x = -130;
         HudAwarenessIcons[i].y = 85;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         HudTrackedActors[i] = 0;
         HudHealthTimers[i] = 0;
     }
@@ -62,36 +62,37 @@ void DrawHud(void)
         color = (unsigned char)HudPulse * 8 + 32;
     switch (ActorRadarValue) {
     case ACTOR_RADAR_SUSPICIOUS:
-        HudAwarenessIcons[1].r = color;
-        HudAwarenessIcons[1].g = color;
-        HudAwarenessIcons[1].b = color;
-        DrawSprite(&HudAwarenessIcons[1], 1);
+        HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS].r = color;
+        HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS].g = color;
+        HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS].b = color;
+        DrawSprite(&HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS], 1);
         HudPulse += 2;
         break;
     case ACTOR_RADAR_COMBAT:
-        HudAwarenessIcons[2].r = color;
-        HudAwarenessIcons[2].g = color;
-        HudAwarenessIcons[2].b = color;
-        DrawSprite(&HudAwarenessIcons[2], 1);
+        HudAwarenessIcons[HUD_AWARENESS_COMBAT].r = color;
+        HudAwarenessIcons[HUD_AWARENESS_COMBAT].g = color;
+        HudAwarenessIcons[HUD_AWARENESS_COMBAT].b = color;
+        DrawSprite(&HudAwarenessIcons[HUD_AWARENESS_COMBAT], 1);
         HudPulse += 4;
         break;
     case ACTOR_RADAR_ALERTED:
-        HudAwarenessIcons[3].r = color;
-        HudAwarenessIcons[3].g = color;
-        HudAwarenessIcons[3].b = color;
-        DrawSprite(&HudAwarenessIcons[3], 1);
+        HudAwarenessIcons[HUD_AWARENESS_ALERTED].r = color;
+        HudAwarenessIcons[HUD_AWARENESS_ALERTED].g = color;
+        HudAwarenessIcons[HUD_AWARENESS_ALERTED].b = color;
+        DrawSprite(&HudAwarenessIcons[HUD_AWARENESS_ALERTED], 1);
         HudPulse += 4;
         break;
     case ACTOR_RADAR_HIDDEN:
         break;
     default:
-        HudAwarenessIcons[0].r = color;
-        HudAwarenessIcons[0].g = color;
-        HudAwarenessIcons[0].b = color;
+        HudAwarenessIcons[HUD_AWARENESS_PROXIMITY].r = color;
+        HudAwarenessIcons[HUD_AWARENESS_PROXIMITY].g = color;
+        HudAwarenessIcons[HUD_AWARENESS_PROXIMITY].b = color;
         DrawHudNumber(ActorRadarValue, -110, 97, 1);
-        HudAwarenessIcons[0].scalex = HudAwarenessIcons[0].scaley =
+        HudAwarenessIcons[HUD_AWARENESS_PROXIMITY].scalex =
+            HudAwarenessIcons[HUD_AWARENESS_PROXIMITY].scaley =
             ActorRadarValue * 3072 / 100 + 1024;
-        DrawSprite(&HudAwarenessIcons[0], 1);
+        DrawSprite(&HudAwarenessIcons[HUD_AWARENESS_PROXIMITY], 1);
         HudPulse++;
         break;
     }
@@ -99,7 +100,7 @@ void DrawHud(void)
     if (HudPulse > 30)
         HudPulse = 0;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         if (HudTrackedActors[i]) {
             DrawHudNumber(HudTrackedActors[i]->health, i * 60 - 96, -87, 1);
             HudEnemyFill.x = i * 60 - 120;
@@ -133,19 +134,20 @@ void ShowActorHealth(Actor *actor)
 {
     int i;
 
-    for (i = 0; i < 5; i++) {
+    /* An existing entry keeps its original lifetime. */
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         if (HudTrackedActors[i] == actor)
             return;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         if (!HudTrackedActors[i])
             break;
     }
-    if (i != 5) {
+    if (i != HUD_TRACKED_ACTOR_COUNT) {
         HudTrackedActors[i] = actor;
         if ((actor->kind & 0xe0) == 0xe0)
-            HudHealthTimers[i] = -1;
+            HudHealthTimers[i] = HUD_HEALTH_PERMANENT;
         else
-            HudHealthTimers[i] = 300;
+            HudHealthTimers[i] = HUD_HEALTH_LIFETIME;
     }
 }

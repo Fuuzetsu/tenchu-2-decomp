@@ -32,12 +32,12 @@ void InitMissionItems(void)
     for (i = 0; i < ITEM_INVENTORY_COUNT; i++)
         InitEffectSprite(&ItemIcons[i],
             PrepareItemImage((unsigned long *)archive->entries[i + 42]), 0);
-    InitEffectSprite(&ItemIcons[21], PrepareItemImage((unsigned long *)archive->entries[63]), 5);
+    InitEffectSprite(&ItemIcons[ITEM_SELECTION_ICON], PrepareItemImage((unsigned long *)archive->entries[63]), 5);
     InitEffectSprite(&HudPlayerFrame, PrepareItemImage((unsigned long *)archive->entries[34]), 0);
-    InitEffectSprite(&HudAwarenessIcons[0], PrepareItemImage((unsigned long *)archive->entries[36]), 5);
-    InitEffectSprite(&HudAwarenessIcons[1], PrepareItemImage((unsigned long *)archive->entries[37]), 5);
-    InitEffectSprite(&HudAwarenessIcons[2], PrepareItemImage((unsigned long *)archive->entries[38]), 5);
-    InitEffectSprite(&HudAwarenessIcons[3], PrepareItemImage((unsigned long *)archive->entries[39]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_PROXIMITY], PrepareItemImage((unsigned long *)archive->entries[36]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_SUSPICIOUS], PrepareItemImage((unsigned long *)archive->entries[37]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_COMBAT], PrepareItemImage((unsigned long *)archive->entries[38]), 5);
+    InitEffectSprite(&HudAwarenessIcons[HUD_AWARENESS_ALERTED], PrepareItemImage((unsigned long *)archive->entries[39]), 5);
     InitEffectSprite(&HudPlayerFill, PrepareItemImage((unsigned long *)archive->entries[40]), 0);
     InitEffectSprite(&HudEnemyFrame, PrepareItemImage((unsigned long *)archive->entries[35]), 0);
     InitEffectSprite(&HudEnemyFill, PrepareItemImage((unsigned long *)archive->entries[41]), 0);

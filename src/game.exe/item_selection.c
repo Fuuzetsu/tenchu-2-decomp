@@ -39,7 +39,7 @@ unsigned char FindActorItem(Actor *actor, unsigned char current, int count, int 
                 return item;
         }
     }
-    return 255;
+    return ITEM_NO_SELECTION;
 }
 
 void SelectActorItem(Actor *actor, int previous)
@@ -47,27 +47,27 @@ void SelectActorItem(Actor *actor, int previous)
     int maximum;
     int old_item, new_item;
 
-    if (actor->selected & 0x80)
+    if (actor->selected & ITEM_SELECTION_INVALID)
         return;
     old_item = actor->selected;
     maximum = CountActorItems(actor, 0, 0) - 1;
     actor->selected = FindActorItem(actor, actor->selected, 1, previous);
-    if (actor->selected & 0x80)
+    if (actor->selected & ITEM_SELECTION_INVALID)
         return;
     if (actor != PlayerActor)
         return;
     new_item = actor->selected;
     ItemIcons[old_item].r = ItemIcons[old_item].g = ItemIcons[old_item].b = 96;
     if (!previous) {
-        if (maximum < 5) {
+        if (maximum < ITEM_HUD_VISIBLE_COUNT) {
             if (actor->inventory[old_item])
                 ItemSelectionRow++;
             if (ItemSelectionRow > maximum)
                 ItemSelectionRow = 0;
-        } else if (actor->inventory[old_item] && ItemSelectionRow < 4)
+        } else if (actor->inventory[old_item] && ItemSelectionRow < ITEM_HUD_VISIBLE_COUNT - 1)
             ItemSelectionRow++;
     } else {
-        if (maximum < 5) {
+        if (maximum < ITEM_HUD_VISIBLE_COUNT) {
             ItemSelectionRow--;
             if (ItemSelectionRow < 0)
                 ItemSelectionRow = maximum;

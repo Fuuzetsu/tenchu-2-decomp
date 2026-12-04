@@ -804,7 +804,6 @@ PROVIDE(InitEffectFlatQuad = 0x800433c4);
 PROVIDE(ExtraHitSparkSprite = 0x800c52b8);
 PROVIDE(EffectSprite20 = 0x800c55c0);
 PROVIDE(ScreenOverlaySprite = 0x800c53e8);
-PROVIDE(SmallDigitSprite = 0x800c6b10);
 PROVIDE(SetSprt = 0x8006f3c0);
 PROVIDE(CreateLineTrail = 0x8003fac0);
 PROVIDE(DrawLineTrail = 0x8003fafc);

@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,023 distinct game C sources, six assembly sources and their shared headers
+all 1,051 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -37,6 +37,18 @@ that no other source idiom exists.
 Required `./dev.sh ./Build check-all` passes all thirteen exact image comparisons
 with the editor compiled from C. `./dev.sh ./Build test` passes 51 build-tool tests
 and Ruff lint/format checks for 302 Python files. No game runtime checks run.
+
+Inventory/HUD review now distinguishes 21 carried items, the separate selector
+icon and five visible slots. Selection keeps its high-bit invalid marker and
+unchecked lower values. Shared HUD awareness/tracked-actor bounds and lifetimes
+have names, and the duplicate SmallDigitSprite alias is consolidated into
+HudDigit. Forty-one definitions add 661 file bytes and 2,896 external BSS bytes
+for shared/trial HUD objects, item image/icons, scalar state and trial resource
+paths. The actual GsIMAGE extent is 28 bytes; its following four-byte gap stays
+unowned. Evidence is .build/inventory-hud-humanisation-20261205/. All thirteen
+exact images, 51 build-tool tests and Ruff lint/format for 302 Python files pass.
+Continue other gameplay/controllers, standalone source and remaining data boundaries;
+the three explicit source-form debts remain open.
 
 Ledge and grapple control now name valid/effect-bearing grips, grapple phases,
 flight/pull speeds, trail capacity and concealment states. Original ledge retries,

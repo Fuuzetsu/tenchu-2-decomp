@@ -3,11 +3,25 @@
 
 #include "actor.h"
 
-extern GsSPRITE HudAwarenessIcons[4], HudDigit;
+enum HudAwarenessIcon {
+    HUD_AWARENESS_PROXIMITY,
+    HUD_AWARENESS_SUSPICIOUS,
+    HUD_AWARENESS_COMBAT,
+    HUD_AWARENESS_ALERTED,
+    HUD_AWARENESS_ICON_COUNT
+};
+
+enum {
+    HUD_TRACKED_ACTOR_COUNT = 5,
+    HUD_HEALTH_LIFETIME = 300,
+    HUD_HEALTH_PERMANENT = -1
+};
+
+extern GsSPRITE HudAwarenessIcons[HUD_AWARENESS_ICON_COUNT], HudDigit;
 extern GsSPRITE HudPlayerFrame, HudPlayerFill, HudEnemyFrame, HudEnemyFill;
 extern POLY_F4 HudQuad, HudBreathQuad;
-extern Actor *HudTrackedActors[5];
-extern int HudHealthTimers[5], HudPulse;
+extern Actor *HudTrackedActors[HUD_TRACKED_ACTOR_COUNT];
+extern int HudHealthTimers[HUD_TRACKED_ACTOR_COUNT], HudPulse;
 
 void InitHud(void);
 void DrawHud(void);

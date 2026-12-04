@@ -30,4 +30,11 @@ enum ItemKind {
     ITEM_INVENTORY_COUNT = 21
 };
 
+/* Selection uses the high bit as its invalid marker, not a range check against
+ * the inventory size. Preserve the original unchecked lower-seven-bit values. */
+enum {
+    ITEM_SELECTION_INVALID = 0x80,
+    ITEM_NO_SELECTION = 0xff
+};
+
 #endif

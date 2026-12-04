@@ -814,7 +814,6 @@ PROVIDE(CameraEyeYHistory = 0x800ba738);
 PROVIDE(CameraEyeZHistory = 0x800ba748);
 PROVIDE(MapActionFragmentBounds = 0x800ba758);
 PROVIDE(HudAwarenessIcons = 0x800ba778);
-PROVIDE(SmallDigitSprite = 0x800ba8a8);
 PROVIDE(HudPlayerFill = 0x800ba950);
 PROVIDE(HudEnemyFill = 0x800ba978);
 PROVIDE(HudPlayerFrame = 0x800baa30);

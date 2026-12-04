@@ -22,11 +22,11 @@ void InitTrialMissionHud(void)
     HudEnemyFrame.y = -86;
     HudEnemyFill.x = -120;
     HudEnemyFill.y = -86;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < HUD_AWARENESS_ICON_COUNT; i++) {
         HudAwarenessIcons[i].x = -130;
         HudAwarenessIcons[i].y = 85;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         HudTrackedActors[i] = 0;
         HudHealthTimers[i] = 0;
     }

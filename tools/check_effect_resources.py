@@ -83,7 +83,7 @@ MAIN_SYMBOLS = {
     "SubmergedBloodSprite": 0x800C5368,
     "WallBloodQuad": 0x800C5110,
     "BloodPoolQuad": 0x800C5010,
-    "SmallDigitSprite": 0x800C6B10,
+    "HudDigit": 0x800C6B10,
     "BloodMaskClut": 0x8008EB20,
     "BloodMaskX": 0x8008EB18,
     "BloodMaskY": 0x8008EB1A,
@@ -152,7 +152,7 @@ def resources(symbols):
         (3, symbols["InitEffectFlatQuad"], (symbols["WallBloodQuad"],), 5),
         (4, symbols["InitEffectFlatQuad"], (symbols["BloodPoolQuad"],), 5),
         (5, 0, (), 0),
-        (27, symbols["InitEffectSprite"], (symbols["SmallDigitSprite"],), 0),
+        (27, symbols["InitEffectSprite"], (symbols["HudDigit"],), 0),
     )
 
 
@@ -349,7 +349,7 @@ def check_initialization(machines, symbols=MAIN_SYMBOLS, after_init=None):
                     symbols["EffectList"] - 8,
                     symbols["WeaponSparkSprite"] + 48 - (symbols["EffectList"] - 8),
                 ),
-                (symbols["SmallDigitSprite"] - 8, 52),
+                (symbols["HudDigit"] - 8, 52),
                 (symbols["EffectImagesPending"] - 8, 36),
                 (symbols["EffectStorage"] - 8, 40),
                 (symbols["LoadedImage"] - 8, 44),
@@ -440,8 +440,8 @@ def check_initialization(machines, symbols=MAIN_SYMBOLS, after_init=None):
                         struct.pack("<H", ((cy << 6) | ((cx >> 4) & 63)) & 65535),
                     )
             patch(expected, symbols["LoadedImage"], bytes(descriptor))
-            patch(expected, symbols["SmallDigitSprite"] + 8, struct.pack("<2H", 4, 5))
-            patch(expected, symbols["SmallDigitSprite"] + 24, struct.pack("<2h", 2, 3))
+            patch(expected, symbols["HudDigit"] + 8, struct.pack("<2H", 4, 5))
+            patch(expected, symbols["HudDigit"] + 24, struct.pack("<2h", 2, 3))
             calls.append((symbols["vfree"], file_at))
             for destination, x, y, u, v, height in zip(
                 templates(symbols),

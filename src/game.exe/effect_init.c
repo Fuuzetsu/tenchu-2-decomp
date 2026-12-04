@@ -1,12 +1,13 @@
 #include "effect.h"
 #include "file.h"
 #include "gpu_packets.h"
+#include "hud.h"
 #include "memory.h"
 #include "screen_effect.h"
 #include "weather.h"
 
 extern short EffectImagesPending;
-extern GsSPRITE ExtraHitSparkSprite, EffectSprite20, ScreenOverlaySprite, SmallDigitSprite;
+extern GsSPRITE ExtraHitSparkSprite, EffectSprite20, ScreenOverlaySprite;
 
 void InitEffects(short map)
 {
@@ -94,11 +95,11 @@ void InitEffects(short map)
         BloodMaskX = image->cx;
         BloodMaskY = image->cy;
         image = LoadTimImage((unsigned long *)images->entries[27]);
-        InitEffectSprite(&SmallDigitSprite, image, 0);
-        SmallDigitSprite.w = 4;
-        SmallDigitSprite.h = 5;
-        SmallDigitSprite.mx = 2;
-        SmallDigitSprite.my = 3;
+        InitEffectSprite(&HudDigit, image, 0);
+        HudDigit.w = 4;
+        HudDigit.h = 5;
+        HudDigit.mx = 2;
+        HudDigit.my = 3;
         vfree(archive);
 
         SetSprt(&ScreenBlendPage0Left);

@@ -1,3 +1,5 @@
+/* The packed RGB writes include the sprite's color padding byte. Drawing
+ * restores the atlas U coordinate but retains position and shadow color. */
 int DrawHudNumber(int value, short x, short y, int priority)
 {
     int count = 0;

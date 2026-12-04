@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,023 distinct game C files and six distinct assembly
+The manifest currently owns 1,051 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -204,6 +204,20 @@ the review scope, not completed humanisation.
   gating. Seventeen definitions own 40 file bytes and 1,232 BSS bytes, including
   trace/aim/pull vectors and resurrection position. Other item controllers and
   the unidentified terrain transition categories remain separately reviewable.
+
+- Inventory and mission HUD: the 21 inventory kinds, separate selector icon,
+  five visible positions and high-bit invalid marker now have explicit names.
+  Count/search/consume/refund retain their unchecked indexing, grapple exception
+  and byte wrapping. Radar icon identities, five health slots and their lifetimes
+  connect initialization and drawing. Repeated requests still do not refresh an
+  existing timer; campaign's high-kind permanent bars remain distinct from trial.
+  HudDigit now names its shared effect-loader/map-editor workspace consistently.
+  Forty-one owners add 661 file bytes and 2,896 BSS bytes for item/HUD storage,
+  trial overlays, scalar state and resource paths. Sprite padding, the four bytes
+  after each 28-byte item image, and the paths' trailing alignment stay separate.
+  Trial clocks/notices/prompts retain their signed arithmetic, decrement order
+  and retained sprite fields. This reviews inventory and mission HUD code;
+  remaining item controllers and standalone/editor UI are separate work.
 
 ## Known source-recovery debt
 

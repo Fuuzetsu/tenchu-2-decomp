@@ -13,6 +13,12 @@ enum {
     ITEM_NOTIFICATION_BLINK_BIT = 2
 };
 
+enum {
+    ITEM_SELECTION_ICON = ITEM_INVENTORY_COUNT,
+    ITEM_ICON_COUNT = ITEM_INVENTORY_COUNT + 1,
+    ITEM_HUD_VISIBLE_COUNT = 5
+};
+
 /* Additional ItemSlot/model-table identities, outside carried inventory.
  * The pipe model is held for poison darts and hiding in water; gunshots use
  * their own identity. These are not indices in ItemHandlers. */

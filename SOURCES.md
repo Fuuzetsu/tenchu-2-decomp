@@ -1,5 +1,83 @@
 # Provenance
 
+## Inventory and mission HUD storage (2026-12-05)
+
+Starting at 181a207, CountActorItems and FindActorItem establish 21 carried kinds.
+The separate selector sprite is index 21, giving 22 ItemIcons entries. Selection
+rejects the high bit rather than enforcing an inventory-range check; values below
+128 remain unchecked. The zero-count search returns its input, both searches
+visit the current item last, and failure returns 255. ItemSelectionRow uses the
+number of kinds minus one: wrapping applies through five kinds, while six or more
+use the five-position scrolling window. Selection still updates before the player
+check, and RefreshActorItemSelection retains its forward/backward side effects.
+
+ConsumeActorItem does not decrement the grapple slot. RefundActorItem retains
+its unconditional byte increment for every valid active item, including grapple,
+and both functions keep their original return values. Drawing omits grapple
+quantity, renders at most five icons and rotates the separate selector by 0x4000.
+Pickup notifications remain inside the valid-selection path. Trial objective
+slot zero still leaves X unchanged, allowing overlap with the next owned slot.
+The shared icon extern remains unsized; the storage definition owns 22 entries.
+
+The four radar outcomes select proximity/suspicious/combat/alerted sprites.
+Pulse increments remain 1/2/4/4 and retain the original byte color arithmetic.
+Both HUDs track five actors. An existing entry returns without refreshing its
+lifetime. Campaign actor kinds with their upper three bits set get a permanent
+negative timer; all other entries, including trial, start at 300. Frame/fill
+positions, signed health divisions, poisoned colors and positive-only countdown
+are unchanged. HudDigit and the former SmallDigitSprite have identical original
+addresses in both images. The effect initializer and trial editor both configure
+the same 4x5 glyph object, used by DrawHudNumber. Only the redundant linker alias
+is removed. The archived effect-resource helper receives the same symbol rename;
+it is not run. Number drawing retains four-byte color/padding writes, shadow
+position changes and restoration of only the atlas U coordinate.
+
+Trial initialization still narrows height before its vertical-center division.
+Its clock retains signed tick arithmetic and suppresses only the first zero.
+The timer rereads its limit and saved elapsed ticks after drawing the label.
+Notice events index the atlas without validation; opening scale and later color
+fade preserve their different field writes. Failure prompts decrement before
+phase selection and restore label/action UVs while retaining their positions.
+These already readable functions need no alternate implementation.
+
+Twelve shared storage objects now have definitions in both GAME and TRIAL:
+ItemImage, ItemIcons, HudAwarenessIcons, HudDigit, HudTrackedActors, HudQuad,
+HudPlayerFill, HudEnemyFill, HudBreathQuad, HudPlayerFrame, HudEnemyFrame and
+HudHealthTimers. Compile-only constants establish GsIMAGE=28, GsSPRITE=36,
+POLY_F4=24, icon array=792, awareness array=144 and each five-element tracking
+array=20 bytes. The first interval-based GsIMAGE estimate of 32 was rejected by
+the compiled layout and linker extent assertion; the four following bytes remain
+unowned in both images. Other gaps between sprites are not added to their types.
+
+Eleven trial objects add twelve sprite records, including the paired enemy-count
+icons, time notice/template/limit, clock, objective and failure/prompt displays.
+Together the shared and trial workspaces own 2,896 external BSS bytes. Separate
+scalar definitions own HudPulse in both images, trial's selection row and its
+three notice/failure/displayed-time words (22 file bytes). Initial values are
+verified from their original image positions. Exact addresses and sizes appear
+in config/units.json and the local evidence's linked-symbol/section records.
+
+Trial's item archive and sixteen model strings own 571 bytes at 8001285c; the
+last alignment byte remains unowned. The twelve common model strings share
+src/shared/item_model_paths.inc with GAME without changing either image's order.
+The trial HUD archive/editor-module paths own 68 bytes at 80012b58. Original path
+spelling, including miisyo and numbered rice/scroll models, is retained. These
+639 path bytes are authored resource constants; image/model assets remain on
+the disc. This increment adds 41 units in 28 C files, bringing the distinct game
+C review scope to 1051 without changing any matching-function count.
+
+Read-only ../tenchu-decomp/src/main.exe/INFOVIEW.C (ReqLifeBar) at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides comparison context. T1 refreshes
+an existing entry, copies health/max values, clamps max health and uses a shorter
+lifetime for dead actors. Those operations and T1 layout are not imported into T2. T2 instructions, callers, types and image contents establish
+this increment's separate behavior and extents.
+
+Evidence is retained in .build/inventory-hud-humanisation-20261205/, including
+compiled layout constants, linked owner extents, path lengths, source hashes,
+refreshed file gaps and the required logs. All thirteen exact images, 51 build-tool
+tests and Ruff lint/format for 302 Python files pass. No game runtime checks run. Other controllers, standalone source, remaining ownership
+boundaries and all three explicit source-form debts remain open.
+
 ## Ledge, grapple and concealment interfaces (2026-12-05)
 
 Starting at 4ef256c, ControlCurrentActorLedge names NONE/VALID/TERRAIN_EFFECT

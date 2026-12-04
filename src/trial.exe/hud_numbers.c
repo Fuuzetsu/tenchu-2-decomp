@@ -6,16 +6,17 @@ void ShowActorHealth(Actor *actor)
 {
     int i;
 
-    for (i = 0; i < 5; i++) {
+    /* An existing entry keeps its original lifetime. */
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         if (HudTrackedActors[i] == actor)
             return;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < HUD_TRACKED_ACTOR_COUNT; i++) {
         if (!HudTrackedActors[i])
             break;
     }
-    if (i != 5) {
+    if (i != HUD_TRACKED_ACTOR_COUNT) {
         HudTrackedActors[i] = actor;
-        HudHealthTimers[i] = 300;
+        HudHealthTimers[i] = HUD_HEALTH_LIFETIME;
     }
 }

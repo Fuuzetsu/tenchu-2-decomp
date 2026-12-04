@@ -4,7 +4,7 @@ int RefundActorItem(Actor *actor)
 {
     unsigned char item = actor->active_item;
 
-    if (!(item & 0x80))
+    if (!(item & ITEM_SELECTION_INVALID))
     {
         actor->selected = item;
         actor->inventory[item]++;
