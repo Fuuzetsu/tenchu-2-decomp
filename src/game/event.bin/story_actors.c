@@ -1,4 +1,4 @@
-#include "story.h"
+#include "story_resource.h"
 #include "model_draw.h"
 #include "effect.h"
 #include "terrain.h"
@@ -33,7 +33,7 @@ void UpdateStoryActors(int frame, int draw)
             {
                 if (StoryActorMotions[actor].is_sprite)
                 {
-                    if (StoryActorMotions[actor].model_id == 286)
+                    if (StoryActorMotions[actor].model_id == STORY_MODEL_FIRE_SPRITE)
                     {
                         *StoryActorMotions[actor].visual.sprite = FlameSprites[4];
                         StoryActorMotions[actor].visual.sprite->scalex = 32;
@@ -41,7 +41,7 @@ void UpdateStoryActors(int frame, int draw)
                         DrawStorySprite((VECTOR *)StoryActorMotions[actor].position,
                                         StoryActorMotions[actor].visual.sprite);
                     }
-                    else if (StoryActorMotions[actor].model_id == 287)
+                    else if (StoryActorMotions[actor].model_id == STORY_MODEL_HOTARU_SPRITE)
                     {
                         switch ((unsigned short)GameTick & 3)
                         {
@@ -65,7 +65,7 @@ void UpdateStoryActors(int frame, int draw)
                         DrawStorySprite((VECTOR *)StoryActorMotions[actor].position,
                                         StoryActorMotions[actor].visual.sprite);
                     }
-                    else if (StoryActorMotions[actor].model_id == 288)
+                    else if (StoryActorMotions[actor].model_id == STORY_MODEL_ISARIBI_SPRITE)
                     {
                         switch (value = (unsigned short)GameTick & 3)
                         {
@@ -97,10 +97,10 @@ void UpdateStoryActors(int frame, int draw)
             }
             if (StoryActorMotions[actor].shadow_size)
             {
-                if (StoryActorMotions[actor].model_id == 32 ||
-                    StoryActorMotions[actor].model_id == 33 ||
-                    StoryActorMotions[actor].model_id == 73 ||
-                    StoryActorMotions[actor].model_id == 72)
+                if (StoryActorMotions[actor].model_id == STORY_MODEL_HORSE ||
+                    StoryActorMotions[actor].model_id == STORY_MODEL_HORSE2 ||
+                    StoryActorMotions[actor].model_id == STORY_MODEL_NINNBATO ||
+                    StoryActorMotions[actor].model_id == STORY_MODEL_NINKEN)
                 {
                     feet[0] = *GetModelWorldPoint(&StoryActorMotions[actor].visual.model->parts[8].coord, 0);
                     feet[1] = *GetModelWorldPoint(&StoryActorMotions[actor].visual.model->parts[11].coord, 0);

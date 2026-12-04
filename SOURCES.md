@@ -1,5 +1,46 @@
 # Provenance
 
+## Story resource catalogs and model identities (2026-12-04)
+
+Starting at 549e9ca, LoadStoryScript and the event module's pointer tables establish
+106 character resource names and 188 object names. The latter are indexed by
+script model ID minus 106, with category boundaries at 232, 285 and 290. A direct
+C declaration of both pointer arrays reproduces all 2,377 literal bytes, their
+original order and their shared pointers; no manual string-address map or output
+rearrangement is used. The five new data owners recover 3,946 bytes in total.
+
+StoryModelId names the thirteen costume model variants using resource spelling,
+plus the special shadow and sprite models. This avoids guessing descriptions of
+unidentified costume variants. The costume table has thirteen halfwords before
+alignment. Its loader-selected substitutions preserve the cached original model,
+face-archive sharing and texture modes. Model 290 (FIRE) still loads as clothing
+but fails the later strict-greater-than texture remap. UpdateStoryActors keeps
+its original sprite flicker and HORSE/HORSE2/NINNBATO/NINKEN shadow-joint choices.
+Face and clothing helpers retain their fixed-versus-remapped texture boundary.
+
+StoryAudioTracks has one default XA track and an end-time-zero terminator;
+LoadStoryScript overwrites the first track from the event header. The fade table
+contains 25 nonzero halfwords, including a retained final entry beyond the 24
+map rows; no new reader is claimed. Paths retain case and spelling. The caption
+CLUT is a rendering constant: transparent zero followed by fifteen white entries,
+now expressed as sixteen 16-bit colors. LoadStoryScript still copies 32 bytes.
+
+The 356-byte block at 800d7444 is separate artwork: eleven 32-byte custom glyph
+records followed by four zero bytes. FindStoryGlyph scans the code halfword and
+returns the bits after the matching or zero code; ExpandStoryGlyph reads thirty
+bytes from that address. Keep the short terminator and adjacency to StoryMapTable,
+including the missing-glyph overlap, in the preserved asset span. No bitmap bytes
+are committed. The three bytes 0d/0a/76 after StoryPortraitFormat's terminating
+NUL at 800d114c remain preserved and unclassified, not invented string content.
+Known zero-filled story workspaces also remain for the next ownership increment.
+
+No sibling code or knowledge is imported for this change. Ignored source and
+original-span hashes are in .build/story-data-humanisation-20261204/evidence.json.
+The function-matching count remains 1,500 game C instances; this data/interface
+review is not whole-scope humanisation. All thirteen exact image comparisons,
+43 build-tool tests and Ruff lint/format for 302 Python files pass. No runtime
+checks or SDK recovery run.
+
 ## Trial actor data ownership (2026-12-04)
 
 Starting at b66fd8c, four trial/datamng.bin data-only sources recover 1,202 bytes

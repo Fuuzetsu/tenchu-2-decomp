@@ -7,7 +7,8 @@ ModelInstance *SetStoryClothingTexture(ModelInstance *model, int identity)
     short clut_x, clut_y, x, y;
     unsigned short page;
 
-    if (identity > 10) {
+    /* Later catalog models use a remapped texture slot. */
+    if (identity > STORY_MODEL_TATUMARU) {
         for (index = 5; index >= 0; index--)
             if (identity == StoryTextureModels[index]) {
                 slot = index;

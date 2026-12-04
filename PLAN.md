@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 918 distinct game C sources, six assembly sources and their shared headers
+all 923 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -82,8 +82,22 @@ Matching function coverage is unchanged. Two nonzero bytes at 800cc50a after the
 alert-duration initializer remain unclassified; trial/mapmake also retains five
 unused command halfwords. Trial/menulay's remaining 416 nonzero data bytes are
 memory-card icon artwork copied by progress_save_header.c; keep that asset on
-the disc. GAME/datamng's unowned spans contain only zero padding. Other images'
+the disc. GAME/datamng's unowned spans contain only zeros; the longer intervals still
+need storage-boundary review. Other images'
 remaining data still need ownership review; this is not whole-scope completion.
+
+
+The story resource review recovers another 3,946 bytes in five data-only sources:
+106 character and 188 object pointers with their shared strings, thirteen
+costume substitutions, paths, a monochrome caption palette, audio defaults and
+result-fade durations. Named story model IDs now connect the catalog to loading,
+sprite/shadow behavior and face/clothing texture selection. The model-290 texture
+exception remains intact. These are game constants, not the custom font bitmap
+asset at 800d7444..800d75a8, which remains on the disc. The event module's retained
+zero state and three nonzero post-string alignment bytes remain under review.
+Evidence and check logs are in .build/story-data-humanisation-20261204/.
+All thirteen exact images, 43 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks run.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

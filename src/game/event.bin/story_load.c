@@ -68,7 +68,7 @@ void LoadStoryScript(int resource)
         StoryFaceStates[actor].channels = 0;
         StoryFaceStates[actor].animation = 0;
     }
-    for (actor = 0; actor < 294; actor++)
+    for (actor = 0; actor < STORY_MODEL_COUNT; actor++)
     {
         StoryVisuals[actor] = 0;
         StoryFaceOwners[actor] = -1;
@@ -106,33 +106,35 @@ void LoadStoryScript(int resource)
         model = (unsigned short)block->animation.model;
         texture = 0;
         previous_model = -1;
-        if (block->animation.model < 106)
+        if (block->animation.model < STORY_CHARACTER_MODEL_COUNT)
         {
             if (SaveState->equipment_flags & 2)
             {
                 switch (SaveState->selected_character)
                 {
                 case 0:
-                    if (block->animation.model == 2 || block->animation.model == 5 ||
-                        block->animation.model == 11)
+                    if (block->animation.model == STORY_MODEL_RIKI2 ||
+                        block->animation.model == STORY_MODEL_RIKIMARU ||
+                        block->animation.model == STORY_MODEL_RIKI3)
                     {
                         texture = -1;
-                        if (block->animation.model == 11)
+                        if (block->animation.model == STORY_MODEL_RIKI3)
                             texture = -2;
                         previous_model = block->animation.model;
                         block->animation.model = StoryCostumeModels[block->animation.model];
                     }
                     break;
                 case 1:
-                    if (block->animation.model == 0)
+                    if (block->animation.model == STORY_MODEL_AYAME)
                     {
                         previous_model = model;
                         texture = -1;
-                        block->animation.model = StoryCostumeModels[0];
+                        block->animation.model = StoryCostumeModels[STORY_MODEL_AYAME];
                     }
                     break;
                 default:
-                    if (model == 6 || model == 7 || (short)model == 10)
+                    if (model == STORY_MODEL_TATU2 || model == STORY_MODEL_TATU2_M ||
+                        (short)model == STORY_MODEL_TATUMARU)
                     {
                         previous_model = model;
                         texture = -1;
@@ -143,10 +145,10 @@ void LoadStoryScript(int resource)
             }
             if (!StoryVisuals[block->animation.model])
             {
-                if (block->animation.model < 11)
+                if (block->animation.model < STORY_MODEL_RIKI3)
                     StoryVisuals[block->animation.model] = CreateModelInstance(
                         LoadStoryCharacter(texture, StoryCharacterNames[block->animation.model]));
-                else if (block->animation.model < 13)
+                else if (block->animation.model < STORY_COSTUME_MODEL_COUNT)
                 {
                     if (!texture)
                         texture = 4;
@@ -174,41 +176,44 @@ void LoadStoryScript(int resource)
             StoryFaceStates[actor].animation = 128;
             dimensions = GetModelDimensions(StoryActorMotions[actor].visual.model);
             StoryActorMotions[actor].shadow_size = dimensions->vx + dimensions->vz;
-            if (block->animation.model == 75)
+            if (block->animation.model == STORY_MODEL_ONB_KIKU)
                 StoryActorMotions[actor].shadow_size = 0;
             StoryActorMotions[actor].is_sprite = 0;
         }
-        else if (block->animation.model < 232)
+        else if (block->animation.model < STORY_SCENE_OBJECT_MODEL_START)
         {
             if (!StoryVisuals[block->animation.model])
             {
                 sprintf(path, StoryModelFormat, StoryObjectDirectory,
-                        StoryObjectNames[block->animation.model - 106]);
+                        StoryObjectNames[block->animation.model - STORY_CHARACTER_MODEL_COUNT]);
                 StoryVisuals[block->animation.model] = CreateModelInstance(LoadFile(path));
             }
             StoryActorMotions[actor].visual.model = StoryVisuals[block->animation.model];
             StoryActorMotions[actor].shadow_size = 0;
             StoryActorMotions[actor].is_sprite = 0;
         }
-        else if (block->animation.model < 285)
+        else if (block->animation.model < STORY_SPRITE_MODEL_START)
         {
             if (!StoryVisuals[block->animation.model])
                 StoryVisuals[block->animation.model] = CreateModelInstance(
-                    LoadStoryObject(StoryObjectNames[block->animation.model - 106], 1));
+                    LoadStoryObject(StoryObjectNames[
+                        block->animation.model - STORY_CHARACTER_MODEL_COUNT], 1));
             StoryActorMotions[actor].visual.model = StoryVisuals[block->animation.model];
             StoryActorMotions[actor].shadow_size = 0;
             StoryActorMotions[actor].is_sprite = 0;
         }
-        else if (block->animation.model < 290)
+        else if (block->animation.model < STORY_CLOTHING_MODEL_START)
         {
             if (!StoryVisuals[block->animation.model])
             {
-                if (block->animation.model == 286)
+                if (block->animation.model == STORY_MODEL_FIRE_SPRITE)
                     StoryVisuals[block->animation.model] = LoadStorySprite(0, 4096);
-                else if (block->animation.model == 287)
-                    StoryVisuals[block->animation.model] = LoadStorySprite(StoryObjectNames[181], 8);
-                else if (block->animation.model == 288)
-                    StoryVisuals[block->animation.model] = LoadStorySprite(StoryObjectNames[182], 192);
+                else if (block->animation.model == STORY_MODEL_HOTARU_SPRITE)
+                    StoryVisuals[block->animation.model] = LoadStorySprite(StoryObjectNames[
+                        STORY_MODEL_HOTARU_SPRITE - STORY_CHARACTER_MODEL_COUNT], 8);
+                else if (block->animation.model == STORY_MODEL_ISARIBI_SPRITE)
+                    StoryVisuals[block->animation.model] = LoadStorySprite(StoryObjectNames[
+                        STORY_MODEL_ISARIBI_SPRITE - STORY_CHARACTER_MODEL_COUNT], 192);
                 else
                     StoryVisuals[block->animation.model] = 0;
             }
@@ -219,7 +224,8 @@ void LoadStoryScript(int resource)
         else
         {
             StoryActorMotions[actor].visual.model = CreateModelInstance(
-                LoadStoryClothing(StoryObjectNames[block->animation.model - 106]));
+                LoadStoryClothing(StoryObjectNames[
+                    block->animation.model - STORY_CHARACTER_MODEL_COUNT]));
             StoryActorMotions[actor].shadow_size = 0;
             StoryActorMotions[actor].is_sprite = 0;
         }
@@ -258,8 +264,9 @@ void LoadStoryScript(int resource)
         for (joint = 4; joint >= 0; joint--)
             StoryActorMotions[actor].attachments[joint] = 0;
     }
+    /* Model 290 (FIRE) loads as clothing but skips the costume texture remap. */
     for (actor = 0; actor < StoryScript->actor_count - 1; actor++)
-        if (StoryActorMotions[actor].model_id > 290)
+        if (StoryActorMotions[actor].model_id > STORY_CLOTHING_MODEL_START)
             SetStoryClothingTexture(StoryActorMotions[actor].visual.model,
                                    StoryActorMotions[actor].animation->texture_model);
 

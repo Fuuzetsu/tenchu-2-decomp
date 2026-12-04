@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 918 distinct game C files and six distinct assembly
+The manifest currently owns 923 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -40,6 +40,15 @@ the review scope, not completed humanisation.
   voice tables; no trial reader is known. Unknown input-state identities remain
   explicit. These four owners add 1,202 exact initialized bytes, not functions.
   Two nonzero bytes after the local alert-duration initializer still need review.
+
+- Story model resources: 106 character and 188 object entries retain their index
+  order, original spelling and shared strings. The thirteen costume substitutions,
+  sprite identities, shadow-joint exceptions and texture-slot boundary now use
+  named catalog IDs. The strict model-290 remap exclusion remains unchanged.
+  Five data-only sources recover 3,946 bytes of these catalogs, paths, monochrome
+  caption colors, audio defaults and fade durations. The custom font bitmaps
+  remain disc assets. Zero-filled story workspaces still need source ownership;
+  this does not certify the entire cutscene subsystem.
 
 ## Known source-recovery debt
 

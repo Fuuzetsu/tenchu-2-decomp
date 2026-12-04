@@ -5476,6 +5476,50 @@
         "start": "0x6f98",
         "size": 568
       }
+    },
+    {
+      "source": "src/game/event.bin/story_model_names.c",
+      "functions": [],
+      "rodata": {
+        "start": "0x0",
+        "size": 2377
+      },
+      "data": {
+        "start": "0x699c",
+        "size": 1176
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0x94c",
+        "size": 246
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_visual_paths.c",
+      "functions": [],
+      "data": {
+        "start": "0xb10",
+        "size": 45
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_presentation_data.c",
+      "functions": [],
+      "data": {
+        "start": "0x68d4",
+        "size": 76
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_costumes.c",
+      "functions": [],
+      "data": {
+        "start": "0x6980",
+        "size": 26
+      }
     }
   ],
   "game/datamng.bin": [

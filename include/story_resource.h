@@ -4,6 +4,38 @@
 #include "story.h"
 #include "file.h"
 
+/* EVT model IDs use their own resource catalog, distinct from ActorKind.
+ * Variant names retain the resource spelling; no costume description is assumed. */
+enum StoryModelId {
+    STORY_MODEL_AYAME = 0,
+    STORY_MODEL_AYAMEA,
+    STORY_MODEL_RIKI2,
+    STORY_MODEL_RIKIA,
+    STORY_MODEL_RIKIA2,
+    STORY_MODEL_RIKIMARU,
+    STORY_MODEL_TATU2,
+    STORY_MODEL_TATU2_M,
+    STORY_MODEL_TATUA,
+    STORY_MODEL_TATUA_M,
+    STORY_MODEL_TATUMARU,
+    STORY_MODEL_RIKI3,
+    STORY_MODEL_RIKIA3,
+    STORY_COSTUME_MODEL_COUNT,
+    STORY_MODEL_HORSE = 32,
+    STORY_MODEL_HORSE2 = 33,
+    STORY_MODEL_NINKEN = 72,
+    STORY_MODEL_NINNBATO = 73,
+    STORY_MODEL_ONB_KIKU = 75,
+    STORY_CHARACTER_MODEL_COUNT = 106,
+    STORY_SCENE_OBJECT_MODEL_START = 232,
+    STORY_SPRITE_MODEL_START = 285,
+    STORY_MODEL_FIRE_SPRITE = 286,
+    STORY_MODEL_HOTARU_SPRITE = 287,
+    STORY_MODEL_ISARIBI_SPRITE = 288,
+    STORY_CLOTHING_MODEL_START = 290,
+    STORY_MODEL_COUNT = 294
+};
+
 typedef struct StoryScreenEffect {
     short elapsed, kind;
     int position[3], duration, parameters[2];
@@ -39,7 +71,7 @@ extern short StorySpriteOrigins[4][2];
 extern StoryTextureLayout StoryTextureData;
 extern GsSPRITE StorySprites[4];
 extern short StoryMapTable[]; /* Interleaved event and map identities. */
-extern unsigned char StoryCaptionPalette[32];
+extern unsigned short StoryCaptionPalette[16];
 extern XaTrack StoryAudioTracks[];
 extern short StoryExitFrame, StoryNextSequenceKind, StoryPicture;
 extern unsigned char *StoryCaptionCursor;
@@ -47,8 +79,8 @@ extern short *StoryPortraitList;
 extern StoryScreenEffect StoryFade, StoryTint, StoryWarp;
 extern unsigned char StoryPortraitStates[8];
 extern PointerBundle *StoryFaceArchives[32];
-extern short StoryFaceOwners[294];
-extern void *StoryVisuals[294];
+extern short StoryFaceOwners[STORY_MODEL_COUNT];
+extern void *StoryVisuals[STORY_MODEL_COUNT];
 extern short StoryPortraitSlot, StoryCharacterTextureSlot, StorySpriteSlot;
 extern short StoryTextureModels[6], StoryCostumeModels[];
 extern char *StoryCharacterNames[], *StoryObjectNames[];
