@@ -1,5 +1,50 @@
 # Provenance
 
+## Direct loader allocation observation (2026-12-04)
+
+At c847e94, GDB observes the pinned cc1-281 compiler while it compiles the
+unchanged GAME LoadMissionActors source. The compiler executable SHA-256 is
+1a48ec5ac87a146a074a9d66d7a67734a4d1ad56553d02d91e8b71c7fecc2d52,
+from the already pinned old-gcc 0.17 GCC 2.8.1 archive. Breakpoints read the
+local allocator's quantities and allocation order without changing its state.
+The resulting compiler assembly is byte-identical to ordinary compilation.
+This runs no game code. The observer, log, compiler/source hashes and structured
+allocation.json are in .build/mission-allocation-observation-20261204/.
+
+In block 25, quantity 7 (half-distance pseudo 215) has four references and
+allocation lifetime 24..58. V0 is available throughout it: the notice-clear
+address ends at slot 20, and the three division-result quantities start at
+62, 70 and 78. The division multiplier occupies T0. These are GCC's local
+allocation half-instruction slots, not byte addresses or retail instruction
+indices. This directly establishes the gap that allows the unwanted reuse.
+The compiler's local-alloc.c and sched.c retain their archive provenance below.
+
+The same directory's evidence.json indexes seven unadopted comparisons, each
+with complete text/source/object hashes and identical ordinary/diagnostic objects:
+
+- mission-consumed-recognition-20261204/: separate multiply/divide assignments
+  merge the half-distance with its product; a single-expression update instead
+  gives the scalar two deaths and global T1 allocation. Keeping separate raw and
+  scaled scalars emits canonical text identically. All emit 1,068 bytes/frame 192.
+- mission-recognition-input-20261204/: preserving the full input before halving
+  the initial working scalar also emits identical canonical text.
+- mission-component-boundary-20261204/: a complete statement macro for each
+  standing/crouching pair serializes the three divisions, unlike retail's overlap.
+  Its 1,068-byte/frame-192 result is rejected. All five loader comparisons retain
+  the exact 196-byte cast filter.
+- edit-count-cse-boundary-20261204/: identical source without the display-count
+  snapshot emits 5,060 bytes under the normal profile and 5,080 with
+  -fno-rerun-cse-after-loop, both with 128-byte frames. The normal profile loses
+  the second signed promotion; the diagnostic restores it but still changes
+  font/gray/table allocation and scheduling. Neither source/profile change is
+  adopted. This control supplements the earlier diagnostic on the snapshot source.
+
+All candidate directory names above are relative to .build/. Read-only T1
+src/main.exe/THINK.C and include at 78c1d9725eb5bd7da87b974ab87a3395f36619d8
+provide related scalar/macro context; no implementation or type is imported.
+This documentation-only increment uses git diff --check. Matching coverage,
+compiler profiles and fa3c95b's passing implementation checks remain unchanged.
+
 ## Loader source contracts and preset loop entry (2026-12-04)
 
 Starting at ff1b636, five isolated source hypotheses remain unadopted. The

@@ -48,6 +48,27 @@ Ruff lint/format checks for 302 Python files. SDK and humanisation coverage are
 unchanged. Continue matching GAME LoadMissionActors and the trial mission-edit
 list while the unused-storage convention remains unresolved.
 
+Direct observation of the pinned compiler's allocator now confirms the loader's
+local quantities. The half-distance has four references and occupies allocation
+slots 24..58 in V0; the notice-clear address uses V0 at 18..20, and the first
+division result starts using it at 62. These are compiler half-instruction slots,
+not original code offsets. The observed compiler emits assembly identical to an
+ordinary compilation; no allocator state is changed. Evidence and the reusable
+ignored observer are in .build/mission-allocation-observation-20261204/.
+Consuming the recognition scalar introduces overwrite dependencies absent from
+retail; separating raw/scaled values or preserving the full input before halving
+returns to canonical text. Per-component statement macros serialize the three
+divisions and also fail. Continue from the separate raw/product/result lifetimes,
+not another spelling of those consumed-value forms. No new match is claimed.
+
+An edit-list control comparison also rejects removing the display-count snapshot:
+the unchanged profile emits 5,060 bytes and loses the second count promotion.
+The identical source with post-loop CSE diagnostically disabled emits 5,080 bytes;
+it restores that promotion and separates the first font base, but still has the
+wrong font/gray/table allocation and scheduling. Keep the recovered snapshot and
+the existing profile. Both comparisons are in
+.build/edit-count-cse-boundary-20261204/; neither is adopted.
+
 The latest source-contract investigation adds no match. A full-width map work
 parameter with a separate short index, a paired standing/crouching component
 setter, and two integer-return forms all retain the loader's exact 196-byte
