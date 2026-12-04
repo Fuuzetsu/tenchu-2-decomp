@@ -16,7 +16,7 @@ extern ProjectedVertex ModelVertexStorage[1024];
 extern short ModelDrawMode;
 extern short ModelOrderingBias;
 extern short DrawingPage;
-extern unsigned char DrawPackets[2][0x14000];
+extern unsigned char DrawPackets[DRAW_BUFFER_COUNT][DRAW_BUFFER_BYTES];
 
 int ProjectModelPoint(GsCOORDINATE2 *coordinate, long *screen);
 int DrawProjectedSprite(GsCOORDINATE2 *coordinate, GsSPRITE *sprite);

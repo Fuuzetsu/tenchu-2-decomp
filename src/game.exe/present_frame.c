@@ -15,8 +15,8 @@ short PresentFrame(short interval)
     int elapsed, mode;
 
     MenuGlyphCursor = 0;
-    DrawPacketBytes = GsGetWorkBase() - DrawPackets[0] - DrawingPage * 0x14000;
-    if (DrawPacketBytes >= 0x14000) {
+    DrawPacketBytes = GsGetWorkBase() - DrawPackets[0] - DrawingPage * DRAW_BUFFER_BYTES;
+    if (DrawPacketBytes >= DRAW_BUFFER_BYTES) {
         ResetGraph(1);
         DrawingPage = 1 - DrawingPage;
         CurrentDrawPackets = DrawPackets[DrawingPage];

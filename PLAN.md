@@ -20,7 +20,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 957 distinct game C sources, six assembly sources and their shared headers
+all 968 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
@@ -178,6 +178,18 @@ units. Evidence is .build/storage-ownership-20261204/. Continue other typed game
 workspaces and initialized data, source review and the two menu source-shape
 issues. This closes the seven specific external storage owners above, not all
 BSS or whole-scope humanisation.
+
+File-cache and rendering storage now add 53 BSS units / 1,008,876 bytes across
+the five executables. The eight-sector cache, lookup records, two 80 KiB drawing
+buffers, ordering descriptors/tags, loaded-image descriptor and camera view now
+have typed definitions. GAME/TRIAL/MENU also own the 1,024-entry projected-vertex
+workspace. The ordering lists retain 2,048 active tags each and the 16-tag gap
+before the second list; they are not two full 2,064-tag allocations. Named page,
+sector and buffer constants preserve signed arithmetic and the extra file-read
+sector. All thirteen images, 49 build-tool tests and Ruff lint/format for
+302 Python files pass. Evidence is .build/file-render-storage-20261205/.
+This adds no file-byte or function credit. Continue actor/effect/model workspaces,
+other initialized game data and humanisation, including the two menu source forms.
 
 ## Earlier one-function matching investigation (2026-12-04)
 

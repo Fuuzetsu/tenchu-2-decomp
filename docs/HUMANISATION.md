@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 957 distinct game C files and six distinct assembly
+The manifest currently owns 968 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -103,6 +103,15 @@ the review scope, not completed humanisation.
   within the original startup clear ranges and beyond the file payloads. They
   link as BSS/COMMON without adding file bytes or matching-function credit.
   Other external game workspaces still need ownership and boundary review.
+
+- File-cache and rendering storage: eight cached sectors, their sector/LRU
+  indices and the two lookup records now have typed definitions in every image.
+  File reads retain the extra sector even for exact sector multiples. Rendering
+  uses named 80 KiB buffer sizes and preserves the 16-tag gap between two active
+  2,048-tag lists. Camera/image descriptors and the three 1,024-entry projected
+  vertex arrays also have owners; adjacent unexplained storage and unchecked
+  indices remain intact. These 53 units own 1,008,876 BSS bytes across images,
+  without adding function or initialized-data coverage.
 
 ## Known source-recovery debt
 

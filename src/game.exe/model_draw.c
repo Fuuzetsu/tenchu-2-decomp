@@ -19,8 +19,8 @@ int DrawModelInstance(ModelInstance *model)
             result = ProjectModelPoint(&model->parts[0].coord, 0);
             if (result < 0)
                 return -1;
-            index = GsGetWorkBase() - DrawPackets[0] - DrawingPage * 0x14000;
-            if ((unsigned int)index >= 0x14000u - (model->header->face_count / 2) * 52)
+            index = GsGetWorkBase() - DrawPackets[0] - DrawingPage * DRAW_BUFFER_BYTES;
+            if ((unsigned int)index >= (unsigned int)DRAW_BUFFER_BYTES - (model->header->face_count / 2) * 52)
                 return -1;
         }
         for (index = 0; index < model->header->part_count; index++)

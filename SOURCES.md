@@ -1,5 +1,45 @@
 # Provenance
 
+## File-cache and rendering workspaces (2026-12-05)
+
+Starting at 53d7ac8, eleven new C sources own 1,008,876 BSS bytes across 53 units
+in the five executables. Every storage unit links at its original address with
+its exact declared extent. These are game-owned workspaces passed to library boundaries;
+no SDK implementation is recovered or changed.
+
+FindDiscFile establishes eight cache slots, 2,048-byte sectors and 128 records
+per page, with eight sector numbers and eight LRU indices. Its shifts, masks,
+cache replacement order and sizeof-based unsigned loop bound remain unchanged.
+VolumeDiscFile is the 24-byte CdSearchFile result; DiscFile is the separate
+16-byte record copied from the selected volume entry. BeginFileRead still uses
+size / sector_bytes + 1, including the extra sector for exact multiples. The
+named constants expose those relationships without changing operations or types.
+
+The graphics origins and active ranges were already established in the earlier
+Graphics initialization and initial page ownership review. Each image has two
+80 KiB drawing buffers, two 20-byte ordering descriptors, and a flat 4,112-tag
+backing array: 2,048 active tags, sixteen intervening tags, then another 2,048
+active tags. The final tag ends at the drawing-packet base. Source retains that
+gap and the original index 2,064 for the second list. PresentFrame,
+SwitchDrawingBuffer, DrawModelInstance and InitGraphicsSystem now use the named
+buffer/table constants; unsigned packet-space arithmetic remains unsigned.
+
+LoadedImage owns only its 28-byte GsIMAGE and CameraReferenceView its 32-byte
+GsRVIEW2, as consumed by TIM loading and view setup. The adjacent four-/64-byte
+gaps are not absorbed into those objects. GAME/TRIAL/MENU's ModelVertexStorage
+occupies the 8,192-byte interval immediately before SavedModelColorTables. The
+existing eight-byte ProjectedVertex type gives 1,024 entries; this extent is
+inferred from the repeated layout, not an added vertex-count check. The original
+scratchpad threshold and unchecked model indices remain unchanged.
+
+No new sibling code or knowledge is imported; the earlier graphics provenance
+still records its T1 references. .build/file-render-storage-20261205/ contains
+source hashes, linked storage extents/symbol addresses and successful logs. All thirteen
+images match; 49 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks run. Matching remains 1,500 game C instances, with 968
+distinct C files in the review scope. This increment adds external storage
+ownership only, not recovered file bytes or new functions.
+
 ## External game workspace ownership (2026-12-05)
 
 Starting at 3c2c420, the first nine instructions at each original entry establish

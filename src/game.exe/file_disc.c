@@ -18,7 +18,7 @@ int FindDiscFile(char *name)
     CdControl(CdlSetmode, (unsigned char *)&index, 0);
     if (VolumeFileCount == 0)
     {
-        for (index = 0; index < 8; index++)
+        for (index = 0; index < VOLUME_CACHE_PAGES; index++)
             VolumeCacheLRU[index] = index;
         VolumeCacheSlot = VolumeCacheLRU[0];
         VolumePage = (VolumeFile *)VolumeCache[VolumeCacheSlot];
@@ -66,18 +66,19 @@ int FindDiscFile(char *name)
         VolumeDirectories[index].first_file : VolumeFileCount;
     for (index = first_file; index < VolumeFileCount;)
     {
-        int sector = CdPosToInt(&VolumeDiscFile.pos) + ((unsigned int)index >> 7) + 1;
+        int sector = CdPosToInt(&VolumeDiscFile.pos) +
+            ((unsigned int)index >> VOLUME_PAGE_INDEX_BITS) + 1;
         int entry;
         int previous;
 
         if (sector != VolumeSector)
         {
-            for (entry = 0; entry < 8; entry++)
+            for (entry = 0; entry < VOLUME_CACHE_PAGES; entry++)
             {
                 if (VolumeCacheSectors[VolumeCacheLRU[entry]] == sector)
                     break;
             }
-            if (entry != 8)
+            if (entry != VOLUME_CACHE_PAGES)
             {
                 VolumeCacheSlot = VolumeCacheLRU[entry];
                 for (previous = entry; previous > 0; previous--)
@@ -88,8 +89,8 @@ int FindDiscFile(char *name)
             }
             else
             {
-                VolumeCacheSlot = VolumeCacheLRU[7];
-                for (previous = 7; previous > 0; previous--)
+                VolumeCacheSlot = VolumeCacheLRU[VOLUME_CACHE_PAGES - 1];
+                for (previous = VOLUME_CACHE_PAGES - 1; previous > 0; previous--)
                     VolumeCacheLRU[previous] = VolumeCacheLRU[previous - 1];
                 VolumeCacheLRU[0] = VolumeCacheSlot;
                 VolumeSector = sector;
@@ -105,16 +106,17 @@ int FindDiscFile(char *name)
                 } while (CdReadSync(0, 0) != 0);
             }
         }
-        if (VolumePage[127].key.directory == key.directory &&
-            VolumePage[127].key.name < key.name)
+        if (VolumePage[VOLUME_PAGE_INDEX_MASK].key.directory == key.directory &&
+            VolumePage[VOLUME_PAGE_INDEX_MASK].key.name < key.name)
         {
-            int next_page = index + 128;
-            next_page -= index & 127;
+            int next_page = index + VOLUME_PAGE_ENTRIES;
+            next_page -= index & VOLUME_PAGE_INDEX_MASK;
             index = next_page;
         }
         else
         {
-            for (entry = index & 127; entry < 2048 / sizeof(VolumeFile); entry++, index++)
+            for (entry = index & VOLUME_PAGE_INDEX_MASK;
+                 entry < FILE_SECTOR_BYTES / sizeof(VolumeFile); entry++, index++)
             {
                 if (index >= VolumeFileCount)
                     return 0;

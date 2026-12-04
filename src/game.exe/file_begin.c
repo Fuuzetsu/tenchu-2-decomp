@@ -40,10 +40,10 @@ short BeginFileRead(char *name)
         return -1;
     if (size == 0)
         return 0;
-    FileReadSectorCount = size / 2048 + 1;
+    FileReadSectorCount = size / FILE_SECTOR_BYTES + 1;
     TotalReadSectors += FileReadSectorCount;
     if (!FixedFileReadBuffer)
-        FileReadBuffer = valloc(FileReadSectorCount * 2048);
+        FileReadBuffer = valloc(FileReadSectorCount * FILE_SECTOR_BYTES);
     FileReadState = FILE_READ_SEEK;
     PollFileRead();
     return FileReadRemainingSectors = FileReadSectorCount;

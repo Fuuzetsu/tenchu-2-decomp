@@ -76,6 +76,16 @@ typedef struct GsOT {
     GsOT_TAG *tag;
 } GsOT;
 
+enum {
+    DRAW_BUFFER_COUNT = 2,
+    DRAW_BUFFER_BYTES = 0x14000,
+    ORDERING_TABLE_BITS = 11,
+    ORDERING_ACTIVE_TAGS = 1 << ORDERING_TABLE_BITS,
+    /* Sixteen unused tags separate the two active lists. */
+    ORDERING_SECOND_PAGE_TAG = 2064,
+    ORDERING_STORAGE_TAGS = ORDERING_SECOND_PAGE_TAG + ORDERING_ACTIVE_TAGS
+};
+
 typedef struct GsRVIEW2 {
     long vpx, vpy, vpz;
     long vrx, vry, vrz;
@@ -264,8 +274,8 @@ extern unsigned char BackgroundColor[3];
 extern short DeferImageSync;
 extern GsIMAGE LoadedImage;
 extern GsOT *CurrentOrderingTable;
-extern GsOT OrderingTables[2];
-extern GsOT_TAG OrderingTags[];
+extern GsOT OrderingTables[DRAW_BUFFER_COUNT];
+extern GsOT_TAG OrderingTags[ORDERING_STORAGE_TAGS];
 extern unsigned char *CurrentDrawPackets;
 extern int DrawPacketBytes;
 /* Font allocation cursor, reset by PresentFrame before changing drawing pages. */

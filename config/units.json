@@ -5296,6 +5296,105 @@
         "size": 152,
         "symbol": "PadPorts"
       }
+    },
+    {
+      "source": "src/game.exe/volume_cache.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8008f490",
+        "size": 16384,
+        "symbol": "VolumeCache"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_sectors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80093490",
+        "size": 32,
+        "symbol": "VolumeCacheSectors"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_lru.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800934b0",
+        "size": 16,
+        "symbol": "VolumeCacheLRU"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800934c0",
+        "size": 24,
+        "symbol": "VolumeDiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800934d8",
+        "size": 16,
+        "symbol": "DiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/loaded_image.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800945c0",
+        "size": 28,
+        "symbol": "LoadedImage"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tables.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800945e0",
+        "size": 40,
+        "symbol": "OrderingTables"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_reference_view.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80094608",
+        "size": 32,
+        "symbol": "CameraReferenceView"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tags.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80094668",
+        "size": 16448,
+        "symbol": "OrderingTags"
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packets.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800986a8",
+        "size": 163840,
+        "symbol": "DrawPackets"
+      }
+    },
+    {
+      "source": "src/game.exe/model_vertex_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c06a8",
+        "size": 8192,
+        "symbol": "ModelVertexStorage"
+      }
     }
   ],
   "game/event.bin": [
@@ -11132,6 +11231,105 @@
         "size": 152,
         "symbol": "PadPorts"
       }
+    },
+    {
+      "source": "src/game.exe/volume_cache.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80084c08",
+        "size": 16384,
+        "symbol": "VolumeCache"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_sectors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088c08",
+        "size": 32,
+        "symbol": "VolumeCacheSectors"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_lru.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088c28",
+        "size": 16,
+        "symbol": "VolumeCacheLRU"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088c38",
+        "size": 24,
+        "symbol": "VolumeDiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088c50",
+        "size": 16,
+        "symbol": "DiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/loaded_image.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80089d38",
+        "size": 28,
+        "symbol": "LoadedImage"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tables.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80089d58",
+        "size": 40,
+        "symbol": "OrderingTables"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_reference_view.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80089d80",
+        "size": 32,
+        "symbol": "CameraReferenceView"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tags.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80089de0",
+        "size": 16448,
+        "symbol": "OrderingTags"
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packets.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8008de20",
+        "size": 163840,
+        "symbol": "DrawPackets"
+      }
+    },
+    {
+      "source": "src/game.exe/model_vertex_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b5e20",
+        "size": 8192,
+        "symbol": "ModelVertexStorage"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -13811,6 +14009,105 @@
         "size": 152,
         "symbol": "PadPorts"
       }
+    },
+    {
+      "source": "src/game.exe/volume_cache.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80139e50",
+        "size": 16384,
+        "symbol": "VolumeCache"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_sectors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013de50",
+        "size": 32,
+        "symbol": "VolumeCacheSectors"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_lru.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013de70",
+        "size": 16,
+        "symbol": "VolumeCacheLRU"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013de80",
+        "size": 24,
+        "symbol": "VolumeDiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013de98",
+        "size": 16,
+        "symbol": "DiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/loaded_image.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013ef40",
+        "size": 28,
+        "symbol": "LoadedImage"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tables.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013ef60",
+        "size": 40,
+        "symbol": "OrderingTables"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_reference_view.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013ef88",
+        "size": 32,
+        "symbol": "CameraReferenceView"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tags.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013efe8",
+        "size": 16448,
+        "symbol": "OrderingTags"
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packets.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80143028",
+        "size": 163840,
+        "symbol": "DrawPackets"
+      }
+    },
+    {
+      "source": "src/game.exe/model_vertex_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016b028",
+        "size": 8192,
+        "symbol": "ModelVertexStorage"
+      }
     }
   ],
   "save.exe": [
@@ -14662,6 +14959,96 @@
         "size": 152,
         "symbol": "PadPorts"
       }
+    },
+    {
+      "source": "src/game.exe/volume_cache.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801ba238",
+        "size": 16384,
+        "symbol": "VolumeCache"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_sectors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be238",
+        "size": 32,
+        "symbol": "VolumeCacheSectors"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_lru.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be258",
+        "size": 16,
+        "symbol": "VolumeCacheLRU"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be268",
+        "size": 24,
+        "symbol": "VolumeDiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be280",
+        "size": 16,
+        "symbol": "DiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/loaded_image.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be2d0",
+        "size": 28,
+        "symbol": "LoadedImage"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tables.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be2f0",
+        "size": 40,
+        "symbol": "OrderingTables"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_reference_view.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be318",
+        "size": 32,
+        "symbol": "CameraReferenceView"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tags.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be378",
+        "size": 16448,
+        "symbol": "OrderingTags"
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packets.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801c23b8",
+        "size": 163840,
+        "symbol": "DrawPackets"
+      }
     }
   ],
   "slps_030.40": [
@@ -15192,6 +15579,96 @@
         "address": "0x8003ac20",
         "size": 64,
         "symbol": "DebugMenuTitles"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80036ba8",
+        "size": 16384,
+        "symbol": "VolumeCache"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_sectors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003aba8",
+        "size": 32,
+        "symbol": "VolumeCacheSectors"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_cache_lru.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003abc8",
+        "size": 16,
+        "symbol": "VolumeCacheLRU"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003abd8",
+        "size": 24,
+        "symbol": "VolumeDiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/disc_file.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003abf0",
+        "size": 16,
+        "symbol": "DiscFile"
+      }
+    },
+    {
+      "source": "src/game.exe/loaded_image.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ad38",
+        "size": 28,
+        "symbol": "LoadedImage"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tables.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ad58",
+        "size": 40,
+        "symbol": "OrderingTables"
+      }
+    },
+    {
+      "source": "src/game.exe/camera_reference_view.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ad80",
+        "size": 32,
+        "symbol": "CameraReferenceView"
+      }
+    },
+    {
+      "source": "src/game.exe/ordering_tags.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ade0",
+        "size": 16448,
+        "symbol": "OrderingTags"
+      }
+    },
+    {
+      "source": "src/game.exe/draw_packets.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ee20",
+        "size": 163840,
+        "symbol": "DrawPackets"
       }
     }
   ],

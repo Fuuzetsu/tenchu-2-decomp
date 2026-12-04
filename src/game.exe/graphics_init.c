@@ -15,10 +15,10 @@ void InitGraphicsSystem(void)
     memset(&CameraReferenceView, 0, sizeof(CameraReferenceView));
     GsSetRefView2(&CameraReferenceView);
     ModelDepthLimit = 1750;
-    OrderingTables[0].length = OrderingTables[1].length = 11;
+    OrderingTables[0].length = OrderingTables[1].length = ORDERING_TABLE_BITS;
     OrderingTables[0].org = OrderingTags;
     GameTick = 0;
-    OrderingTables[1].org = &OrderingTags[2064];
+    OrderingTables[1].org = &OrderingTags[ORDERING_SECOND_PAGE_TAG];
     DrawingPage = 0;
     CurrentDrawPackets = DrawPackets[0];
     GsSetWorkBase(CurrentDrawPackets);

@@ -9,8 +9,8 @@ short SwitchDrawingBuffer(short interval)
 
     work = (int)GsGetWorkBase();
     packets = (int)DrawPackets[0];
-    DrawPacketBytes = work - packets - DrawingPage * 0x14000;
-    if (DrawPacketBytes >= 0x14000)
+    DrawPacketBytes = work - packets - DrawingPage * DRAW_BUFFER_BYTES;
+    if (DrawPacketBytes >= DRAW_BUFFER_BYTES)
         ResetGraph(1);
     else {
         if (interval >= 0) {
@@ -25,7 +25,7 @@ short SwitchDrawingBuffer(short interval)
         GsDrawOt(CurrentOrderingTable);
     }
     DrawingPage = 1 - DrawingPage;
-    CurrentDrawPackets = (unsigned char *)(DrawingPage * 0x14000 + packets);
+    CurrentDrawPackets = (unsigned char *)(DrawingPage * DRAW_BUFFER_BYTES + packets);
     GsSetWorkBase(CurrentDrawPackets);
     CurrentOrderingTable = &OrderingTables[DrawingPage];
     GsClearOt(0, 0, CurrentOrderingTable);

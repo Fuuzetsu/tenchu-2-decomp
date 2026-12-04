@@ -24,6 +24,14 @@ typedef struct VolumeFile {
     FileKey key;
 } VolumeFile;
 
+enum {
+    FILE_SECTOR_BYTES = 2048,
+    VOLUME_CACHE_PAGES = 8,
+    VOLUME_PAGE_INDEX_BITS = 7,
+    VOLUME_PAGE_ENTRIES = 1 << VOLUME_PAGE_INDEX_BITS,
+    VOLUME_PAGE_INDEX_MASK = VOLUME_PAGE_ENTRIES - 1
+};
+
 typedef struct VolumeDirectory {
     unsigned int hash;
     int first_file;
@@ -40,9 +48,9 @@ typedef struct VolumeHeader {
 extern int VolumeFileCount;
 extern int VolumeDirectoryCount;
 extern VolumeDirectory VolumeDirectories[];
-extern unsigned char VolumeCache[8][2048];
-extern int VolumeCacheSectors[8];
-extern short VolumeCacheLRU[8];
+extern unsigned char VolumeCache[VOLUME_CACHE_PAGES][FILE_SECTOR_BYTES];
+extern int VolumeCacheSectors[VOLUME_CACHE_PAGES];
+extern short VolumeCacheLRU[VOLUME_CACHE_PAGES];
 extern short VolumeCacheSlot;
 extern VolumeFile *VolumePage;
 extern int VolumeSector;
