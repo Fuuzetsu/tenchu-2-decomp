@@ -20,9 +20,21 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,286 distinct game C sources, six assembly sources and their shared headers
+all 1,287 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
+
+The TRIAL mission-path pass adds eleven named string owners and 325 net
+initialized bytes. Actor resource paths now include the separate physics/damage
+death-music strings; a new mission path source owns module, music, pack, weapon,
+pause/quit, narration and loading paths, alongside the existing menu executable
+path. All sixteen retained/new symbols link as source definitions at their
+original addresses. Final alignment gaps remain separate. Evidence is
+.build/trial-mission-paths-20261205/. All thirteen images compare exactly;
+51 build-tool tests and Ruff lint/format for 302 Python files pass. Function
+counts are unchanged. Continue shared memory/controller/image helpers, broader
+data ownership and the three trial source-form debts; music/narration table
+capacities remain separate from this string ownership.
 
 The item-use/feedback pass records 35 C instances in seventeen sources, retaining
 15,292 text bytes: eighteen GAME, ten resident TRIAL and seven trial actor-module

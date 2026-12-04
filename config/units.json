@@ -12728,11 +12728,11 @@
       }
     },
     {
-      "source": "src/game.exe/menu_executable_path.c",
+      "source": "src/trial.exe/mission_paths.c",
       "functions": [],
       "data": {
-        "start": "0x14a0",
-        "size": 20
+        "start": "0x13cc",
+        "size": 291
       }
     },
     {
@@ -14801,7 +14801,7 @@
       "functions": [],
       "data": {
         "start": "0x9c4",
-        "size": 71
+        "size": 125
       }
     }
   ],

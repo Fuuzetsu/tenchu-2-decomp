@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,286 distinct game C files and six distinct assembly
+The manifest currently owns 1,287 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -524,6 +524,14 @@ the review scope, not completed humanisation.
   clipping retain their original behavior. Empty entries keep explicit unknown
   identities. No storage is added; other changed callers receive sound-cue
   interface names only.
+
+- TRIAL mission and death-music paths: eleven new string owners add 325 net
+  initialized bytes. The existing four actor paths and menu executable path
+  remain at their addresses alongside separate physics/damage music strings
+  and mission module/music/pack/weapon/pause/quit/narration/loading paths.
+  All sixteen source definitions have verified linked addresses; final alignment
+  gaps are separate. This adds one distinct C source and no functions or assets.
+  Music/narration table capacities and wider storage remain separate questions.
 
 ## Function review coverage
 

@@ -1,5 +1,37 @@
 # Provenance
 
+## TRIAL mission and death-music resource paths (2026-12-05)
+
+Starting at eb37dc6, eleven previously preserved strings gain C owners, adding
+325 net file-backed bytes. The authoritative contents and addresses are from
+the pinned Japanese TRIAL.EXE in config/images.json. Evidence is recorded in
+.build/trial-mission-paths-20261205/: original bytes/hashes, old/new ownership
+spans, source hashes, all sixteen symbol addresses and successful build gates.
+No sibling implementation is imported in this increment.
+
+src/trial.exe/actor_resource_paths.c extends from 71 to 125 data bytes at file
+offset 0x9c4. DeathMusicPath and DamageDeathMusicPath remain separate 25-byte
+objects at 8001220c and 80012228. Their consumers are the shared actor physics,
+status and damage controllers; the identical archive spelling is not merged.
+The three bytes after the last string remain outside the owner.
+
+New src/trial.exe/mission_paths.c owns 291 bytes at file offset 0x13cc. The ten
+paths are used by RunTrialMission and ShowMissionLoading for module loading,
+XA music/narration, pack naming, weapon resources, pause/quit images, executable
+handoff and the loading image. The existing 20-byte MenuExecutablePath owner
+is moved into this unit for TRIAL; other images retain their shared source.
+The new unit includes original inter-object alignment, but not its final byte
+before the next interval. Combined with the actor-path extension, the net new
+ownership is 325 bytes, not 416. All sixteen symbols are definitions at their
+original addresses, and the final objects end exactly at both owned extents.
+
+There are now 1,287 distinct game C sources. Matching function counts remain
+1,500 game C instances plus twenty reviewed handwritten instances, with SDK
+counts separate. All thirteen full images compare exactly; 51 build-tool tests
+and Ruff lint/format for 302 Python files pass. No game runtime checks, SDK
+recovery or asset inclusion occurred. Music/narration table capacities and
+broader storage boundaries remain unresolved separately.
+
 ## Actor item use, feedback and remaining small helpers (2026-12-05)
 
 Starting at f6cf780, this pass reviews 35 C instances in seventeen sources:
