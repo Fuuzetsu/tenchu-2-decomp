@@ -5265,6 +5265,14 @@
       }
     },
     {
+      "source": "src/game.exe/audio_bank_prefixes.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x7ccd0",
+        "size": 3
+      }
+    },
+    {
       "source": "src/game.exe/audio_state.c",
       "functions": [],
       "sdata": {
@@ -12813,6 +12821,14 @@
       "sdata": {
         "start": "0x722b8",
         "size": 6
+      }
+    },
+    {
+      "source": "src/game.exe/audio_bank_prefixes.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x722b0",
+        "size": 3
       }
     },
     {

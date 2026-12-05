@@ -38,12 +38,27 @@ enum {
     SOUND_PROGRAM_SHIFT = 4,
     SOUND_TONE_MASK = 15,
     SOUND_MAX_VOLUME = 127,
+    SOUND_VOLUME_SHIFT = 7,
     SOUND_PAN_SHIFT = 8,
+    SOUND_PAN_LEFT_HALF = 2048,
+    SOUND_SINE_SHIFT = 12,
     SOUND_DEFAULT_NOTE = 36,
     SOUND_FIRST_EFFECT_VOICE = 4,
     SOUND_EFFECT_VOICE_COUNT = 20,
     SOUND_EFFECT_VOICE_LIMIT = SOUND_FIRST_EFFECT_VOICE + SOUND_EFFECT_VOICE_COUNT
 };
+
+/* Both bank loaders unload for any negative selector. LoadMissionSound also
+ * accepts the special menu-bank character value. */
+enum {
+    SOUND_BANK_UNLOAD = -1,
+    SOUND_BANK_MENU_CHARACTER = 255
+};
+
+/* PsyQ serial-input attributes used by the game's XA mixer. */
+#define SS_SERIAL_A 0
+#define SS_MIX 0
+#define SS_SON 1
 
 extern char DeathMusicPath[];
 extern XaTrack MissionMusicTracks[20];
@@ -68,7 +83,7 @@ void ShutdownAudioSystem(void);
 void LoadMissionSound(short character, short map);
 void SetSoundEffectVolume(short volume);
 void SetSoundReverb(short volume);
-void LoadXaArchive(char *path, void *tracks);
+void LoadXaArchive(char *path, XaTrack *tracks);
 int PlayXaTrack(short track);
 void StopXaTrack(void);
 void ResumeXaTrack(void);

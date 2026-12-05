@@ -9,13 +9,13 @@ void InitAudioSystem(void)
     SsStart();
     SsUtSetReverbType(2);
     SsUtSetReverbDepth(32, 32);
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     RegisterCleanupCallback(ShutdownAudioSystem);
 }
 
 void ShutdownAudioSystem(void)
 {
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     SsEnd();
     SsQuit();
 }

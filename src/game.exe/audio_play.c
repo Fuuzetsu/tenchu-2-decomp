@@ -3,6 +3,13 @@
 
 int abs(int value);
 
+enum {
+    RETRIGGER_FIRST_PROGRAM = 5,
+    RETRIGGER_FIRST_TONE = 6,
+    RETRIGGER_END_TONE = 10,
+    RETRIGGER_DELAY_TICKS = 30
+};
+
 int PlaySoundEffect(int sound, int volume_and_pan)
 {
     int program = (sound >> SOUND_PROGRAM_SHIFT) & (SOUND_PROGRAM_COUNT - 1);
@@ -15,14 +22,17 @@ int PlaySoundEffect(int sound, int volume_and_pan)
         return -1;
     }
     /* Only tones 6..9 in programs 5..15 have the shared retrigger delay. */
-    if (program >= 5 && (sound & SOUND_TONE_MASK) < 10 && (sound & SOUND_TONE_MASK) >= 6 &&
-        GameTick - SoundProgramTicks[program] < 30)
+    if (program >= RETRIGGER_FIRST_PROGRAM &&
+        (sound & SOUND_TONE_MASK) < RETRIGGER_END_TONE &&
+        (sound & SOUND_TONE_MASK) >= RETRIGGER_FIRST_TONE &&
+        GameTick - SoundProgramTicks[program] < RETRIGGER_DELAY_TICKS)
         return -1;
 
-    value = volume_and_pan >> 8;
-    levels.total = ((volume_and_pan & 127) * SoundEffectLevel) >> 7;
-    levels.attenuation = abs((rsin(value) * levels.total) >> 12);
-    if (value & 2048)
+    value = volume_and_pan >> SOUND_PAN_SHIFT;
+    levels.total = ((volume_and_pan & SOUND_MAX_VOLUME) * SoundEffectLevel) >>
+        SOUND_VOLUME_SHIFT;
+    levels.attenuation = abs((rsin(value) * levels.total) >> SOUND_SINE_SHIFT);
+    if (value & SOUND_PAN_LEFT_HALF)
     {
         levels.left = levels.total;
         levels.right = levels.total - levels.attenuation;

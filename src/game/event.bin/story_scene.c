@@ -10,7 +10,7 @@ void InitStoryScene(void)
 {
     ShowMissionLoading(0);
     LoadXaArchive(StoryMusicPath, StoryAudioTracks);
-    LoadMissionSound(-1, CurrentResource);
+    LoadMissionSound(SOUND_BANK_UNLOAD, CurrentResource);
     ShowMissionLoading(1);
     LoadTimBundle(LoadFile(StoryHudPath));
     ShowMissionLoading(2);

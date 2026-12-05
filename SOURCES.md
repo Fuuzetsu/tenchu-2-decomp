@@ -1,5 +1,57 @@
 # Provenance
 
+## Audio interfaces, playback and signal sampling (2026-12-05)
+
+Starting at 5a19fd1, this pass records read-throughs of 57 C instances in eighteen
+sources: fifteen GAME, fourteen TRIAL, fourteen MENU, seven SAVE and seven boot
+functions, totaling 10,056 matching text bytes. Scope covers audio initialization,
+bank loading, effects/volume/reverb, ambience and the XA archive/playback/control/
+signal helpers. Evidence is .build/audio-interfaces-humanisation-20261205/,
+including per-unit review notes, original/source hashes and build logs. The
+earlier mission-audio and state/interface reviews overlap; these counts are not
+an additive humanisation total.
+
+LoadXaArchive now takes XaTrack * instead of void *; every recovered caller
+already supplies a typed catalog or null. Bank unload/menu-character selectors,
+effect retrigger program/tone bounds and delay, signed pan scaling, ambience
+gates/volume and signal sampling now have names. Negative bank selectors still
+unload after muting and selecting stereo/mono. GAME/TRIAL retain the 30-VSync
+delay and campaign-only map reverb; MENU/SAVE retain compaction and 60 VSyncs.
+Boot's retained bank-loader entry remains empty.
+
+GAME/TRIAL still intercept negative sound IDs, mask the program, filter selected
+tones and advance the absolute voice cursor after key-on, even on failure. The
+standalone path still advances a modulo-20 index first, adds four and passes the
+narrowed signed program without masking or a negative-ID guard. Sine, shifts,
+absolute value and left/right selection stay in their original order. Explicit
+zero effect volume still keys off, while a negative request resolving to a zero
+saved preference does not. Ambient RNG ordering and temporary voices remain.
+
+XA signal measurement still uses the unchecked decoded-buffer half selector,
+samples sixteen signed values at stride four, divides their absolute sum by
+1,024 and caps at 99. Its buffer capacity remains unresolved. Archive retries,
+track sentinel/BCD arithmetic, duplicate start-state publication, retained-position
+resume and the callback's read past its eight-byte reply buffer remain unchanged.
+Three serial-mixer attribute names (SS_SERIAL_A, SS_MIX, SS_SON) come from the
+declarations in ../tenchu-decomp/include/psxsdk/libsnd.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. The same revision's
+src/main.exe/AUDIO.C is comparison context only; no Sony implementation or T1
+playback implementation is imported.
+
+src/game.exe/audio_bank_prefixes.c owns the three character-indexed bytes R/A/T
+at GAME 8008e4d0 and TRIAL 80083ab0. LoadMissionSound indexes them with the selected
+character; the existing MissionPackPrefixes table independently uses the same
+order. The following zero is not consumed as a terminator and remains separate.
+Both three-byte spans compare exactly. This adds six initialized bytes and one
+distinct game C source (1,291 total), without adding function or SDK coverage.
+Authority remains the original JP images pinned in config/images.json and the
+matching T2 consumers. Mission/story caller edits are selector naming only.
+Wider data ownership and the three trial source-form debts remain open.
+
+Both character tables link as three-byte source definitions at their original
+addresses. All thirteen images compare exactly; 51 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## TRIAL common menu-label catalog (2026-12-05)
 
 Starting at 72038f8, src/trial.exe/menu_common_labels.c owns the eleven adjacent

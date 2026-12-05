@@ -17,7 +17,7 @@ short RunMissionFailure(void)
     unsigned long *file;
     GsBG *background;
 
-    LoadMissionSound(255, -1);
+    LoadMissionSound(SOUND_BANK_MENU_CHARACTER, -1);
     suffix = MissionPackPrefixes[CurrentCharacter];
     BackgroundRed = BackgroundGreen = BackgroundBlue = 0;
     sprintf(path, MissionFailureImageFormat, GameImageDirectory, suffix);
@@ -63,6 +63,6 @@ short RunMissionFailure(void)
     FreeBackground(background);
     PresentFrame(0);
     StopXaTrack();
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     return result;
 }

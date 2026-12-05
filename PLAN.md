@@ -2,9 +2,22 @@
 
 ## Resumed humanisation (2026-12-05)
 
-The user resumed humanisation after the temporary pause at 72038f8. The shared
-TRIAL menu-label catalog now owns eleven pointer entries at 8007a8d8 and their
-previously preserved strings, adding 128 initialized bytes in one C source.
+The user resumed humanisation after the temporary pause at 72038f8. The audio
+interface pass reviews 57 C instances in eighteen sources, retaining 10,056 text
+bytes. XA catalog parameters are typed; bank selectors, retrigger timing, pan
+scaling, ambience and signal-meter sampling have names. GAME/TRIAL and standalone
+voice-ring differences, unchecked values and callback quirks remain intact.
+A shared three-entry character-prefix definition adds six initialized bytes
+across GAME/TRIAL, leaving the following zero bytes separate. Evidence is
+.build/audio-interfaces-humanisation-20261205/. Broader storage and all three
+trial source-form debts remain open; a read-only revisit of actor-input/T1 did
+not establish a replacement for the discarded radar read. All thirteen images
+compare exactly; 51 build-tool tests and Ruff lint/format for 302 Python files
+pass. Function counts remain unchanged.
+
+The shared TRIAL menu-label catalog now owns eleven pointer entries at 8007a8d8
+and their previously preserved strings, adding 128 initialized bytes in one C
+source.
 Named indices replace the partial no-limit, confirmation and stealth table
 views in their callers. The retained editing labels and shared strings remain;
 the single-catalog grouping is inferred, not an original debug-symbol claim.
@@ -37,7 +50,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,290 distinct game C sources, six assembly sources and their shared headers
+all 1,291 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

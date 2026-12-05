@@ -66,7 +66,7 @@ short RunResults(short dim_only)
     }
     record = SaveState->records[CurrentCharacter] + (i - 1);
     /* CLUT entry 15 supplies the translucent results overlay. */
-    LoadMissionSound(255, -1);
+    LoadMissionSound(SOUND_BANK_MENU_CHARACTER, -1);
     data = LoadFile(ResultsImagePath);
     GsGetTimInfo((unsigned long *)data + 1, &image);
     ((short *)image.clut)[15] |= 0x8000;
@@ -269,6 +269,6 @@ short RunResults(short dim_only)
     BackgroundBlue = 0;
     ClearImage(&rectangle, 0, 0, 0);
     PresentFrame(0);
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     return result;
 }

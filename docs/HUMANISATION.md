@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,290 distinct game C files and six distinct assembly
+The manifest currently owns 1,291 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -573,6 +573,16 @@ the review scope, not completed humanisation.
   establishing the original declaration. Caller edits are interface naming;
   no additional function review or SDK recovery is claimed.
 
+- Audio interfaces and playback: 57 C instances in eighteen sources cover bank
+  lifecycle, effects/reverb/volume, ambience and XA control/signal sampling.
+  Catalog parameters are typed; selectors, retrigger/pan constants, ambience
+  gates and sample-window units have names. GAME/TRIAL's absolute voice cursor
+  and standalone's advance-first index retain their distinct negative-ID,
+  masking and failure behavior. Callback overread/retry quirks and RNG order
+  remain. The three character bank prefixes gain six initialized bytes across
+  GAME/TRIAL; following zero bytes and decoded-workspace capacity stay separate.
+  Prior mission-audio/interface work overlaps this review.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -596,6 +606,7 @@ the review scope, not completed humanisation.
 | Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |
 | Actor item entry/playback, positional audio, rumble, flame sprites, shadows and thinking/input helpers | 35 C instances in 17 distinct sources; 15,292 matching text bytes | Shared engine/resource/input reviews and data ownership remain separate. The empty entries have no proven semantic names; other changed callers receive cue naming only. Prior actor/item/effect interfaces overlap. |
 | Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and three trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
+| Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample workspace capacity and wider ownership remain. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -617,8 +628,9 @@ The per-function notes and source hashes are recorded in
 `.build/actor-wall-ledge-humanisation-20261205/function-review.json`,
 `.build/actor-input-humanisation-20261205/function-review.json`,
 `.build/actor-search-humanisation-20261205/function-review.json`,
-`.build/actor-item-feedback-humanisation-20261205/function-review.json` and
-`.build/engine-utilities-humanisation-20261205/function-review.json`; source
+`.build/actor-item-feedback-humanisation-20261205/function-review.json`,
+`.build/engine-utilities-humanisation-20261205/function-review.json` and
+`.build/audio-interfaces-humanisation-20261205/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

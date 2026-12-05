@@ -1,6 +1,6 @@
 #include "audio.h"
 
-void LoadXaArchive(char *path, void *tracks)
+void LoadXaArchive(char *path, XaTrack *tracks)
 {
     CdlFILE file;
     unsigned char parameters[8];
@@ -10,7 +10,7 @@ void LoadXaArchive(char *path, void *tracks)
     XaPlaybackState = XA_STOPPED;
     if (path == 0) {
         SetXaVolume(0);
-        SsSetSerialAttr(0, 0, 1);
+        SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON);
     } else {
         while (!CdControlB(CdlSetmode, parameters, 0)) {}
         while (CdSearchFile(&file, path) == (CdlFILE *)-1) {}

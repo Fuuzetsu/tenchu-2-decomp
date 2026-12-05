@@ -26,5 +26,5 @@ void SetXaVolume(short volume)
 {
     if (volume < 0)
         volume = SaveState->music_volume;
-    SsSetSerialVol(0, volume, volume);
+    SsSetSerialVol(SS_SERIAL_A, volume, volume);
 }

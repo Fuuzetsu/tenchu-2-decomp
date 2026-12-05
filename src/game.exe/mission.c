@@ -443,7 +443,7 @@ short RunMission(void)
 cleanup:
     ResetPadPorts();
     ClearMapEffects(CurrentMap);
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     CreateActor(-1, 0);
     FreeMap();
     ResetEffectSystem(CurrentMap);

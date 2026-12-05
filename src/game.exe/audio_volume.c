@@ -3,6 +3,6 @@
 void SetMasterVolume(short volume)
 {
     if (volume < 0)
-        volume = 127;
+        volume = SOUND_MAX_VOLUME;
     SsSetMVol(volume, volume);
 }

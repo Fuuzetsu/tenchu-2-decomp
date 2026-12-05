@@ -56,7 +56,7 @@ short RunTrialMission(void)
     CurrentCharacter = SaveState->selected_character;
     LoadModule(TrialMissionDataModulePath);
     InitTerrain(-1);
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     LoadXaArchive(TrialMissionMusicPath, MissionMusicTracks);
     ShowMissionLoading(0);
     LoadMissionSound(SaveState->selected_character, TrialMissionHeaderData.map);
@@ -581,7 +581,7 @@ objectives:
     SetPadVibration(0, 0, 0, 0);
     InitTerrain(-1);
     ClearMapEffects(TrialMissionHeaderData.map);
-    LoadMissionSound(-1, -1);
+    LoadMissionSound(SOUND_BANK_UNLOAD, -1);
     FreeTrialActorPatrols();
     CreateActor(-1, 0);
     FreeTrialMap();

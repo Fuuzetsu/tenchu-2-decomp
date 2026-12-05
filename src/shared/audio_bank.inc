@@ -28,7 +28,7 @@ void LoadMissionSound(short character, short map)
         return;
 
     SoundEffectNote = SOUND_DEFAULT_NOTE;
-    if (character == 255)
+    if (character == SOUND_BANK_MENU_CHARACTER)
         sprintf(path, MenuSoundBankFormat, MenuSoundBankDirectory);
     else
         sprintf(path, MissionSoundBankFormat, MissionSoundBankDirectory,
