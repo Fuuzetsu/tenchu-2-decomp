@@ -1,22 +1,21 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Pause handoff (2026-12-05)
+## Resumed humanisation (2026-12-05)
 
-The user requested a temporary pause after the current task. The latest
-implementation commit is 352ff72 (complete trial mission and decoded-map
-storage); all thirteen image comparisons, 51 build-tool tests and Python
-lint/format passed. No matching drafts remain. Resume humanisation and ownership
-work with the full original scope; the goal is not complete.
+The user resumed humanisation after the temporary pause at 72038f8. The shared
+TRIAL menu-label catalog now owns eleven pointer entries at 8007a8d8 and their
+previously preserved strings, adding 128 initialized bytes in one C source.
+Named indices replace the partial no-limit, confirmation and stealth table
+views in their callers. The retained editing labels and shared strings remain;
+the single-catalog grouping is inferred, not an original debug-symbol claim.
+Evidence is .build/trial-menu-common-labels-20261205/.
 
-The next read-only investigation identified three unowned TRIAL menu pointer
-tables: TrialMenuNoLimitText at 8007a8d8, TrialMenuConfirmationMessages at
-8007a8f0 and TrialMenuStealthOptions at 8007a8fc. Their entries include retained
-editing/confirmation labels as well as the currently used strings. Review the
-full pointer groups, literal sharing and consumers before assigning extents.
-TrialMenuNewFileLabel (80013064) and TrialMenuOverwriteQuestion (800130dc) already
-point into menu_card_messages.c-owned rodata; do not count them as missing
-storage or duplicate their strings. No source changes for these tables have
-been made. The three documented trial source-form debts remain open.
+TrialMenuNewFileLabel (80013064), TrialMenuOverwriteQuestion (800130dc) and the
+copy literal (80083ff4) already belong to menu_card_messages.c; they are not
+counted or allocated again. All thirteen images compare exactly; 51 build-tool
+tests and Ruff lint/format for 302 Python files pass. Continue wider game
+source/storage review and the three documented trial source-form debts; the
+complete goal remains unfinished.
 
 ## Current work: humanisation after the final byte match (2026-12-05)
 
@@ -38,7 +37,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,289 distinct game C sources, six assembly sources and their shared headers
+all 1,290 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

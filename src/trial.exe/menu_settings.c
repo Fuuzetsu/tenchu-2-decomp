@@ -189,13 +189,15 @@ int UpdateTrialMissionSettings(void)
     DrawMenuText(TrialMenuObjectiveNames[settings->flags & TRIAL_MISSION_OBJECTIVE_MASK], -48, 21);
     DrawMenuText(TrialMenuCharacterNames[settings->character_option], -48, 39);
     if (settings->flags & TRIAL_MISSION_REQUIRE_STEALTH)
-        DrawMenuText(TrialMenuStealthOptions[0], -48, 57);
+        DrawMenuText(TrialMenuCommonLabels[TRIAL_MENU_LABEL_STEALTH_REQUIRED],
+                     -48, 57);
     else
-        DrawMenuText(TrialMenuStealthOptions[1], -48, 57);
+        DrawMenuText(TrialMenuCommonLabels[TRIAL_MENU_LABEL_STEALTH_OPTIONAL],
+                     -48, 57);
     if (settings->time_limit_seconds > 0)
         DrawTrialMenuTime(settings->time_limit_seconds, -48, 75, 0);
     else
-        DrawMenuText(TrialMenuNoLimitText[0], -48, 75);
+        DrawMenuText(TrialMenuCommonLabels[TRIAL_MENU_LABEL_NONE], -48, 75);
 
     widths[3] = DrawMenuText(TrialMenuMapNames[11], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
     widths[4] = 0;
@@ -205,7 +207,9 @@ int UpdateTrialMissionSettings(void)
             widths[4] = widths[5];
     }
     widths[5] = DrawMenuText(TrialMenuCharacterNames[3], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
-    widths[6] = DrawMenuText(TrialMenuStealthOptions[1], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
+    widths[6] = DrawMenuText(
+        TrialMenuCommonLabels[TRIAL_MENU_LABEL_STEALTH_OPTIONAL],
+        MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
     widths[7] = DrawTrialMenuTime(0, MENU_TEXT_MEASURE, MENU_TEXT_MEASURE, 0) + 16;
     if (TrialMenuSettingRow >= TRIAL_SETTING_OBJECTIVE
         || (TrialMenuSettingRow == TRIAL_SETTING_MAP && available_maps > 1)) {

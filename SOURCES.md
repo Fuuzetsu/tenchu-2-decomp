@@ -1,5 +1,45 @@
 # Provenance
 
+## TRIAL common menu-label catalog (2026-12-05)
+
+Starting at 72038f8, src/trial.exe/menu_common_labels.c owns the eleven adjacent
+pointers at 8007a8d8, their 31-byte long-string pool at 80013350 and their
+53-byte short-string pool at 80083ffc. This adds 128 initialized bytes and one
+distinct game C source (1,290 total), with no function or SDK increment.
+Authority is the pinned Japanese TRIAL.EXE in config/images.json and its matching
+confirmation/settings/briefing consumers. No sibling code or knowledge is
+imported. Decoded entries, span hashes, rejected source and comparison logs are
+in .build/trial-menu-common-labels-20261205/.
+
+The old TrialMenuNoLimitText, TrialMenuConfirmationMessages and
+TrialMenuStealthOptions bindings identify entries 0, 6 and 9, respectively.
+The complete order is none, edit, erase, delete, copy, cancel, confirmation,
+stealth, time limit, required and optional. Only the existing readers receive
+named indices; retained action/caption entries gain no invented consumers.
+Entries 0 and 10 share the same none literal. The objective-name catalog retains
+its alias to the stealth caption at 8008400c.
+
+An initial three-array declaration produced 36 data bytes, 29 rodata bytes and
+61 sdata bytes: its small stealth table moved into sdata, and emission at each
+global reversed the literal groups differently. One eleven-entry initializer
+naturally reproduces the original pointer bytes and both literal-pool orders
+under the unchanged pinned compiler. This supports a common catalog as a
+readable reconstruction; no T2 symbols establish its original name/declaration.
+No section attributes or explicit padding objects are needed. Final alignment
+bytes outside the literal spans remain separate.
+
+The copy label at 80083ff4 is shared with the existing menu_card_messages.c
+owner, as are the separate new-file and overwrite aliases at 80013064 and
+800130dc. Those bytes are neither duplicated nor counted again. The targeted
+comparisons preserve all 128 new bytes, 292 confirmation-helper text bytes,
+3,008 settings text bytes with its existing literals, and 1,708 briefing-page
+text bytes. Wider storage and the three trial source-form debts remain open.
+
+The common catalog links as a source definition at 8007a8d8; the shared literal
+aliases retain their original addresses. All thirteen images compare exactly;
+51 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks were run.
+
 ## TRIAL mission record and decoded map storage (2026-12-05)
 
 Starting at b6e639a, two typed owners replace preserved external workspaces in

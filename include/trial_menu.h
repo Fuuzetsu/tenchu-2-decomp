@@ -131,7 +131,7 @@ enum TrialMenuDialogResult {
 extern short TrialMenuConfirmationInputDisabled;
 /* Missing-card paths also reset this shared choice to No. */
 extern short TrialMenuConfirmationChoice;
-extern char *TrialMenuConfirmationMessages[], *TrialMenuFileMessages[8];
+extern char *TrialMenuFileMessages[8];
 
 enum TrialMenuFormatPhase {
     TRIAL_FORMAT_ASK = 0,
@@ -199,7 +199,21 @@ extern unsigned char TrialMenuPresetMissionIndices[TRIAL_PRESET_COUNT];
 extern short TrialMenuPresetEditingEnabled;
 extern short TrialMenuSettingRow, TrialMenuSettingsTextPending;
 extern char *TrialMenuObjectiveNames[], *TrialMenuCharacterNames[];
-extern char *TrialMenuStealthOptions[], *TrialMenuNoLimitText[];
+enum TrialMenuCommonLabel {
+    TRIAL_MENU_LABEL_NONE,
+    TRIAL_MENU_LABEL_EDIT,
+    TRIAL_MENU_LABEL_ERASE,
+    TRIAL_MENU_LABEL_DELETE,
+    TRIAL_MENU_LABEL_COPY,
+    TRIAL_MENU_LABEL_CANCEL,
+    TRIAL_MENU_LABEL_CONFIRM,
+    TRIAL_MENU_LABEL_STEALTH,
+    TRIAL_MENU_LABEL_TIME_LIMIT,
+    TRIAL_MENU_LABEL_STEALTH_REQUIRED,
+    TRIAL_MENU_LABEL_STEALTH_OPTIONAL,
+    TRIAL_MENU_LABEL_COUNT
+};
+extern char *TrialMenuCommonLabels[TRIAL_MENU_LABEL_COUNT];
 extern char TrialMissionFilePrefix[], TrialMissionFileIdFormat[];
 extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
 extern char *TrialMenuMapNames[];

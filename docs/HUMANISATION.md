@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,289 distinct game C files and six distinct assembly
+The manifest currently owns 1,290 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -563,6 +563,15 @@ the review scope, not completed humanisation.
   Two reset/decode callers use existing grid and empty-marker names. No new
   function review or initialized-data credit is claimed; neighboring dynamic
   model/group/definition arrays remain separate ownership work.
+
+- TRIAL common menu labels: eleven pointer entries and their previously
+  preserved strings gain a 128-byte owner. Named indices replace the partial
+  no-limit, confirmation and stealth views while preserving unused editing
+  labels, the repeated none string and the copy literal shared with the card
+  messages. The objective catalog still shares the stealth caption. Contiguous
+  pointers and compiler literal order support the catalog grouping without
+  establishing the original declaration. Caller edits are interface naming;
+  no additional function review or SDK recovery is claimed.
 
 ## Function review coverage
 

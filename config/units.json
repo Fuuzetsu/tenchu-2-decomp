@@ -11911,6 +11911,22 @@
       }
     },
     {
+      "source": "src/trial.exe/menu_common_labels.c",
+      "functions": [],
+      "data": {
+        "start": "0x690d8",
+        "size": 44
+      },
+      "rodata": {
+        "start": "0x1b50",
+        "size": 31
+      },
+      "sdata": {
+        "start": "0x727fc",
+        "size": 53
+      }
+    },
+    {
       "source": "src/trial.exe/menu_objective_names.c",
       "functions": [],
       "data": {

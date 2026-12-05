@@ -107,7 +107,7 @@ int UpdateTrialBriefingPage(int starting_mission)
     if (TrialMenuSelectedSettings->time_limit_seconds > 0)
         DrawTrialMenuTime(TrialMenuSelectedSettings->time_limit_seconds, -80, -6, 0);
     else
-        DrawMenuText(TrialMenuNoLimitText[0], -80, -6);
+        DrawMenuText(TrialMenuCommonLabels[TRIAL_MENU_LABEL_NONE], -80, -6);
     DrawTrialMenuTextSpan(TrialMenuSelectedSettings->author, -80, 24, 16);
     for (i = 0; i < 3; i++) {
         y = 54 + i * 15;

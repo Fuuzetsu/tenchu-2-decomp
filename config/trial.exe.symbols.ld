@@ -1322,7 +1322,9 @@ PROVIDE(TrialMenuObjectiveNames = 0x8007a904);
 PROVIDE(TrialMenuCharacterNames = 0x8007a954);
 PROVIDE(TrialMenuStealthOptions = 0x8007a8fc);
 PROVIDE(TrialMenuNoLimitText = 0x8007a8d8);
+PROVIDE(TrialMenuCommonLabels = 0x8007a8d8);
 PROVIDE(TrialMenuStealthLabel = 0x8008400c);
+PROVIDE(TrialMenuCopyLabel = 0x80083ff4);
 
 /* Preset missions and the menu overlay's character previews. */
 PROVIDE(TrialMenuPresetSettings = 0x80084338);
