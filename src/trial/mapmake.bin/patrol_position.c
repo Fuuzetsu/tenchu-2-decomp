@@ -1,18 +1,19 @@
 #include "trial_editor.h"
+#include "trial_patrol.h"
 
 short GetTrialPatrolPosition(short placement, short steps, short *column,
                              short *row)
 {
     TrialMapPlacement *record = &TrialMapPlacements[placement];
     int x = record->column, z = record->row, i;
-    short wait, facing;
+    short stationary, facing;
     short movement;
 
     for (i = 0; i < steps; i++) {
-        wait = record->route[i] >> 7;
-        facing = (record->route[i] & 12) >> 2;
-        movement = (unsigned char)(record->route[i] & 3);
-        if (!wait) {
+        stationary = record->route[i] >> TRIAL_PATROL_STATIONARY_SHIFT;
+        facing = (record->route[i] & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT;
+        movement = (unsigned char)(record->route[i] & TRIAL_PATROL_DIRECTION_MASK);
+        if (!stationary) {
             if (movement == 0)
                 z--;
             else if (movement == 1)
@@ -22,7 +23,7 @@ short GetTrialPatrolPosition(short placement, short steps, short *column,
             else if (movement == 3)
                 x--;
         }
-        if (!wait)
+        if (!stationary)
             facing = movement;
     }
     *column = x;

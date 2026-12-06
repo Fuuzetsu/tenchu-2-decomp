@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial actor setup now spells out its four-field AI programs and distinguishes
+setup roles from actor-kind categories. Patrol command masks connect editor
+writes, drawing, position queries and mission waypoint expansion; their wait
+field counts animation loops. Eleven instances in nine sources retain 9,296
+text bytes. This deepens prior actor/editor reviews, without new functions,
+sources or storage. Evidence is .build/trial-ai-route-humanisation-20261206/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue the two explicit trial source-form debts
+and remaining ownership boundaries.
+
 Map rendering names its background pitch rows, animated palette range and the
 distinct unused model/page-owner sentinels. Six renderer instances receive
 recorded reviews of drawing, nearby marks, distance, visibility and screen tests;

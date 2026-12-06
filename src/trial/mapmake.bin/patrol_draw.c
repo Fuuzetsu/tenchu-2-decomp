@@ -1,14 +1,15 @@
 #include "trial_editor.h"
+#include "trial_patrol.h"
 #include "model_draw.h"
 #include "sdk_sprite.h"
 #include "screen_effect.h"
 #include "hud.h"
 
-/* Route actions use one-based icon codes. */
-static inline ModelInstance **PatrolActionModelSlot(int action, ModelInstance **models)
+/* The seven wait counts select one-based icon models. */
+static inline ModelInstance **PatrolWaitModelSlot(int wait, ModelInstance **models)
 {
-    action--;
-    return &models[action];
+    wait--;
+    return &models[wait];
 }
 
 void DrawTrialEditorPatrol(short editing)
@@ -19,7 +20,7 @@ void DrawTrialEditorPatrol(short editing)
     ModelInstance **icon;
     int column, row, height, step, depth, previous_depth;
     int facing;
-    short stationary, action, stacked = 0;
+    short stationary, wait, stacked = 0;
     unsigned char direction;
     short move_direction;
 
@@ -41,7 +42,7 @@ void DrawTrialEditorPatrol(short editing)
         (31000 - row * 2000) >> 1;
     TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[1] = height - 80;
     TrialEditorPatrolMarkerModel->parts[0].rotation.vy =
-        (placement->route[0] & 12) << 8;
+        (placement->route[0] & TRIAL_PATROL_FACING_MASK) << 8;
     TrialEditorPatrolMarkerModel->root.coord.flg = 0;
     UpdateModelPart(&TrialEditorPatrolMarkerModel->parts[0]);
     ScaleMatrix(&TrialEditorPatrolMarkerModel->parts[0].coord.coord,
@@ -52,10 +53,10 @@ void DrawTrialEditorPatrol(short editing)
     if (!editing)
         DrawModelInstance(TrialEditorPatrolMarkerModel);
     for (step = 0; step < placement->route_count; step++) {
-        stationary = placement->route[step] >> 7;
-        facing = (placement->route[step] & 12) >> 2;
-        action = (placement->route[step] & 0x70) >> 4;
-        direction = placement->route[step] & 3;
+        stationary = placement->route[step] >> TRIAL_PATROL_STATIONARY_SHIFT;
+        facing = (placement->route[step] & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT;
+        wait = (placement->route[step] & TRIAL_PATROL_WAIT_MASK) >> TRIAL_PATROL_WAIT_SHIFT;
+        direction = placement->route[step] & TRIAL_PATROL_DIRECTION_MASK;
         move_direction = direction;
         if (!stationary) {
             if (move_direction == 0)
@@ -87,7 +88,7 @@ void DrawTrialEditorPatrol(short editing)
             if (editing)
                 facing = (unsigned short)TrialEditorPatrolFacing;
         } else if (step != 0 && TrialEditorPatrolPreviewDirection <= 0)
-            facing = (facing + 2) & 3;
+            facing = (facing + 2) & TRIAL_PATROL_DIRECTION_MASK;
         TrialEditorPatrolMarkerModel->parts[0].rotation.vy = facing << 10;
         TrialEditorPatrolMarkerModel->root.coord.flg = 0;
         UpdateModelPart(&TrialEditorPatrolMarkerModel->parts[0]);
@@ -105,13 +106,13 @@ void DrawTrialEditorPatrol(short editing)
             if (editing == 1 || (!editing && step == TrialEditorPatrolPreviewStep)) {
                 if (editing == 1 || !stationary)
                     DrawModelInstance(TrialEditorPatrolMarkerModel);
-                if ((facing = action)) {
+                if ((facing = wait)) {
                     int icon_direction;
                     int icon_lift;
                     int offset_x;
                     int offset_z;
-                    icon_direction = (placement->route[step] & 12) >> 2;
-                    icon = PatrolActionModelSlot(facing, TrialEditorRouteModels);
+                    icon_direction = (placement->route[step] & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT;
+                    icon = PatrolWaitModelSlot(facing, TrialEditorRouteModels);
                     offset_x = TrialEditorRouteIconOffsets[icon_direction][0] - 31000;
                     (*icon)->parts[0].coord.coord.t[0] =
                         (column * 2000 + offset_x) >> 1;

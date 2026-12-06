@@ -1,4 +1,5 @@
 #include "trial_editor.h"
+#include "trial_patrol.h"
 
 void ValidateTrialPatrols(void)
 {
@@ -13,8 +14,8 @@ void ValidateTrialPatrols(void)
         x = record->column;
         z = record->row;
         for (step = 1; step < record->route_count; step++) {
-            if (!(record->route[step] >> 7)) {
-                direction = record->route[step] & 3;
+            if (!(record->route[step] >> TRIAL_PATROL_STATIONARY_SHIFT)) {
+                direction = record->route[step] & TRIAL_PATROL_DIRECTION_MASK;
                 if (CanTrialPatrolStep(direction, x, z)) {
                     if (direction == 0)
                         z--;

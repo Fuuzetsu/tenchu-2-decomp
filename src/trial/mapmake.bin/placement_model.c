@@ -1,4 +1,5 @@
 #include "trial_editor.h"
+#include "trial_patrol.h"
 #include "model_draw.h"
 #include "sdk_sprite.h"
 
@@ -26,7 +27,7 @@ void DrawTrialEditorPlacement(ModelPart *part, TrialMapCell *cell)
         model->parts[0].coord.coord.t[1] = -((cell->heights >> 8) * 500);
     model->parts[0].coord.coord.t[2] = part->coord.coord.t[2];
     model->parts[0].rotation.vy =
-        ((TrialEditorMissionData.placements[cell->placement].route[0] & 12) << 8) + 2048;
+        ((TrialEditorMissionData.placements[cell->placement].route[0] & TRIAL_PATROL_FACING_MASK) << 8) + 2048;
     model->root.coord.flg = 0;
     UpdateModelPart(&model->parts[0]);
     if (kind != TRIAL_PLACEMENT_DOCUMENT)

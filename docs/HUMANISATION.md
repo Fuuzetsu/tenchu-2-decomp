@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial actor setup and patrol fields: named AI registrations expose the idle,
+  suspicious, combat and search choices; setup roles remain distinct from kind
+  categories. Shared command masks connect editor writes and icons to mission
+  waypoints and animation-loop waits. Eleven instances in nine sources retain
+  9,296 bytes. Route/Kiku priority, parity choices, target/motion overrides,
+  unchecked indices, stale fields and preview/editing behavior remain. This
+  deepens earlier actor/editor reviews without new function or storage credit.
+
 - Map drawing and visibility: named background pitch rows, flicker palette and
   model/page-owner sentinels connect rendering to residency. Six renderer
   instances retain 8,960 bytes, including the unchanged screen and distance

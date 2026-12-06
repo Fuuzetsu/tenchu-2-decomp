@@ -1,4 +1,5 @@
 #include "trial_mission.h"
+#include "trial_patrol.h"
 #include "memory.h"
 
 void *memset(void *destination, int value, unsigned int size);
@@ -23,8 +24,8 @@ TrialActorWaypoint *CreateTrialActorPatrol(Actor *actor, short placement_index)
     for (i = 0; i < placement->route_count; i++) {
         memset(point, 0, sizeof(*point));
         command = placement->route[i];
-        if (!(command >> 7)) {
-            direction = command & 3;
+        if (!(command >> TRIAL_PATROL_STATIONARY_SHIFT)) {
+            direction = command & TRIAL_PATROL_DIRECTION_MASK;
             if (direction == 0)
                 row--;
             else if (direction == 1)
@@ -36,15 +37,15 @@ TrialActorWaypoint *CreateTrialActorPatrol(Actor *actor, short placement_index)
             point->direction = direction;
             point->wait = 0;
         } else {
-            point->direction = (command & 12) >> 2;
-            point->wait = (placement->route[i] & 0x70) >> 4;
+            point->direction = (command & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT;
+            point->wait = (placement->route[i] & TRIAL_PATROL_WAIT_MASK) >> TRIAL_PATROL_WAIT_SHIFT;
         }
         point->x = column * 2000 - 31000;
         point->z = 31000 - row * 2000;
         points[i] = *point;
     }
     /* Only the sentinel's wait field is written. */
-    points[placement->route_count].wait = -1;
+    points[placement->route_count].wait = ACTOR_PATROL_END;
     actor->thinking.patrol.wait = 1;
     actor->thinking.patrol.index = 0;
     actor->thinking.patrol.points = (ActorWaypoint *)points;

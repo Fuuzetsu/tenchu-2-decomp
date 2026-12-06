@@ -1,5 +1,43 @@
 # Provenance
 
+## Trial placement AI programs and packed patrol fields (2026-12-06)
+
+Starting at e61449f, SetupTrialMissionActors uses the existing ACTOR_THINK_*
+registration names for its four packed behavior fields. The resident shared
+SetupActorThinking and ActorThinkingRegistrations establish the code values;
+no callback identity is inferred merely from a hex pattern. The local setup role
+distinguishes combatants, actors with no target and fleeing actors, separately
+from high-nibble kind categories. Existing catalog, action, terrain and idle-slot
+names also replace literals. The reach objective's 0xed is the catalog's Shiunsai.
+
+Route length/Kiku priority, odd/even watch versus investigate, positive-height
+wandering, untargeted idle, fleeing behavior, weapon fallback, special health and
+AI overrides, inventory ordering and initial enemy counting are unchanged.
+Pickup vector padding remains unwritten. Player Y setup still ignores the
+underground action that affects subsequent placements. Recount still skips the
+zero-remainder ticks and patrol cleanup still leaves freed pointers in actors.
+
+include/trial_patrol.h names the movement, facing, wait and stationary fields
+already established by its matching packed union. The signed stationary value
+used by constructors stays separate from the unsigned field mask. The trial
+actor-module patrol input confirms that wait counts animation loops after a
+turn, not seconds. Editor icons display that same one-based wait value.
+Mission conversion, editor mutation, validation, position lookup and rendering
+share the field names without changing their separate shifts, loads and writes.
+The position helper now calls its high-bit boolean stationary rather than wait.
+
+Unchecked route counts and grid accesses, the zero-count previous-byte read,
+unassigned facing for nonpositive query steps, validation's skipped first
+command, turn-before-step editing, preview reversal, catalog search and scratch
+model aliases remain. Only the waypoint terminator's wait field is written.
+Existing bitfield constructors are retained; no decoder alias or new clamp is
+introduced. Eleven function instances in nine sources retain 9,296 text bytes,
+overlapping the prior actor-resource and editor reviews. No functions, sources
+or storage are added. No sibling knowledge is imported. Ignored evidence and
+per-function notes are in .build/trial-ai-route-humanisation-20261206/.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Map rendering, palette roles and residency sentinels (2026-12-06)
 
 Starting at feac33e, MapRenderSettings names its two background-color rows by

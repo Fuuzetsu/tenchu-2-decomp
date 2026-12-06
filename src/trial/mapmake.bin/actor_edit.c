@@ -106,7 +106,7 @@ void EditTrialActors(TrialMapCell *cell)
             placement = &TrialMapPlacements[cell->placement];
             /* Turning starts a fresh stationary command, clearing movement/wait. */
             command.bits.direction = 0;
-            command.bits.facing = ((placement->route[0] & 12) >> 2) + 1;
+            command.bits.facing = ((placement->route[0] & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT) + 1;
             command.bits.wait = 0;
             command.bits.stationary = 1;
             placement->route[0] = command.packed;
@@ -116,7 +116,7 @@ void EditTrialActors(TrialMapCell *cell)
         if (cell->placement != TRIAL_MAP_NO_PLACEMENT) {
             placement = &TrialMapPlacements[cell->placement];
             command.bits.direction = 0;
-            command.bits.facing = ((placement->route[0] & 12) >> 2) - 1;
+            command.bits.facing = ((placement->route[0] & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT) - 1;
             command.bits.wait = 0;
             command.bits.stationary = 1;
             placement->route[0] = command.packed;

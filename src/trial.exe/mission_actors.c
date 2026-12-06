@@ -1,4 +1,5 @@
 #include "trial_mission.h"
+#include "trial_editor.h"
 #include "memory.h"
 
 void FreeTrialActorPatrols(void)
@@ -22,12 +23,12 @@ void CountTrialRemainingEnemies(short force)
     TrialRemainingEnemies = 0;
     for (i = 1; i < ActorCount; i++) {
         actor = Actors[i];
-        if ((actor->kind & 0xf0) == 0x10)
+        if ((actor->kind & ACTOR_KIND_GROUP_MASK) == 0x10)
             continue;
         if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_REACH &&
-            actor->kind == 0xed)
+            actor->kind == TRIAL_PLACEMENT_SHIUNSAI)
             continue;
-        if ((actor->kind & 0xf0) != 0x60 && actor->health > 0)
+        if ((actor->kind & ACTOR_KIND_GROUP_MASK) != 0x60 && actor->health > 0)
             TrialRemainingEnemies++;
     }
 }
@@ -36,9 +37,9 @@ void StopTrialActorThinking(void)
 {
     int i;
 
-    PlayerActor->thinking.functions[0] = IgnoreActorInput;
+    PlayerActor->thinking.functions[ACTOR_AWARENESS_IDLE] = IgnoreActorInput;
     for (i = 0; i < ActorCount; i++) {
         Actors[i]->flags &= ~ACTOR_AI_ENABLED;
-        Actors[i]->thinking.functions[0] = IgnoreActorInput;
+        Actors[i]->thinking.functions[ACTOR_AWARENESS_IDLE] = IgnoreActorInput;
     }
 }
