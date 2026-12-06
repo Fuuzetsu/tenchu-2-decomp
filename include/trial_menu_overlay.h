@@ -50,7 +50,8 @@ extern short TrialMenuEditListSelection, TrialMenuEditListFirst;
 extern TrialMenuImageLayout TrialMenuEditListLayout[15];
 extern int TrialMenuCopySourcePort;
 extern int TrialMenuCopyNoticePort;
-extern char TrialMenuMissionFilePrefix[], TrialMenuCopyMusicPath[];
+extern char TrialMenuMissionFilePrefix[TRIAL_MISSION_FILE_PREFIX_LENGTH + 1];
+extern char TrialMenuCopyMusicPath[];
 void InitTrialProgressSaveHeader(MenuCardFileHeader *header, const char *title);
 
 enum TrialProgressSavePhase {

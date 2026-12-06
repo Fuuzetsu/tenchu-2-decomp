@@ -15,9 +15,12 @@ void UpdateTrialMissionCache(int operation, short port, short index)
 
     if (operation == TRIAL_CACHE_REMOVE) {
         /* Compact every trailing slot, including unused entries. */
-        for (i = index; i < 14; i++) {
-            TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][i] = TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][i + 1];
-            strncpy(TrialMenuCardFileNames[port][i], TrialMenuCardFileNames[port][i + 1], sizeof(TrialMenuCardFileNames[0][0]));
+        for (i = index; i < MENU_CARD_DIRECTORY_ENTRIES - 1; i++) {
+            TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][i] =
+                TrialMenuMissionLists[port + TRIAL_LIST_CARD_1][i + 1];
+            strncpy(TrialMenuCardFileNames[port][i],
+                    TrialMenuCardFileNames[port][i + 1],
+                    sizeof(TrialMenuCardFileNames[0][0]));
         }
         list = port + TRIAL_LIST_CARD_1;
         TrialMenuMissionCounts[list]--;

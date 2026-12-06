@@ -131,7 +131,7 @@ int UpdateTrialProgressSave(void)
                         break;
                 }
                 if (file_index >= MenuCardDirectoryCounts[0]) {
-                    if (MenuCardBlocksUsed[0] == 15)
+                    if (MenuCardBlocksUsed[0] == MENU_CARD_USABLE_BLOCKS)
                         TrialProgressSavePhase = TRIAL_PROGRESS_FULL;
                     else
                         TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_CREATE;

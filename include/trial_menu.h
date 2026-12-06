@@ -3,6 +3,7 @@
 
 #include "trial_editor.h"
 #include "graphics.h"
+#include "menu_card.h"
 
 enum {
     TRIAL_MENU_SPRITE_COUNT = 68,
@@ -10,6 +11,9 @@ enum {
     /* Inferred from complete adjacent storage intervals; writers are unchecked. */
     TRIAL_MENU_MISSION_PATH_BYTES = 64,
     TRIAL_MENU_WIDE_TEXT_BYTES = 32,
+    /* Each cached directory name occupies 24 bytes. */
+    TRIAL_CARD_FILENAME_BYTES = 24,
+    TRIAL_MISSION_FILE_PREFIX_LENGTH = 15,
     TRIAL_KEYBOARD_ROWS = 5,
     TRIAL_KEYBOARD_VISIBLE_GLYPHS = 65
 };
@@ -68,7 +72,7 @@ extern int TrialMenuSwitchPending, MenuCardSkipNextScan;
 extern short TrialMenuRepeatTicks, TrialMenuExitHeldTicks;
 extern unsigned short TrialMenuInput, TrialMenuPreviousInput, TrialMenuPressedInput;
 /* These are the card service flags consumed by the menu transition code. */
-extern unsigned int MenuCardFlags[2];
+extern unsigned int MenuCardFlags[MENU_CARD_PORT_COUNT];
 /* Descriptor capacity follows the adjacent sprite table; loading is unchecked. */
 extern GsIMAGE TrialMenuImages[TRIAL_MENU_SPRITE_COUNT];
 extern GsSPRITE *TrialMenuSprites[TRIAL_MENU_SPRITE_COUNT];
@@ -221,7 +225,8 @@ enum TrialMenuCommonLabel {
     TRIAL_MENU_LABEL_COUNT
 };
 extern char *TrialMenuCommonLabels[TRIAL_MENU_LABEL_COUNT];
-extern char TrialMissionFilePrefix[], TrialMissionFileIdFormat[];
+extern char TrialMissionFilePrefix[TRIAL_MISSION_FILE_PREFIX_LENGTH + 1];
+extern char TrialMissionFileIdFormat[];
 extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
 extern char *TrialMenuMapNames[];
 enum TrialMissionList {
@@ -241,7 +246,9 @@ enum TrialMissionListStatus {
  * caches, while the preview loader allocates the unlocked preset list. */
 extern TrialMenuMissionSettings *TrialMenuMissionLists[TRIAL_LIST_COUNT];
 extern short TrialMenuMissionCounts[TRIAL_LIST_COUNT];
-extern char TrialMenuCardFileNames[2][15][24];
+extern char TrialMenuCardFileNames[MENU_CARD_PORT_COUNT]
+                                 [MENU_CARD_DIRECTORY_ENTRIES]
+                                 [TRIAL_CARD_FILENAME_BYTES];
 enum TrialMenuCacheOperation {
     TRIAL_CACHE_REMOVE = 1,
     TRIAL_CACHE_PUBLISH = 2

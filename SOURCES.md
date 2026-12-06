@@ -1,5 +1,38 @@
 # Provenance
 
+## Trial card limits and filename views (2026-12-06)
+
+Starting at 65a0ce1, trial save-list and progress-save checks use the existing
+MENU_CARD_USABLE_BLOCKS constant. The directory-compaction bound instead uses
+MENU_CARD_DIRECTORY_ENTRIES minus one, and card-list cycling uses the port
+count. The prefix length is independently established by both owned strings,
+BISLPS-03040T2T: directory comparisons read fifteen characters while filename
+creation copies sixteen bytes including NUL. Bounded declarations connect that
+copy to the string size without changing either string or its placement.
+
+The existing 720-byte filename cache is two ports by fifteen entries by
+24 bytes. Its declaration and definition now share those named dimensions.
+This is distinct from the 32-byte game service filename buffer and the SDK's
+20-byte directory field. Cache compaction still copies every trailing slot,
+including unused entries, then decrements all three counts without validation.
+The save list retains its pre-initialization index reads, extra new-file row,
+selection offsets, negative-count handling and duplicate color/reset clamps.
+Progress saving still tests equality to the full-card limit; its volatile entry
+views remain an explicit source-form debt. Filename collision retries increment
+the full file ID after the initial 16-bit narrowing. Transfers still publish
+cache counts before read completion and preserve their differing format/copy
+state transitions. No directory validation or read/write behavior is added.
+
+Six functions in six units retain 16,868 text bytes; three related data/storage
+units retain 57 data bytes, fourteen sdata bytes and 720 BSS bytes. The existing
+progress-save switch data remains 236 bytes. This is interface/constant naming
+within earlier reviews, without new function, C-source or storage credit.
+The two 2,048-byte card-settings intervals remain unresolved; fifteen live
+entries do not prove a sixteenth allocation. No sibling knowledge is imported.
+Ignored evidence is .build/trial-card-limits-20261206/. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
 ## Actor layout byte buffers and alignment branches (2026-12-06)
 
 Starting at 2c9c147, ImportActorLayout, ExportActorLayout and LoadMissionActors

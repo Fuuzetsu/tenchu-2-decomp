@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial card menus now distinguish usable blocks, directory entries, filename
+prefix length and the 24-byte cached-name stride. Prefix copies derive their
+terminator-inclusive size; compaction still copies every trailing cache slot.
+Six functions retain 16,868 text bytes, with three related data/storage units
+unchanged. The progress-save source-form debt and card-settings extent remain.
+Evidence is .build/trial-card-limits-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No function, source or storage counts change.
+
 Actor layout import/export and mission loading now identify their raw byte
 buffers explicitly. Typed MissionActorLayout fields remove the original array
 copy alignment branches, emitting 540/244/876 instead of 732/468/1,068 bytes;

@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial card limits: distinct block, directory, prefix and filename-cache
+  constants connect the save lists, transfer filters, filename creation and
+  cache compaction. Six functions retain 16,868 text bytes, with related data
+  and 720-byte filename storage unchanged. Earlier reviews overlap; the
+  progress-save source form and card-settings capacity remain unresolved.
+
 - Actor layout copy views: import/export and mission loading retain byte-buffer
   interfaces and type-derived offsets. Typed layout fields remove the original
   aligned/unaligned array-copy branches; export also changes its start-vector

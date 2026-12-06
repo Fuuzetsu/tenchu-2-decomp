@@ -28,7 +28,7 @@ int UpdateTrialMissionSaveList(short initial_phase)
     TrialMenuImageLayout *layout = TrialMenuSaveListLayout;
 
     if (TrialMenuMissionCounts[TrialMenuSaveListIndex] >= 0 &&
-        MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < 15)
+        MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS)
         count = TrialMenuMissionCounts[TrialMenuSaveListIndex] + 1;
     else
         count = TrialMenuMissionCounts[TrialMenuSaveListIndex];
@@ -46,7 +46,7 @@ int UpdateTrialMissionSaveList(short initial_phase)
             }
             TrialMenuFileSaveMode = TRIAL_FILE_SAVE_NONE;
             if (TrialMenuMissionCounts[TrialMenuSaveListIndex] >= 0 &&
-                MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < 15)
+                MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS)
                 TrialMenuSaveListSelection = TrialMenuSelectedMission + 1;
             else
                 TrialMenuSaveListSelection = TrialMenuSelectedMission;
@@ -62,7 +62,7 @@ int UpdateTrialMissionSaveList(short initial_phase)
         TrialMenuSaveListIndex = TrialMenuSelectedList;
         TrialMenuSaveListFirst = TrialMenuMissionListTop;
         if (TrialMenuMissionCounts[TrialMenuSaveListIndex] >= 0 &&
-            MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < 15)
+            MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS)
             TrialMenuSaveListSelection = TrialMenuSelectedMission + 1;
         else
             TrialMenuSaveListSelection = TrialMenuSelectedMission;
@@ -98,7 +98,7 @@ wait_for_card:
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             if (count > 0) {
-                if (MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < 15) {
+                if (MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS) {
                     if (TrialMenuSaveListSelection) {
                         TrialMenuSelectedPath = TrialMenuCardFileNames
                             [TrialMenuSaveListIndex - TRIAL_LIST_CARD_1][TrialMenuSaveListSelection - 1];
@@ -146,7 +146,8 @@ wait_for_card:
             PlaySoundEffect(4, 127);
             TrialMenuSaveListSelection = 0;
             TrialMenuSaveListFirst = 0;
-            TrialMenuSaveListIndex = (TrialMenuSaveListIndex + 1) % 2 + TRIAL_LIST_CARD_1;
+            TrialMenuSaveListIndex =
+                (TrialMenuSaveListIndex + 1) % MENU_CARD_PORT_COUNT + TRIAL_LIST_CARD_1;
             if (TrialMenuSaveListIndex >= TRIAL_LIST_CARD_1) {
                 waiting = 1;
                 TrialMenuSaveListWait = 30;
@@ -238,7 +239,7 @@ process_transfers:
     if (!TrialMenuSwitchPending)
         PollMenuMemoryCard(TrialMenuSaveListIndex - TRIAL_LIST_CARD_1);
     if (TrialMenuMissionCounts[TrialMenuSaveListIndex] >= 0 &&
-        MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < 15)
+        MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS)
         count = TrialMenuMissionCounts[TrialMenuSaveListIndex] + 1;
     else
         count = TrialMenuMissionCounts[TrialMenuSaveListIndex];
@@ -248,7 +249,7 @@ process_transfers:
     if (TrialMenuSaveListPhase || waiting)
         return result;
     if (count > 0) {
-        if (MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < 15) {
+        if (MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS) {
             SetSaveListTextColor(128);
             if (!TrialMenuSaveListSelection)
                 DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_NEW_FILE], 0, -50, -1);

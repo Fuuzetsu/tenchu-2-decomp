@@ -21,7 +21,7 @@ void MakeTrialMissionFileName(char *destination)
            + (unsigned char)TrialEditorMissionData.author[2])) & 0xffff;
     for (;;) {
         sprintf(number, TrialMissionFileIdFormat, TrialEditorMissionData.header.file_id);
-        memcpy(destination, TrialMissionFilePrefix, 16);
+        memcpy(destination, TrialMissionFilePrefix, sizeof(TrialMissionFilePrefix));
         strcat(destination, number);
         for (i = 0; i < MenuCardDirectoryCounts[MenuCardPort]; i++)
             if (!strcmp(destination, MenuCardDirectory[MenuCardPort][i].name))

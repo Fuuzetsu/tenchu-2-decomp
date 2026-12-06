@@ -78,7 +78,7 @@ int UpdateTrialMenuCardTransfer(unsigned short *state)
         for (; TrialMenuCardScanIndex < MenuCardDirectoryCounts[MenuCardLastPort];
              TrialMenuCardScanIndex++) {
             if (!strncmp(MenuCardDirectory[MenuCardLastPort][TrialMenuCardScanIndex].name,
-                         TrialMenuMissionFilePrefix, 15)) {
+                         TrialMenuMissionFilePrefix, TRIAL_MISSION_FILE_PREFIX_LENGTH)) {
                 phase = TRIAL_TRANSFER_READ_SETTINGS;
                 MenuCardPort = MenuCardLastPort;
                 strcpy(MenuCardFileName,
@@ -90,7 +90,8 @@ int UpdateTrialMenuCardTransfer(unsigned short *state)
                     &TrialMenuMissionLists[MenuCardLastPort + TRIAL_LIST_CARD_1][TrialMenuCardCachedCount];
                 MenuCardFlags[MenuCardLastPort] |= MENU_CARD_READ_PENDING;
                 strncpy(TrialMenuCardFileNames[MenuCardLastPort][TrialMenuCardCachedCount],
-                        MenuCardDirectory[MenuCardLastPort][TrialMenuCardScanIndex].name, sizeof(TrialMenuCardFileNames[0][0]));
+                        MenuCardDirectory[MenuCardLastPort][TrialMenuCardScanIndex].name,
+                        sizeof(TrialMenuCardFileNames[0][0]));
                 TrialMenuCardCachedCount++;
                 TrialMenuMissionCounts[MenuCardLastPort + TRIAL_LIST_CARD_1]++;
                 break;
