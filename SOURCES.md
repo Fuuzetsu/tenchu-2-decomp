@@ -1,5 +1,41 @@
 # Provenance
 
+## Menu image descriptors and default font sprites (2026-12-06)
+
+Starting at 499627b, three new C sources own 4,700 bytes of external BSS across
+MENU, SAVE and TRIAL. The default font object is a 36-byte GsSPRITE at MENU
+8016ddd8, SAVE 801ea498 and TRIAL 800c1c68. Its existing typed address is stored
+in MenuFontSprite; SelectMenuFont and the glyph/menu drawing paths use the RGB
+members at offsets 20..22. The complete sprite size is a reconstruction from
+that type and the common object layout, not a size proven by those three byte
+accesses alone. The four bytes after each sprite remain separate and unowned.
+CreateSprite's matching 36-byte allocation independently establishes the T2
+sprite ABI; no Sony implementation or alternative SDK structure is introduced.
+
+The image tables start at MENU 8016de00, SAVE 801ea4c0 and TRIAL 800c1c90. Their
+28-byte descriptor stride comes from whole-GsIMAGE copies and indexed sprite/
+background construction. The next independently addressed globals are the
+sprite-pointer arrays at 8016e340, 801eaa00 and 800c2400, giving exactly 48, 48
+and 68 descriptors. Those counts independently agree with the explicit sprite
+teardown bounds. The repeated paired layout supports the capacity reconstruction
+and supersedes the earlier unresolved image-array notes; it does not establish
+an original debug-symbol declaration or a loader bound check. Archive loading
+continues to trust its own count, and sprite lookup remains unchecked.
+
+src/menu.exe/image_storage.c owns 1,344 bytes in each standalone image;
+src/trial.exe/menu_image_storage.c owns 1,904 bytes. The public declarations now
+carry those capacities. The shared font owner adds 108 bytes. All six objects
+lie beyond their executable payloads and within the original startup clear
+ranges. Pinned-compiler sizeof constants confirm 36/28-byte records and the
+1,344/1,904-byte array extents. Evidence is
+.build/menu-image-storage-20261206/, with original address layouts, compiler
+constants, linked ownership and required build logs. This adds three distinct
+game C sources (1,294 total), no file bytes and no functions. No new sibling
+implementation is imported. Wider dynamic storage and the three trial source
+forms remain open. All six BSS definitions link at their original addresses.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass. No game runtime checks were run.
+
 ## Standalone audio storage and record-screen literals (2026-12-06)
 
 Starting at ecbaea7, the existing sound_effect_state.c definitions now own the

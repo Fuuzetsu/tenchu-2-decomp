@@ -14852,6 +14852,24 @@
         "start": "0x9c4",
         "size": 125
       }
+    },
+    {
+      "source": "src/menu.exe/font_default_sprite.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c1c68",
+        "size": 36,
+        "symbol": "MenuFontDefaultSprite"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_image_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c1c90",
+        "size": 1904,
+        "symbol": "TrialMenuImages"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -18191,6 +18209,24 @@
         "start": "0x39d30",
         "size": 8
       }
+    },
+    {
+      "source": "src/menu.exe/font_default_sprite.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016ddd8",
+        "size": 36,
+        "symbol": "MenuFontDefaultSprite"
+      }
+    },
+    {
+      "source": "src/menu.exe/image_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016de00",
+        "size": 1344,
+        "symbol": "MenuImages"
+      }
     }
   ],
   "save.exe": [
@@ -19392,6 +19428,24 @@
       "sdata": {
         "start": "0x2c22c",
         "size": 4
+      }
+    },
+    {
+      "source": "src/menu.exe/font_default_sprite.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801ea498",
+        "size": 36,
+        "symbol": "MenuFontDefaultSprite"
+      }
+    },
+    {
+      "source": "src/menu.exe/image_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801ea4c0",
+        "size": 1344,
+        "symbol": "MenuImages"
       }
     }
   ],

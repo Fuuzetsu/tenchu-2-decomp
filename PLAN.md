@@ -2,6 +2,18 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Menu image storage now owns three complete default font sprites and the three
+image-descriptor arrays, totaling 4,700 external BSS bytes. The descriptor
+capacities are inferred from repeated 28-byte layouts ending at independently
+addressed sprite arrays and agreeing with their 48/68-slot teardown bounds.
+Default-font size follows the established 36-byte sprite ABI; four bytes after
+each remain separate. Loading still trusts archive counts. Three new sources
+bring the review scope to 1,294 game C files. Evidence is
+.build/menu-image-storage-20261206/. Wider storage and all three trial
+source-form debts remain open; continue with combat AI and source review.
+All thirteen image comparisons, 51 build-tool tests and Ruff lint/format for
+302 Python files pass.
+
 Standalone audio state now reuses the existing GAME/TRIAL typed definitions:
 46 file-backed zero bytes in MENU/SAVE/boot. MENU's record screen uses ordinary
 inline name/integer formats, naturally reproducing its fifteen-byte literal
@@ -63,7 +75,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,291 distinct game C sources, six assembly sources and their shared headers
+all 1,294 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

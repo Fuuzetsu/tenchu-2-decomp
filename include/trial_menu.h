@@ -62,8 +62,8 @@ extern short TrialMenuRepeatTicks, TrialMenuExitHeldTicks;
 extern unsigned short TrialMenuInput, TrialMenuPreviousInput, TrialMenuPressedInput;
 /* These are the card service flags consumed by the menu transition code. */
 extern unsigned int MenuCardFlags[2];
-/* Loading follows the archive count; only sprite teardown has a fixed bound. */
-extern GsIMAGE TrialMenuImages[];
+/* Descriptor capacity follows the adjacent sprite table; loading is unchecked. */
+extern GsIMAGE TrialMenuImages[TRIAL_MENU_SPRITE_COUNT];
 extern GsSPRITE *TrialMenuSprites[TRIAL_MENU_SPRITE_COUNT];
 extern GsBG *TrialMenuBackground, *TrialMenuPageBackground;
 extern char TrialMenuMusicPath[], TrialMenuBackgroundFormat[];

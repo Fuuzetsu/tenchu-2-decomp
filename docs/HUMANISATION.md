@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,291 distinct game C files and six distinct assembly
+The manifest currently owns 1,294 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -591,14 +591,23 @@ the review scope, not completed humanisation.
   pooling. Existing linker aliases refer into the source-owned literal block.
   No new source file, function review or SDK implementation is counted.
 
+- Menu descriptor/font storage: three 36-byte default font sprites and the
+  48/48/68-entry image tables gain 4,700 external BSS bytes. Descriptor counts
+  follow the repeated layouts ending at the independently addressed sprite
+  arrays and agree with their fixed teardown bounds. The full font object is
+  an inference from its typed pointer and established sprite ABI; only RGB is
+  consumed. Four trailing bytes per font object stay separate. Archive loads
+  and lookups remain unchecked. This resolves those specific allocation reviews,
+  adding three C sources without function or file-byte credit.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, partial/write-only state and unexplained zero storage |
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
-| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Descriptor/path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
-| Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage/image capacities, default font sprite allocation and remaining state. Card/save/boot controllers and other executable functions are separate scopes. |
+| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
+| Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array capacity and remaining state; image/font storage is reviewed above. Card/save/boot controllers and other executable functions are separate scopes. |
 | Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename-buffer capacity and other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
 | Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
 | Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |

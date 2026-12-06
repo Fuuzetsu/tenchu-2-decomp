@@ -126,7 +126,8 @@ extern char TitleImageArchivePath[], OpeningMoviePath[], TitleMoviePath[];
 extern short TitleMovieFlags;
 extern MenuImageLayout TitleImageLayout[7];
 /* Loading follows the archive count without a capacity check. */
-extern GsIMAGE MenuImages[];
+/* Descriptor capacity follows the adjacent sprite table; loading is unchecked. */
+extern GsIMAGE MenuImages[MENU_IMAGE_COUNT];
 extern GsSPRITE *MenuSprites[MENU_IMAGE_COUNT];
 extern GsBG *MenuBackground;
 extern GsSPRITE MenuHorizontalSlice, MenuVerticalSlice;
