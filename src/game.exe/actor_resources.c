@@ -23,7 +23,7 @@ void LoadActorResources(void)
 
     if (CurrentMap == 12)
     {
-        for (definition = ActorDefinitions; definition->kind != 0x65; definition++)
+        for (definition = ActorDefinitions; definition->kind != ACTOR_KIND_VILLAGE_GIRL; definition++)
             ;
         definition->model_name = MapTwelveModelName;
     }

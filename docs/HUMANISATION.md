@@ -12,6 +12,18 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Loot and mission targets: named six-column/fixed-amount fields preserve the
+  inventory clear, rice-first RNG, zero-amount skips and byte negation. Sixteen
+  campaign target rows use verified actor names; zero/default targets and all
+  other parameter meanings remain. Resource and editor-reset callers use the
+  established names/bounds. Five affected units retain 2,996 text, 28 rodata and
+  4,216 data bytes without new function or storage credit.
+
+- Actor registry boundary: the 56 shipped layout files contain at most 31 placed
+  actors before cast filtering. Adding the player reaches 32, so these assets do
+  not resolve the main registry's 144-byte neighboring interval. The separate
+  local activation groups still hold 36 pointers; no new capacity is inferred.
+
 - Actor catalog identities: 57 additional names connect verified Japanese
   editor labels, model/equipment registrations, mission casts and loot rows.
   Shared editor aliases keep the selected-player placeholder separate. Office

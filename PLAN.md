@@ -2,6 +2,19 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Actor inventory now names its six loot columns and negated-byte fixed-count
+flag. Sixteen campaign target rows use verified identities while preserving
+zero/default fields; resource and trial placement reset callers share existing
+names and bounds. Five affected units retain 2,996 text, 28 rodata and 4,216 data
+bytes. Evidence is .build/actor-loot-targets-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No function, source or storage counts change.
+
+Static inspection resolves 56 shipped seqNNN.lay files. The largest has 31 placed
+actors before cast filtering, plus the player; this does not distinguish a
+32-entry main registry from the unresolved 144-byte neighboring interval.
+No capacity is promoted. Evidence is .build/actor-registry-layouts-20261206/.
+
 Actor definitions, mission casts, loot and editor placement lists now share 57
 additional verified identities. Fifty-six are grounded in the trial's Japanese
 catalog and GAME/TRIAL model/equipment records; Motosei has a unique GAME model

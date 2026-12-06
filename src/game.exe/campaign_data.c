@@ -1,8 +1,10 @@
 #include "sequence.h"
+#include "actor.h"
 
 /* Explicit links govern progression, including the appended rows 252..257.
  * Zero links use the phase/failure exit logic; initial entry zero is executable.
- * Parameter arithmetic and target matching remain in RunMission. */
+ * Parameter arithmetic and target matching remain in RunMission. Zero target
+ * fields keep the defaults; they do not request the actor ID for Rikimaru. */
 SequenceRecord SequenceRecords[259] = {
     /* Rikimaru. */
     {SEQUENCE_EVENT, 201, 1, 0, {0, 0, 0, 0}}, /* 000 */
@@ -16,7 +18,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 302, 9, 0, {0, 0, 0, 0}}, /* 008 */
     {SEQUENCE_REACH, 2, 10, 0, {-40, -14, 103, 3}}, /* 009 */
     {SEQUENCE_EVENT, 4, 11, 0, {0, 0, 0, 0}}, /* 010 */
-    {SEQUENCE_DEFEAT, 2, 12, 14, {224, 0, 0, 0}}, /* 011 */
+    {SEQUENCE_DEFEAT, 2, 12, 14, {ACTOR_KIND_GARAN, 0, 0, 0}}, /* 011 */
     {SEQUENCE_EVENT, 5, 13, 0, {0, 0, 0, 0}}, /* 012 */
     {SEQUENCE_RESULTS, 0, 15, 0, {0, 0, 0, 0}}, /* 013 */
     {SEQUENCE_EVENT, 6, 0, 0, {0, 0, 0, 0}}, /* 014 */
@@ -27,7 +29,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 901, 20, 0, {0, 0, 0, 0}}, /* 019 */
     {SEQUENCE_REACH, 4, 21, 0, {17, -27, -7, 1}}, /* 020 */
     {SEQUENCE_EVENT, 10, 22, 0, {0, 0, 0, 0}}, /* 021 */
-    {SEQUENCE_WEAKEN, 4, 23, 25, {241, 0, 0, 0}}, /* 022 */
+    {SEQUENCE_WEAKEN, 4, 23, 25, {ACTOR_KIND_MOTOHIDE, 0, 0, 0}}, /* 022 */
     {SEQUENCE_EVENT, 11, 24, 0, {0, 0, 0, 0}}, /* 023 */
     {SEQUENCE_RESULTS, 0, 26, 0, {0, 0, 0, 0}}, /* 024 */
     {SEQUENCE_EVENT, 12, 0, 0, {0, 0, 0, 0}}, /* 025 */
@@ -46,7 +48,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 23, 39, 0, {0, 0, 0, 0}}, /* 038 */
     {SEQUENCE_REACH, 9, 40, 0, {40, -50, 50, 4}}, /* 039 */
     {SEQUENCE_EVENT, 24, 41, 0, {0, 0, 0, 0}}, /* 040 */
-    {SEQUENCE_DEFEAT, 9, 42, 44, {232, 0, 0, 0}}, /* 041 */
+    {SEQUENCE_DEFEAT, 9, 42, 44, {ACTOR_KIND_KAMADOMA, 0, 0, 0}}, /* 041 */
     {SEQUENCE_EVENT, 25, 43, 0, {0, 0, 0, 0}}, /* 042 */
     {SEQUENCE_RESULTS, 0, 45, 0, {0, 0, 0, 0}}, /* 043 */
     {SEQUENCE_EVENT, 26, 0, 0, {0, 0, 0, 0}}, /* 044 */
@@ -63,7 +65,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 34, 56, 0, {0, 0, 0, 0}}, /* 055 */
     {SEQUENCE_REACH, 15, 57, 0, {7, -1, -20, 2}}, /* 056 */
     {SEQUENCE_EVENT, 35, 58, 0, {0, 0, 0, 0}}, /* 057 */
-    {SEQUENCE_DEFEAT, 15, 59, 61, {233, 0, 0, 0}}, /* 058 */
+    {SEQUENCE_DEFEAT, 15, 59, 61, {ACTOR_KIND_YUKI, 0, 0, 0}}, /* 058 */
     {SEQUENCE_EVENT, 36, 60, 0, {0, 0, 0, 0}}, /* 059 */
     {SEQUENCE_RESULTS, 0, 62, 0, {0, 0, 0, 0}}, /* 060 */
     {SEQUENCE_EVENT, 37, 0, 0, {0, 0, 0, 0}}, /* 061 */
@@ -79,7 +81,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 44, 256, 0, {0, 0, 0, 0}}, /* 071 */
     {SEQUENCE_REACH, 18, 73, 0, {5, -5, 1, 2}}, /* 072 */
     {SEQUENCE_EVENT, 45, 74, 0, {0, 0, 0, 0}}, /* 073 */
-    {SEQUENCE_DEFEAT, 18, 75, 77, {228, 0, 0, 0}}, /* 074 */
+    {SEQUENCE_DEFEAT, 18, 75, 77, {ACTOR_KIND_BYAKKO, 0, 0, 0}}, /* 074 */
     {SEQUENCE_EVENT, 46, 76, 0, {0, 0, 0, 0}}, /* 075 */
     {SEQUENCE_RESULTS, 0, 78, 0, {0, 0, 0, 0}}, /* 076 */
     {SEQUENCE_EVENT, 47, 0, 0, {0, 0, 0, 0}}, /* 077 */
@@ -94,14 +96,14 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 53, 87, 0, {0, 0, 0, 0}}, /* 086 */
     {SEQUENCE_REACH, 21, 88, 0, {-83, -6, 18, 4}}, /* 087 */
     {SEQUENCE_EVENT, 54, 89, 0, {0, 0, 0, 0}}, /* 088 */
-    {SEQUENCE_DEFEAT, 21, 90, 91, {246, 0, 0, 0}}, /* 089 */
+    {SEQUENCE_DEFEAT, 21, 90, 91, {ACTOR_KIND_SUZAKU, 0, 0, 0}}, /* 089 */
     {SEQUENCE_EVENT, 55, 92, 0, {0, 0, 0, 0}}, /* 090 */
     {SEQUENCE_EVENT, 56, 0, 0, {0, 0, 0, 0}}, /* 091 */
     {SEQUENCE_REACH, 23, 93, 0, {40, -10, -47, 12}}, /* 092 */
     {SEQUENCE_EVENT, 57, 94, 0, {0, 0, 0, 0}}, /* 093 */
     {SEQUENCE_WEAKEN, 23, 95, 100, {245, 0, 0, 0}}, /* 094 */
     {SEQUENCE_EVENT, 5701, 96, 0, {0, 0, 0, 0}}, /* 095 */
-    {SEQUENCE_DEFEAT, 23, 97, 100, {242, 0, 0, 0}}, /* 096 */
+    {SEQUENCE_DEFEAT, 23, 97, 100, {ACTOR_KIND_KAGAMI, 0, 0, 0}}, /* 096 */
     {SEQUENCE_MOVIE, 6, 98, 0, {0, 0, 0, 0}}, /* 097 */
     {SEQUENCE_RESULTS, 0, 99, 0, {0, 0, 0, 0}}, /* 098 */
     {SEQUENCE_MOVIE, 8, 253, 0, {0, 0, 0, 0}}, /* 099 */
@@ -118,7 +120,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 5901, 110, 0, {0, 0, 0, 0}}, /* 109 */
     {SEQUENCE_REACH, 3, 111, 0, {58, -11, 91, 7}}, /* 110 */
     {SEQUENCE_EVENT, 60, 112, 0, {0, 0, 0, 0}}, /* 111 */
-    {SEQUENCE_DEFEAT, 3, 113, 115, {225, 0, 0, 0}}, /* 112 */
+    {SEQUENCE_DEFEAT, 3, 113, 115, {ACTOR_KIND_BORON, 0, 0, 0}}, /* 112 */
     {SEQUENCE_EVENT, 61, 114, 0, {0, 0, 0, 0}}, /* 113 */
     {SEQUENCE_RESULTS, 0, 116, 0, {0, 0, 0, 0}}, /* 114 */
     {SEQUENCE_EVENT, 62, 0, 0, {0, 0, 0, 0}}, /* 115 */
@@ -127,7 +129,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 9, 119, 0, {0, 0, 0, 0}}, /* 118 */
     {SEQUENCE_REACH, 5, 120, 0, {-20, -6, -21, 1}}, /* 119 */
     {SEQUENCE_EVENT, 63, 121, 0, {0, 0, 0, 0}}, /* 120 */
-    {SEQUENCE_WEAKEN, 5, 122, 124, {230, 0, 0, 0}}, /* 121 */
+    {SEQUENCE_WEAKEN, 5, 122, 124, {ACTOR_KIND_GENBU, 0, 0, 0}}, /* 121 */
     {SEQUENCE_EVENT, 64, 123, 0, {0, 0, 0, 0}}, /* 122 */
     {SEQUENCE_RESULTS, 0, 125, 0, {0, 0, 0, 0}}, /* 123 */
     {SEQUENCE_EVENT, 66, 0, 0, {0, 0, 0, 0}}, /* 124 */
@@ -145,7 +147,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 76, 137, 0, {0, 0, 0, 0}}, /* 136 */
     {SEQUENCE_REACH, 11, 138, 0, {26, -24, 158, 6}}, /* 137 */
     {SEQUENCE_EVENT, 77, 139, 0, {0, 0, 0, 0}}, /* 138 */
-    {SEQUENCE_DEFEAT, 11, 140, 142, {226, 0, 0, 0}}, /* 139 */
+    {SEQUENCE_DEFEAT, 11, 140, 142, {ACTOR_KIND_TAHAI, 0, 0, 0}}, /* 139 */
     {SEQUENCE_EVENT, 78, 141, 0, {0, 0, 0, 0}}, /* 140 */
     {SEQUENCE_RESULTS, 0, 143, 0, {0, 0, 0, 0}}, /* 141 */
     {SEQUENCE_EVENT, 79, 0, 0, {0, 0, 0, 0}}, /* 142 */
@@ -166,7 +168,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 4444, 158, 0, {0, 0, 0, 0}}, /* 157 */
     {SEQUENCE_REACH, 18, 159, 0, {5, -5, 1, 2}}, /* 158 */
     {SEQUENCE_EVENT, 45, 160, 0, {0, 0, 0, 0}}, /* 159 */
-    {SEQUENCE_DEFEAT, 18, 161, 163, {229, 0, 0, 0}}, /* 160 */
+    {SEQUENCE_DEFEAT, 18, 161, 163, {ACTOR_KIND_TIGER, 0, 0, 0}}, /* 160 */
     {SEQUENCE_EVENT, 92, 162, 0, {0, 0, 0, 0}}, /* 161 */
     {SEQUENCE_RESULTS, 0, 164, 0, {0, 0, 0, 0}}, /* 162 */
     {SEQUENCE_EVENT, 93, 0, 0, {0, 0, 0, 0}}, /* 163 */
@@ -198,7 +200,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 104, 189, 0, {0, 0, 0, 0}}, /* 188 */
     {SEQUENCE_REACH, 6, 190, 0, {12, -50, 57, 10}}, /* 189 */
     {SEQUENCE_EVENT, 105, 191, 0, {0, 0, 0, 0}}, /* 190 */
-    {SEQUENCE_DEFEAT, 6, 192, 194, {231, 0, 0, 0}}, /* 191 */
+    {SEQUENCE_DEFEAT, 6, 192, 194, {ACTOR_KIND_MOTOSEI, 0, 0, 0}}, /* 191 */
     {SEQUENCE_EVENT, 106, 193, 0, {0, 0, 0, 0}}, /* 192 */
     {SEQUENCE_RESULTS, 0, 195, 0, {0, 0, 0, 0}}, /* 193 */
     {SEQUENCE_EVENT, 107, 0, 0, {0, 0, 0, 0}}, /* 194 */
@@ -207,10 +209,10 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 111, 198, 0, {0, 0, 0, 0}}, /* 197 */
     {SEQUENCE_REACH, 8, 199, 0, {16, -10, 14, 2}}, /* 198 */
     {SEQUENCE_EVENT, 112, 200, 0, {0, 0, 0, 0}}, /* 199 */
-    {SEQUENCE_DEFEAT, 8, 201, 202, {240, 0, 0, 0}}, /* 200 */
+    {SEQUENCE_DEFEAT, 8, 201, 202, {ACTOR_KIND_TODA, 0, 0, 0}}, /* 200 */
     {SEQUENCE_EVENT, 113, 203, 0, {0, 0, 0, 0}}, /* 201 */
     {SEQUENCE_EVENT, 114, 0, 0, {0, 0, 0, 0}}, /* 202 */
-    {SEQUENCE_WEAKEN, 8, 204, 206, {242, 0, 0, 0}}, /* 203 */
+    {SEQUENCE_WEAKEN, 8, 204, 206, {ACTOR_KIND_KAGAMI, 0, 0, 0}}, /* 203 */
     {SEQUENCE_MOVIE, 1, 205, 0, {0, 0, 0, 0}}, /* 204 */
     {SEQUENCE_MOVIE, 2, 207, 0, {0, 0, 0, 0}}, /* 205 */
     {SEQUENCE_EVENT, 115, 0, 0, {0, 0, 0, 0}}, /* 206 */
@@ -223,7 +225,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 118, 214, 0, {0, 0, 0, 0}}, /* 213 */
     {SEQUENCE_ELIMINATE_ALL, 13, 215, 0, {0, 0, 0, 0}}, /* 214 */
     {SEQUENCE_EVENT, 119, 216, 0, {0, 0, 0, 0}}, /* 215 */
-    {SEQUENCE_DEFEAT, 13, 217, 219, {238, 0, 0, 0}}, /* 216 */
+    {SEQUENCE_DEFEAT, 13, 217, 219, {ACTOR_KIND_URANO, 0, 0, 0}}, /* 216 */
     {SEQUENCE_EVENT, 120, 218, 0, {0, 0, 0, 0}}, /* 217 */
     {SEQUENCE_RESULTS, 0, 220, 0, {0, 0, 0, 0}}, /* 218 */
     {SEQUENCE_EVENT, 121, 0, 0, {0, 0, 0, 0}}, /* 219 */
@@ -236,7 +238,7 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 126, 227, 0, {0, 0, 0, 0}}, /* 226 */
     {SEQUENCE_REACH, 17, 228, 0, {27, -9, 22, 2}}, /* 227 */
     {SEQUENCE_EVENT, 127, 229, 0, {0, 0, 0, 0}}, /* 228 */
-    {SEQUENCE_DEFEAT, 17, 230, 233, {237, 0, 0, 0}}, /* 229 */
+    {SEQUENCE_DEFEAT, 17, 230, 233, {ACTOR_KIND_SHIUNSAI, 0, 0, 0}}, /* 229 */
     {SEQUENCE_EVENT, 129, 231, 0, {0, 0, 0, 0}}, /* 230 */
     {SEQUENCE_EVENT, 131, 232, 0, {0, 0, 0, 0}}, /* 231 */
     {SEQUENCE_EVENT, 132, 234, 0, {0, 0, 0, 0}}, /* 232 */

@@ -13,16 +13,16 @@ int ResetTrialMissionPlacements(short reset)
     unsigned char kind;
 
     if (reset) {
-        for (i = 0; i < 1024; i++, cell++)
-            cell->placement = 255;
-        for (i = 0; i < 20; i++) {
-            placements[i].kind = 255;
+        for (i = 0; i < TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS; i++, cell++)
+            cell->placement = TRIAL_PLACEMENT_UNUSED;
+        for (i = 0; i < TRIAL_MAP_PLACEMENT_COUNT; i++) {
+            placements[i].kind = TRIAL_PLACEMENT_UNUSED;
             placements[i].route_count = 1;
             memset(placements[i].route, 0, sizeof(placements[i].route));
             placements[i].row = 0;
             placements[i].column = 0;
         }
-        placements[0].kind = 0;
+        placements[0].kind = TRIAL_PLACEMENT_PLAYER;
         placements[0].route_count = 1;
         placements[0].column = 4;
         placements[0].row = 2;
@@ -31,7 +31,7 @@ int ResetTrialMissionPlacements(short reset)
     }
     switch (TrialEditorMissionData.header.flags & TRIAL_MISSION_OBJECTIVE_MASK) {
     case TRIAL_OBJECTIVE_REACH:
-        placements[1].kind = 0xed;
+        placements[1].kind = TRIAL_PLACEMENT_SHIUNSAI;
         count = 1;
         if (reset) {
             placements[1].column = 4;

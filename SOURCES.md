@@ -1,5 +1,49 @@
 # Provenance
 
+## Loot encoding and campaign target references (2026-12-06)
+
+Starting at 7f4f259, ACTOR_LOOT_COLUMN_COUNT ties the six amount bytes, their
+ActorLootItems mapping and SetupActorInventory's loop together. The high-bit
+fixed-amount marker names the existing negated unsigned-byte encoding. The
+consumer still widens the stored byte to short, negates it, then narrows into
+the inventory byte. Zero skips both storage and RNG; positive values consume
+one rand modulo 2*amount+1. The two guard categories retain their earlier rice
+roll before the sentinel-terminated table search. TRIAL's empty initializer and
+retained terminator are unchanged; no campaign loot behavior is added there.
+
+Sixteen weaken/defeat sequence rows now name their already verified actor
+targets. Only the first three parameters of those kinds are identity fields;
+zero does not request Rikimaru and still leaves RunMission's defaults in place.
+Coordinates, radius, kill counts, resource IDs and links remain numeric with
+their original meanings. The map-twelve resource override names the village-girl
+entry. Trial placement reset uses existing map/placement counts, unused/player
+codes and Shiunsai identity while preserving reset-only geometry and objective
+refresh differences. Five affected units retain 2,996 text bytes, 28 rodata bytes
+and 4,216 initialized data bytes. Earlier reviews overlap; no functions, C
+sources or storage are added. No sibling knowledge is imported. Ignored evidence
+is .build/actor-loot-targets-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
+## Shipped actor layout counts and unresolved registry extent (2026-12-06)
+
+Read-only tools/disc.py inspection of the local JP volume resolves 56 names of
+the form o:\cdimage\game\layout\seqNNN.lay. The already established layout
+has a 16-byte start vector followed by forty 24-byte ActorPlacement records.
+Records whose kind differs from -1 are counted across all forty slots, without
+running the game or simulating actors. seq056.lay has the maximum, 31 used records.
+LoadMissionActors adds the player and filters placements through its mission
+cast, so these files reach at most 32 actor entries at this stage. This is a
+static input count, not a general bound on debug/imported layouts or all callers.
+
+The maximum does not distinguish a 32-pointer registry followed by unidentified
+storage from a 36-pointer registry within the 144-byte interval before
+ActorWallProbe. The repeated GAME/TRIAL boundaries and separate 36-pointer local
+activation groups remain insufficient to promote a declared allocation.
+No source ownership is added. .build/actor-registry-layouts-20261206/ records
+file metadata/hashes and counts only; no disc bytes or generated game output
+are committed, and no runtime checks were run.
+
 ## Actor catalog identities across mission and editor data (2026-12-06)
 
 Starting at 7b53cc3, 57 additional ActorKind constants replace verified identity

@@ -604,9 +604,16 @@ typedef struct ActorThinking {
     ActorThinkingFunction functions[ACTOR_AWARENESS_COUNT];
 } ActorThinking;
 
+/* Loot columns map through ActorLootItems. A high-bit amount stores a
+ * negated byte count; other nonzero values bound a 0..2*amount random roll. */
+enum {
+    ACTOR_LOOT_COLUMN_COUNT = 6,
+    ACTOR_LOOT_FIXED_AMOUNT = 0x80
+};
+
 typedef struct ActorLootDefinition {
     short kind;
-    unsigned char amount[6];
+    unsigned char amount[ACTOR_LOOT_COLUMN_COUNT];
 } ActorLootDefinition;
 
 enum {
@@ -714,7 +721,7 @@ extern ActorCollision ActorCollisions[];
 extern short ActorCollisionCount;
 extern char CollisionOverflowMessage[];
 extern ActorLootDefinition ActorLootDefinitions[];
-extern unsigned char ActorLootItems[6];
+extern unsigned char ActorLootItems[ACTOR_LOOT_COLUMN_COUNT];
 extern Actor *CurrentActor;
 extern Actor *PlayerActor;
 extern VECTOR *CurrentActorPosition;
