@@ -113,7 +113,7 @@ static const unsigned char DescriptionItemLimit[] =
     "\x8f\xe3\x8e\x9d\x82\xc4\x82\xdc\x82\xb9\x82\xf1";
 
 /* Three selection errors, then one description per EquipmentCells entry. */
-const unsigned char *EquipmentDescriptions[22] = {
+const unsigned char *EquipmentDescriptions[EQUIPMENT_DESCRIPTION_COUNT] = {
     DescriptionItemLimit,
     DescriptionSlotLimit,
     DescriptionCapacityLimit,

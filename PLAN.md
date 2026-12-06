@@ -2,6 +2,18 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The seven game/datamng.bin equipment, description, training and scenario/arrow
+functions are reviewed across all 8,968 matching text bytes. Selection feedback,
+carry/stock/history limits, default-map button commands, training captions and
+guard/state checks, and arrow timing/aim arithmetic now have names. Refunds,
+30-byte carry clearing, slot-loop sentinel behavior and inherited training state
+remain. Simpler text-outline cursor forms lose eight or twelve bytes and are
+rejected. Evidence is .build/mission-module-humanisation-20261206/. No new source,
+function or storage is added; continue wider gameplay/ownership review and the
+three explicit trial source-form debts.
+All thirteen image comparisons, 51 build-tool tests and Ruff lint/format for
+302 Python files pass. Next review the resident TRIAL mission loop and HUD.
+
 Campaign flow now names its screen return codes separately from mission
 outcomes, together with pause phases/commands, mission timing, score weights,
 rank/reward limits and record dimensions. The ten reviewed GAME controllers

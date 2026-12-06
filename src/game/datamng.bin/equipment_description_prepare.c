@@ -6,7 +6,6 @@ long Krom2RawAdd(unsigned long code);
 
 enum {
     DESCRIPTION_CELL_SIZE = 16,
-    DESCRIPTION_GLYPH_ROWS = 15,
     DESCRIPTION_MAX_TEXT_BYTES = 32,
     DESCRIPTION_VRAM_Y = 480,
     DESCRIPTION_TEXTURE_V = 224,
@@ -29,12 +28,12 @@ void PrepareEquipmentDescription(const unsigned char *text, short line)
         rect.x = 0;
         rect.y = DESCRIPTION_VRAM_Y - line * DESCRIPTION_CELL_SIZE;
         rect.w = 256;
-        rect.h = DESCRIPTION_GLYPH_ROWS;
+        rect.h = EQUIPMENT_DESCRIPTION_GLYPH_ROWS;
         line_y = line * DESCRIPTION_CELL_SIZE;
         ClearImage(&rect, 0, 0, 0);
         DrawSync(0);
         rect.w = DESCRIPTION_CELL_SIZE;
-        rect.h = DESCRIPTION_GLYPH_ROWS;
+        rect.h = EQUIPMENT_DESCRIPTION_GLYPH_ROWS;
         if (!*text) {
             EquipmentDescriptionQuad.u1 = 0;
             EquipmentDescriptionQuad.u0 = 0;
@@ -47,7 +46,7 @@ void PrepareEquipmentDescription(const unsigned char *text, short line)
                 break;
             font = (short *)Krom2RawAdd((text[n] << 8) | text[n + 1]);
             if (font != (short *)-1) {
-                for (y = 0; y < DESCRIPTION_GLYPH_ROWS; y++) {
+                for (y = 0; y < EQUIPMENT_DESCRIPTION_GLYPH_ROWS; y++) {
                     raw_bits = font[y];
                     bits = raw_bits >> 8;
                     bits |= raw_bits << 8;
@@ -76,7 +75,7 @@ void PrepareEquipmentDescription(const unsigned char *text, short line)
                     } else {
                         y = row;
                     }
-                } while (y < DESCRIPTION_GLYPH_ROWS - 1);
+                } while (y < EQUIPMENT_DESCRIPTION_GLYPH_ROWS - 1);
                 LoadImage(&rect, (unsigned long *)bitmap);
                 DrawSync(0);
                 rect.x += rect.w;

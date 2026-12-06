@@ -38,6 +38,7 @@ enum {
 };
 
 enum {
+    ITEM_STOCK_SLOTS = 30,
     ITEM_STOCK_UNAVAILABLE = 255,
     ITEM_STOCK_LIMIT = 99
 };

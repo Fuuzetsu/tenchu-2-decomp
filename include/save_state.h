@@ -26,6 +26,10 @@ enum SavedEquipmentFlags {
     SAVED_EQUIPMENT_POISONED = 0x04
 };
 
+/* The equipment screen clears the 21 carried counts and the nine following
+ * bytes together, stopping before carried_selected_item. */
+enum { SAVED_CARRIED_INVENTORY_CLEAR_BYTES = 30 };
+
 typedef struct MissionRecord {
     unsigned char rank;
     unsigned char stealth_kills;
@@ -47,7 +51,7 @@ typedef struct GameSaveState {
     unsigned char unknown10[4];
     unsigned short trial_preset_editing_enabled;
     unsigned char unknown16[2];
-    unsigned char stock[CAMPAIGN_CHARACTER_COUNT][30];
+    unsigned char stock[CAMPAIGN_CHARACTER_COUNT][ITEM_STOCK_SLOTS];
     unsigned short unknown72;
     MissionRecord records[CAMPAIGN_CHARACTER_COUNT][CAMPAIGN_MISSION_SLOTS];
     TrialEditorMissionRecord trial_records[32][3];

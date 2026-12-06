@@ -1,8 +1,9 @@
 #include "mission_scenario.h"
+#include "menu.h"
 
 /* Screen position, up/down/left/right neighbors, inventory item and name tile.
  * Neighbor -1 blocks that direction; the name tile is not the inventory ID. */
-EquipmentCell EquipmentCells[19] = {
+EquipmentCell EquipmentCells[EQUIPMENT_CELL_COUNT] = {
     {-107, -56, -1, 6, 5, 1, ITEM_HEALING_POTION, 1},
     {-37, -50, -1, 7, 0, 2, ITEM_ANTIDOTE, 2},
     {20, -41, -1, 9, 1, 3, ITEM_BREATH_RESTORE, 3},
@@ -24,14 +25,32 @@ EquipmentCell EquipmentCells[19] = {
     {108, 26, 12, -1, 17, 12, ITEM_RESURRECTION, 12},
 };
 
-/* Raw pad snapshots, newest first; equipment selection does not apply the
- * gameplay button mapping. Preserve releases and held-button combinations. */
-short EquipmentUnlockCommand[17] = {
-    0x0000, 0x0400, 0x1400, 0x5400, 0x1400, 0x1440,
-    0x1400, 0x1440, 0x1400, (short)0x9400, 0x1400, 0x1480,
-    0x1400, 0x3400, 0x1400, 0x1420, 0x1400,
+/* Button snapshots, newest first, under the default control map. RunMission
+ * applies the selected gameplay preset after this screen. */
+short EquipmentUnlockCommand[EQUIPMENT_UNLOCK_COMMAND_COUNT] = {
+    0, MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | MENU_BUTTON_CANCEL,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | PAD_DOWN,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | PAD_DOWN,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    (short)(MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | MENU_BUTTON_SQUARE),
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | PAD_LEFT,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | MENU_BUTTON_CONFIRM,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1 | PAD_RIGHT,
+    MENU_BUTTON_TRIANGLE | MENU_BUTTON_L1,
 };
-short EquipmentRefillCommand[7] = {
-    0x3810, 0x3800, 0x3880, 0x3800, 0x3840, 0x3800,
-    0x3820,
+short EquipmentRefillCommand[EQUIPMENT_REFILL_COMMAND_COUNT] = {
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1 | PAD_UP,
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1,
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1 | PAD_LEFT,
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1,
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1 | PAD_DOWN,
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1,
+    MENU_BUTTON_CONFIRM | MENU_BUTTON_TRIANGLE | MENU_BUTTON_R1 | PAD_RIGHT,
 };

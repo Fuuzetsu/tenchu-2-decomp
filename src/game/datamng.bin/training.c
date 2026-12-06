@@ -30,28 +30,31 @@ void UpdateMissionTraining(short updating)
         face = model->header->faces;
         for (i = 0; i < TrainingMarker->header->face_count; i++, face++)
             face->texture_page |= 0x20;
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < TRAINING_PULSE_COUNT; i++)
             TrainingPulses[i].angle = rand();
         image = LoadFile(TrainingImagePath);
-        TrainingSprites[0] = CreateSprite(LoadTimImage(image));
+        TrainingSprites[TRAINING_CAPTIONS_COMMON] = CreateSprite(LoadTimImage(image));
         vfree(image);
-        TrainingSprites[0]->my = (TrainingSprites[0]->h /= 18) / 2;
-        image = LoadFile(CurrentCharacter == 0 ?
+        TrainingSprites[TRAINING_CAPTIONS_COMMON]->my =
+            (TrainingSprites[TRAINING_CAPTIONS_COMMON]->h /= TRAINING_COMMON_CAPTION_ROWS) / 2;
+        image = LoadFile(CurrentCharacter == ACTOR_KIND_RIKIMARU ?
             TrainingRikimaruImagePath : TrainingAyameImagePath);
-        TrainingSprites[1] = CreateSprite(LoadTimImage(image));
+        TrainingSprites[TRAINING_CAPTIONS_CHARACTER] = CreateSprite(LoadTimImage(image));
         vfree(image);
-        TrainingSprites[1]->my = (TrainingSprites[1]->h /= 7) / 2;
-        TrainingSprites[0]->y = TrainingSprites[1]->y = -80;
+        TrainingSprites[TRAINING_CAPTIONS_CHARACTER]->my =
+            (TrainingSprites[TRAINING_CAPTIONS_CHARACTER]->h /= TRAINING_CHARACTER_CAPTION_ROWS) / 2;
+        TrainingSprites[TRAINING_CAPTIONS_COMMON]->y =
+            TrainingSprites[TRAINING_CAPTIONS_CHARACTER]->y = -80;
         TrainingCaption = valloc(sizeof(GsSPRITE));
         LoadXaArchive(TrainingAudioPath, IntroductionTracks);
         return;
     }
 
-    grid.vx = PlayerActor->position->vx / 1000;
-    grid.vy = PlayerActor->position->vy / 1000;
-    grid.vz = PlayerActor->position->vz / 1000;
+    grid.vx = PlayerActor->position->vx / TRAINING_GRID_SCALE;
+    grid.vy = PlayerActor->position->vy / TRAINING_GRID_SCALE;
+    grid.vz = PlayerActor->position->vz / TRAINING_GRID_SCALE;
     if (!CurrentTrainingLesson) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < TRAINING_COURSE_COUNT; i++) {
             TrainingTarget = &TrainingLessons[TrainingCourseStarts[i]];
             if (grid.vy == TrainingTarget->y &&
                 abs(grid.vx - TrainingTarget->x) < TrainingTarget->radius &&
@@ -69,7 +72,7 @@ void UpdateMissionTraining(short updating)
                 } else if (TrainingCourse == TRAINING_COMBAT_COURSE) {
                     for (i = 0; i < ActorCount; i++) {
                         actor = Actors[i];
-                        if (actor->kind == 0x5f) {
+                        if (actor->kind == TRAINING_GUARD_KIND) {
                             actor->health = actor->max_health;
                             actor->position->vx = actor->home.vx;
                             actor->position->vy = actor->home.vy - 1000;
@@ -104,18 +107,18 @@ void UpdateMissionTraining(short updating)
         marker_position = (VECTOR *)TrainingMarker->root.coord.coord.t;
         PlaySoundEffect(2, 127);
         TrainingVoice = CurrentTrainingLesson->voice;
-        PlayXaTrack(TrainingVoice + 7);
-        *TrainingCaption = *(CurrentTrainingLesson->image < 18 ?
-            TrainingSprites[0] : TrainingSprites[1]);
+        PlayXaTrack(TrainingVoice + TRAINING_VOICE_TRACK_BASE);
+        *TrainingCaption = *(CurrentTrainingLesson->image < TRAINING_COMMON_CAPTION_ROWS ?
+            TrainingSprites[TRAINING_CAPTIONS_COMMON] : TrainingSprites[TRAINING_CAPTIONS_CHARACTER]);
         TrainingCaption->v += TrainingCaption->h *
-            (unsigned char)(CurrentTrainingLesson->image % 18);
+            (unsigned char)(CurrentTrainingLesson->image % TRAINING_COMMON_CAPTION_ROWS);
         TrainingCaption->h *= CurrentTrainingLesson->lines;
         TrainingRepetitions = 0;
         TrainingTarget = CurrentTrainingLesson->command == TRAINING_REACH_NEXT_TARGET ?
             CurrentTrainingLesson + 1 : CurrentTrainingLesson;
-        marker_position->vx = TrainingTarget->x * 1000;
-        marker_position->vy = TrainingTarget->y * 1000 - 2500;
-        marker_position->vz = TrainingTarget->z * 1000;
+        marker_position->vx = TrainingTarget->x * TRAINING_GRID_SCALE;
+        marker_position->vy = TrainingTarget->y * TRAINING_GRID_SCALE - TRAINING_MARKER_HEIGHT;
+        marker_position->vz = TrainingTarget->z * TRAINING_GRID_SCALE;
     }
 
     switch ((short)(CurrentTrainingLesson->command - TRAINING_REACH_TARGET)) {
@@ -146,7 +149,9 @@ void UpdateMissionTraining(short updating)
     case TRAINING_DEFEAT_GUARDS - TRAINING_REACH_TARGET:
         j = 0;
         for (i = 0; i < ActorCount; i++) {
-            if (*(unsigned short *)&Actors[i]->kind == 0x0b5f)
+            /* Adjacent kind/state bytes, not a health or death-animation test. */
+            if (*(unsigned short *)&Actors[i]->kind ==
+                (TRAINING_GUARD_KIND | (ACTOR_STATE_DEATH << 8)))
                 j++;
         }
         if (j > 1) {
@@ -161,8 +166,8 @@ void UpdateMissionTraining(short updating)
             TrainingRepetitions++;
             if (TrainingRepetitions >= CurrentTrainingLesson->repetitions)
                 CurrentTrainingLesson++;
-            else if (XaPlaybackState == -1)
-                PlayXaTrack(19);
+            else if (XaPlaybackState == XA_STOPPED)
+                PlayXaTrack(TRAINING_SHURIKEN_REMINDER_TRACK);
         }
         break;
     case TRAINING_WALL_CAMERA - TRAINING_REACH_TARGET:
@@ -182,6 +187,7 @@ void UpdateMissionTraining(short updating)
                 TrainingRepetitions++;
             break;
         }
+        /* This latch is not reset when a new course or lesson begins. */
         TrainingPreviousCamera = i;
         if (TrainingRepetitions >= 2)
             CurrentTrainingLesson++;
@@ -200,7 +206,7 @@ void UpdateMissionTraining(short updating)
     case TRAINING_LOOK_AND_LISTEN - TRAINING_REACH_TARGET:
         if (CameraMode == CAMERA_LOOK)
             TrainingRepetitions = 1;
-        if (TrainingRepetitions && XaPlaybackState == -1)
+        if (TrainingRepetitions && XaPlaybackState == XA_STOPPED)
             CurrentTrainingLesson++;
         break;
     }
@@ -209,8 +215,8 @@ void UpdateMissionTraining(short updating)
         DrawSprite(TrainingCaption, 1);
     if (CurrentTrainingLesson->radius) {
         face = TrainingMarker->header->faces;
-        for (i = 0; i < 5; i++) {
-            TrainingPulses[i].angle += 50;
+        for (i = 0; i < TRAINING_PULSE_COUNT; i++) {
+            TrainingPulses[i].angle += TRAINING_PULSE_ANGLE_STEP;
             TrainingPulses[i].brightness =
                 (rsin(TrainingPulses[i].angle) * 127 >> 12) + 128;
         }
@@ -220,7 +226,7 @@ void UpdateMissionTraining(short updating)
                     face->shade[j][0] = TrainingPulses[face->vertex_offset[j] >> 3].brightness;
             }
         }
-        TrainingMarker->root.rotation.vy += 30;
+        TrainingMarker->root.rotation.vy += TRAINING_MARKER_TURN_STEP;
         UpdateModelPart(&TrainingMarker->root);
         ModelDrawMode = MODEL_DRAW_TEXTURED;
         DrawModelInstance(TrainingMarker);

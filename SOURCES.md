@@ -1,5 +1,78 @@
 # Provenance
 
+## Mission equipment, training and scenario humanisation (2026-12-06)
+
+Starting at 2380eb8, all seven C functions in game/datamng.bin are read through,
+retaining 8,968 text bytes and the existing data/switch-table ownership. This
+pass adds no functions or storage. EquipmentCell/Slot, TrainingLesson/Bounds/Pulse
+sizes remain 16/4/16/8/4 bytes in the pinned compiler. Constants distinguish the
+nineteen selection cells, six carried slots, 12/24 additional-item capacity,
+thirty stock entries and the separate 21-byte mission inventory. The equipment
+screen still clears thirty bytes beginning at carried_inventory: compiler
+offsets confirm the next nine retained bytes are included and the selected-item
+byte at +30 is excluded. The unexplained tail gains no speculative field names.
+
+Equipment feedback indices agree with the three existing Japanese error strings
+and subsequent per-cell descriptions. Out-of-stock and no-cached-description are
+negative transient values, not table entries. When an item reaches its own cap,
+the selector sets its loop index to six, then the loop increments it to seven;
+this preserves the item-limit message instead of the ordinary slot-limit path.
+The free grapple consumes one slot without reducing capacity. Cancellation
+refunds every occupied slot including that grapple, with original byte wrapping
+and no added stock cap. Armor still becomes the saved equipment flag, while other
+selected items become carried counts. Full-button equality, add-before-remove
+input priority, stale error messages after a successful add, the signed 240-byte
+icon tint, ring update order and first uninitialized input/history are retained.
+
+Command arrays now spell their physical button combinations under the default
+mapping, which RunMission replaces with the selected gameplay preset only after
+this screen. The 32-halfword local retains a distinct 26-entry history shift;
+unlock/refill compare seventeen/seven snapshots, including releases. Stock cheat
+loops retain all thirty entries rather than narrowing to the inventory count.
+Description preparation/drawing share the fifteen-row glyph height. The first/
+third-byte high-bit gate, signed bitmap math, missing-glyph width underflow,
+texture coordinates and live retained primitive stay unchanged.
+
+Training names its four courses, 27 records, common/character caption sheets,
+eighteen/seven caption rows, five marker pulse records, grid/marker scale and
+narration offset/reminder. Kind 0x5f is named for its combat-course role, supported
+by that controller and the existing hanyo model entry; this is not a recovered
+debug identity or a claim that the actor appears nowhere else. The defeat test
+still reads kind and state as one adjacent halfword, requiring DEATH rather than
+testing health or animation completion. Initialization and new lessons still
+leave the prior camera latch untouched. Inclusive course bounds, strict target
+radii, action-range fallthrough, short repetition/angle wrapping, first-loop
+two-thirds timing, unchecked pulse indexing and final wireframe draw mode remain.
+
+Scenario dispatch still selects training on map zero and arrows on maps 6/21/23.
+Arrows retain their 300-tick gate, unchecked signed difficulty divisor and RNG
+order. Sine/cosine times four put the origin on a 16384-unit ring; the horizontal
+aim length uses 6000..7999 before normalization in SpawnArrow. The position's
+fourth word is reused for angle then aim length and remains passed to SpawnArrow.
+Water origins still use Y zero before the random offset, and direction.pad=-1
+selects SpawnArrow's fixed upward compensation. No difficulty clamp, alternate
+gravity, cached live-player read or new initialization is introduced.
+
+Read-only T1 context at 78c1d9725eb5bd7da87b974ab87a3395f36619d8:
+../tenchu-decomp/src/main.exe/SetupTelop.c and
+../tenchu-decomp/src/main.exe/BriefingAndInventorySelectionScreen.c. SetupTelop
+is the existing description algorithm provenance; the T1 selector's capacity,
+backup and command policies differ and are not imported. Replacing the outline
+row's existing promotion/assignment with conditional y++ builds 1,008 rather
+than 1,020 bytes. Keeping the promoted row but moving the assignment after the
+branch builds 1,012 bytes. Their original/compiled listings explain the changed
+promotion/join; neither replaces the matching loop or establishes an original
+source spelling. No compiler-profile exception or instruction patch is added.
+
+Evidence is .build/mission-module-humanisation-20261206/: per-function source
+hashes/notes, exact targeted comparisons, compiler layout constants and both
+rejected cursor candidates. Wider ownership and the three trial source-form
+debts remain separate from this completed controller read-through.
+
+All seven targeted functions and all thirteen complete images compare exactly.
+The 51 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks were run.
+
 ## Campaign flow, pause commands and scoring policy (2026-12-06)
 
 Starting at cc16e4d, this pass reads the ten GAME entry/dispatch, introduction,

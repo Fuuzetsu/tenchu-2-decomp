@@ -3,7 +3,7 @@
 /* Grid x/y/z and target radius, caption image/lines, voice and repeat count,
  * then command and action. Radius -1 keeps the marker visible without a reach
  * test; completed records retain their narration and zero caption height. */
-TrainingLesson TrainingLessons[27] = {
+TrainingLesson TrainingLessons[TRAINING_LESSON_COUNT] = {
     /* Movement course. */
     {6, 3, -37, 4, 0, 0, 0, 0,
      TRAINING_REACH_NEXT_TARGET, 0},
@@ -64,11 +64,11 @@ TrainingLesson TrainingLessons[27] = {
      TRAINING_COMPLETE, 0},
 };
 
-short TrainingCourseStarts[4] = {0, 12, 19, 22};
+short TrainingCourseStarts[TRAINING_COURSE_COUNT] = {0, 12, 19, 22};
 short TrainingVoice = -1;
 short TrainingCourse = -1;
 
-TrainingBounds TrainingCourseBounds[4] = {
+TrainingBounds TrainingCourseBounds[TRAINING_COURSE_COUNT] = {
     {-34, 9, -61, -32},
     {30, 52, -59, -38},
     {-49, -33, -17, -3},

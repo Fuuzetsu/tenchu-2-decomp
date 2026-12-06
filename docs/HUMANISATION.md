@@ -635,6 +635,14 @@ the review scope, not completed humanisation.
   RNG/stock edge cases remain. This deepens the earlier lifecycle review and
   adds no storage; the event-module caller receives interface naming only.
 
+- Mission equipment and training: all seven game/datamng.bin C functions retain
+  8,968 text bytes. Equipment feedback, carry/stock/history limits and commands,
+  training captions/guard-state checks, and arrow timing/aim lengths are named.
+  The free-grapple refund, slot-loop sentinel, thirty-byte inventory/tail clear,
+  inherited camera latch, short narrowing, live reads and RNG order remain.
+  Two simpler outline-cursor forms fail the instruction comparison, so the
+  existing promoted-row form is retained. No storage or new functions are added.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -661,6 +669,7 @@ the review scope, not completed humanisation.
 | Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample workspace capacity and wider ownership remain. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
 | Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Three trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
 | Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, three trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
+| Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -685,8 +694,9 @@ The per-function notes and source hashes are recorded in
 `.build/actor-item-feedback-humanisation-20261205/function-review.json`,
 `.build/engine-utilities-humanisation-20261205/function-review.json`,
 `.build/audio-interfaces-humanisation-20261205/function-review.json`,
-`.build/actor-combat-ai-humanisation-20261206/function-review.json` and
-`.build/campaign-flow-humanisation-20261206/function-review.json`; source
+`.build/actor-combat-ai-humanisation-20261206/function-review.json`,
+`.build/campaign-flow-humanisation-20261206/function-review.json` and
+`.build/mission-module-humanisation-20261206/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
