@@ -3,6 +3,7 @@
 #include "graphics.h"
 #include "introduction.h"
 #include "memory.h"
+#include "menu.h"
 #include "pad.h"
 #include "screen_effect.h"
 #include "sequence.h"
@@ -15,7 +16,7 @@ short RunIntroduction(void)
     char path[80];
     short columns[16];
     short i, shade, fade = 256;
-    int track, result = 0;
+    int track, result = SEQUENCE_RESULT_FINISHED;
     int buttons, previous;
     unsigned long *file;
     GsSPRITE *sprite, *subtitle;
@@ -69,12 +70,13 @@ short RunIntroduction(void)
         previous = buttons;
         buttons = ReadPadPorts();
         if (i > 0) {
-            if (buttons == 9) {
-                result = -3;
+            if (buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
+                result = SEQUENCE_RESULT_ABORT;
                 i = -i;
             }
-            if (previous == 0 && (buttons == 8 || buttons == 0x2000)) {
-                result = 1;
+            if (previous == 0 &&
+                (buttons == MENU_BUTTON_START || buttons == MENU_BUTTON_CONFIRM)) {
+                result = SEQUENCE_RESULT_CONTINUE;
                 i = -i;
             }
         }
@@ -88,7 +90,7 @@ short RunIntroduction(void)
     } while (i > -256);
     FreeSprite(sprite);
     PresentFrame(0);
-    if (result != 0)
+    if (result != SEQUENCE_RESULT_FINISHED)
         return result;
 
     for (i = 0; IntroductionTracks[i].id != 0; i++) {
@@ -96,7 +98,7 @@ short RunIntroduction(void)
             break;
     }
     if (IntroductionTracks[i].id == 0)
-        return 1;
+        return SEQUENCE_RESULT_CONTINUE;
 
     sprintf(path, IntroductionBackgroundFormat, GameImageDirectory, CurrentResource);
     file = LoadFile(path);
@@ -120,8 +122,10 @@ short RunIntroduction(void)
         previous = buttons;
         buttons = ReadPadPorts();
         if (XaPlaybackState == XA_STOPPED ||
-            (previous == 0 && (buttons == 8 || buttons == 0x2000)) || buttons == 9) {
-            result = buttons == 9 ? -3 : 1;
+            (previous == 0 && (buttons == MENU_BUTTON_START || buttons == MENU_BUTTON_CONFIRM)) ||
+            buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
+            result = buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START) ?
+                     SEQUENCE_RESULT_ABORT : SEQUENCE_RESULT_CONTINUE;
             if (fade >= 0)
                 fade = fade == 0 ? -256 : fade - 256;
         }

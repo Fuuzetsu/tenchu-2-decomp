@@ -3,6 +3,23 @@
 
 #include "mission_state.h"
 
+enum {
+    SEQUENCE_KIND_MASK = 0xf0,
+    SEQUENCE_OBJECTIVE_MASK = 0x0f,
+    MISSION_TITLE_COUNT = 12
+};
+
+/* Screen/dispatcher results, distinct from RunMission's objective outcomes.
+ * FINISHED permits a save at the next mission entry; CONTINUE bypasses it.
+ * An event's CONTINUE also skips following event/movie records. */
+enum CampaignSequenceResult {
+    SEQUENCE_RESULT_ABORT = -3,
+    SEQUENCE_RESULT_RETURN_TO_MENU = -2,
+    SEQUENCE_RESULT_RETRY = -1,
+    SEQUENCE_RESULT_FINISHED = 0,
+    SEQUENCE_RESULT_CONTINUE = 1
+};
+
 /* High nibble selects the phase; mission low nibble selects its objective. */
 enum SequenceKind {
     SEQUENCE_INTRODUCTION = 0x00,
@@ -37,10 +54,10 @@ typedef struct MissionTitle {
 } MissionTitle;
 
 extern SequenceRecord SequenceRecords[];
-extern short MissionSequenceStarts[][11];
+extern short MissionSequenceStarts[][CAMPAIGN_MISSION_SLOTS];
 extern short CurrentSequence, CurrentCharacter, CurrentResource, CurrentMap;
 extern MissionArea PreviousMissionArea;
-extern MissionTitle MissionTitles[][12];
+extern MissionTitle MissionTitles[][MISSION_TITLE_COUNT];
 extern char MissionTitleFormat[], GameImageDirectory[];
 
 int RunCampaign(void);

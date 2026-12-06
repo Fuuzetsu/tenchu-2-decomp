@@ -14,15 +14,15 @@ void DrawResultNumber(char *text, short x, short y)
         do {
             if (*cursor != ' ') {
                 if (*cursor == '+')
-                    digit = 10;
+                    digit = RESULT_NUMBER_PLUS;
                 else if (*cursor == '-')
-                    digit = 11;
+                    digit = RESULT_NUMBER_MINUS;
                 else
                     digit = *cursor - '0';
                 ResultNumberSprite->v = v + ResultNumberSprite->h * digit;
                 DrawSprite(ResultNumberSprite, 0);
             }
-            ResultNumberSprite->x += 8;
+            ResultNumberSprite->x += RESULT_NUMBER_ADVANCE;
         } while (*++cursor);
     }
     ResultNumberSprite->v = v;

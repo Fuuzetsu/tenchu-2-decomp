@@ -37,4 +37,9 @@ enum {
     ITEM_NO_SELECTION = 0xff
 };
 
+enum {
+    ITEM_STOCK_UNAVAILABLE = 255,
+    ITEM_STOCK_LIMIT = 99
+};
+
 #endif

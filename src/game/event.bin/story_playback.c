@@ -32,7 +32,7 @@ int RunEventModule(void)
     unsigned long *pixels;
     int i;
     /* Retail retains this pause branch without a nonzero assignment to the local. */
-    int paused = 0, result = 0;
+    int paused = 0, result = SEQUENCE_RESULT_FINISHED;
     int buttons = 0, previous;
     int next;
 
@@ -58,7 +58,7 @@ int RunEventModule(void)
             } else if ((buttons & (MENU_BUTTON_SELECT | MENU_BUTTON_START)) ==
                        (MENU_BUTTON_SELECT | MENU_BUTTON_START)) {
                 if (StoryResetHold++ > 60) {
-                    result = -3;
+                    result = SEQUENCE_RESULT_ABORT;
                     ClearGameVram();
                     break;
                 }
@@ -66,7 +66,7 @@ int RunEventModule(void)
                 StoryWarp.kind = STORY_SCREEN_NONE;
                 StoryTint.kind = STORY_SCREEN_CLEAR;
                 StoryPaused = 1;
-                result = 1;
+                result = SEQUENCE_RESULT_CONTINUE;
             } else if ((~previous & buttons & MENU_BUTTON_CONFIRM) && StoryFrame > 0) {
                 StoryWarp.kind = STORY_SCREEN_NONE;
                 StoryTint.kind = STORY_SCREEN_CLEAR;
@@ -120,14 +120,14 @@ int RunEventModule(void)
                 CdControl(CdlPause, 0, 0);
                 next = (short)SequenceRecords[CurrentSequence].next;
                 if (next)
-                    StoryNextSequenceKind = SequenceRecords[next].kind & 0xf0;
+                    StoryNextSequenceKind = SequenceRecords[next].kind & SEQUENCE_KIND_MASK;
                 else
                     StoryNextSequenceKind = 0;
                 if (result) {
                     while (StoryNextSequenceKind == SEQUENCE_EVENT) {
                         next = (short)SequenceRecords[next].next;
                         if (next)
-                            StoryNextSequenceKind = SequenceRecords[next].kind & 0xf0;
+                            StoryNextSequenceKind = SequenceRecords[next].kind & SEQUENCE_KIND_MASK;
                         else
                             StoryNextSequenceKind = 0;
                     }

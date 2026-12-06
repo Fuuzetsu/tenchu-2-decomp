@@ -1,5 +1,65 @@
 # Provenance
 
+## Campaign flow, pause commands and scoring policy (2026-12-06)
+
+Starting at cc16e4d, this pass reads the ten GAME entry/dispatch, introduction,
+movie/event handoff, mission preparation/gameplay, results/failure and number
+drawing functions. Their 14,972 text bytes remain unchanged. This deepens the
+earlier lifecycle review; it adds no functions, data owners or SDK recovery.
+
+CampaignSequenceResult names the screen/dispatcher protocol independently of
+CampaignMissionResult. Zero allows a save when the next record is a mission
+entry; positive continuation bypasses that save. An event's continuation also
+walks past following event/movie records. Retry scans consecutive records from
+the saved mission entry, rather than following next links. Return-to-menu may
+enter SAVE, whereas abort bypasses it. The redundant retry test inside the
+branch that already excludes retry remains. RunEventModule receives the same
+interface names; its different skip handling and postincrement reset threshold
+are not normalized to RunMission's behavior.
+
+The mission's three pause modes, 60-update reset hold, 100/200/300 ending delays,
+64-update fade, 16-update results handoff and final twenty-update item/HUD/scenario
+freeze now have names. The 178,200-tick strict timeout is expressed as 99 minutes
+at the existing thirty-tick time base. Elapsed-time serialization retains its
+separate signed quotient and remainder. VSync waits remain in their original
+units. The reset path still reaches serialization without assigning finish_tick.
+Disconnection maps to Start during gameplay and to zero inside pause. Reset
+still requires exactly Select+Start; additional buttons prevent that path.
+
+The four control maps prove that Select/Start keep bits 1/8 across presets.
+The pause-command tables now use the normalized action bits, including their
+combined presses and zero releases, in newest-first order. The original local
+still reserves 32 halfwords while only thirty entries are shifted. Healing and
+power commands compare eleven and twenty-six signed halfwords; history and the
+initial input remain uninitialized. The population/target fallback, negative
+health checks, objective fallthrough, death override and sound/RNG ordering are
+unchanged.
+
+Results name the 20/5 kill weights, 400 base bonus, 30/150 penalties, 100-point
+rank steps, seven ranks and seven independent milestone rewards. Score still
+narrows to short before formatting and rank division. The 255 unavailable-stock
+marker and 99 cap retain the random 1..21 selection, rejection-draw order and
+near-cap no-add rule. The combined detections/innocents halfword test, sequence
+207/211 exceptions, 29-grand-master flag, unchecked record[1] access and first
+input register remain. Three characters, eleven saved mission slots and twelve
+title entries are shared dimension names, not new bounds checks; Tatsumaru's
+four -1 mission starts and five 255/255 title pairs remain ordinary table data.
+The number font keeps separate plus/minus glyphs and eight-pixel advancement.
+
+Read-only T1 context: ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8,
+src/main.exe/gameflow.h and src/main.exe/mission_score_screen.c. T1's separate
+score frontend and digit macros do not establish T2's campaign protocol or
+scoring implementation; no sibling code is imported. T2's matching sources,
+callers, tables and original instruction spans establish this pass. Evidence
+is .build/campaign-flow-humanisation-20261206/, including per-function notes,
+source hashes, targeted comparisons and required build logs. Wider ownership
+and the three trial source-form debts remain open.
+
+All ten targeted controller spans and all thirteen complete images compare
+exactly. The 51 build-tool tests and Ruff lint/format for 302 Python files pass;
+no game runtime checks were run.
+
 ## Editor and story module storage boundaries (2026-12-06)
 
 Starting at f4c9bbf, three new data sources and one enlarged owner add 192

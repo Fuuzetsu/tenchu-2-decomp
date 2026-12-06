@@ -11,7 +11,7 @@ int GameMovieFrameCounts[13] = {
 
 /* Grand Master totals and their newly available inventory items. The same
  * seven item IDs also select the restricted random/guaranteed reward rules. */
-MissionRankReward MissionRankRewards[7] = {
+MissionRankReward MissionRankRewards[MISSION_RANK_REWARD_COUNT] = {
     {2, ITEM_SLEEPING_BOMB}, {4, ITEM_INVISIBILITY}, {6, ITEM_FIRE_ARROW},
     {10, ITEM_TELEPORT}, {15, ITEM_ARMOR}, {20, ITEM_FIRE_BREATH},
     {25, ITEM_RESURRECTION}
@@ -19,7 +19,7 @@ MissionRankReward MissionRankRewards[7] = {
 
 /* Map/image pairs for Rikimaru, Ayame and Tatsumaru. Consumers scan all twelve
  * rows, so the five 255/255 entries in Tatsumaru's row remain ordinary values. */
-MissionTitle MissionTitles[3][12] = {
+MissionTitle MissionTitles[CAMPAIGN_CHARACTER_COUNT][MISSION_TITLE_COUNT] = {
     {
         {0, 0}, {1, 1}, {2, 2}, {4, 3}, {8, 4}, {9, 5},
         {13, 6}, {15, 7}, {17, 8}, {18, 9}, {19, 10}, {21, 11}

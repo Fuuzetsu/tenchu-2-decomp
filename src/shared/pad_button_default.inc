@@ -1,6 +1,6 @@
 /* Physical packet mask -> normalized game mask, followed by a zero sentinel. */
 PadButtonMap GamePadButtonMapping[15] = {
-    {0x0001, 0x0001}, {0x0008, 0x0008},
+    {PAD_SELECT, PAD_SELECT}, {PAD_START, PAD_START},
     {PAD_UP, PAD_UP}, {PAD_RIGHT, PAD_RIGHT},
     {PAD_DOWN, PAD_DOWN}, {PAD_LEFT, PAD_LEFT},
     {0x0100, PAD_NEXT_ITEM}, {0x0200, PAD_PREVIOUS_ITEM},

@@ -13,11 +13,11 @@ short RunMovieSequence(void)
 {
     RECT rectangle;
     char path[256];
-    int frame = -1, result = 0;
+    int frame = -1, result = SEQUENCE_RESULT_FINISHED;
     int buttons, previous;
 
     if (GameMovieFrameCounts[CurrentResource] == 0)
-        return 1;
+        return SEQUENCE_RESULT_CONTINUE;
     LoadModule(GameMovieModulePath);
     SetDispMask(1);
     sprintf(path, GameMoviePathFormat, CurrentResource);
@@ -34,14 +34,14 @@ short RunMovieSequence(void)
         previous = buttons;
         buttons = ReadPadPorts();
         if (previous == 0 && (buttons == MENU_BUTTON_START || buttons == MENU_BUTTON_CONFIRM))
-            result = 1;
+            result = SEQUENCE_RESULT_CONTINUE;
         else if (buttons == (MENU_BUTTON_SELECT | MENU_BUTTON_START))
-            result = -3;
-        if (result != 0)
+            result = SEQUENCE_RESULT_ABORT;
+        if (result != SEQUENCE_RESULT_FINISHED)
             break;
     } while (frame < GameMovieFrameCounts[CurrentResource] - 3);
-    if (result == 0)
-        result = 1;
+    if (result == SEQUENCE_RESULT_FINISHED)
+        result = SEQUENCE_RESULT_CONTINUE;
 
     SetGameMovieVolume(0);
     SetMasterVolume(0);

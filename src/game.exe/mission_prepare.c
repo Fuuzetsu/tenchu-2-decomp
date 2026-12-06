@@ -19,8 +19,10 @@ void PrepareMissionArea(void)
     short sequence, i;
 
     SetMasterVolume(0);
-    if ((SequenceRecords[CurrentSequence].kind & 15) == MISSION_OBJECTIVE_WEAKEN ||
-        (SequenceRecords[CurrentSequence].kind & 15) == MISSION_OBJECTIVE_DEFEAT) {
+    if ((SequenceRecords[CurrentSequence].kind & SEQUENCE_OBJECTIVE_MASK) ==
+            MISSION_OBJECTIVE_WEAKEN ||
+        (SequenceRecords[CurrentSequence].kind & SEQUENCE_OBJECTIVE_MASK) ==
+            MISSION_OBJECTIVE_DEFEAT) {
         PreviousMissionArea.map = CurrentMap;
         PreviousMissionArea.character = CurrentCharacter;
         return;
@@ -31,13 +33,13 @@ void PrepareMissionArea(void)
         sequence = CurrentSequence;
         /* Step back even at a matching start, then seek the next mission phase. */
         do {
-            for (i = 0; i < 11; i++) {
+            for (i = 0; i < CAMPAIGN_MISSION_SLOTS; i++) {
                 if (sequence == MissionSequenceStarts[CurrentCharacter][i])
                     break;
             }
             sequence--;
-        } while (i == 11);
-        while ((SequenceRecords[sequence].kind & 0xf0) != SEQUENCE_MISSION_PHASE)
+        } while (i == CAMPAIGN_MISSION_SLOTS);
+        while ((SequenceRecords[sequence].kind & SEQUENCE_KIND_MASK) != SEQUENCE_MISSION_PHASE)
             sequence++;
         if (sequence == CurrentSequence || CurrentMap == 1) {
             memset(MissionStats, 0, sizeof(*MissionStats));
@@ -46,11 +48,11 @@ void PrepareMissionArea(void)
             SaveState->carried_selected_item = 0;
             SaveState->carried_health = 0;
         }
-        for (i = 0; i < 12; i++) {
+        for (i = 0; i < MISSION_TITLE_COUNT; i++) {
             if (MissionTitles[CurrentCharacter][i].map == CurrentMap)
                 break;
         }
-        if (i < 12) {
+        if (i < MISSION_TITLE_COUNT) {
             sprintf(path, MissionTitleFormat, GameImageDirectory,
                     MissionTitles[CurrentCharacter][i].image);
             if (BeginFileRead(path) > 0) {

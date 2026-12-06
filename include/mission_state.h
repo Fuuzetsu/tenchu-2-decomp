@@ -1,6 +1,11 @@
 #ifndef TENCHU2_MISSION_STATE_H
 #define TENCHU2_MISSION_STATE_H
 
+enum {
+    CAMPAIGN_CHARACTER_COUNT = 3,
+    CAMPAIGN_MISSION_SLOTS = 11
+};
+
 /* Campaign sequence low nibbles. Trial/editor objectives use a different set. */
 enum CampaignMissionObjective {
     MISSION_OBJECTIVE_REACH = 1,

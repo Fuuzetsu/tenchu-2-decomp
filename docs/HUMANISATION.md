@@ -627,6 +627,14 @@ the review scope, not completed humanisation.
   drawing and aging retain their separate seven-slot limit. These inferences
   add 192 file bytes and three C sources, no new function credit or behavior.
 
+- Campaign flow and scoring: ten GAME controller instances retain 14,972 text
+  bytes while screen return codes are distinguished from mission outcomes.
+  Pause phases/commands, reset and ending timers, score/reward policy and table
+  dimensions have names. The first input/history, reset-time finish tick,
+  objective fallthrough, signed score narrowing, cross-row record access and
+  RNG/stock edge cases remain. This deepens the earlier lifecycle review and
+  adds no storage; the event-module caller receives interface naming only.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -651,8 +659,8 @@ the review scope, not completed humanisation.
 | Actor item entry/playback, positional audio, rumble, flame sprites, shadows and thinking/input helpers | 35 C instances in 17 distinct sources; 15,292 matching text bytes | Shared engine/resource/input reviews and data ownership remain separate. The empty entries have no proven semantic names; other changed callers receive cue naming only. Prior actor/item/effect interfaces overlap. |
 | Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and three trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
 | Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample workspace capacity and wider ownership remain. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
-
 | Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Three trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
+| Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, three trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -676,8 +684,9 @@ The per-function notes and source hashes are recorded in
 `.build/actor-search-humanisation-20261205/function-review.json`,
 `.build/actor-item-feedback-humanisation-20261205/function-review.json`,
 `.build/engine-utilities-humanisation-20261205/function-review.json`,
-`.build/audio-interfaces-humanisation-20261205/function-review.json` and
-`.build/actor-combat-ai-humanisation-20261206/function-review.json`; source
+`.build/audio-interfaces-humanisation-20261205/function-review.json`,
+`.build/actor-combat-ai-humanisation-20261206/function-review.json` and
+`.build/campaign-flow-humanisation-20261206/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

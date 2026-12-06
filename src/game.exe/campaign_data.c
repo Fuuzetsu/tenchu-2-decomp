@@ -272,7 +272,7 @@ SequenceRecord SequenceRecords[259] = {
 
 /* Rikimaru, Ayame, Tatsumaru. The final character has seven mission starts;
  * its four -1 entries remain signed table values, not added bounds checks. */
-short MissionSequenceStarts[3][11] = {
+short MissionSequenceStarts[CAMPAIGN_CHARACTER_COUNT][CAMPAIGN_MISSION_SLOTS] = {
     {0, 8, 15, 26, 36, 45, 53, 62, 70, 78, 83},
     {101, 109, 116, 125, 131, 136, 143, 151, 157, 164, 170},
     {185, 195, 208, 213, 220, 226, 240, -1, -1, -1, -1}

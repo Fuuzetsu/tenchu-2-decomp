@@ -2,6 +2,18 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Campaign flow now names its screen return codes separately from mission
+outcomes, together with pause phases/commands, mission timing, score weights,
+rank/reward limits and record dimensions. The ten reviewed GAME controllers
+retain all 14,972 text bytes; this deepens the earlier lifecycle review rather
+than adding function or storage coverage. Event playback receives the same
+return-code names without changing its distinct skip/reset behavior. Evidence
+is .build/campaign-flow-humanisation-20261206/. Continue wider gameplay/storage
+review and the three remaining source-form debts.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue with the mission module's equipment and
+training controllers.
+
 Editor preview/cursor records and the story animation-pointer/portrait arrays
 now own 192 additional file-backed zero bytes in three new C sources (1,299
 total). Complete intervals and parallel arrays support the inferred capacities;

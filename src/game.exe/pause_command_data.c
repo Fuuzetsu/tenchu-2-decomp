@@ -2,15 +2,16 @@
 
 /* Newest input first, including releases. RunMission compares full signed
  * halfwords and shifts its history only when the polled input changes. */
-short PauseHealingCommand[11] = {
-    0x0000, 0x8000, 0x8010, 0x8000, 0x8080, 0x8000,
-    0x8040, 0x8000, 0x8020, 0x8000, 0x8100
+short PauseHealingCommand[PAUSE_HEALING_COMMAND_COUNT] = {
+    0, PAD_ATTACK, PAD_ATTACK | PAD_UP, PAD_ATTACK,
+    PAD_ATTACK | PAD_LEFT, PAD_ATTACK, PAD_ATTACK | PAD_DOWN, PAD_ATTACK,
+    PAD_ATTACK | PAD_RIGHT, PAD_ATTACK, PAD_ATTACK | PAD_NEXT_ITEM
 };
 
-short PausePowerCommand[26] = {
-    0x0000, 0x1000, 0x1010, 0x1000, 0x1040, 0x1000,
-    0x1020, 0x1000, 0x1080, 0x1000, 0x0000, 0x0200,
-    0x0000, 0x0200, 0x0000, 0x0100, 0x0000, 0x0100,
-    0x0000, 0x0800, 0x0000, 0x0800, 0x0000, 0x0400,
-    0x0000, 0x0400
+short PausePowerCommand[PAUSE_POWER_COMMAND_COUNT] = {
+    0, PAD_USE_ITEM, PAD_USE_ITEM | PAD_UP, PAD_USE_ITEM,
+    PAD_USE_ITEM | PAD_DOWN, PAD_USE_ITEM, PAD_USE_ITEM | PAD_RIGHT, PAD_USE_ITEM,
+    PAD_USE_ITEM | PAD_LEFT, PAD_USE_ITEM, 0, PAD_PREVIOUS_ITEM,
+    0, PAD_PREVIOUS_ITEM, 0, PAD_NEXT_ITEM, 0, PAD_NEXT_ITEM,
+    0, PAD_CROUCH, 0, PAD_CROUCH, 0, PAD_LOOK, 0, PAD_LOOK
 };

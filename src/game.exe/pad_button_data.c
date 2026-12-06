@@ -3,7 +3,7 @@
 #include "../shared/pad_button_default.inc"
 
 PadButtonMap GamePadButtonMapping1[15] = {
-    {0x0001, 0x0001}, {0x0008, 0x0008},
+    {PAD_SELECT, PAD_SELECT}, {PAD_START, PAD_START},
     {PAD_UP, PAD_UP}, {PAD_RIGHT, PAD_RIGHT},
     {PAD_DOWN, PAD_DOWN}, {PAD_LEFT, PAD_LEFT},
     {0x0100, PAD_NEXT_ITEM}, {0x0200, PAD_PREVIOUS_ITEM},
@@ -13,7 +13,7 @@ PadButtonMap GamePadButtonMapping1[15] = {
 };
 
 PadButtonMap GamePadButtonMapping2[15] = {
-    {0x0001, 0x0001}, {0x0008, 0x0008},
+    {PAD_SELECT, PAD_SELECT}, {PAD_START, PAD_START},
     {PAD_UP, PAD_UP}, {PAD_RIGHT, PAD_RIGHT},
     {PAD_DOWN, PAD_DOWN}, {PAD_LEFT, PAD_LEFT},
     {0x0100, PAD_NEXT_ITEM}, {0x0200, PAD_PREVIOUS_ITEM},
@@ -23,7 +23,7 @@ PadButtonMap GamePadButtonMapping2[15] = {
 };
 
 PadButtonMap GamePadButtonMapping3[15] = {
-    {0x0001, 0x0001}, {0x0008, 0x0008},
+    {PAD_SELECT, PAD_SELECT}, {PAD_START, PAD_START},
     {PAD_UP, PAD_UP}, {PAD_RIGHT, PAD_RIGHT},
     {PAD_DOWN, PAD_DOWN}, {PAD_LEFT, PAD_LEFT},
     {0x0400, PAD_NEXT_ITEM}, {0x0800, PAD_PREVIOUS_ITEM},

@@ -20,7 +20,7 @@ short RunMission(void)
 {
     char path[128];
     SVECTOR point;
-    short pause_history[32];
+    short pause_history[PAUSE_HISTORY_CAPACITY];
     RECT pixel_rect;
     GsIMAGE pause_image;
     short pixel;
@@ -40,7 +40,7 @@ short RunMission(void)
     ShowMissionLoading(0);
     LoadModule(MissionDataModulePath);
     ShowMissionLoading(1);
-    pause_mode = 0;
+    pause_mode = MISSION_RUNNING;
     LoadMapTextures(CurrentMap);
     ShowMissionLoading(2);
     LoadTimBundle(LoadFile(MissionWeaponArchivePath));
@@ -140,7 +140,7 @@ short RunMission(void)
     /* The first target stays the player if no eligible actor is found.
      * Later actors of the same requested kind replace earlier matches. */
     MissionTargets[0] = PlayerActor;
-    MissionStats->objective = SequenceRecords[CurrentSequence].kind & 15;
+    MissionStats->objective = SequenceRecords[CurrentSequence].kind & SEQUENCE_OBJECTIVE_MASK;
     parameters = SequenceRecords[CurrentSequence].parameters;
     for (i = 0; i < ActorCount; i++) {
         Actor *population_actor = Actors[i];
@@ -207,34 +207,35 @@ short RunMission(void)
         /* Retail leaves the first previous-buttons value and history uninitialised. */
         previous_buttons = buttons;
         buttons = ReadPadPorts();
-        if (outcome != 0)
+        if (outcome != MISSION_RESULT_PENDING)
             buttons = 0;
         UpdateAmbientSound();
         UpdateCamera();
         UpdateAndDrawActors();
         DrawMap();
-        if (ending_ticks == 0 || ending_ticks > 20) {
+        if (ending_ticks == 0 || ending_ticks > MISSION_FINAL_ITEM_FREEZE_TICKS) {
             UpdateItems();
             DrawHud();
             UpdateMissionScenario(1);
         }
         DrawEffects();
+        /* Disconnection enters pause; inside pause it becomes no input. */
         if (buttons == (unsigned int)-1)
-            buttons = 8;
-        if (buttons != 9)
+            buttons = PAD_START;
+        if (buttons != (PAD_SELECT | PAD_START))
             reset_ticks = 0;
         else {
             buttons = 0;
-            if (++reset_ticks > 59) {
-                ending_ticks = 100;
+            if (++reset_ticks > MISSION_RESET_HOLD_TICKS - 1) {
+                ending_ticks = MISSION_END_DELAY;
                 outcome = MISSION_RESULT_ABANDONED;
-                pause_mode = 0;
+                pause_mode = MISSION_RUNNING;
             }
         }
-        if (!pause_mode && (buttons & 1) && !(buttons & 0x400))
+        if (!pause_mode && (buttons & PAD_SELECT) && !(buttons & PAD_LOOK))
             DrawMissionMap(PlayerActor);
-        if (!(previous_buttons & 8) && (buttons & 8)) {
-            pause_mode = 1;
+        if (!(previous_buttons & PAD_START) && (buttons & PAD_START)) {
+            pause_mode = MISSION_PAUSE_ENTER;
             PlaySoundEffect(-1, -1);
             VSync(0);
             PlayActorSound(0, 0);
@@ -261,10 +262,10 @@ short RunMission(void)
                 }
             }
             DrawSync(0);
-            if (pause_mode == 1) {
+            if (pause_mode == MISSION_PAUSE_ENTER) {
                 VSync(30);
                 SetMasterVolume(0);
-                pause_mode = 2;
+                pause_mode = MISSION_PAUSE_WAIT;
             }
             buttons = -1;
             while (pause_mode) {
@@ -274,33 +275,34 @@ short RunMission(void)
                 if (buttons == (unsigned int)-1)
                     buttons = 0;
                 if (previous_buttons != buttons && PlayerActor->health != 0) {
-                    for (i = 29; i > 0; i--)
+                    for (i = PAUSE_HISTORY_COUNT - 1; i > 0; i--)
                         pause_history[i] = pause_history[i - 1];
                     pause_history[0] = buttons;
                     if (!(SaveState->game_flags & GAME_FLAG_POWER_ATTACK)) {
-                        for (i = 0; i < 11; i++) {
+                        for (i = 0; i < PAUSE_HEALING_COMMAND_COUNT; i++) {
                             if (PauseHealingCommand[i] != pause_history[i])
                                 break;
                         }
-                        if (i == 11) {
+                        if (i == PAUSE_HEALING_COMMAND_COUNT) {
                             previous_buttons = 0;
                             PlayerActor->health = PlayerActor->max_health;
-                            buttons = 8;
+                            buttons = PAD_START;
                             MissionStats->detections++;
                         }
                     }
-                    for (i = 0; i < 26; i++) {
+                    for (i = 0; i < PAUSE_POWER_COMMAND_COUNT; i++) {
                         if (PausePowerCommand[i] != pause_history[i])
                             break;
                     }
-                    if (i == 26) {
+                    if (i == PAUSE_POWER_COMMAND_COUNT) {
                         previous_buttons = 0;
-                        buttons = 8;
+                        buttons = PAD_START;
                         SaveState->game_flags |= GAME_FLAG_POWER_ATTACK;
                     }
                 }
-                if (!(previous_buttons & 9) && buttons && (buttons & 8)) {
-                    pause_mode = 0;
+                if (!(previous_buttons & (PAD_SELECT | PAD_START)) &&
+                    buttons && (buttons & PAD_START)) {
+                    pause_mode = MISSION_RUNNING;
                     SetMasterVolume(-1);
                     PlayActorSound(0, 1);
                 }
@@ -313,7 +315,7 @@ short RunMission(void)
         ComputeActorCollisions();
         if (ending_ticks > 0) {
             if (outcome == MISSION_RESULT_DETECTED &&
-                GameTick % 30 == 0 && rand() % 3 == 0) {
+                GameTick % MISSION_TICKS_PER_SECOND == 0 && rand() % 3 == 0) {
                 SoundEffectNote -= rand() % 4;
                 PlaySoundEffect(47, 127);
                 SoundEffectNote = SOUND_DEFAULT_NOTE;
@@ -321,16 +323,16 @@ short RunMission(void)
             i = 0;
             if (outcome >= 0)
                 i = ((SequenceRecords[(short)SequenceRecords[CurrentSequence].next].kind &
-                      0xf0) == SEQUENCE_RESULTS) << 4;
+                      SEQUENCE_KIND_MASK) == SEQUENCE_RESULTS) * MISSION_RESULTS_HANDOFF_TICKS;
             if (--ending_ticks <= i)
                 break;
-            if (ending_ticks < 64) {
-                DrawPatternedScreenBlend((64 - ending_ticks) * 4, 0, 2, 0);
+            if (ending_ticks < MISSION_FADE_TICKS) {
+                DrawPatternedScreenBlend((MISSION_FADE_TICKS - ending_ticks) * 4, 0, 2, 0);
                 SetMasterVolume(ending_ticks * 2);
             }
             continue;
         }
-        if (PlayerActor->health == 0 || GameTick > 178200) {
+        if (PlayerActor->health == 0 || GameTick > MISSION_TIME_LIMIT_TICKS) {
             if (PlayerActor->motion.loop != 0)
                 outcome = MISSION_RESULT_FAILED;
         } else {
@@ -368,7 +370,7 @@ short RunMission(void)
             case MISSION_OBJECTIVE_DEFEAT:
                 j = 0;
                 /* Negative health still counts as undefeated here. */
-                for (i = 0; i < 3; i++) {
+                for (i = 0; i < MISSION_TARGET_COUNT; i++) {
                     if (MissionTargets[i] && MissionTargets[i]->health != 0)
                         j++;
                 }
@@ -393,7 +395,7 @@ short RunMission(void)
                     PlayXaTrack(9);
                     break;
                 }
-            } else if (GameTick % 150 == 0 && CurrentMap != 0 &&
+            } else if (GameTick % MISSION_MUSIC_CHECK_TICKS == 0 && CurrentMap != 0 &&
                        MissionMusicRadar != ActorRadarValue) {
                 MissionMusicRadar = ActorRadarValue;
                 if (ActorRadarValue == ACTOR_RADAR_COMBAT)
@@ -402,18 +404,19 @@ short RunMission(void)
                     PlayXaTrack(6);
             }
         }
-        if (GameTick % 30 == 0 && ActorRadarValue == ACTOR_RADAR_SUSPICIOUS) {
+        if (GameTick % MISSION_TICKS_PER_SECOND == 0 && ActorRadarValue == ACTOR_RADAR_SUSPICIOUS) {
             PlayActorSound(0, 8);
             RumbleActor(PlayerActor, 3, 1);
         }
-        if (outcome != 0 && PlayerActor->state != ACTOR_STATE_ATTACK) {
+        if (outcome != MISSION_RESULT_PENDING && PlayerActor->state != ACTOR_STATE_ATTACK) {
             if (outcome < 1) {
                 if (outcome == MISSION_RESULT_DETECTED)
-                    ending_ticks = 200;
+                    ending_ticks = MISSION_DETECTED_DELAY;
                 else
-                    ending_ticks = SequenceRecords[CurrentSequence].failure != 0 ? 100 : 300;
+                    ending_ticks = SequenceRecords[CurrentSequence].failure != 0 ?
+                        MISSION_END_DELAY : MISSION_FAILURE_DELAY;
             } else
-                ending_ticks = 100;
+                ending_ticks = MISSION_END_DELAY;
             MissionStats->outcome = outcome;
             finish_tick = GameTick;
             PlayerActor->thinking.functions[0] = IgnoreActorInput;
@@ -421,14 +424,14 @@ short RunMission(void)
                 Actors[i]->flags &= ~ACTOR_AI_ENABLED;
         }
     }
-    if (FileReadState != -1) {
+    if (FileReadState != FILE_READ_IDLE) {
         while (PollFileRead() == 0)
             VSync(0);
     }
     if (PlayerActor->health == 0)
         outcome = MISSION_RESULT_FAILED;
     /* The sixty-tick reset path reaches here without assigning finish_tick. */
-    SaveState->random_seed += finish_tick / 30;
+    SaveState->random_seed += finish_tick / MISSION_TICKS_PER_SECOND;
     SaveState->carried_health = PlayerActor->health;
     /* Narrow health to the saved byte and translate the actor weapon bit.
      * Armor and the unidentified 0x80 bit survive; poison is recomputed. */
@@ -439,7 +442,9 @@ short RunMission(void)
     SaveState->equipment_flags = carried_flags;
     memcpy(SaveState->carried_inventory, PlayerActor->inventory, ITEM_INVENTORY_COUNT);
     SaveState->carried_selected_item = PlayerActor->selected;
-    MissionStats->elapsed_time += finish_tick / 30 * 10 + finish_tick % 30 / 3;
+    /* Preserve the separate signed quotient and remainder before adding tenths. */
+    MissionStats->elapsed_time += finish_tick / MISSION_TICKS_PER_SECOND * 10 +
+                                 finish_tick % MISSION_TICKS_PER_SECOND / 3;
 cleanup:
     ResetPadPorts();
     ClearMapEffects(CurrentMap);

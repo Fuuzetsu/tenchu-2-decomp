@@ -13,21 +13,21 @@ int RunCampaign(void)
 
     PreviousMissionArea.map = PreviousMissionArea.character = -1;
     do {
-        result = 0;
+        result = SEQUENCE_RESULT_FINISHED;
         sequence = &SequenceRecords[next];
         CurrentSequence = next;
         next = sequence->next;
         CurrentResource = CurrentMap = sequence->resource;
         LoadFilePack((char *)-1);
         PadButtonMapping = GamePadButtonMapping;
-        for (mission = 0; mission < 11; mission++) {
+        for (mission = 0; mission < CAMPAIGN_MISSION_SLOTS; mission++) {
             if (MissionSequenceStarts[CurrentCharacter][mission] == CurrentSequence)
                 break;
         }
-        if (mission < 11)
+        if (mission < CAMPAIGN_MISSION_SLOTS)
             SaveState->selected_mission = mission;
 
-        switch (SequenceRecords[CurrentSequence].kind & 0xf0) {
+        switch (SequenceRecords[CurrentSequence].kind & SEQUENCE_KIND_MASK) {
         case SEQUENCE_INTRODUCTION:
             result = RunIntroduction();
             break;
@@ -36,24 +36,25 @@ int RunCampaign(void)
             break;
         case SEQUENCE_MOVIE:
             result = RunMovieSequence();
-            if (next == 0 && (SequenceRecords[CurrentSequence].kind & 0xf0) == SEQUENCE_MOVIE)
-                result = -2;
+            if (next == 0 &&
+                (SequenceRecords[CurrentSequence].kind & SEQUENCE_KIND_MASK) == SEQUENCE_MOVIE)
+                result = SEQUENCE_RESULT_RETURN_TO_MENU;
             break;
         case SEQUENCE_EVENT:
             result = RunEventSequence();
-            if (result == 1 && next != 0) {
+            if (result == SEQUENCE_RESULT_CONTINUE && next != 0) {
                 for (;;) {
-                    short kind = SequenceRecords[next].kind & 0xf0;
+                    short kind = SequenceRecords[next].kind & SEQUENCE_KIND_MASK;
                     if (kind != SEQUENCE_EVENT && kind != SEQUENCE_MOVIE)
                         break;
                     next = SequenceRecords[next].next;
                 }
             }
-            if (result != -3) {
+            if (result != SEQUENCE_RESULT_ABORT) {
                 if (next == 0)
                     result = RunMissionFailure();
                 else
-                    result = 1;
+                    result = SEQUENCE_RESULT_CONTINUE;
             }
             break;
         case SEQUENCE_MISSION_PHASE:
@@ -65,40 +66,43 @@ int RunCampaign(void)
                 if (next == 0)
                     result = RunMissionFailure();
                 else
-                    result = 1;
+                    result = SEQUENCE_RESULT_CONTINUE;
             }
             break;
         }
 
-        if (result <= 0) {
-            if (result == -3)
+        if (result <= SEQUENCE_RESULT_FINISHED) {
+            if (result == SEQUENCE_RESULT_ABORT)
                 next = 0;
-            else if (SaveState->save_enabled && result != -1) {
-                if (result == 0) {
-                    for (mission = 0; mission < 11; mission++) {
+            else if (SaveState->save_enabled && result != SEQUENCE_RESULT_RETRY) {
+                if (result == SEQUENCE_RESULT_FINISHED) {
+                    for (mission = 0; mission < CAMPAIGN_MISSION_SLOTS; mission++) {
                         if (next == MissionSequenceStarts[CurrentCharacter][mission])
                             break;
                     }
-                    if (mission < 11)
+                    if (mission < CAMPAIGN_MISSION_SLOTS)
                         SaveState->selected_mission = mission;
                     else
                         goto next_sequence;
                 }
-                if (result == -2)
+                if (result == SEQUENCE_RESULT_RETURN_TO_MENU)
                     SaveState->game_flags |= GAME_FLAG_RETURN_TO_MENU;
                 else {
                     SaveState->game_flags &=
                         0xff & ~(GAME_FLAG_RETURN_TO_MENU | GAME_FLAG_SKIP_TO_GAMEPLAY);
-                    if (result == -1)
+                    /* The enclosing save branch already excludes RETRY. */
+                    if (result == SEQUENCE_RESULT_RETRY)
                         SaveState->game_flags |= GAME_FLAG_SKIP_TO_GAMEPLAY;
                 }
                 LaunchExecutable(SaveExecutablePath, 0);
-            } else if (result == -2)
+            } else if (result == SEQUENCE_RESULT_RETURN_TO_MENU)
                 next = 0;
-            else if (result == -1) {
+            else if (result == SEQUENCE_RESULT_RETRY) {
                 ResidentMap = PreviousMissionArea.map = PreviousMissionArea.character = -1;
                 next = MissionSequenceStarts[CurrentCharacter][SaveState->selected_mission];
-                while ((SequenceRecords[next].kind & 0xf0) != SEQUENCE_MISSION_PHASE)
+                /* Retry scans consecutive records, not the sequence's next links. */
+                while ((SequenceRecords[next].kind & SEQUENCE_KIND_MASK) !=
+                       SEQUENCE_MISSION_PHASE)
                     next++;
             }
         }
@@ -106,5 +110,5 @@ next_sequence:
         ;
     } while (next != 0);
 
-    return result < -1 ? result : 0;
+    return result < SEQUENCE_RESULT_RETRY ? result : SEQUENCE_RESULT_FINISHED;
 }
