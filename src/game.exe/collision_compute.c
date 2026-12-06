@@ -3,12 +3,23 @@
 int abs(int value);
 void *memset(void *target, int value, unsigned int size);
 
+/* The transform pass uses the matrix, then pair testing reuses its first
+ * sixteen bytes for a position. The active-index list follows the full matrix. */
+typedef struct ActorCollisionScratchpad {
+    union {
+        MATRIX matrix;
+        VECTOR position;
+    } transform;
+    short active[ACTOR_COLLISION_CAPACITY];
+} ActorCollisionScratchpad;
+
+#define COLLISION_SCRATCHPAD ((ActorCollisionScratchpad *)0x1f800000)
+
 void ComputeActorCollisions(void)
 {
-    short *active = (short *)0x1f800020;
-    /* These two phases reuse the same scratchpad storage. */
-    VECTOR *position = (VECTOR *)0x1f800000;
-    MATRIX *matrix = (MATRIX *)0x1f800000;
+    short *active = COLLISION_SCRATCHPAD->active;
+    VECTOR *position = &COLLISION_SCRATCHPAD->transform.position;
+    MATRIX *matrix = &COLLISION_SCRATCHPAD->transform.matrix;
     ActorCollision *first, *second, *last;
     short i = 0, j, count;
 

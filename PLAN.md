@@ -2,6 +2,18 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Collision processing now uses a typed scratchpad view: its 32-byte matrix and
+16-byte position overlap in a union, followed by 64 active-index halfwords.
+Both GAME/TRIAL bodies individually retain all 988 bytes; no storage owner or
+behavior changes. Evidence is .build/collision-scratchpad-20261206/. All thirteen
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. Continue mission-map and marker source review.
+
+The object-resource filename selector retains its explicit-operand macro.
+Typed extraction preloads the four filename addresses before selection, changing
+branches/registers and emitting 4,036 instead of 4,136 bytes. No source change;
+evidence is .build/map-object-file-helper-20261206/.
+
 Trial card menus now distinguish usable blocks, directory entries, filename
 prefix length and the 24-byte cached-name stride. Prefix copies derive their
 terminator-inclusive size; compaction still copies every trailing cache slot.

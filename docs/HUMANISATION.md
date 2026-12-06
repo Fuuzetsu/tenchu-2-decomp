@@ -12,6 +12,17 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Collision scratchpad: a typed union exposes the shared matrix/position region
+  and derives the following 64-entry index list's address. Both existing
+  instances retain 1,976 text bytes, with compaction, disabled stale contacts,
+  transform/pair order and boundary behavior unchanged. No new storage or
+  function coverage is claimed.
+
+- Object resource filename helper: typed extraction preloads every filename
+  pointer and changes the branch/register structure, reducing the loader from
+  4,136 to 4,036 bytes. The existing explicit-operand macro remains; no source
+  or coverage change is credited.
+
 - Trial card limits: distinct block, directory, prefix and filename-cache
   constants connect the save lists, transfer filters, filename creation and
   cache compaction. Six functions retain 16,868 text bytes, with related data

@@ -1,5 +1,46 @@
 # Provenance
 
+## Collision scratchpad overlay (2026-12-06)
+
+Starting at 2ee8627, ComputeActorCollisions uses a named local scratchpad view
+at 1f800000. A union expresses the existing matrix/position reuse: the transform
+phase consumes the 32-byte MATRIX, then pair testing copies a 16-byte VECTOR
+over its beginning. Sixty-four active-index halfwords follow at offset 32,
+retaining the established 1f800020 address and collision registration limit.
+This is a view of the hardware scratchpad, not new BSS ownership or a claim
+about the original source's type spelling. All three working pointers retain
+their original addresses. The source adds no access to the union's spare bytes.
+
+Removal/compaction, disabled-entry stale contacts, transform order, pair order,
+equal non-null owner skips, Y/X/Z inclusive bounds and symmetric contact bits
+remain unchanged. Both GAME/TRIAL instances individually compare exactly at
+988 bytes, overlapping the earlier complete collision review. No function,
+source or storage counts change. No sibling source or knowledge is imported.
+Ignored evidence is .build/collision-scratchpad-20261206/. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
+## Object filename helper and reference source-form review (2026-12-06)
+
+A normal inline AppendObjectFile(path, short map, normal, second, event,
+second_event) is a reasonable replacement for InitMapObjects' repeated filename
+policy. GCC preloads the four filename pointers before the branch tree rather
+than loading each selected symbol in its branch. The emitted function retains
+the 128-byte frame and 44 calls, but changes branches and registers and shrinks
+from 4,136 to 4,036 text bytes. The existing macro already exposes its arguments;
+it remains unchanged. .build/map-object-file-helper-20261206/ retains the ignored
+candidate and compared instruction listings. No permutations or runtime checks
+were run, and no source/count change is credited.
+
+Read-only T1 comparison context: ../tenchu-decomp/PLAN.md and
+src/main.exe/ITEM.C (ProcItemHenshin), src/main.exe/MOTION.C (ActATTACK), at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its MAIN sources retain explicit volatile
+owner/current-actor reads, while its later TRIAL audit removes artificial
+qualifiers through real value/context flow. These different functions do not
+establish either qualifier or the original spelling of T2's two remaining
+source-form debts. No T1 body or declaration is imported and neither debt is
+closed by this comparison.
+
 ## Trial card limits and filename views (2026-12-06)
 
 Starting at 65a0ce1, trial save-list and progress-save checks use the existing
