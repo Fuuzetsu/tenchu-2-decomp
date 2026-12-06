@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Mission/story map loaders now use typed four-byte layout records, a derived
+header-record count, the verified fog RGB offset and named story override
+targets. Static disc inspection covers 23 layouts (8,411 cells) and 24 fog files;
+the low-halfword presence test and first RGB-row consumption remain. Both loaders
+retain 7,788 text bytes, with no new functions, sources or storage. Evidence is
+.build/map-loader-humanisation-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+remaining source/ownership review and the two explicit trial source-form debts.
+
 Trial actor setup now spells out its four-field AI programs and distinguishes
 setup roles from actor-kind categories. Patrol command masks connect editor
 writes, drawing, position queries and mission waypoint expansion; their wait

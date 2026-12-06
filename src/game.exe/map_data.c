@@ -63,15 +63,15 @@ MapTextureAnimation MapTextureAnimations[24] = {
 /* Resource-specific X/Z replacements. Target 1 changes the story header;
  * target 2 changes its second map-region record. Y bounds are untouched. */
 StoryMapOverride StoryMapOverrides[9] = {
-    {-64000, 64000, -16000, 144000, 4, 1},
-    {-48000, -112000, 80000, 96000, 18, 1},
-    {0, 16000, 64000, 64000, 24, 1},
-    {-112000, -16000, -48000, 64000, 54, 1},
-    {-32000, 0, 32000, 64000, 57, 2},
-    {0, -112000, 64000, -32000, 83, 1},
-    {-32000, -48000, 32000, 16000, 96, 1},
-    {0, 64000, 48000, 96000, 113, 2},
-    {-19000, -47000, 19000, 1000, 139, 1},
+    {-64000, 64000, -16000, 144000, 4, MAP_OVERRIDE_SCRIPT_BOUNDS},
+    {-48000, -112000, 80000, 96000, 18, MAP_OVERRIDE_SCRIPT_BOUNDS},
+    {0, 16000, 64000, 64000, 24, MAP_OVERRIDE_SCRIPT_BOUNDS},
+    {-112000, -16000, -48000, 64000, 54, MAP_OVERRIDE_SCRIPT_BOUNDS},
+    {-32000, 0, 32000, 64000, 57, MAP_OVERRIDE_SECOND_REGION},
+    {0, -112000, 64000, -32000, 83, MAP_OVERRIDE_SCRIPT_BOUNDS},
+    {-32000, -48000, 32000, 16000, 96, MAP_OVERRIDE_SCRIPT_BOUNDS},
+    {0, 64000, 48000, 96000, 113, MAP_OVERRIDE_SECOND_REGION},
+    {-19000, -47000, 19000, 1000, 139, MAP_OVERRIDE_SCRIPT_BOUNDS},
 };
 
 /* Inclusive cell offsets for ((view yaw + 0x700) & 0xfff) >> 9. The paired

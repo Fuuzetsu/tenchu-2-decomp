@@ -88,6 +88,19 @@ typedef struct MapLayoutHeader {
     short cells_x, cells_y, cells_z;
 } MapLayoutHeader;
 
+/* The loader tests only the low halfword of each four-byte map.msd record.
+ * The upper halfword is unread, including when deciding whether a cell exists. */
+typedef struct MapLayoutCell {
+    short present, unused;
+} MapLayoutCell;
+
+enum {
+    MAP_LAYOUT_HEADER_RECORDS = sizeof(MapLayoutHeader) / sizeof(MapLayoutCell),
+    /* mapfog*.tim contains direct 24-bit pixels after its 20-byte header.
+     * Only the first 256 RGB triples become model colors, even in taller files. */
+    MAP_FOG_RGB_OFFSET = 20
+};
+
 extern MapRenderSettings MapSettings[];
 extern char MapResourcePath[64];
 extern char MapDirectoryFormat[], MapStageDirectory[];
@@ -105,6 +118,11 @@ typedef struct StoryMapOverride {
     int min_x, min_z, max_x, max_z;
     short resource, target;
 } StoryMapOverride;
+
+enum StoryMapOverrideTarget {
+    MAP_OVERRIDE_SCRIPT_BOUNDS = 1,
+    MAP_OVERRIDE_SECOND_REGION = 2
+};
 
 extern StoryMapOverride StoryMapOverrides[9];
 

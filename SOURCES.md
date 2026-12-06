@@ -1,5 +1,46 @@
 # Provenance
 
+## Mission/story map file records and loading policy (2026-12-06)
+
+Starting at 5a38001, both map loaders replace short-array double indexing with
+MapLayoutCell.present and derive the number of header records from the two
+types. This is a typed view of the actual low-halfword read, not a claim to the
+original declaration. The upper halfword remains unread. Unsigned allocator-size
+division and header subtraction still determine the count; dimensions do not
+replace that calculation or add a validity check.
+
+Read-only tools/disc.py inspection of .build/disc/source.bin finds 23 map.msd
+files under the loader's game/stage/mapN directories. All have the existing
+twelve-byte origin/dimension header and four-byte records; their 8,411 records
+are (0,0) or (1,0), with 2,962 present cells. Header dimension products agree with
+file record counts. Static model samples corroborate presence, without assigning
+an unobserved meaning to the upper halfword. These findings do not restrict the
+loader's existing acceptance of any nonzero low halfword.
+
+The 24 mapfog.tim/mapfog2.tim files have TIM signature 16, mode 3 and a 20-byte
+header before RGB data. Their width is 384 halfwords (256 RGB triples); heights
+are one, four or five. SetModelColors always consumes the first 256 triples,
+including taller files. MAP_FOG_RGB_OFFSET names that existing offset, without
+parsing or validating the header in game code. Metadata/hashes, not file payloads,
+are recorded in ignored .build/map-loader-humanisation-20261206/.
+
+Mission loading retains player-coordinate short casts, unsigned shifts, map-four
+signed Y division, asymmetric cache-center clipping, low-nibble-only objective
+gates, sequence exceptions, X/Z/Y traversal, in-place filename formatting and
+packed-file scratch copying. Story loading retains its different fog/sky sequence
+sets, X-only region terminator, multi-region reload gate, first override match,
+single-region versus explicit-region endpoint arithmetic, short bounds and
+resource-specific depth extensions. MAP_OVERRIDE_SCRIPT_BOUNDS and
+MAP_OVERRIDE_SECOND_REGION name the two actual destinations in code and data.
+Background allocation, residency publication, pack release and object setup
+retain their original ordering and unchecked resource assumptions.
+
+Both functions match their complete 2,920/4,868-byte bodies. The existing map-data
+owner spans 980 bytes; only override tags receive names. No functions, sources or
+storage are added, and no sibling implementation or knowledge is imported.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Trial placement AI programs and packed patrol fields (2026-12-06)
 
 Starting at e61449f, SetupTrialMissionActors uses the existing ACTOR_THINK_*

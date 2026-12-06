@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Mission/story map loading: typed four-byte records replace halfword index
+  arithmetic; header size, fog RGB offset, objective gates and story override
+  destinations have names. Static disc formats support the views. Both loaders
+  retain 7,788 bytes and their unsigned/narrowed coordinate arithmetic, differing
+  region endpoints, sequence exceptions, residency and pack/resource ordering.
+  Only the low presence halfword and first 256 RGB triples are consumed. No new
+  function or storage coverage is added.
+
 - Trial actor setup and patrol fields: named AI registrations expose the idle,
   suspicious, combat and search choices; setup roles remain distinct from kind
   categories. Shared command masks connect editor writes and icons to mission
