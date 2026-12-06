@@ -1,5 +1,46 @@
 # Provenance
 
+## Editor and story module storage boundaries (2026-12-06)
+
+Starting at f4c9bbf, three new data sources and one enlarged owner add 192
+file-backed zero bytes. The editor preview at 800d41d0 owns the existing
+12-byte TrialMapCell view. Only terrain_group at +10 and the unidentified byte
+at +9 have recovered writes; the full cell grouping is a type/layout inference,
+not evidence for uses of its remaining fields. Four following bytes stay
+separate. The cursor world vector at 800d4260 owns sixteen bytes: InitTrialEditor
+writes XYZ on fresh setup, with no recovered reader. Its pad word follows the
+established VECTOR ABI, while the next sixteen unexplained bytes remain unowned.
+Pinned compiler layout constants confirm both record sizes.
+
+StoryActorAnimations at 800d7ca8 now owns 32 pointers / 128 bytes, ending exactly
+at the independently addressed StoryMapRegions. The count agrees with the
+actor-indexed, explicitly cleared 32-entry face archive/state tables. This is a
+capacity reconstruction from the parallel arrays and complete interval; script
+actor counts remain unchecked, and StoryActorMotions remains dynamically
+allocated from that script count. No fixed 32-element motion allocation is
+introduced.
+
+The portrait descriptor interval at 800d7998 contains 288 bytes through the
+following StoryCameraMotion, or eight 36-byte sprites. Its eight slots agree
+with the separate eight-byte state array cleared by LoadStoryScript. The owner
+expands from seven sprites to eight, adding only the 36 previously unowned bytes.
+STORY_PORTRAIT_CAPACITY now names this inferred storage bound, while
+STORY_PORTRAIT_DRAW_COUNT remains seven in both drawing and aging loops. The
+loader and script commands remain unchecked. The eighth slot gains storage
+ownership, not new presentation behavior.
+
+Evidence is .build/module-state-storage-20261206/: original intervals, compiler
+layout constants, linked definitions and required logs. These type/capacity
+inferences supersede the earlier unresolved allocation notes for these specific
+objects; unidentified fields and intervening bytes remain explicit. The source
+count becomes 1,299, with no new functions or SDK recovery. No new sibling code
+or knowledge is imported. The three trial source-form debts and wider ownership
+review remain open.
+
+All thirteen complete image comparisons, 51 build-tool tests and Ruff
+lint/format for 302 Python files pass. The four storage symbols link as source
+definitions at their original addresses. No game runtime checks were run.
+
 ## File-read names and retained TRIAL menu records (2026-12-06)
 
 Starting at 07b232c, one shared source defines the 80-byte FileReadName buffer

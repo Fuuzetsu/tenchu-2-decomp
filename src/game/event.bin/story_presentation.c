@@ -55,7 +55,7 @@ void DrawStoryPresentation(int frame)
         DrawScreenBlend(96, 0, 1, 4);
         break;
     }
-    for (portrait = 0; portrait < STORY_PORTRAIT_COUNT; portrait++) {
+    for (portrait = 0; portrait < STORY_PORTRAIT_DRAW_COUNT; portrait++) {
         if (StoryPortraitStates[portrait]) {
             quad = (POLY_F4 *)GsGetWorkBase();
             setPolyF4(quad);

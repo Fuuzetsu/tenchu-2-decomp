@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,296 distinct game C files and six distinct assembly
+The manifest currently owns 1,299 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -619,11 +619,19 @@ the review scope, not completed humanisation.
   and two sources, no functions; the intervening unidentified byte sequence and
   card artwork remain separate.
 
+- Editor/story module storage: the twelve-byte preview cell and sixteen-byte
+  cursor vector gain typed owners, preserving unidentified/write-only members
+  and separate trailing intervals. The story animation table owns 32 pointers,
+  supported by its complete interval and the parallel face arrays. Portrait
+  storage expands to eight sprites to match its interval and eight state slots;
+  drawing and aging retain their separate seven-slot limit. These inferences
+  add 192 file bytes and three C sources, no new function credit or behavior.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
 | --- | --- | --- |
-| `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, partial/write-only state and unexplained zero storage |
+| `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, unidentified fields and unexplained zero storage; preview/cursor owners are reviewed above |
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
 | Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array capacity and remaining state; image/font storage is reviewed above. Card/save/boot controllers and other executable functions are separate scopes. |
@@ -631,7 +639,7 @@ the review scope, not completed humanisation.
 | Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
 | Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |
 | Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |
-| Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Animation-pointer array capacity, the 36 bytes after seven drawn portraits and other unexplained storage remain; glyph artwork and Sony implementations stay preserved. |
+| Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Other unexplained storage remains; animation pointers and eight portrait slots are now owned with the original seven-slot draw limit; glyph artwork and Sony implementations stay preserved. |
 | Model/motion helpers, scalar geometry and handwritten rendering | 109 C instances in 29 distinct sources, 26,660 text bytes; separately, 20 handwritten instances in six sources, 24,900 bytes | Existing unidentified stack storage and broader data ownership remain explicit. Earlier motion/render interface reviews overlap; changed map/item callers are not additional complete reviews. |
 | Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup-table capacities, other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
 | Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |

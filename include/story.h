@@ -7,12 +7,14 @@
 
 enum {
     STORY_FACE_ACTOR_COUNT = 32,
+    STORY_ACTOR_ANIMATION_CAPACITY = STORY_FACE_ACTOR_COUNT,
     STORY_JOINT_TRACK_COUNT = 20,
     STORY_ATTACHMENT_COUNT = 5,
     STORY_PICTURE_COUNT = 8,
-    STORY_PORTRAIT_COUNT = 7,
-    /* Reset clears eight state bytes; presentation visits seven sprites. */
-    STORY_PORTRAIT_STATE_COUNT = 8,
+    /* Eight stored sprite/state slots; presentation visits only seven. */
+    STORY_PORTRAIT_DRAW_COUNT = 7,
+    STORY_PORTRAIT_CAPACITY = 8,
+    STORY_PORTRAIT_STATE_COUNT = STORY_PORTRAIT_CAPACITY,
     STORY_CHARACTER_TEXTURE_SLOTS = 6,
     STORY_SPRITE_SLOTS = 4
 };
@@ -103,7 +105,7 @@ typedef struct StoryMotion {
 extern StoryMotion StoryCameraMotion;
 extern StoryMotion *StoryActorMotions;
 extern StoryAnimationBlock *StoryCameraAnimation;
-extern StoryAnimationBlock *StoryActorAnimations[];
+extern StoryAnimationBlock *StoryActorAnimations[STORY_ACTOR_ANIMATION_CAPACITY];
 extern StoryFaceState StoryFaceStates[STORY_FACE_ACTOR_COUNT];
 struct StoryExpression;
 struct StoryEffectCommand;

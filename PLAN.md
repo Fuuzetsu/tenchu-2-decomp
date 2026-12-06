@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Editor preview/cursor records and the story animation-pointer/portrait arrays
+now own 192 additional file-backed zero bytes in three new C sources (1,299
+total). Complete intervals and parallel arrays support the inferred capacities;
+partial/write-only fields remain explicit. Eight portrait slots are owned while
+the original drawing and aging loops still visit seven. No script count or
+editor input is clamped. Evidence is .build/module-state-storage-20261206/.
+Continue broader storage/source review and the three remaining source-form debts.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass. Next review the campaign and mission gameplay flow.
+
 The five file-read name buffers now share an 80-byte owner, inferred from their
 repeated complete intervals. BeginFileRead's unchecked copy and copy-before-busy
 ordering stay intact. TRIAL also owns a retained two-record notice layout and
@@ -98,7 +108,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,296 distinct game C sources, six assembly sources and their shared headers
+all 1,299 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

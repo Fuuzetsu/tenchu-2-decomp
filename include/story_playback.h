@@ -51,7 +51,7 @@ extern short StoryCaptionRemaining;
 extern short StoryCaptionGlyphCounts[2], StoryCaptionPage;
 extern short StoryResultsFadeDurations[];
 extern GsSPRITE StoryPictureSprite;
-extern GsSPRITE StoryPortraitSprites[STORY_PORTRAIT_COUNT];
+extern GsSPRITE StoryPortraitSprites[STORY_PORTRAIT_CAPACITY];
 extern GsIMAGE StoryFaceImage;
 extern GsIMAGE StoryPaletteImage;
 

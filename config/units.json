@@ -7178,7 +7178,7 @@
       "functions": [],
       "data": {
         "start": "0x7388",
-        "size": 252
+        "size": 288
       }
     },
     {
@@ -7331,6 +7331,14 @@
       "data": {
         "start": "0x8018",
         "size": 2
+      }
+    },
+    {
+      "source": "src/game/event.bin/story_actor_animations.c",
+      "functions": [],
+      "data": {
+        "start": "0x7698",
+        "size": 128
       }
     }
   ],
@@ -16126,6 +16134,22 @@
       "data": {
         "start": "0x8820",
         "size": 32
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/terrain_preview_state.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f08",
+        "size": 12
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/cursor_world_position.c",
+      "functions": [],
+      "data": {
+        "start": "0x7f98",
+        "size": 16
       }
     }
   ],

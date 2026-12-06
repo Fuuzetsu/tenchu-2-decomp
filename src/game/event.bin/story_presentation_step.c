@@ -20,7 +20,7 @@ void StepStoryPresentation(int frame)
         StoryFade.kind = STORY_SCREEN_NONE;
         break;
     }
-    for (portrait = 0; portrait < STORY_PORTRAIT_COUNT; portrait++) {
+    for (portrait = 0; portrait < STORY_PORTRAIT_DRAW_COUNT; portrait++) {
         if (StoryPortraitStates[portrait]) {
             StoryPortraitStates[portrait]++;
             if (StoryPortraitStates[portrait] > STORY_PORTRAIT_LAST_FRAME)
