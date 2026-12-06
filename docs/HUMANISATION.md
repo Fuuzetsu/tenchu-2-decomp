@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,301 distinct game C files and six distinct assembly
+The manifest currently owns 1,305 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -670,15 +670,23 @@ the review scope, not completed humanisation.
   compaction, audio and cursor-underflow behavior stays unchanged. This deepens
   the earlier cache review without adding function or storage coverage.
 
+- Menu text workspaces: the repeated 32-byte card filename buffers, paired
+  256-entry stage-name/ID arrays, and TRIAL's 64-byte mission path and 32-byte
+  full-width output gain typed owners. Capacities are inferred from complete
+  repeated/parallel intervals. Unchecked copies, parser append/sentinel behavior,
+  failed record-name lookup and conversion termination remain unchanged. Seven
+  objects in six owners add 1,728 external BSS bytes and four C sources, with
+  no new function or initialized-file-byte credit.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, unidentified fields and unexplained zero storage; preview/cursor owners are reviewed above |
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
-| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Path/card-settings/wide-text capacities and remaining constants/state; shared drawing helpers and other TRIAL functions are separate scopes |
-| Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array capacity and remaining state; image/font storage is reviewed above. Card/save/boot controllers and other executable functions are separate scopes. |
-| Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename-buffer capacity and other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
+| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Card-settings capacity and remaining constants/state; path/wide-text storage is reviewed above. Shared drawing helpers and other TRIAL functions are separate scopes. |
+| Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array and image/font storage is reviewed above; remaining state, card/save/boot controllers and other executable functions are separate scopes. |
+| Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename storage is reviewed above; other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
 | Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
 | Specialized blood/particles, trails/fragments, callbacks, paper/wind and screen effects | 117 GAME/TRIAL C instances in 56 distinct sources; 59,216 matching text bytes | Other item/story controllers, unidentified effect fields and wider storage remain separate. Changed callers receive interface naming only. |
 | Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |

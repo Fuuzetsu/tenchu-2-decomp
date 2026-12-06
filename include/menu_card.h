@@ -7,6 +7,8 @@
 enum MenuCardLimits {
     MENU_CARD_PORT_COUNT = 2,
     MENU_CARD_DIRECTORY_ENTRIES = 15,
+    /* Game buffer, inferred from three complete 32-byte storage intervals. */
+    MENU_CARD_FILE_NAME_BYTES = 32,
     MENU_CARD_USABLE_BLOCKS = 15,
     MENU_CARD_BLOCK_SHIFT = 13,
     MENU_CARD_IDLE_SCAN_TICKS = 5,
@@ -164,7 +166,7 @@ enum MenuCardChoice {
 
 extern char *MenuCardMessages[48], *MenuCardChoices[];
 extern const char MenuSaveFileName[13];
-extern char MenuCardFileName[], MenuCardPortLabel[];
+extern char MenuCardFileName[MENU_CARD_FILE_NAME_BYTES], MenuCardPortLabel[];
 extern MenuCardDirectoryEntry MenuCardDirectory[MENU_CARD_PORT_COUNT][MENU_CARD_DIRECTORY_ENTRIES];
 extern int MenuCardResult, MenuCardDirectoryCounts[];
 /* Idle scans do not publish an active explicit request here. */

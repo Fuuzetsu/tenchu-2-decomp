@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Shared card filenames, MENU's paired stage-name/ID arrays and TRIAL's mission
+path/full-width text buffers now have typed C storage. Seven objects in six
+owners add 1,728 external BSS bytes; four new sources bring the game C scope to
+1,305. Capacities follow complete repeated/parallel intervals, with unchecked
+copying, parser appends/sentinel and text expansion retained. Evidence is
+.build/menu-buffer-storage-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+remaining gameplay/source ownership, the XA sample workspace and three trial
+source forms.
+
 Map cache/streaming no longer hide their return paths inside statement macros.
 The streamer's ordinary inline read request and explicit caller returns match
 all 2,384 bytes. The cache's two explicit installation blocks retain the shared
@@ -166,7 +176,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,301 distinct game C sources, six assembly sources and their shared headers
+all 1,305 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

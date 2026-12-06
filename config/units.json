@@ -14942,6 +14942,33 @@
         "symbol": "VolumeDirectories",
         "file_zero_size": 1016
       }
+    },
+    {
+      "source": "src/menu.exe/card_filename_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c1b68",
+        "size": 32,
+        "symbol": "MenuCardFileName"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_mission_path_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c0200",
+        "size": 64,
+        "symbol": "TrialMenuMissionPath"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_wide_text_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c01e0",
+        "size": 32,
+        "symbol": "TrialMenuWideTextBuffer"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -18343,6 +18370,24 @@
         "symbol": "VolumeDirectories",
         "file_zero_size": 432
       }
+    },
+    {
+      "source": "src/menu.exe/card_filename_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016dcd8",
+        "size": 32,
+        "symbol": "MenuCardFileName"
+      }
+    },
+    {
+      "source": "src/menu.exe/stage_names_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8016e428",
+        "size": 1536,
+        "symbol": "MenuStageNames"
+      }
     }
   ],
   "save.exe": [
@@ -19589,6 +19634,15 @@
         "size": 2048,
         "symbol": "VolumeDirectories",
         "file_zero_size": 1480
+      }
+    },
+    {
+      "source": "src/menu.exe/card_filename_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801eaf70",
+        "size": 32,
+        "symbol": "MenuCardFileName"
       }
     }
   ],

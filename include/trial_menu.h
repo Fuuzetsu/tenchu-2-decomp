@@ -7,6 +7,9 @@
 enum {
     TRIAL_MENU_SPRITE_COUNT = 68,
     TRIAL_MENU_NAME_BYTES = 64,
+    /* Inferred from complete adjacent storage intervals; writers are unchecked. */
+    TRIAL_MENU_MISSION_PATH_BYTES = 64,
+    TRIAL_MENU_WIDE_TEXT_BYTES = 32,
     TRIAL_KEYBOARD_ROWS = 5,
     TRIAL_KEYBOARD_VISIBLE_GLYPHS = 65
 };
@@ -54,7 +57,8 @@ extern char TrialMenuRetainedCardTitle[];
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;
 extern TrialMenuMissionSettings *TrialMenuSelectedSettings;
 extern char *TrialMenuSelectedPath;
-extern char TrialMenuMissionPath[], TrialMenuName[TRIAL_MENU_NAME_BYTES], TrialMenuInitialName[8];
+extern char TrialMenuMissionPath[TRIAL_MENU_MISSION_PATH_BYTES];
+extern char TrialMenuName[TRIAL_MENU_NAME_BYTES], TrialMenuInitialName[8];
 extern GsSPRITE TrialMenuNameSprite;
 extern short TrialMenuNameLength, TrialMenuRecordIndex, TrialMenuRestoreStatus;
 extern short TrialMenuSettingsChanged;
@@ -85,7 +89,7 @@ extern int TrialMenuFontGlyphCount;
 extern RECT TrialMenuFontRegions[2];
 extern char TrialMenuSecondsFormat[], TrialMenuTicksFormat[], TrialMenuNumberFormat[];
 extern unsigned short TrialMenuFullWidthCodes[];
-extern char TrialMenuWideTextBuffer[];
+extern char TrialMenuWideTextBuffer[TRIAL_MENU_WIDE_TEXT_BYTES];
 
 enum TrialMenuCardMessage {
     TRIAL_CARD_MESSAGE_MISSING = 3,

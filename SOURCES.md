@@ -1,5 +1,48 @@
 # Provenance
 
+## Menu filenames, parsed stage catalog and text workspaces (2026-12-06)
+
+Starting at dc07232, three MenuCardFileName buffers reuse one 32-byte C
+definition. Their complete repeated intervals follow the two-port directory
+storage and end at MenuHorizontalSlice in MENU/TRIAL and PadPorts in SAVE.
+The capacity is an allocation inference, separate from the SDK's twenty-byte
+directory-name field or any filesystem filename limit. Existing campaign-save
+copies still transfer thirteen bytes; trial paths/directory names still use
+unchecked strcpy. Card polling continues to pass the same buffer to the SDK.
+No Sony implementation or new caller check is introduced.
+
+MENU's stage catalog gains two parallel arrays in one source: 256 pointers
+followed by 256 signed halfwords. Their 1,024/512-byte intervals run from the
+end of RecordNumberQuad through MenuStageIds to ModelWorldPoint. The shared
+parser/record-screen index and complete parallel layout support the inferred
+capacity, not a bound checked by the parser. LoadMenuStageNames still retains
+the last '#' ID without an initial value, removes each token's last byte,
+appends without checking the count, and writes the -1 ID sentinel at count.
+The record screen still searches by count and can use the next name entry
+after an unsuccessful lookup. The new declarations do not alter these cases.
+
+TRIAL's 32-byte full-width conversion buffer ends at the separately addressed
+64-byte mission path, which ends at the already owned card filename matrix.
+These complete adjacent intervals support their inferred capacities. The
+converter still emits two bytes per input byte and an unchecked terminator;
+no recovered direct caller establishes a stricter input bound. Mission paths
+retain preset formatting, copying and generated card names. File-ID collisions
+still increment the full word after the initial sixteen-bit mask, and the
+path/name copies receive no truncation or additional allocation.
+
+Seven objects in six source units add 1,728 external BSS bytes within the
+reviewed startup-clear ranges. Four new C files bring the game-source scope to
+1,305. All buffers remain ordinary uninitialized definitions; no initialized
+file-byte or new function credit is claimed. No sibling code/knowledge is
+imported. Ignored .build/menu-buffer-storage-20261206/ records source hashes,
+linked boundaries, shared/parallel capacity evidence and required logs.
+The old compiler emits these tentative definitions in their first declaration
+order, including the header: placing names before IDs there restores the exact
+parallel-array layout. Object offsets and all seven final B symbols are checked.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Wider storage and all three explicit trial source-form
+debts remain open. No game runtime checks were run.
+
 ## Map cache and streaming return paths (2026-12-06)
 
 Starting at 7bc4765, CacheMapModel and UpdateMapStreaming replace their statement

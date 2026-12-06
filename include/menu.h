@@ -149,9 +149,12 @@ extern GsSPRITE *RecordNumberSprite;
 extern POLY_FT4 RecordNumberQuad;
 extern unsigned char RecordStageOrder[3][12];
 extern MenuImageLayout RecordImageLayout[19];
-/* The text parser appends without a bound; allocation capacities are unknown. */
-extern short MenuStageCount, MenuStageIds[];
-extern char *MenuStageNames[];
+/* The complete parallel intervals hold 256 pointers and halfwords. This
+ * inferred capacity does not bound the parser or its trailing ID sentinel. */
+enum { MENU_STAGE_TEXT_CAPACITY = 256 };
+extern short MenuStageCount;
+extern char *MenuStageNames[MENU_STAGE_TEXT_CAPACITY];
+extern short MenuStageIds[MENU_STAGE_TEXT_CAPACITY];
 extern char *MenuStageText;
 extern char MenuStageTextPath[], MenuStageLineDelimiter[];
 extern char PrologueBackgroundPath[], PrologueTextFirstPath[], PrologueTextLastPath[];
