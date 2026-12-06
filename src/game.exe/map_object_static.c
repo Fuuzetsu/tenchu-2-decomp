@@ -2,8 +2,7 @@
 #include "camera.h"
 #include "map_model.h"
 #include "model_draw.h"
-
-int abs(int value);
+#include "map_object_draw.h"
 
 #define Maximum3(x, y, z) ((x) > (y) ? ((x) > (z) ? (x) : (z)) : ((y) > (z) ? (y) : (z)))
 
@@ -37,10 +36,10 @@ void DrawStaticMapObjects(int distance)
                 else if ((object->kind & MAP_STATIC_KIND_MASK) == MAP_DECOR_PERIODIC_SOUND)
                     UpdateMapObjectSound(&object->position, MAP_DECOR_PERIODIC_SOUND, &object->phase);
                 else {
-                    if (view_y > 1500) {
+                    if (view_y > MAP_OBJECT_VIEW_Y_LIMIT) {
                         if (CameraReferenceView.vpy > object->position.vy)
                             continue;
-                    } else if (view_y < -1500 &&
+                    } else if (view_y < -MAP_OBJECT_VIEW_Y_LIMIT &&
                                !(abs(y) < 2200 && abs(x) < 500 && abs(z) < 500)) {
                         if (CameraReferenceView.vpy < object->position.vy)
                             continue;
@@ -79,13 +78,13 @@ void DrawStaticMapObjects(int distance)
                 y = object->position.vy - CameraReferenceView.vry;
                 z = object->position.vz - CameraReferenceView.vrz;
             }
-            if ((int)MapObjectModels[(short)object->kind]->header->signature >= 700)
+            if ((int)MapObjectModels[(short)object->kind]->header->signature >= MAP_OBJECT_TALL_HEIGHT)
                 ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
             else {
-                if (view_y > 1500) {
+                if (view_y > MAP_OBJECT_VIEW_Y_LIMIT) {
                     if (CameraReferenceView.vpy > object->position.vy)
                         continue;
-                } else if (view_y < -1500 &&
+                } else if (view_y < -MAP_OBJECT_VIEW_Y_LIMIT &&
                            !(abs(y) < 2200 && abs(x) < 1500 && abs(z) < 1500)) {
                     if (CameraReferenceView.vpy < object->position.vy)
                         continue;
@@ -93,7 +92,7 @@ void DrawStaticMapObjects(int distance)
             }
             range = Maximum3(abs(x), abs(y), abs(z));
             if (range <= (distance * 3 >> 2) &&
-                (range <= 3000 || IsMapObjectOnScreen(
+                (range <= MAP_OBJECT_SCREEN_NEAR_RANGE || IsMapObjectOnScreen(
                     object->position.vx - CameraReferenceView.vpx,
                     object->position.vy - MapObjectModels[(short)object->kind]->header->signature -
                         CameraReferenceView.vpy,

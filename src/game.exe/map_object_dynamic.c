@@ -2,10 +2,8 @@
 #include "camera.h"
 #include "map_model.h"
 #include "model_draw.h"
+#include "map_object_draw.h"
 
-int abs(int value);
-
-#define Maximum3(x, y, z) ((x) > (y) ? ((x) > (z) ? (x) : (z)) : ((y) > (z) ? (y) : (z)))
 
 void DrawDynamicMapObjects(int distance)
 {
@@ -33,15 +31,15 @@ void DrawDynamicMapObjects(int distance)
             object->state++;
         if (object->model < 0)
             goto hidden;
-        if ((int)MapObjectModels[object->model]->header->signature >= 700)
+        if ((int)MapObjectModels[object->model]->header->signature >= MAP_OBJECT_TALL_HEIGHT)
             ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
         else {
-            if (view_y > 1500) {
+            if (view_y > MAP_OBJECT_VIEW_Y_LIMIT) {
                 if (CameraReferenceView.vpy > object->position.vy) {
                     UnregisterMapObjectCollision(i);
                     continue;
                 }
-            } else if (view_y < -1500 &&
+            } else if (view_y < -MAP_OBJECT_VIEW_Y_LIMIT &&
                        !(abs(y) < 2200 && abs(x) < 1500 && abs(z) < 1500)) {
                 if (CameraReferenceView.vpy < object->position.vy) {
                     UnregisterMapObjectCollision(i);
@@ -49,9 +47,9 @@ void DrawDynamicMapObjects(int distance)
                 }
             }
         }
-        range = Maximum3(abs(x), abs(y), abs(z));
+        range = GetMapObjectAxisRange(x, y, z);
         if (range > distance * 3 / 4 ||
-            (range > 3000 && !IsMapObjectOnScreen(
+            (range > MAP_OBJECT_SCREEN_NEAR_RANGE && !IsMapObjectOnScreen(
                 object->position.vx - CameraReferenceView.vpx,
                 object->position.vy - MapObjectModels[object->model]->header->signature -
                     CameraReferenceView.vpy,

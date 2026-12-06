@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Three GAME/TRIAL object renderers replace duplicate range macros with a shared
+typed axis-range helper, retaining 4,076 bytes. GAME static drawing keeps its
+macro: inlining changes 22 register-bearing words despite identical length.
+Four renderers name their shared culling thresholds and retain 6,172 text bytes;
+GAME/TRIAL range, pitch, collision and flame differences remain explicit.
+Evidence is .build/map-object-range-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No function, C-source or storage counts change. Next review the fragment UV
+sampler's macro while retaining its RNG and repeated-store behavior.
+
 Mission/story map loaders now use typed four-byte layout records, a derived
 header-record count, the verified fog RGB offset and named story override
 targets. Static disc inspection covers 23 layouts (8,411 cells) and 24 fog files;

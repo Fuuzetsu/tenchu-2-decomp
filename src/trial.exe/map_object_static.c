@@ -2,10 +2,8 @@
 #include "camera.h"
 #include "map_object.h"
 #include "model_draw.h"
+#include "map_object_draw.h"
 
-int abs(int value);
-
-#define Maximum3(x, y, z) ((x) > (y) ? ((x) > (z) ? (x) : (z)) : ((y) > (z) ? (y) : (z)))
 
 void DrawStaticMapObjects(int distance)
 {
@@ -21,31 +19,31 @@ void DrawStaticMapObjects(int distance)
         if ((short)object->kind < 0)
             continue;
         y = object->position.vy - CameraActor->position->vy;
-        if ((int)TrialMapObjectModels[(short)object->kind]->header->signature >= 2000) {
+        if ((int)TrialMapObjectModels[(short)object->kind]->header->signature >= MAP_OBJECT_FULL_RANGE_HEIGHT) {
             ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
             x = object->position.vx - CameraActor->position->vx;
             z = object->position.vz - CameraActor->position->vz;
-            range = Maximum3(abs(x), abs(y), abs(z));
+            range = GetMapObjectAxisRange(x, y, z);
             if (range > distance)
                 continue;
         } else {
-            if ((int)TrialMapObjectModels[(short)object->kind]->header->signature >= 700)
+            if ((int)TrialMapObjectModels[(short)object->kind]->header->signature >= MAP_OBJECT_TALL_HEIGHT)
                 ModelDrawMode |= MODEL_DRAW_SKIP_OBJECT_CHECKS;
             else {
-                if (view_y > 1500) {
+                if (view_y > MAP_OBJECT_VIEW_Y_LIMIT) {
                     if (CameraReferenceView.vpy > object->position.vy)
                         continue;
-                } else if (view_y < -1500) {
+                } else if (view_y < -MAP_OBJECT_VIEW_Y_LIMIT) {
                     if (CameraReferenceView.vpy < object->position.vy)
                         continue;
                 }
             }
             x = object->position.vx - CameraActor->position->vx;
             z = object->position.vz - CameraActor->position->vz;
-            range = Maximum3(abs(x), abs(y), abs(z));
+            range = GetMapObjectAxisRange(x, y, z);
             if (range > distance * 3 / 4)
                 continue;
-            if (range > 3000) {
+            if (range > MAP_OBJECT_SCREEN_NEAR_RANGE) {
                 ModelHeader *header;
                 short relative_x;
 

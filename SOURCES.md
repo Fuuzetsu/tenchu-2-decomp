@@ -1,5 +1,39 @@
 # Provenance
 
+## Object renderer range helper and culling limits (2026-12-06)
+
+Starting at 64c245c, include/map_object_draw.h supplies a typed axis-range helper
+to GAME dynamic drawing and both TRIAL object renderers. It takes the existing
+scalar coordinate deltas and retains the original conditional abs/max expression
+tree, including signed overflow behavior. The three functions match all 4,076
+bytes. GAME static drawing is the exception: the helper retains 2,096 bytes but
+changes 22 instruction words through register allocation, notably range A3 to A0
+and the first X magnitude A0 to A1. Its existing expression macro stays; no
+register pinning, dummy lifetime or alternate expression search is introduced.
+
+All four renderers now name the tall-object, TRIAL full-range, nearby screen-test
+bypass and view-Y-difference thresholds. The last is a coordinate difference,
+not a camera angle. Full read-through retains GAME's actor/story origin switch,
+static sound-before-cone policy, pitched-view proximity exceptions and static
+signed quarter shift versus dynamic signed division. TRIAL retains the special
+full-distance gate for static models at height 2,000 and omits the campaign near
+exceptions. Projected-coordinate narrowing and live model/part reads remain.
+
+Dynamic object state still advances before culling. Collision removal, rechecks
+and registration remain in their existing branches; campaign's cell residency
+gate and kind-19 exclusion stay separate from TRIAL. GAME rolling pitch and
+dimension-selected flames retain their own policy, while TRIAL uses placement
+variants and yaw-dependent flame offsets. Static GAME pitch uses object phase;
+static TRIAL leaves that part rotation component unchanged.
+
+Four reviewed instances retain 6,172 text bytes, overlapping earlier object-role
+and trial-variant reviews. A new helper header adds no linked function, C source,
+file data or BSS. No sibling knowledge is imported. Ignored
+.build/map-object-range-20261206/ records the single helper hypothesis, rejected
+GAME static listings and accepted comparisons. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No game runtime checks were run.
+
 ## Mission/story map file records and loading policy (2026-12-06)
 
 Starting at 5a38001, both map loaders replace short-array double indexing with

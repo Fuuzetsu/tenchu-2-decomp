@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Object drawing range: three renderers share a typed axis-range helper, retaining
+  4,076 bytes. GAME static drawing retains its expression macro because inlining
+  changes registers. All four name their culling limits and retain 6,172 bytes,
+  including GAME/TRIAL differences in range arithmetic, pitch gates, collision
+  registration, model mutation and flames. No linked functions, C sources or
+  storage are added; previous object reviews overlap.
+
 - Mission/story map loading: typed four-byte records replace halfword index
   arithmetic; header size, fog RGB offset, objective gates and story override
   destinations have names. Static disc formats support the views. Both loaders
