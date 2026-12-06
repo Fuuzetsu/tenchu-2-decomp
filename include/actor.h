@@ -756,7 +756,7 @@ extern char ModelFileFormat[], WeaponDirectory[];
 extern ActorTexturePlacement ActorTexturePlacements[ACTOR_TEXTURE_SLOT_COUNT];
 extern short ActorTextureKinds[ACTOR_TEXTURE_SLOT_COUNT];
 extern char ActorDirectory[], ActorArchiveFormat[], ActorPackFormat[], ActorPackDirectory[];
-extern char MapTwelveModelName[];
+extern char LaborShortageVillageGirlModel[];
 extern unsigned char ActorPackPrefixes[];
 
 Actor *CreateActor(short kind, VECTOR *position);

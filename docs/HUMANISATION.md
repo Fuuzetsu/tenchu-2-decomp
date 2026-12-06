@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Campaign resource substitutions: model names identify their Labor Shortage/
+  Secret Harbor selectors; Tatsumaru's event replacement names the seven styles.
+  Signed/unsigned map predicates, all-slot replacement and event bytes remain.
+  Two functions retain 7,112 text and 24 rodata bytes; affected table/string units
+  retain 2,202 initialized bytes without additional coverage or storage.
+
 - Trial terrain views: the shared renderer interface now names normal/cutaway/
   hide-raised selectors across chunk construction and editor control/drawing.
   Invalid nonzero views and signed cycling retain their behavior. Six functions

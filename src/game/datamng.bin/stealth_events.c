@@ -244,7 +244,8 @@ StealthEvent TatsumaruCrouchingStealthEvents[15] = {
     {-1, 0, 0},
 };
 
-StealthEvent TatsumaruMapTwelveStealthEvents[5] = {
+/* Labor Shortage replaces all seven Tatsumaru styles with this sequence. */
+StealthEvent TatsumaruLaborShortageStealthEvents[5] = {
     {18, STEALTH_EFFECT_ATTACKER_CUE, 13},
     {20, STEALTH_EFFECT_VICTIM_VOICE, ACTOR_VOICE_HURT},
     {50, STEALTH_EFFECT_VICTIM_VOICE, ACTOR_SOUND_LAND},
@@ -254,7 +255,7 @@ StealthEvent TatsumaruMapTwelveStealthEvents[5] = {
 
 /* Style order: drawing, falling, crouching, front, back, right, left.
  * Tatsumaru drawing and back attacks share one sequence. */
-StealthEvent *StealthEventTables[3][7] = {
+StealthEvent *StealthEventTables[3][STEALTH_STYLE_COUNT] = {
     {
         RikimaruDrawingStealthEvents,
         RikimaruFallingStealthEvents,

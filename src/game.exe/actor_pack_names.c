@@ -1,4 +1,5 @@
 #include "actor.h"
 
-char MapTwelveModelName[] = "mati_m";
+/* Substituted for the village-girl actor only in Labor Shortage. */
+char LaborShortageVillageGirlModel[] = "mati_m";
 unsigned char ActorPackPrefixes[] = "RAT";

@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Campaign model and stealth-event substitutions now name Labor Shortage and
+Secret Harbor instead of map twelve. The all-style Tatsumaru replacement uses
+the shared seven-style bound and actor identity. Two functions retain 7,112
+text and 24 rodata bytes; affected table/string units retain 2,202 initialized
+bytes. Evidence is .build/campaign-resource-names-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. Counts and storage are unchanged. Continue campaign sequence exceptions.
+
 Trial terrain display modes now belong to the renderer interface shared by
 chunk construction and the editor. Named normal/cutaway/hide-raised selectors
 preserve every nonzero cutaway input and the signed editor-cycle remainder.

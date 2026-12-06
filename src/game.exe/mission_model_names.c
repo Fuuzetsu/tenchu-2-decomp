@@ -2,8 +2,9 @@
 
 /* Loader basenames for the campaign's model substitutions. */
 char TatsumaruLateModel[] = "tatu2";
-char TatsumaruMapTwelveModel[] = "tatu2_m";
+/* Shared by Labor Shortage and Secret Harbor. */
+char TatsumaruLaborAndHarborModel[] = "tatu2_m";
 char RikimaruArmoredModel[] = "rikia";
 char AyameArmoredModel[] = "ayamea";
-char TatsumaruArmoredMapTwelveModel[] = "tatua_m";
+char TatsumaruArmoredLaborAndHarborModel[] = "tatua_m";
 char TatsumaruArmoredModel[] = "tatua";

@@ -83,7 +83,7 @@ short RunMission(void)
         if (CurrentMap >= GAME_MAP_QUARANTINE_VILLAGE)
             ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruLateModel;
         else if (CurrentMap > GAME_MAP_ISLAND_FORT)
-            ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruMapTwelveModel;
+            ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruLaborAndHarborModel;
     }
     if (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR) {
         ActorDefinitions[CurrentCharacter].skill = 5;
@@ -97,7 +97,7 @@ short RunMission(void)
         case ACTOR_KIND_TATSUMARU:
             ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name =
                 (unsigned int)((unsigned short)CurrentMap - GAME_MAP_LABOR_SHORTAGE) < 2 ?
-                TatsumaruArmoredMapTwelveModel : TatsumaruArmoredModel;
+                TatsumaruArmoredLaborAndHarborModel : TatsumaruArmoredModel;
             break;
         }
     }
@@ -109,9 +109,9 @@ short RunMission(void)
     LoadXaArchive(MissionMusicPath, MissionMusicTracks);
     UpdateMissionScenario(0);
     if (CurrentMap == GAME_MAP_LABOR_SHORTAGE) {
-        StealthEvent *events = TatsumaruMapTwelveStealthEvents;
-        for (i = 6; i >= 0; i--)
-            StealthEventTables[2][i] = events;
+        StealthEvent *events = TatsumaruLaborShortageStealthEvents;
+        for (i = STEALTH_STYLE_COUNT - 1; i >= 0; i--)
+            StealthEventTables[ACTOR_KIND_TATSUMARU][i] = events;
     }
     if (SaveState->carried_health != 0) {
         PlayerActor->health = SaveState->carried_health;

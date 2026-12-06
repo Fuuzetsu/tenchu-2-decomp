@@ -1,5 +1,33 @@
 # Provenance
 
+## Campaign model and stealth substitution names (2026-12-06)
+
+Starting at af4c5fb, LaborShortageVillageGirlModel names the mati_m override in
+LoadActorResources: the existing unbounded kind search selects the village-girl
+registration only when CurrentMap is Labor Shortage. TatsumaruLaborAndHarborModel
+and TatsumaruArmoredLaborAndHarborModel name the unchanged tatu2_m/tatua_m
+basenames. Both apply to numeric maps twelve and thirteen. The ordinary branch
+retains its ordered >=14 / >11 conditions; the armored branch retains unsigned
+short subtraction and a less-than-two comparison. Names describe verified map
+selection, not an inferred costume or a translation of the resource suffix.
+
+TatsumaruLaborShortageStealthEvents replaces all seven Tatsumaru style pointers
+in Labor Shortage. The loop now names ACTOR_KIND_TATSUMARU and STEALTH_STYLE_COUNT;
+the same bound describes the action/event tables. StartCurrentActorAttack's
+GAME branch separately rejects falling attacks and selects the drawing style
+in that map; the table replacement is not reduced to only that used slot. The
+five-event sequence and descending pointer-write order are unchanged. The shared
+TRIAL table copy keeps the same names without gaining the GAME substitution.
+
+Evidence is T2's already matched callers, tables and the campaign identities
+recorded above. No sibling implementation is imported. Two functions retain
+7,112 text and 24 rodata bytes; six affected data-only unit instances retain
+2,144 data and 58 sdata bytes. Other values in those units are unchanged and do
+not add review credit. Ignored metadata/logs are
+.build/campaign-resource-names-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run; function/source/storage counts are unchanged.
+
 ## Shared trial terrain view selectors (2026-12-06)
 
 Starting at 18c3237, the normal/cutaway/hide-raised enum moves from the editor

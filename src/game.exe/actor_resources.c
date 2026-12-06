@@ -25,7 +25,7 @@ void LoadActorResources(void)
     {
         for (definition = ActorDefinitions; definition->kind != ACTOR_KIND_VILLAGE_GIRL; definition++)
             ;
-        definition->model_name = MapTwelveModelName;
+        definition->model_name = LaborShortageVillageGirlModel;
     }
     memset(ActorTextureKinds, 0, sizeof(ActorTextureKinds));
     for (actor_index = -1;

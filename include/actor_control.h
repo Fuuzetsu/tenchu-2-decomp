@@ -73,11 +73,11 @@ extern WeaponMotionFrame WeaponMotionFrames[];
 
 enum StealthStyle {
     STEALTH_DRAWING, STEALTH_FALLING, STEALTH_CROUCHING, STEALTH_FRONT,
-    STEALTH_BACK, STEALTH_RIGHT, STEALTH_LEFT
+    STEALTH_BACK, STEALTH_RIGHT, STEALTH_LEFT, STEALTH_STYLE_COUNT
 };
 
-extern StealthEvent *StealthEventTables[3][7], *CurrentStealthEvent;
-extern short StealthActions[7][2];
+extern StealthEvent *StealthEventTables[3][STEALTH_STYLE_COUNT], *CurrentStealthEvent;
+extern short StealthActions[STEALTH_STYLE_COUNT][2];
 extern VECTOR StealthAttackOrigin;
 
 extern short CurrentInput;
