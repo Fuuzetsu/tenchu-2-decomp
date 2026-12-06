@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Civilian actor category: mission population/defeat scoring establishes the
+  shared 0x60 name, including its armed ninja variants. Selection, body dragging,
+  stealth, death and GAME/TRIAL AI retain their distinct category policies.
+  Lookup and teleport now explain their differing health/state/visibility tests;
+  the carry threshold still rejects all higher groups. Sixteen affected units
+  retain 26,208 bytes, overlapping earlier reviews with no new coverage credit.
+
 - Trial file views: card-title offset/copy widths derive from existing types,
   retaining the 64-byte cross-field read. The editor shares the verified fog RGB
   offset with GAME and names the water/whirlpool cursor bits. Two reviewed

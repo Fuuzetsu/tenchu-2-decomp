@@ -42,9 +42,15 @@ enum ActorKind {
     ACTOR_KIND_MOTOHIDE = 0xf1
 };
 
-/* The animal nibble excludes the separately numbered ninja dog and tiger.
- * Keep the nibble test: it also accepts the unused IDs within 0x70..0x7f. */
-enum { ACTOR_KIND_GROUP_MASK = 0xf0, ACTOR_KIND_GROUP_ANIMAL = 0x70 };
+/* Categories select all sixteen IDs in a high nibble, including unused IDs.
+ * Civilian is a scoring category: it includes the armed ninja variants at
+ * 0x6a/0x6c/0x6e. Kind group 0x10 also counts as civilians but has separate AI.
+ * The animal group excludes the separately numbered ninja dog and tiger. */
+enum {
+    ACTOR_KIND_GROUP_MASK = 0xf0,
+    ACTOR_KIND_GROUP_CIVILIAN = 0x60,
+    ACTOR_KIND_GROUP_ANIMAL = 0x70
+};
 
 /* The action's high byte selects this handler in ActorStateHandlers.
  * Keep Actor.state byte-sized; the original dispatch does not bounds-check it. */

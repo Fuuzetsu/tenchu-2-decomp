@@ -28,7 +28,7 @@ void CountTrialRemainingEnemies(short force)
         if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_REACH &&
             actor->kind == TRIAL_PLACEMENT_SHIUNSAI)
             continue;
-        if ((actor->kind & ACTOR_KIND_GROUP_MASK) != 0x60 && actor->health > 0)
+        if ((actor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_CIVILIAN && actor->health > 0)
             TrialRemainingEnemies++;
     }
 }

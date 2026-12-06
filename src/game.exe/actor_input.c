@@ -228,7 +228,7 @@ short UpdateCurrentActorInput(void)
     SampleActorSurroundings(ACTOR_INPUT_AI_PROBE_REACH);
     if (ActorVisibility)
         CurrentActorThinking->visibility = ActorVisibility;
-    if (!CurrentMap && (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0x60)
+    if (!CurrentMap && (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_CIVILIAN)
         ActorThinkingFlags &= ~ACTOR_AWARENESS_MASK;
 
     switch ((int)(ActorThinkingFlags & ACTOR_AWARENESS_MASK))
@@ -237,7 +237,7 @@ short UpdateCurrentActorInput(void)
         if (player_distance < ActorNearestDistance)
             ActorNearestDistance = player_distance;
         input = CurrentActorThinking->functions[ACTOR_AWARENESS_IDLE]();
-        if (!CurrentMap && (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0x60)
+        if (!CurrentMap && (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_CIVILIAN)
             break;
         if (ActorVisibility == ACTOR_SIGHT_RECOGNIZED || ((ActorThinkingFlags & ACTOR_PLAYER_CONTACT) &&
                                     !LOCAL_ALERT_ACTOR(CurrentActor)))

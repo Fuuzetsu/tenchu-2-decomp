@@ -7,7 +7,7 @@ void RecordActorDefeat(Actor *victim, Actor *killer)
     case ACTOR_KIND_GROUP_ANIMAL:
         return;
     case 0x10:
-    case 0x60:
+    case ACTOR_KIND_GROUP_CIVILIAN:
         if (killer != PlayerActor)
             return;
         if (killer->kind == ACTOR_KIND_TATSUMARU && CurrentMap >= 12)

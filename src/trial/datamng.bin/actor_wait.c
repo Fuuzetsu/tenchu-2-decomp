@@ -89,7 +89,7 @@ short ThinkActorWait(void)
             }
             if (((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_ESCORT ||
                  (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_PROTECT) &&
-                (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0x60)
+                (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_CIVILIAN)
                 CurrentActor->target = Actors[1];
             break;
         case ACTOR_SIGHT_RECOGNIZED:

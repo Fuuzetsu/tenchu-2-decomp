@@ -1,5 +1,36 @@
 # Provenance
 
+## Civilian actor category and query policies (2026-12-06)
+
+Starting at 8d0d08f, ACTOR_KIND_GROUP_CIVILIAN names the high-nibble value 0x60.
+RunMission increments MissionStats->civilians for this category, and
+RecordActorDefeat applies its innocent-kill policy, including the existing
+Tatsumaru/map exception. The 0x10 group shares those scoring paths but remains a
+separate category. GAME's ActorDefinitions at src/game/datamng.bin/actor_definitions.c
+include armed rouninja/roukuno variants at 0x6a/0x6c/0x6e, so the name does not
+claim that every member is unarmed or never fights. No actor IDs are reassigned.
+
+The shared category names the corresponding selection, carry, stealth, death,
+mission population, trial placement/count/wait and GAME input conditions.
+StartCurrentActorCarry still rejects every category at or above 0x60 after
+selecting only the nearest actor; it does not search for another eligible body.
+FindActor retains its byte-sized identity versus signed-range interface, first
+identity match regardless of health/suspension, negative-range exclusions,
+X/Z-only component guard, strict nearest comparison and final range rejection.
+FindTeleportTarget instead requires visibility and excludes death state without
+substituting the health test; its vertical bound and unchecked distance sum
+remain. The two query contracts are now explained beside their loops.
+
+Sixteen affected compilation units retain 26,208 text bytes; the figure includes
+the two unchanged companions of CountTrialRemainingEnemies. Large mission,
+input, death and placement controllers receive category naming only, not new
+full-review credit. The earlier actor reviews already cover these sources.
+No functions, C sources or storage are added, and no sibling knowledge is
+imported. Ignored unit metadata and review notes are in
+.build/actor-civilian-category-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Trial card-title and editor fog file views (2026-12-06)
 
 Starting at f0c4be8, CopyTrialMissionCardTitle derives the 0x20c source offset

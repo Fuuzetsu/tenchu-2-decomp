@@ -268,7 +268,7 @@ void ControlCurrentActorDeath(void)
                 {
                 case 0:
                 case 0x10:
-                case 0x60:
+                case ACTOR_KIND_GROUP_CIVILIAN:
                 case ACTOR_KIND_GROUP_ANIMAL:
                 case 0xe0:
                 case 0xf0:

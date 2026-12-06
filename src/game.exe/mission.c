@@ -158,7 +158,7 @@ short RunMission(void)
                 MissionTargets[2] = Actors[i];
             population_actor = Actors[i];
         }
-        switch (population_actor->kind & 0xf0) {
+        switch (population_actor->kind & ACTOR_KIND_GROUP_MASK) {
         case 0:
             if (population_actor->kind == CurrentCharacter)
                 break;
@@ -168,7 +168,7 @@ short RunMission(void)
                 MissionStats->bosses++;
             break;
         case 0x10:
-        case 0x60:
+        case ACTOR_KIND_GROUP_CIVILIAN:
             MissionStats->civilians++;
             break;
         case ACTOR_KIND_GROUP_ANIMAL:

@@ -6,7 +6,7 @@ short IsActorStealthVulnerable(Actor *actor)
     {
     case 0:
     case 0x10:
-    case 0x60:
+    case ACTOR_KIND_GROUP_CIVILIAN:
 #if !TRIAL_ACTOR_CONTROLS
     case 0xe0:
     case 0xf0:

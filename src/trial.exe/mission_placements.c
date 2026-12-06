@@ -70,7 +70,7 @@ void SetupTrialMissionActors(void)
             role = TRIAL_ACTOR_UNTARGETED;
             actor->target = 0;
             actor->health = -1;
-        } else if ((actor->kind & ACTOR_KIND_GROUP_MASK) == 0x60) {
+        } else if ((actor->kind & ACTOR_KIND_GROUP_MASK) == ACTOR_KIND_GROUP_CIVILIAN) {
             actor->target = PlayerActor;
             role = TRIAL_ACTOR_FLEEING;
         } else if ((unsigned int)((unsigned short)objective - TRIAL_OBJECTIVE_ESCORT) < 2)

@@ -7,9 +7,10 @@ void StartCurrentActorCarry(void)
     ModelInstance *model;
     int part;
 
-    /* Test only the nearest actor; rejection does not search for another body. */
+    /* Test only the nearest actor; rejection does not search for another body.
+     * The category threshold rejects civilians and every higher-numbered group. */
     if (CurrentActor != PlayerActor || !(body = FindActor(CurrentActor, BODY_DRAG_REACH)) ||
-        (body->kind & ACTOR_KIND_GROUP_MASK) >= 0x60 || body->terrain.blocked ||
+        (body->kind & ACTOR_KIND_GROUP_MASK) >= ACTOR_KIND_GROUP_CIVILIAN || body->terrain.blocked ||
         body->terrain.steps.all || (body->terrain.material & TERRAIN_CLASS_MASK) ||
         ((CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->kind < ACTOR_KIND_TATSUMARU))
         return;
