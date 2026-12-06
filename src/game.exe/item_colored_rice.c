@@ -9,11 +9,11 @@ void *PlaceActorColoredRice(Actor *actor)
     VECTOR *position;
     int i, height;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < ITEM_RICE_MARKER_COUNT; i++) {
         if (!ItemMarkerPositions[i])
             break;
     }
-    if (i >= 5)
+    if (i >= ITEM_RICE_MARKER_COUNT)
         return 0;
     slot = AllocateItem();
     slot->item = ITEM_COLORED_RICE;
@@ -37,7 +37,7 @@ void *PlaceActorColoredRice(Actor *actor)
     }
     object->floor_height = height;
     object->part.coord.coord.t[1] = height;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < ITEM_RICE_MARKER_COUNT; i++) {
         if (!ItemMarkerPositions[i]) {
             object->state = i;
             ItemMarkerPositions[i] = (VECTOR *)object->part.coord.coord.t;

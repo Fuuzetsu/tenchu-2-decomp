@@ -5,8 +5,8 @@
 
 int DrawMissionMap(Actor *actor)
 {
-    int half_width = 80;
-    int half_height = 60;
+    int half_width = MISSION_MAP_WIDTH / 2;
+    int half_height = MISSION_MAP_HEIGHT / 2;
     SVECTOR direction;
     SPRT_8 tile;
     DR_MODE mode;
@@ -21,12 +21,12 @@ int DrawMissionMap(Actor *actor)
         return 0;
     i = MissionMapLastDrawTick;
     MissionMapLastDrawTick = GameTick;
-    if (GameTick - i < 4) {
+    if (GameTick - i < MISSION_MAP_REVEAL_GAP_TICKS) {
         int pressed = ~actor->pad.previous & actor->pad.buttons;
 
         if (pressed & MissionMapRevealCommand[MissionMapRevealProgress])
             MissionMapRevealProgress++;
-        else if (MissionMapRevealProgress < 7 && (pressed & ~1))
+        else if (MissionMapRevealProgress < MISSION_MAP_REVEAL_BUTTON_COUNT && (pressed & ~PAD_SELECT))
             MissionMapRevealProgress = 0;
     } else
         MissionMapRevealProgress = 0;
@@ -39,44 +39,44 @@ int DrawMissionMap(Actor *actor)
     SetDrawMode(&mode, 0, 0, 15, 0);
     setLineF2(&line);
     setPolyF3(&arrow);
-    positions[5] = PlayerActor->position;
-    x = -80;
-    y = -60;
+    positions[ITEM_PLAYER_MARKER] = PlayerActor->position;
+    x = -MISSION_MAP_WIDTH / 2;
+    y = -MISSION_MAP_HEIGHT / 2;
     packet = GsGetWorkBase();
     *(DR_MODE *)packet = mode;
     addPrim(CurrentOrderingTable->org + 4, packet);
     packet += sizeof(DR_MODE);
-    for (j = 0; j < 15; j++) {
-        unsigned char *explored = MapExplorationBits + j * 3;
+    for (j = 0; j < MISSION_MAP_ROWS; j++) {
+        unsigned char *explored = MapExplorationBits + j * MISSION_MAP_ROW_BYTES;
 
-        for (i = 0; i < 20; i++) {
-            tile.u0 = i * 8;
+        for (i = 0; i < MISSION_MAP_COLUMNS; i++) {
+            tile.u0 = i * MISSION_MAP_TILE_SIZE;
             if ((explored[i >> 3] >> (i & 7) & 1) ||
-                MissionMapRevealed || MissionMapRevealProgress >= 7)
-                tile.v0 = j * 8;
+                MissionMapRevealed || MissionMapRevealProgress >= MISSION_MAP_REVEAL_BUTTON_COUNT)
+                tile.v0 = j * MISSION_MAP_TILE_SIZE;
             else
-                tile.v0 = j * 8 + 120;
+                tile.v0 = j * MISSION_MAP_TILE_SIZE + MISSION_MAP_HEIGHT;
             tile.x0 = x;
             tile.y0 = y;
             *(SPRT_8 *)packet = tile;
             addPrim(CurrentOrderingTable->org + 4, packet);
             packet += sizeof(SPRT_8);
-            x += 8;
+            x += MISSION_MAP_TILE_SIZE;
         }
-        x = -80;
-        y += 8;
+        x = -MISSION_MAP_WIDTH / 2;
+        y += MISSION_MAP_TILE_SIZE;
     }
 
     j = 0;
-    while (positions[5]->vy / 10 <= MapExplorationLayers[CurrentMap][j].y)
+    while (positions[ITEM_PLAYER_MARKER]->vy / 10 <= MapExplorationLayers[CurrentMap][j].y)
         j++;
     x = (MapExplorationLayers[CurrentMap][j].origin & 255) +
-        ((((positions[5]->vx / 10 - MapExplorationLayers[CurrentMap][j].x) *
+        ((((positions[ITEM_PLAYER_MARKER]->vx / 10 - MapExplorationLayers[CurrentMap][j].x) *
            MapExplorationScales[CurrentMap]) >> 16) - half_width);
     y = (MapExplorationLayers[CurrentMap][j].origin >> 8) -
-        ((((positions[5]->vz / 10 - MapExplorationLayers[CurrentMap][j].z) *
+        ((((positions[ITEM_PLAYER_MARKER]->vz / 10 - MapExplorationLayers[CurrentMap][j].z) *
            MapExplorationScales[CurrentMap]) >> 16) + half_height);
-    setRGB0(&arrow, colors[5].r, colors[5].g, colors[5].b);
+    setRGB0(&arrow, colors[ITEM_PLAYER_MARKER].r, colors[ITEM_PLAYER_MARKER].g, colors[ITEM_PLAYER_MARKER].b);
     GetMoveSpeed(&direction, 4, 0, PlayerActor->rotation->vy);
     arrow.x0 = x + direction.vx;
     arrow.y0 = y - direction.vz;
@@ -90,16 +90,16 @@ int DrawMissionMap(Actor *actor)
     addPrim(CurrentOrderingTable->org + 3, packet);
     packet += sizeof(POLY_F3);
 
-    if (GameTick & 8) {
-        for (marker = 0; marker < 5; marker++) {
+    if (GameTick & MISSION_MAP_MARKER_BLINK_BIT) {
+        for (marker = 0; marker < ITEM_RICE_MARKER_COUNT; marker++) {
             if (positions[marker]) {
                 int marker_half_width, marker_half_height;
 
                 j = 0;
                 while (positions[marker]->vy / 10 <= MapExplorationLayers[CurrentMap][j].y)
                     j++;
-                marker_half_width = 80;
-                marker_half_height = 60;
+                marker_half_width = MISSION_MAP_WIDTH / 2;
+                marker_half_height = MISSION_MAP_HEIGHT / 2;
                 x = (MapExplorationLayers[CurrentMap][j].origin & 255) +
                     ((((positions[marker]->vx / 10 - MapExplorationLayers[CurrentMap][j].x) *
                        MapExplorationScales[CurrentMap]) >> 16) - marker_half_width);

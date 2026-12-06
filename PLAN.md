@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Mission-map rendering and exploration updates now share their 20x15 grid,
+eight-pixel tiles and three-byte row stride. Marker constants distinguish five
+rice colors from the following player slot across drawing, placement, reset
+and resurrection. Reveal-command entries name normalized game buttons while
+retaining the unchecked final -1 mask. Ten affected units retain 9,796 text and
+480 initialized data bytes, overlapping earlier reviews. Evidence is
+.build/mission-map-grid-20261206/. All thirteen images compare exactly; 57
+build-tool tests and Ruff lint/format for 302 Python files pass. Counts are unchanged.
+
 Collision processing now uses a typed scratchpad view: its 32-byte matrix and
 16-byte position overlap in a union, followed by 64 active-index halfwords.
 Both GAME/TRIAL bodies individually retain all 988 bytes; no storage owner or

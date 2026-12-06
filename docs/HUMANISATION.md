@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Mission map and rice markers: grid dimensions and exploration-row stride
+  connect rendering to the original clamped/inclusive updates. Five rice slots
+  and the following player slot share names across placement, reset, drawing
+  and resurrection. Reveal input uses normalized button names while retaining
+  its unchecked final mask. Ten affected units retain 9,796 text and 480 data
+  bytes, overlapping earlier reviews without new coverage credit.
+
 - Collision scratchpad: a typed union exposes the shared matrix/position region
   and derives the following 64-entry index list's address. Both existing
   instances retain 1,976 text bytes, with compaction, disabled stale contacts,

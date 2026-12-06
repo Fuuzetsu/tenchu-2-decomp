@@ -19,6 +19,31 @@ enum {
     ITEM_HUD_VISIBLE_COUNT = 5
 };
 
+/* Each rice color owns one map marker; the following slot tracks the player. */
+enum ItemMapMarker {
+    ITEM_RICE_MARKER_COUNT = COLORED_RICE_MODEL_COUNT,
+    ITEM_PLAYER_MARKER = ITEM_RICE_MARKER_COUNT,
+    ITEM_MARKER_COUNT = ITEM_RICE_MARKER_COUNT + 1
+};
+
+/* Twenty explored bits per row occupy three bytes. The save keeps 48 bytes,
+ * including three trailing bytes outside the fifteen visible rows. */
+enum MissionMapGeometry {
+    MISSION_MAP_COLUMNS = 20,
+    MISSION_MAP_ROWS = 15,
+    MISSION_MAP_TILE_SHIFT = 3,
+    MISSION_MAP_TILE_SIZE = 1 << MISSION_MAP_TILE_SHIFT,
+    MISSION_MAP_ROW_BYTES = (MISSION_MAP_COLUMNS + 7) / 8,
+    MISSION_MAP_WIDTH = MISSION_MAP_COLUMNS * MISSION_MAP_TILE_SIZE,
+    MISSION_MAP_HEIGHT = MISSION_MAP_ROWS * MISSION_MAP_TILE_SIZE
+};
+
+enum {
+    MISSION_MAP_REVEAL_BUTTON_COUNT = 7,
+    MISSION_MAP_REVEAL_GAP_TICKS = 4,
+    MISSION_MAP_MARKER_BLINK_BIT = 8
+};
+
 /* Additional ItemSlot/model-table identities, outside carried inventory.
  * The pipe model is held for poison darts and hiding in water; gunshots use
  * their own identity. These are not indices in ItemHandlers. */
@@ -173,9 +198,9 @@ enum {
 extern ItemSlot *ItemStorage, ItemList;
 extern ItemSlot *ItemFreeSlots[ITEM_SLOT_COUNT], **ItemFreeCursor;
 extern short ItemResetPending;
-extern VECTOR *ItemMarkerPositions[6];
-extern CVECTOR ItemMarkerColors[6];
-extern short MissionMapRevealCommand[];
+extern VECTOR *ItemMarkerPositions[ITEM_MARKER_COUNT];
+extern CVECTOR ItemMarkerColors[ITEM_MARKER_COUNT];
+extern short MissionMapRevealCommand[MISSION_MAP_REVEAL_BUTTON_COUNT + 1];
 extern int MissionMapRevealProgress, MissionMapLastDrawTick;
 extern ModelInstance *ItemModels[];
 extern ModelInstance *ColoredRiceModels[];

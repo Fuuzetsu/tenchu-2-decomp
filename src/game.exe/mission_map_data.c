@@ -1,9 +1,9 @@
 #include "item.h"
 
 /* Five colored-rice markers followed by the player's position. */
-VECTOR *ItemMarkerPositions[6] = {0, 0, 0, 0, 0, 0};
+VECTOR *ItemMarkerPositions[ITEM_MARKER_COUNT] = {0, 0, 0, 0, 0, 0};
 
-CVECTOR ItemMarkerColors[6] = {
+CVECTOR ItemMarkerColors[ITEM_MARKER_COUNT] = {
     {255, 0, 0, 0},
     {0, 0, 255, 0},
     {255, 255, 0, 0},

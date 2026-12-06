@@ -114,34 +114,34 @@ void UpdateItems(void)
         layer++;
     base_x = MapExplorationLayers[CurrentMap][layer].origin & 255;
     x = (base_x + (((PlayerActor->position->vx / 10 - MapExplorationLayers[CurrentMap][layer].x) *
-                    MapExplorationScales[CurrentMap]) >> 16)) >> 3;
+                    MapExplorationScales[CurrentMap]) >> 16)) >> MISSION_MAP_TILE_SHIFT;
     base_z = MapExplorationLayers[CurrentMap][layer].origin >> 8;
     z = (base_z - (((PlayerActor->position->vz / 10 - MapExplorationLayers[CurrentMap][layer].z) *
-                    MapExplorationScales[CurrentMap]) >> 16)) >> 3;
+                    MapExplorationScales[CurrentMap]) >> 16)) >> MISSION_MAP_TILE_SHIFT;
     if (x < 0)
         x = 0;
-    else if (x > 19)
-        x = 19;
+    else if (x > MISSION_MAP_COLUMNS - 1)
+        x = MISSION_MAP_COLUMNS - 1;
     if (z < 0)
         z = 0;
-    else if (z > 14)
-        z = 14;
-    MapExplorationBits[z * 3 + x / 8] |= 1 << (x & 7);
+    else if (z > MISSION_MAP_ROWS - 1)
+        z = MISSION_MAP_ROWS - 1;
+    MapExplorationBits[z * MISSION_MAP_ROW_BYTES + x / 8] |= 1 << (x & 7);
     GetMoveVector(&position, 4, 0, PlayerActor->rotation->vy);
     position.vx += PlayerActor->position->vx;
     position.vz += PlayerActor->position->vz;
     next_x = (base_x + (((position.vx / 10 - MapExplorationLayers[CurrentMap][layer].x) *
-                         MapExplorationScales[CurrentMap]) >> 16)) >> 3;
+                         MapExplorationScales[CurrentMap]) >> 16)) >> MISSION_MAP_TILE_SHIFT;
     next_z = (base_z - (((position.vz / 10 - MapExplorationLayers[CurrentMap][layer].z) *
-                         MapExplorationScales[CurrentMap]) >> 16)) >> 3;
+                         MapExplorationScales[CurrentMap]) >> 16)) >> MISSION_MAP_TILE_SHIFT;
     if (next_x < 0)
         next_x = 0;
-    else if (next_x > 19)
-        next_x = 19;
+    else if (next_x > MISSION_MAP_COLUMNS - 1)
+        next_x = MISSION_MAP_COLUMNS - 1;
     if (next_z < 0)
         next_z = 0;
-    else if (next_z > 14)
-        next_z = 14;
+    else if (next_z > MISSION_MAP_ROWS - 1)
+        next_z = MISSION_MAP_ROWS - 1;
     if (next_x < x) {
         temporary = x;
         x = next_x;
@@ -154,5 +154,5 @@ void UpdateItems(void)
     }
     for (; z <= next_z; z++)
         for (temporary = x; temporary <= next_x; temporary++)
-            MapExplorationBits[z * 3 + temporary / 8] |= 1 << (temporary & 7);
+            MapExplorationBits[z * MISSION_MAP_ROW_BYTES + temporary / 8] |= 1 << (temporary & 7);
 }

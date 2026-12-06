@@ -13,7 +13,7 @@ void ResetItems(void)
     }
     ItemList.next = 0;
     ItemFreeCursor = ItemFreeSlots;
-    for (i = 5; i >= 0; i--)
+    for (i = ITEM_MARKER_COUNT - 1; i >= 0; i--)
         ItemMarkerPositions[i] = 0;
 }
 

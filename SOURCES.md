@@ -1,5 +1,38 @@
 # Provenance
 
+## Mission-map grid and marker roles (2026-12-06)
+
+Starting at 02b1eb2, DrawMissionMap and UpdateItems share the verified 20-column,
+15-row grid, eight-pixel tile size and three-byte exploration-row stride. The
+160x120 image dimensions derive both centering and the unexplored texture row
+offset. World-coordinate division, signed fixed-point scaling, strict lower-Y
+layer search, clamping and inclusive rectangle updates retain their original
+order. The first player cell is still marked before the forward-position range.
+Only 45 exploration bytes and twenty bits per row are used; the complete
+48-byte save slice, including its last three bytes, remains cleared/serialized.
+No new bounds check or layer sentinel handling is introduced.
+
+Each of the five rice colors owns one marker slot: ControlColoredRice uses the
+same ItemObject.state to select a model and the marker pointer. The following
+slot is the player, assigned by map drawing. Shared declarations, GAME/TRIAL
+storage, rice placement, descending reset, drawing and resurrection now name
+those roles. The two free-slot searches, water-removal stale marker, marker
+clear before the pickup status gate and first-nearest tie behavior remain.
+The trial still resets all six slots despite having no campaign map drawing.
+
+The reveal sequence now uses the normalized PAD_SPECIAL/PREVIOUS_ITEM/NEXT_ITEM
+names. Its seven-button length, four-tick gap and marker blink bit have separate
+names. The following -1 remains an ordinary bit mask: it can accept another
+button and advance beyond the declared array; this behavior is not repaired.
+Primitive ordering, player-arrow construction and duplicate map-mode emission
+remain unchanged. Ten affected units retain 9,796 text and 480 data bytes;
+unchanged functions within multi-function units receive no new review credit.
+No functions, C sources or storage are added. Earlier HUD/item reviews overlap.
+No sibling source or knowledge is imported. Ignored evidence is
+.build/mission-map-grid-20261206/. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks were run.
+
 ## Collision scratchpad overlay (2026-12-06)
 
 Starting at 2ee8627, ComputeActorCollisions uses a named local scratchpad view
