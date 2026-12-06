@@ -15,22 +15,26 @@ void LoadMissionActors(short character, short map)
     unsigned char unused_stack[64];
     VECTOR start;
     char path[128];
-    char *layout;
+    /* A typed MissionActorLayout pointer removes the original memcpy
+     * alignment branches; only the start vector takes a typed view. */
+    char *layout_bytes;
     ActorPlacement *placement;
     short i;
     int j, kind, value, distance;
 
     GameDifficulty = 3 - SaveState->difficulty_option;
     sprintf(path, ActorLayoutFormat, ActorLayoutDirectory, CurrentSequence);
-    layout = LoadFile(path);
-    start = *(VECTOR *)layout;
+    layout_bytes = LoadFile(path);
+    start = *(VECTOR *)layout_bytes;
     ClearActorPlacements();
-    memcpy(ActorPlacements, layout + ACTOR_LAYOUT_PLACEMENTS_OFFSET, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
-    memcpy(ActorRoutes, layout + ACTOR_LAYOUT_ROUTES_OFFSET, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
+    memcpy(ActorPlacements, layout_bytes + ACTOR_LAYOUT_PLACEMENTS_OFFSET,
+           ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
+    memcpy(ActorRoutes, layout_bytes + ACTOR_LAYOUT_ROUTES_OFFSET,
+           ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
     for (i = 0; i < ACTOR_PLACEMENT_COUNT; i++)
         if (ActorPlacements[i].route != 0)
             ActorRoutes[ActorPlacements[i].route].owner = i;
-    vfree(layout);
+    vfree(layout_bytes);
     PlayerActor = CreateActor(character, &start);
     SetupActorThinking(&PlayerActor->thinking, ACTOR_THINK_PAD1);
     PlayerActor->thinking.id = 0;

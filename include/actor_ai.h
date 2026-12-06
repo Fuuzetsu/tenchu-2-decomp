@@ -269,8 +269,10 @@ void AppendActorRoutePoint(int index, VECTOR *position, int action, int wait);
 int FormatActorRoute(int index, char lines[][64]);
 void SetActorPlacementMenuText(int index, DebugMenuEntry *entries);
 void SetActorPlacementThinking(int index, unsigned short thinking);
-void ImportActorLayout(char *layout);
-void ExportActorLayout(char *layout, int size);
+/* Byte-buffer copies preserve the original alignment paths. The layout type
+ * establishes field offsets/sizes without imposing a typed buffer pointer. */
+void ImportActorLayout(char *layout_bytes);
+void ExportActorLayout(char *layout_bytes, int size);
 
 extern char ActorRouteFullMessage[], ActorRouteSlotFullText[];
 extern DebugMenuEntry ActorRouteErrorMenu[];

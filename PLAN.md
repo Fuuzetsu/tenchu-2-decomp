@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Actor layout import/export and mission loading now identify their raw byte
+buffers explicitly. Typed MissionActorLayout fields remove the original array
+copy alignment branches, emitting 540/244/876 instead of 732/468/1,068 bytes;
+export also changes the start-vector copy. The byte interfaces remain with
+existing type-derived offsets and clearer comments, retaining 2,268 text bytes.
+Evidence is .build/actor-layout-fields-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No function, source or storage counts change.
+
 Actor inventory now names its six loot columns and negated-byte fixed-count
 flag. Sixteen campaign target rows use verified identities while preserving
 zero/default fields; resource and trial placement reset callers share existing

@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Actor layout copy views: import/export and mission loading retain byte-buffer
+  interfaces and type-derived offsets. Typed layout fields remove the original
+  aligned/unaligned array-copy branches; export also changes its start-vector
+  copy. Explicit buffer names/comments explain the retained form. Three
+  functions retain 2,268 text bytes, overlapping prior layout/resource review.
+
 - Loot and mission targets: named six-column/fixed-amount fields preserve the
   inventory clear, rice-first RNG, zero-amount skips and byte negation. Sixteen
   campaign target rows use verified actor names; zero/default targets and all

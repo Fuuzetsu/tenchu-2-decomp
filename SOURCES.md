@@ -1,5 +1,31 @@
 # Provenance
 
+## Actor layout byte buffers and alignment branches (2026-12-06)
+
+Starting at 2c9c147, ImportActorLayout, ExportActorLayout and LoadMissionActors
+rename their layout pointer to layout_bytes and keep the existing type-derived
+placement/route offsets. The header describes the byte-buffer interface; copy
+formatting and comments distinguish the starting vector from the array fields.
+All three retain their memory access order, buffer lifetime, cast filtering,
+unchecked input counts and unused stack intervals. No new validation is added.
+
+A MissionActorLayout pointer is a reasonable typed-view hypothesis but changes
+all three bodies. Import emits 540 instead of 732 text bytes; mission loading
+emits 876 instead of 1,068. In each, typed array fields remove the two alignment
+checks and unaligned copy loops, losing 192 bytes. The original start-vector
+loads are already ordinary word loads; this is not evidence that import accepts
+an arbitrary unaligned buffer. Export emits 244 instead of 468 bytes: it loses
+the same array-copy paths and changes the first 16-byte memcpy from LWL/LWR and
+SWL/SWR to aligned word operations, losing another 32 bytes. No packed attribute,
+compiler exception or artificial branch is introduced to force these forms.
+
+The typed candidates remain ignored in .build/actor-layout-fields-20261206/,
+along with original/compiled listings, lengths and hashes. The accepted byte
+views retain 2,268 text bytes without new functions, C sources or storage.
+Earlier complete actor-resource reviews overlap. No sibling knowledge is
+imported. All thirteen complete images compare exactly; 57 build-tool tests
+and Ruff lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Loot encoding and campaign target references (2026-12-06)
 
 Starting at 7f4f259, ACTOR_LOOT_COLUMN_COUNT ties the six amount bytes, their

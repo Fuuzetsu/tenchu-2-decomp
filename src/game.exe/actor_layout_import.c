@@ -4,7 +4,7 @@
 void *memcpy(void *destination, const void *source, unsigned int size);
 void *memset(void *destination, int value, unsigned int size);
 
-void ImportActorLayout(char *layout)
+void ImportActorLayout(char *layout_bytes)
 {
     VECTOR start;
     ActorPlacement *placement;
@@ -12,10 +12,14 @@ void ImportActorLayout(char *layout)
     int i, j, kind, value;
 
     RemoveAllPlacedActors();
-    start = *(VECTOR *)layout;
-    memcpy(ActorPlacements, layout + ACTOR_LAYOUT_PLACEMENTS_OFFSET, ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
-    memcpy(ActorRoutes, layout + ACTOR_LAYOUT_ROUTES_OFFSET, ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
-    vfree(layout);
+    /* The start vector uses word loads. Keep the later array copies on the
+     * byte buffer: their original aligned/unaligned paths are both retained. */
+    start = *(VECTOR *)layout_bytes;
+    memcpy(ActorPlacements, layout_bytes + ACTOR_LAYOUT_PLACEMENTS_OFFSET,
+           ACTOR_PLACEMENT_COUNT * sizeof(ActorPlacement));
+    memcpy(ActorRoutes, layout_bytes + ACTOR_LAYOUT_ROUTES_OFFSET,
+           ACTOR_ROUTE_COUNT * sizeof(ActorRoute));
+    vfree(layout_bytes);
     actor = PlayerActor;
     actor->position->vx = start.vx;
     actor->position->vy = start.vy;
