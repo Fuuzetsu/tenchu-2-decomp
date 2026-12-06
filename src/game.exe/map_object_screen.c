@@ -4,20 +4,30 @@
 
 int abs(int value);
 
+/* This one-point probe reuses only the first sixteen scratchpad bytes. The
+ * point's pad halfword remains untouched, just as in the larger map probe. */
+typedef struct MapObjectScreenScratchpad {
+    SVECTOR point;
+    short screen[2];
+    short limit_x, limit_y;
+} MapObjectScreenScratchpad;
+
+#define MAP_OBJECT_SCREEN_SCRATCHPAD ((MapObjectScreenScratchpad *)0x1f800000)
+
 short IsMapObjectOnScreen(short x, short y, short z)
 {
-    short *screen = (short *)0x1f800008;
-    short *limit_x = (short *)0x1f80000c;
-    short *limit_y = (short *)0x1f80000e;
+    short *screen = MAP_OBJECT_SCREEN_SCRATCHPAD->screen;
+    short *limit_x = &MAP_OBJECT_SCREEN_SCRATCHPAD->limit_x;
+    short *limit_y = &MAP_OBJECT_SCREEN_SCRATCHPAD->limit_y;
     MATRIX translation;
 
     *limit_x = 320;
     *limit_y = 256;
-    setVector((SVECTOR *)0x1f800000, x, y, z);
+    setVector(&MAP_OBJECT_SCREEN_SCRATCHPAD->point, x, y, z);
     translation.t[0] = translation.t[1] = translation.t[2] = 0;
     LoadGteTranslation(&translation);
     LoadGteRotation(&GsWSMATRIX);
-    ProjectVertexGte((SVECTOR *)0x1f800000);
+    ProjectVertexGte(&MAP_OBJECT_SCREEN_SCRATCHPAD->point);
     StoreGteScreenPoint(screen);
     /* Inclusive signed XY limits; the projected depth is not tested here. */
     if (abs(screen[0]) <= *limit_x && abs(screen[1]) <= *limit_y)

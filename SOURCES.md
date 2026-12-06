@@ -1,5 +1,30 @@
 # Provenance
 
+## Typed visibility scratchpad views (2026-12-06)
+
+Starting at aea323d, include/map_visibility.h describes the scratch layout shared
+by IsMapCellOnScreen and IsTrialTerrainOnScreen: 36 eight-byte SVECTOR inputs at
+0x1f800000, six projected XY halfwords at offset 0x120, screen limits at 0x12c/
+0x12e and vertical extents at 0x130/0x132. Its 308-byte view replaces six unrelated
+address casts. Point pad halfwords remain unwritten, and TRIAL still stores the
+extent words even though its point construction uses constants instead.
+
+IsMapObjectOnScreen uses a separate sixteen-byte view containing one SVECTOR,
+two screen-coordinate halfwords and two limits. Its original point pad remains
+unwritten. This type is local to the shared GAME/TRIAL implementation and does
+not assert that either layout owns scratchpad memory outside the call.
+
+The source retains every ordered projection, inclusive screen-limit check,
+separate early return, repeated limit reload and ignored GTE depth/flag result.
+Gohda Castle's distinct vertical extents are unchanged. Individual pinned
+compiler comparisons retain 3,956 GAME map-probe bytes, 3,700 TRIAL terrain-probe
+bytes and both 276-byte object-probe instances: 8,208 bytes total. No helper
+symbols, source files, global storage or new review coverage are added. No
+sibling knowledge is imported. Ignored metadata and comparison/build logs are
+.build/map-screen-scratchpad-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Campaign map consumers (2026-12-06)
 
 Starting at aaeb8e3, the established GameMap identities replace map-number

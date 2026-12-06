@@ -12,6 +12,11 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Visibility scratchpad views: typed 308-byte map and 16-byte object layouts
+  replace independent address casts. Point pads, TRIAL's unread extent writes,
+  repeated limit loads and projection/return order remain. Four GAME/TRIAL
+  instances individually retain 8,208 bytes without new storage or coverage.
+
 - Campaign map consumers: verified identities replace map literals in gameplay,
   weather, streaming, rendering and exploration/item tables. Signed ranges,
   coordinate triggers and RNG order remain. Thirty-eight GAME units retain

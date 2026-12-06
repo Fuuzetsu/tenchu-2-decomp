@@ -4,12 +4,12 @@
 
 short IsTrialTerrainOnScreen(short x, short y, short z)
 {
-    SVECTOR *points = (SVECTOR *)0x1f800000;
-    short *screen = (short *)0x1f800120;
-    short *limit_x = (short *)0x1f80012c;
-    short *limit_y = (short *)0x1f80012e;
-    short *inner_y = (short *)0x1f800130;
-    short *outer_y = (short *)0x1f800132;
+    SVECTOR *points = MAP_SCREEN_SCRATCHPAD->points;
+    short *screen = MAP_SCREEN_SCRATCHPAD->screen;
+    short *limit_x = &MAP_SCREEN_SCRATCHPAD->limit_x;
+    short *limit_y = &MAP_SCREEN_SCRATCHPAD->limit_y;
+    short *inner_y = &MAP_SCREEN_SCRATCHPAD->inner_y;
+    short *outer_y = &MAP_SCREEN_SCRATCHPAD->outer_y;
 
     *limit_x = MapScreenLimitX;
     *limit_y = MapScreenLimitY;

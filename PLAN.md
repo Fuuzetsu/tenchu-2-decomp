@@ -2,6 +2,13 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Map and object visibility now expose their scratchpad layouts through typed
+views: 36 input points plus projected coordinates/limits, and the separate
+single-point object probe. All four instances individually match 8,208 text
+bytes. Evidence is .build/map-screen-scratchpad-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No storage or coverage changes. Continue screen-blend source review.
+
 Campaign gameplay and map-engine callers now use the verified map identities.
 Training rules, Labor Shortage behavior, weather, Gohda Castle streaming and
 hidden coordinate triggers retain their original conditions. Thirty-eight GAME
