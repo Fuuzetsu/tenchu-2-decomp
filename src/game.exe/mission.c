@@ -387,7 +387,7 @@ short RunMission(void)
             if ((unsigned int)(MissionStats->objective - MISSION_OBJECTIVE_WEAKEN) < 2) {
                 switch (MissionTargets[0]->kind) {
                 case 0xef:
-                case 0xf2:
+                case ACTOR_KIND_KAGAMI:
                 case 0xf9:
                     PlayXaTrack(10);
                     break;

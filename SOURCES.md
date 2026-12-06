@@ -1,5 +1,47 @@
 # Provenance
 
+## Actor catalog identities across mission and editor data (2026-12-06)
+
+Starting at 7b53cc3, 57 additional ActorKind constants replace verified identity
+literals in GAME/TRIAL definitions and cast tables, GAME loot, the resident
+trial editor catalog and its twelve placement lists. Fifty-six names follow
+the recovered Japanese labels in src/trial.exe/editor_actor_catalog.c together
+with ActorDefinitions and the actual weapon attachment records. Motosei at
+0xe7 is established separately by the unique ActorModelName_motosei registration,
+its motion table and the projectile-guard exception. These are descriptive names
+for exact IDs, not recovered T2 debug symbols or claims about every similarly
+named model variant. Other boss/story forms keep their distinct identities.
+
+The named families cover editor samurai, bandits/thieves, ninja clans, Chinese
+weapon variants, knights with unambiguous equipment, civilians and additional
+bosses. Equipment validation is material: kind 0x2a is labeled 騎士（槍） in the
+editor but actually selects weapon 0x2004 with WeaponModelName_axe. GAME assigns
+0x5b to the office sword model/motions and 0x5c to sickles; TRIAL reverses those
+IDs while also changing health. The editor's kind-91/92 labels describe TRIAL.
+These three IDs retain literals with explicit discrepancy comments rather than
+being given one misleading cross-executable loadout name. Only the consistent
+0x5d office bow variant is named.
+
+Actor-identity aliases now connect the existing Matsunoshin/Kiku/Kei/Sekiya/
+Shiunsai placement constants to ActorKind. Placement zero still means the
+selected player, not specifically Rikimaru, and item/unused placement codes
+remain separate. Data order, all sentinels and implicit cast-row zero tails,
+voice-bank indexing, catalog text bytes and header/weapon/motion pointers stay
+unchanged. GAME/TRIAL health/equipment/motion differences remain. Creation,
+damage and the Kagami mission-music exception receive only identity names;
+masked category tests are deliberately unchanged.
+
+Ignored .build/actor-catalog-names-20261206/identity-evidence.json records each
+new ID, Japanese label and both model/motion/weapon registrations. Twelve
+affected compilation units retain 22,908 text bytes, 1,069 rodata bytes and
+10,703 initialized data bytes. Existing actor/catalog reviews overlap; no new
+functions, C sources or storage are added. Read-only ../tenchu-viewer/src/actors.rs
+at 677cdc1f37710eec17b0479e7714dc3be09f2003 was checked for context; it concerns
+T1 placements and supplies no T2 naming evidence. No sibling implementation or
+identity is imported. All thirteen complete images compare exactly; 57 build-tool
+tests and Ruff lint/format for 302 Python files pass. No game runtime checks
+were run.
+
 ## Weapon draw policy and visible model slots (2026-12-06)
 
 Starting at 72fc038, the 0x0f00 field of WeaponDefinition.kind names the existing

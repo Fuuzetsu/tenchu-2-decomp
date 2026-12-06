@@ -61,7 +61,7 @@ void ControlCurrentActorDamage(void)
             SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                    WEAPON_SWAP_RESTORE);
             break;
-        case 0xed:
+        case ACTOR_KIND_SHIUNSAI:
             SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                    WEAPON_SWAP_RESTORE);
             break;
@@ -69,7 +69,7 @@ void ControlCurrentActorDamage(void)
             SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                    WEAPON_SWAP_RESTORE);
             break;
-        case 0xf1:
+        case ACTOR_KIND_MOTOHIDE:
             SwapCurrentActorWeapons(ACTOR_WEAPON_SECONDARY, ACTOR_WEAPON_SECONDARY_ALTERNATE,
                                    WEAPON_SWAP_RESTORE);
             break;
@@ -237,8 +237,8 @@ void ControlCurrentActorDamage(void)
             CurrentActor->skill > 4 && rand() % 3 == 0 && abs(angle) < 768 &&
             !(CurrentActor->flags & ACTOR_AIRBORNE))
             value = 1;
-        else if ((CurrentActor->kind == 0xf2 || CurrentActor->kind == 0xf5 ||
-                  CurrentActor->kind == 0xf6 || CurrentActor->kind == 0xe7 ||
+        else if ((CurrentActor->kind == ACTOR_KIND_KAGAMI || CurrentActor->kind == 0xf5 ||
+                  CurrentActor->kind == ACTOR_KIND_SUZAKU || CurrentActor->kind == ACTOR_KIND_MOTOSEI ||
                   (CurrentActor == PlayerActor && (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR))) &&
                  CurrentActor->state == ACTOR_STATE_READY)
         {

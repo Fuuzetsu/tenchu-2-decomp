@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Actor catalog identities: 57 additional names connect verified Japanese
+  editor labels, model/equipment registrations, mission casts and loot rows.
+  Shared editor aliases keep the selected-player placeholder separate. Office
+  ninja loadouts reverse between GAME/TRIAL; the spear-knight label names an
+  axe attachment, so those IDs retain explicit ambiguity. Twelve affected units
+  retain 22,908 text, 1,069 rodata and 10,703 data bytes without new source,
+  function or storage credit. Gameplay callers receive identity names only.
+
 - Weapon equipment slots: named visible/alternate model slots connect 131
   model-bearing table records to drawing, draw/sheathe policy and per-clip swaps.
   Collision records remain independent of visible slots; paired swaps retain

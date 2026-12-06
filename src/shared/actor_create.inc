@@ -97,14 +97,14 @@ Actor *CreateActor(short kind, VECTOR *position)
         break;
 #if TRIAL_ACTOR_CONTROLS
     case ACTOR_KIND_KIKU:
-    case 0xed:
+    case ACTOR_KIND_SHIUNSAI:
         size->vy = actor->kind == ACTOR_KIND_KIKU ? 1000 : 1800;
         /* fall through */
 #endif
     case ACTOR_KIND_RIKIMARU:
     case ACTOR_KIND_AYAME:
     case ACTOR_KIND_TATSUMARU:
-    case 0xf6:
+    case ACTOR_KIND_SUZAKU:
     case 0xf8:
     case 0xf9:
         ActiveActorLimit = ACTOR_ACTIVE_DEFAULT;

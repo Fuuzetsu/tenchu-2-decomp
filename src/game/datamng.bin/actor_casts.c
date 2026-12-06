@@ -5,45 +5,64 @@
 short MapActorKinds[24][3][16] = {
     /* Map 0. */
     {
-        {0x5f, 0x68, 0x69, 0x60, 0x72, 0x82, -1},
-        {0x5f, 0x68, 0x69, 0x60, 0x72, 0x82, -1},
+        {0x5f, ACTOR_KIND_OLD_MAN, 0x69, 0x60, ACTOR_KIND_CHICKEN, 0x82, -1},
+        {0x5f, ACTOR_KIND_OLD_MAN, 0x69, 0x60, ACTOR_KIND_CHICKEN, 0x82, -1},
         {-1},
     },
     /* Map 1. */
     {
-        {0x1a, 0x5e, 0x5f, 0x70, 0x7a, -1},
-        {0x1a, 0x5e, 0x5f, 0x70, 0x7a, -1},
+        {ACTOR_KIND_NINJA_DOG, 0x5e, 0x5f, ACTOR_KIND_MONKEY, ACTOR_KIND_DOG, -1},
+        {ACTOR_KIND_NINJA_DOG, 0x5e, 0x5f, ACTOR_KIND_MONKEY, ACTOR_KIND_DOG, -1},
         {-1},
     },
     /* Map 2. */
     {
-        {0xe0, 0x34, 0x35, 0x36, 0x65, 0x87, -1},
+        {
+            ACTOR_KIND_GARAN, ACTOR_KIND_THIEF_SWORD, ACTOR_KIND_THIEF_SICKLES,
+            ACTOR_KIND_THIEF_BOW, ACTOR_KIND_VILLAGE_GIRL, 0x87, -1
+        },
         {-1},
         {-1},
     },
     /* Map 3. */
     {
         {-1},
-        {0xe1, 0x37, 0x38, 0x39, 0x79, 0x66, -1},
+        {
+            ACTOR_KIND_BORON, ACTOR_KIND_BANDIT_SWORD, ACTOR_KIND_BANDIT_SPEAR,
+            ACTOR_KIND_BANDIT_BOW, ACTOR_KIND_WOLF, ACTOR_KIND_VILLAGER, -1
+        },
         {-1},
     },
     /* Map 4. */
     {
-        {0xf1, 0x20, 0x21, 0x22, 0x14, 0x15, 0x16, 0x61, -1},
+        {
+            ACTOR_KIND_MOTOHIDE, ACTOR_KIND_MOTOHIDE_SAMURAI_SWORD,
+            ACTOR_KIND_MOTOHIDE_SAMURAI_SPEAR, ACTOR_KIND_MOTOHIDE_SAMURAI_BOW, 0x14, 0x15,
+            0x16, ACTOR_KIND_WOMAN, -1
+        },
         {-1},
         {-1},
     },
     /* Map 5. */
     {
         {-1},
-        {0xe6, 0x20, 0x21, 0x22, 0x14, 0x15, 0x16, 0x61, -1},
+        {
+            ACTOR_KIND_GENBU, ACTOR_KIND_MOTOHIDE_SAMURAI_SWORD,
+            ACTOR_KIND_MOTOHIDE_SAMURAI_SPEAR, ACTOR_KIND_MOTOHIDE_SAMURAI_BOW, 0x14, 0x15,
+            0x16, ACTOR_KIND_WOMAN, -1
+        },
         {-1},
     },
     /* Map 6. */
     {
         {-1},
         {-1},
-        {0xe7, 0x20, 0x21, 0x22, 0x50, 0x51, 0x52, 0x14, 0x15, 0x16, 0x61, 0xf3, -1},
+        {
+            ACTOR_KIND_MOTOSEI, ACTOR_KIND_MOTOHIDE_SAMURAI_SWORD,
+            ACTOR_KIND_MOTOHIDE_SAMURAI_SPEAR, ACTOR_KIND_MOTOHIDE_SAMURAI_BOW,
+            ACTOR_KIND_TODA_NINJA_SWORD, ACTOR_KIND_TODA_NINJA_SICKLES,
+            ACTOR_KIND_TODA_NINJA_BOW, 0x14, 0x15, 0x16, ACTOR_KIND_WOMAN, 0xf3, -1
+        },
     },
     /* Map 7. */
     {
@@ -53,74 +72,140 @@ short MapActorKinds[24][3][16] = {
     },
     /* Map 8. */
     {
-        {0xf7, 0x23, 0x24, 0x25, 0x50, 0x51, 0x52, -1},
-        {0x23, 0x24, 0x25, 0x50, 0x51, 0x52, -1},
-        {0xf0, 0xf2, 0x23, 0x24, 0x25, 0x50, 0x51, 0x52, 0x84, -1},
+        {
+            0xf7, ACTOR_KIND_TODA_SAMURAI_SWORD, ACTOR_KIND_TODA_SAMURAI_SPEAR,
+            ACTOR_KIND_TODA_SAMURAI_BOW, ACTOR_KIND_TODA_NINJA_SWORD,
+            ACTOR_KIND_TODA_NINJA_SICKLES, ACTOR_KIND_TODA_NINJA_BOW, -1
+        },
+        {
+            ACTOR_KIND_TODA_SAMURAI_SWORD, ACTOR_KIND_TODA_SAMURAI_SPEAR,
+            ACTOR_KIND_TODA_SAMURAI_BOW, ACTOR_KIND_TODA_NINJA_SWORD,
+            ACTOR_KIND_TODA_NINJA_SICKLES, ACTOR_KIND_TODA_NINJA_BOW, -1
+        },
+        {
+            ACTOR_KIND_TODA, ACTOR_KIND_KAGAMI, ACTOR_KIND_TODA_SAMURAI_SWORD,
+            ACTOR_KIND_TODA_SAMURAI_SPEAR, ACTOR_KIND_TODA_SAMURAI_BOW,
+            ACTOR_KIND_TODA_NINJA_SWORD, ACTOR_KIND_TODA_NINJA_SICKLES,
+            ACTOR_KIND_TODA_NINJA_BOW, 0x84, -1
+        },
     },
     /* Map 9. */
     {
-        {0xe8, 0x53, 0x54, 0x55, 0x79, 0x71, 0x66, -1},
+        {
+            ACTOR_KIND_KAMADOMA, ACTOR_KIND_TENGU_SWORD, ACTOR_KIND_TENGU_SICKLES,
+            ACTOR_KIND_TENGU_BOW, ACTOR_KIND_WOLF, ACTOR_KIND_BEAR, ACTOR_KIND_VILLAGER, -1
+        },
         {-1},
         {-1},
     },
     /* Map 10. */
     {
         {-1},
-        {0x31, 0x32, 0x33, 0x30, 0x79, 0x75, -1},
+        {
+            ACTOR_KIND_CHINESE_SWORD, ACTOR_KIND_CHINESE_TRIDENTS, ACTOR_KIND_CHINESE_GUN,
+            ACTOR_KIND_GUARD_SPEAR, ACTOR_KIND_WOLF, ACTOR_KIND_SHARK, -1
+        },
         {-1},
     },
     /* Map 11. */
     {
         {-1},
-        {0xe2, 0x31, 0x32, 0x33, 0x30, 0x4f, 0x79, 0x66, -1},
+        {
+            ACTOR_KIND_TAHAI, ACTOR_KIND_CHINESE_SWORD, ACTOR_KIND_CHINESE_TRIDENTS,
+            ACTOR_KIND_CHINESE_GUN, ACTOR_KIND_GUARD_SPEAR, ACTOR_KIND_TSUCHIGUMO_CLAWS,
+            ACTOR_KIND_WOLF, ACTOR_KIND_VILLAGER, -1
+        },
         {-1},
     },
     /* Map 12. */
     {
         {-1},
         {-1},
-        {0x3a, 0x63, 0x7a, 0x65, 0x6d, 0x7b, -1},
+        {
+            ACTOR_KIND_VIGILANTE_SPEAR, 0x63, ACTOR_KIND_DOG, ACTOR_KIND_VILLAGE_GIRL, 0x6d,
+            ACTOR_KIND_CAT, -1
+        },
     },
     /* Map 13. */
     {
-        {0xe3, 0x31, 0x32, 0x33, 0x30, 0x4d, 0x4e, 0x75, 0x64, -1},
+        {
+            0xe3, ACTOR_KIND_CHINESE_SWORD, ACTOR_KIND_CHINESE_TRIDENTS, ACTOR_KIND_CHINESE_GUN,
+            ACTOR_KIND_GUARD_SPEAR, ACTOR_KIND_MIZUHEBI_KUNOICHI_SHORT_SWORDS,
+            ACTOR_KIND_MIZUHEBI_KUNOICHI_CLAWS, ACTOR_KIND_SHARK, ACTOR_KIND_TOWNSMAN, -1
+        },
         {-1},
-        {0xee, 0x26, 0x27, 0x28, 0x75, 0x66, -1},
+        {ACTOR_KIND_URANO, 0x26, 0x27, 0x28, ACTOR_KIND_SHARK, ACTOR_KIND_VILLAGER, -1},
     },
     /* Map 14. */
     {
         {-1},
-        {0xea, 0xeb, 0xec, 0x40, 0x41, 0x42, 0x43, 0x44, 0x62, -1},
-        {0x26, 0x27, 0x28, 0x63, 0x62, -1},
+        {
+            0xea, 0xeb, 0xec, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES,
+            ACTOR_KIND_HANNYA_BOW, ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS,
+            ACTOR_KIND_PLAGUE_VICTIM, -1
+        },
+        {0x26, 0x27, 0x28, 0x63, ACTOR_KIND_PLAGUE_VICTIM, -1},
     },
     /* Map 15. */
     {
-        {0xe9, 0x40, 0x41, 0x42, 0x43, 0x44, 0x4a, 0x4b, 0x4c, 0x6f, 0x85, -1},
+        {
+            ACTOR_KIND_YUKI, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES,
+            ACTOR_KIND_HANNYA_BOW, ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS,
+            ACTOR_KIND_MIZUHEBI_NINJA_SWORD, ACTOR_KIND_MIZUHEBI_NINJA_SICKLES,
+            ACTOR_KIND_MIZUHEBI_NINJA_BOW, ACTOR_KIND_MONK, 0x85, -1
+        },
         {-1},
         {-1},
     },
     /* Map 16. */
     {
         {-1},
-        {0x43, 0x44, 0x4f, 0x48, 0x49, 0x79, 0x82, 0x86, -1},
+        {
+            ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS, ACTOR_KIND_TSUCHIGUMO_CLAWS,
+            ACTOR_KIND_KARASU_KUNOICHI_SHORT_SWORDS, ACTOR_KIND_KARASU_KUNOICHI_CLAWS,
+            ACTOR_KIND_WOLF, 0x82, 0x86, -1
+        },
         {-1},
     },
     /* Map 17. */
     {
-        {0xf8, 0x40, 0x41, 0x42, 0x48, 0x49, 0x4f, 0x6a, 0x6c, 0x83, -1},
+        {
+            0xf8, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES, ACTOR_KIND_HANNYA_BOW,
+            ACTOR_KIND_KARASU_KUNOICHI_SHORT_SWORDS, ACTOR_KIND_KARASU_KUNOICHI_CLAWS,
+            ACTOR_KIND_TSUCHIGUMO_CLAWS, 0x6a, 0x6c, 0x83, -1
+        },
         {-1},
-        {0xed, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x7a, 0x6d, -1},
+        {ACTOR_KIND_SHIUNSAI, 0x56, 0x57, 0x58, 0x59, 0x5a, ACTOR_KIND_DOG, 0x6d, -1},
     },
     /* Map 18. */
     {
-        {0xe4, 0x43, 0x44, 0x45, 0x46, 0x47, 0x4f, -1},
-        {0xe5, 0x40, 0x41, 0x42, 0x45, 0x46, 0x47, 0x4f, -1},
+        {
+            ACTOR_KIND_BYAKKO, ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS,
+            ACTOR_KIND_KARASU_NINJA_SWORD, ACTOR_KIND_KARASU_NINJA_SICKLES,
+            ACTOR_KIND_KARASU_NINJA_BOW, ACTOR_KIND_TSUCHIGUMO_CLAWS, -1
+        },
+        {
+            ACTOR_KIND_TIGER, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES,
+            ACTOR_KIND_HANNYA_BOW, ACTOR_KIND_KARASU_NINJA_SWORD,
+            ACTOR_KIND_KARASU_NINJA_SICKLES, ACTOR_KIND_KARASU_NINJA_BOW,
+            ACTOR_KIND_TSUCHIGUMO_CLAWS, -1
+        },
         {-1},
     },
     /* Map 19. */
     {
-        {0x4a, 0x4b, 0x4c, 0x4f, 0x48, 0x49, 0x75, 0x66, -1},
-        {0x4d, 0x4e, 0x4f, 0x45, 0x46, 0x47, 0x75, 0x66, -1},
+        {
+            ACTOR_KIND_MIZUHEBI_NINJA_SWORD, ACTOR_KIND_MIZUHEBI_NINJA_SICKLES,
+            ACTOR_KIND_MIZUHEBI_NINJA_BOW, ACTOR_KIND_TSUCHIGUMO_CLAWS,
+            ACTOR_KIND_KARASU_KUNOICHI_SHORT_SWORDS, ACTOR_KIND_KARASU_KUNOICHI_CLAWS,
+            ACTOR_KIND_SHARK, ACTOR_KIND_VILLAGER, -1
+        },
+        {
+            ACTOR_KIND_MIZUHEBI_KUNOICHI_SHORT_SWORDS, ACTOR_KIND_MIZUHEBI_KUNOICHI_CLAWS,
+            ACTOR_KIND_TSUCHIGUMO_CLAWS, ACTOR_KIND_KARASU_NINJA_SWORD,
+            ACTOR_KIND_KARASU_NINJA_SICKLES, ACTOR_KIND_KARASU_NINJA_BOW, ACTOR_KIND_SHARK,
+            ACTOR_KIND_VILLAGER, -1
+        },
         {-1},
     },
     /* Map 20. */
@@ -131,20 +216,41 @@ short MapActorKinds[24][3][16] = {
     },
     /* Map 21. */
     {
-        {0xf6, 0x41, 0x42, 0x4a, 0x4c, 0x4d, 0x4e, 0x75, 0x17, 0x19, 0x85, -1},
+        {
+            ACTOR_KIND_SUZAKU, ACTOR_KIND_HANNYA_SICKLES, ACTOR_KIND_HANNYA_BOW,
+            ACTOR_KIND_MIZUHEBI_NINJA_SWORD, ACTOR_KIND_MIZUHEBI_NINJA_BOW,
+            ACTOR_KIND_MIZUHEBI_KUNOICHI_SHORT_SWORDS, ACTOR_KIND_MIZUHEBI_KUNOICHI_CLAWS,
+            ACTOR_KIND_SHARK, 0x17, 0x19, 0x85, -1
+        },
         {-1},
         {-1},
     },
     /* Map 22. */
     {
         {-1},
-        {0xfa, 0x40, 0x41, 0x42, 0x4f, 0x45, 0x46, 0x47, 0x64, -1},
+        {
+            0xfa, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES, ACTOR_KIND_HANNYA_BOW,
+            ACTOR_KIND_TSUCHIGUMO_CLAWS, ACTOR_KIND_KARASU_NINJA_SWORD,
+            ACTOR_KIND_KARASU_NINJA_SICKLES, ACTOR_KIND_KARASU_NINJA_BOW, ACTOR_KIND_TOWNSMAN,
+            -1
+        },
         {-1},
     },
     /* Map 23. */
     {
-        {0xf2, 0xf5, 0x45, 0x46, 0x47, 0x48, 0x49, 0x43, 0x44, 0x4f, 0x81, 0x82, -1},
-        {0xf9, 0x43, 0x44, 0x4a, 0x4b, 0x4c, 0x48, 0x49, -1},
+        {
+            ACTOR_KIND_KAGAMI, 0xf5, ACTOR_KIND_KARASU_NINJA_SWORD,
+            ACTOR_KIND_KARASU_NINJA_SICKLES, ACTOR_KIND_KARASU_NINJA_BOW,
+            ACTOR_KIND_KARASU_KUNOICHI_SHORT_SWORDS, ACTOR_KIND_KARASU_KUNOICHI_CLAWS,
+            ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS, ACTOR_KIND_TSUCHIGUMO_CLAWS,
+            0x81, 0x82, -1
+        },
+        {
+            0xf9, ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS,
+            ACTOR_KIND_MIZUHEBI_NINJA_SWORD, ACTOR_KIND_MIZUHEBI_NINJA_SICKLES,
+            ACTOR_KIND_MIZUHEBI_NINJA_BOW, ACTOR_KIND_KARASU_KUNOICHI_SHORT_SWORDS,
+            ACTOR_KIND_KARASU_KUNOICHI_CLAWS, -1
+        },
         {0xef, 0x26, 0x27, 0x28, -1},
     },
 };

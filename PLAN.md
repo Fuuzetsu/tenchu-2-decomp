@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Actor definitions, mission casts, loot and editor placement lists now share 57
+additional verified identities. Fifty-six are grounded in the trial's Japanese
+catalog and GAME/TRIAL model/equipment records; Motosei has a unique GAME model
+registration. Office sword/sickle IDs differ between executables, and the
+editor's spear-knight label selects an axe; those values remain explicit.
+Twelve affected units retain 22,908 text, 1,069 rodata and 10,703 initialized data
+bytes. Evidence is .build/actor-catalog-names-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No function, source or storage counts change.
+
 Weapon equipment now names the draw/sheathe slot-pair policy and the five model
 slots. The shared table names all 131 model-bearing slot entries; contacts,
 per-clip swaps and the secondary-before-primary order remain. Fourteen affected
