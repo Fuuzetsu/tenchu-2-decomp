@@ -2,6 +2,17 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Map cache/streaming no longer hide their return paths inside statement macros.
+The streamer's ordinary inline read request and explicit caller returns match
+all 2,384 bytes. The cache's two explicit installation blocks retain the shared
+short cursor and all 1,824 bytes; a helper with a separate cursor changes
+allocation, and direct matrix-array writes remove two instructions. Those
+alternatives are rejected. Evidence is .build/map-cache-source-20261206/.
+Function/storage counts are unchanged. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. The terrain/
+camera query read-through found no further justified simplification; continue
+remaining game-state storage boundaries and the three trial source-form debts.
+
 The five cleanup-callback and volume-directory arrays now have ordinary C
 definitions, using inferred capacities of sixteen pointers and 256 records.
 The builder explicitly preserves original zero-file tails where these arrays

@@ -1,5 +1,47 @@
 # Provenance
 
+## Map cache and streaming return paths (2026-12-06)
+
+Starting at 7bc4765, CacheMapModel and UpdateMapStreaming replace their statement
+macros with ordinary C control flow. This deepens the previous cache/interface
+review without adding functions, source files or storage. Their 1,824 and 2,384
+text bytes, 96/48-byte frames and existing compiler/GP profiles remain exact.
+
+RequestMapCellRead is a normal inline helper taking the selected short cell.
+Both streamer scans explicitly return after calling it. Active XA still only
+requests the fade, leaving the pending/busy state alone. After XA stops, path
+truncation and overlapping formatting precede the fixed-buffer request; only
+a positive BeginFileRead return publishes size and cell. Previous-pending
+comparison retains the transition's busy tick. Visible-first scan order,
+allocation-failure retry, map-four Y-cursor underflow, eviction and live global
+reads are unchanged. The helper emits no additional function or call.
+
+The cache's initial search and compaction search now contain their installation
+statements and returns explicitly. Both retain the same outer signed-short end
+cursor. A natural inline installer with its own cursor remains 1,824 bytes but
+allocates that loop to V1 instead of S3 and shifts a scheduled copy; it is not
+used. Passing a cursor solely to coerce allocation would obscure the operation,
+so no such wrapper is introduced. The two direct blocks preserve the original
+copy, page-owner marking, initialization, X/Z/Y placement and slot publication.
+The extra page for exact multiples, original search skips, memmove/rebase/clear/
+mark order and unexamined final compaction gap remain intact.
+
+Replacing the existing translation VECTOR views with matrix t[0..2] accesses
+produces 1,816 bytes: it removes a translation-base addition in each path.
+The typed XYZ-only views are therefore retained and documented; no pad word is
+accessed. This is not a new structure-layout claim or an added dummy operation.
+The source no longer uses a macro that captures locals and returns from its
+caller.
+
+Read-only comparison context: ../tenchu-decomp/src/main.exe/WORLD.C,
+LoadConstruction, at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. Its model arena,
+ornament archive and slot manager differ from T2's streamed page cache; no body,
+name or layout is imported. Ignored .build/map-cache-source-20261206/ records
+the accepted spans, source hashes and both rejected alternatives. Three trial
+source-form debts remain separate. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Shared callback/directory storage and file-tail ownership (2026-12-06)
 
 Starting at b0e5872, CleanupCallbacks and VolumeDirectories gain shared ordinary

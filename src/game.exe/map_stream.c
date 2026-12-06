@@ -7,27 +7,27 @@ int abs(int value);
 char *strrchr(const char *string, int character);
 int sprintf(char *destination, const char *format, ...);
 
-#define ReadSelectedCell() do { \
-    if (XaPlaybackState == XA_STOPPED) { \
-        strrchr(MapResourcePath, '\\')[1] = 0; \
-        sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell); \
-        FixedFileReadBuffer = 1; \
-        FileReadBuffer = MapModelScratch; \
-        if (BeginFileRead(MapResourcePath) > 0) { \
-            MapReadSize = DiscFile.size; \
-            MapPendingCell = cell; \
-        } \
-        if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == MAP_STREAM_NO_CELL) \
-            MapStreamingBusy = 0; \
-        else \
-            MapStreamingBusy = 1; \
-        MapPreviousPendingCell = MapPendingCell; \
-        return; \
-    } else { \
-        MapStreamAudioState = MAP_STREAM_AUDIO_FADE; \
-        return; \
-    } \
-} while (0)
+/* Active XA requests a fade before any read or busy-state update. */
+static inline void RequestMapCellRead(short cell)
+{
+    if (XaPlaybackState == XA_STOPPED) {
+        strrchr(MapResourcePath, '\\')[1] = 0;
+        sprintf(MapResourcePath, MapCellFileFormat, MapResourcePath, cell);
+        FixedFileReadBuffer = 1;
+        FileReadBuffer = MapModelScratch;
+        if (BeginFileRead(MapResourcePath) > 0) {
+            MapReadSize = DiscFile.size;
+            MapPendingCell = cell;
+        }
+        if (MapPreviousPendingCell == MapPendingCell && MapPreviousPendingCell == MAP_STREAM_NO_CELL)
+            MapStreamingBusy = 0;
+        else
+            MapStreamingBusy = 1;
+        MapPreviousPendingCell = MapPendingCell;
+    } else {
+        MapStreamAudioState = MAP_STREAM_AUDIO_FADE;
+    }
+}
 
 void UpdateMapStreaming(short reset)
 {
@@ -103,8 +103,10 @@ void UpdateMapStreaming(short reset)
                 for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
                      MapStreamY <= MapViewMaxY; MapStreamY++) {
                     cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
-                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT))
-                        ReadSelectedCell();
+                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT)) {
+                        RequestMapCellRead(cell);
+                        return;
+                    }
                 }
             }
         }
@@ -123,8 +125,10 @@ void UpdateMapStreaming(short reset)
                 for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
                      MapStreamY <= MapViewMaxY; MapStreamY++) {
                     cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
-                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT))
-                        ReadSelectedCell();
+                    if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT)) {
+                        RequestMapCellRead(cell);
+                        return;
+                    }
                 }
             }
         }
@@ -135,5 +139,3 @@ void UpdateMapStreaming(short reset)
         MapStreamingBusy = 1;
     MapPreviousPendingCell = MapPendingCell;
 }
-
-#undef ReadSelectedCell

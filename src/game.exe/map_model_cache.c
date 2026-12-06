@@ -3,28 +3,6 @@
 void *memcpy(void *destination, const void *source, unsigned int size);
 void *memmove(void *destination, const void *source, unsigned int size);
 
-/* Both searches finish by installing the model into their selected run. */
-#define InstallMapModel() \
-    memcpy(MapModelData + (page << MAP_MODEL_PAGE_SHIFT), MapModelScratch, bytes); \
-    for (end = page; end < page + pages; end++) \
-        MapModelPageOwners[end] = slot; \
-    InitMapModel(&MapModelSlots[slot].model, \
-                 (ModelHeader *)(MapModelData + page * MAP_MODEL_PAGE_SIZE)); \
-    ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vx = \
-        (MapOriginX + (x << 4) + 8) * 1000; \
-    ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz = \
-        (MapOriginZ + (z << 4) + 8) * 1000; \
-    if (ResidentMap == 4) \
-        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy = \
-            (MapOriginY - y * 6 - 3) * 1000; \
-    else \
-        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy = \
-            (MapOriginY - (y << 4) - 8) * 1000; \
-    MapModelSlots[slot].first_page = page; \
-    MapModelSlots[slot].page_count = pages; \
-    MapModelSlots[slot].model.header->signature = 0; \
-    return slot
-
 int CacheMapModel(int bytes, short x, short y, short z)
 {
     short slot, page, end, moved;
@@ -51,7 +29,28 @@ int CacheMapModel(int bytes, short x, short y, short z)
             page = page + pages - 1;
             continue;
         }
-        InstallMapModel();
+
+        /* The first search found an empty run without moving any models. */
+        memcpy(MapModelData + (page << MAP_MODEL_PAGE_SHIFT), MapModelScratch, bytes);
+        for (end = page; end < page + pages; end++)
+            MapModelPageOwners[end] = slot;
+        InitMapModel(&MapModelSlots[slot].model,
+                     (ModelHeader *)(MapModelData + page * MAP_MODEL_PAGE_SIZE));
+        /* This vector view accesses only the three translation words. */
+        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vx =
+            (MapOriginX + (x << 4) + 8) * 1000;
+        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz =
+            (MapOriginZ + (z << 4) + 8) * 1000;
+        if (ResidentMap == 4)
+            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
+                (MapOriginY - y * 6 - 3) * 1000;
+        else
+            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
+                (MapOriginY - (y << 4) - 8) * 1000;
+        MapModelSlots[slot].first_page = page;
+        MapModelSlots[slot].page_count = pages;
+        MapModelSlots[slot].model.header->signature = 0;
+        return slot;
     }
 
     /* A trailing gap is not reconsidered after the last block is moved. */
@@ -60,7 +59,26 @@ int CacheMapModel(int bytes, short x, short y, short z)
             for (end = page + 1; end < MAP_MODEL_PAGES; end++) {
                 if (MapModelPageOwners[end] != -1) {
                     if ((short)(end - page) >= pages) {
-                        InstallMapModel();
+                        /* Use the gap before this occupied model. */
+                        memcpy(MapModelData + (page << MAP_MODEL_PAGE_SHIFT), MapModelScratch, bytes);
+                        for (end = page; end < page + pages; end++)
+                            MapModelPageOwners[end] = slot;
+                        InitMapModel(&MapModelSlots[slot].model,
+                                     (ModelHeader *)(MapModelData + page * MAP_MODEL_PAGE_SIZE));
+                        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vx =
+                            (MapOriginX + (x << 4) + 8) * 1000;
+                        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz =
+                            (MapOriginZ + (z << 4) + 8) * 1000;
+                        if (ResidentMap == 4)
+                            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
+                                (MapOriginY - y * 6 - 3) * 1000;
+                        else
+                            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
+                                (MapOriginY - (y << 4) - 8) * 1000;
+                        MapModelSlots[slot].first_page = page;
+                        MapModelSlots[slot].page_count = pages;
+                        MapModelSlots[slot].model.header->signature = 0;
+                        return slot;
                     }
                     moved = MapModelPageOwners[end];
                     memmove(MapModelData + page * MAP_MODEL_PAGE_SIZE,

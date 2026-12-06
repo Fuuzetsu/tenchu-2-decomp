@@ -661,6 +661,15 @@ the review scope, not completed humanisation.
   preserves the complete file tails without splitting the C arrays or adding
   initialized-byte/function credit. Other storage boundaries remain open.
 
+- Map cache/streaming control flow: two statement macros are removed while
+  retaining all 4,208 text bytes. Read requests use an ordinary inline helper
+  with explicit returns at the two scan sites. Cache installation is visible
+  in both search branches, including its shared short cursor and returns.
+  A separate helper cursor changes allocation; direct matrix-array access also
+  changes instructions. Both alternatives are rejected. Existing retry, copy,
+  compaction, audio and cursor-underflow behavior stays unchanged. This deepens
+  the earlier cache review without adding function or storage coverage.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
