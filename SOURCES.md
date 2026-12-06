@@ -1,5 +1,39 @@
 # Provenance
 
+## Object-loading, invisibility and screen-blend inputs (2026-12-06)
+
+Starting at fa3fd1c, DrawScreenBlend replaces its capturing statement macro with
+an ordinary inline QueueBlendSprite helper. Packet, source sprite, intensity,
+blend mode, depth and texture-page coordinates are explicit parameters. Both
+GAME and TRIAL retain all 1,216 bytes, including the two-versus-four-packet page
+split, live ordering-table access, primitive merge/link sequence and final work
+pointer. Negative elapsed ticks still pass the existing less-than-nine gate;
+no timestamp or depth validation is introduced.
+
+ControlInvisibility queries each of joints 11/5/14/8 explicitly into its shared
+position pointer, then uses a typed helper to store the relative short corner.
+The owner and its position remain live reads. This preserves all 1,128 bytes,
+including the original A0 copy of each returned pointer. An all-in-one helper
+keeps the pointer in V0 instead and changes the four corner blocks despite
+retaining the size; it is rejected. Removal still falls through into the later
+tick/trail tests, and the projection ordering and unwritten vector pads remain.
+
+InitMapObjects retains its filename policy macro, now passing both map and path
+explicitly. An inline function hoists all filename/path argument addresses
+before the policy branches and shrinks the body from 4,136 to 4,036 bytes; it is
+rejected. The accepted form retains all 4,136 bytes and both independent policy
+evaluations for layout and model archive. Mission-state reads, unchecked path
+operations, sequence exceptions and allocation/geometry behavior are unchanged.
+No artificial pointer liveness or compiler barriers are introduced.
+
+Four instances in three existing sources retain 7,696 text bytes with no new
+function or storage credit. T1 main.exe/EFFECT.C and ITEM.C were searched
+read-only at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; no implementation or names
+were imported. Ignored .build/object-draw-helpers-20261206/ retains candidates,
+compiler listings, accepted comparisons and source hashes. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Water-layer setup and fire-breath emission source forms (2026-12-06)
 
 Starting at 1c8c671, InitMapEffects allocates each texture-scroll effect at its

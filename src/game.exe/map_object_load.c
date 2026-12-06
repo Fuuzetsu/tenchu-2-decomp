@@ -10,7 +10,8 @@ char *strcat(char *target, const char *source);
 char *strrchr(const char *source, int character);
 int rand(void);
 
-#define AppendObjectFile(normal, second, event, second_event) \
+/* Layout and model archive selection use the same policy independently. */
+#define AppendObjectFile(path, map, normal, second, event, second_event) \
     if (MapAlternateLayout) { \
         if (map == 0) { \
             if (CurrentSequence == 17 || CurrentSequence == 117) \
@@ -73,7 +74,7 @@ void InitMapObjects(short map)
     FreePointerBundle(archive);
     sprintf(path, MapObjectDirectoryFormat, MapObjectStageDirectory, map);
     strrchr(path, '\\')[1] = 0;
-    AppendObjectFile(MapObjectLayoutFile, MapObjectSecondLayoutFile,
+    AppendObjectFile(path, map, MapObjectLayoutFile, MapObjectSecondLayoutFile,
                      MapObjectEventLayoutFile, MapObjectSecondEventLayoutFile);
     layout = LoadFile(path);
     MapObjectModelCount = layout[0].rotation;
@@ -83,7 +84,7 @@ void InitMapObjects(short map)
     if (MapObjectModelCount > 0) {
         MapObjectModels = valloc(MapObjectModelCount * sizeof(*MapObjectModels));
         strrchr(path, '\\')[1] = 0;
-        AppendObjectFile(MapObjectArchive, MapObjectSecondArchive,
+        AppendObjectFile(path, map, MapObjectArchive, MapObjectSecondArchive,
                          MapObjectEventArchive, MapObjectSecondEventArchive);
         archive = RelocatePointerBundle(LoadFile(path));
         for (i = 0; i < (int)(archive->count & 0x7fffffff); i++) {

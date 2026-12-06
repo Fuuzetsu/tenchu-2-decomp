@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Screen blending and invisibility now use typed helpers with explicit inputs;
+joint-position lookup keeps its original caller-owned temporary. The object
+filename policy retains its macro with map/path passed explicitly, because an
+inline version hoists filename addresses and changes instructions. Four GAME/
+TRIAL instances retain 7,696 text bytes. Evidence is
+.build/object-draw-helpers-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No function
+or storage is added. Continue visibility/source-form clarity, remaining
+ownership and the three trial debts.
+
 Map water setup now allocates explicitly and uses a typed configuration helper;
 fire breath spells out the center/side emissions with its shared vector. Both
 capturing statement macros are gone. Three functions retain 1,568 text bytes

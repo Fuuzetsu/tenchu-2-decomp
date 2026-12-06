@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Drawing/helper inputs: GAME/TRIAL screen-blend packets and invisibility's
+  relative corners use ordinary typed helpers. Caller-owned joint-position
+  temporaries retain the original copies; live owner reads, removal fallthrough,
+  packet order and work-pointer publication remain. Object filename selection
+  keeps a macro with explicit map/path inputs because a helper changes branch
+  address placement. Four instances retain 7,696 text bytes without new function
+  or storage credit.
+
 - Water layers and fire breath: explicit effect allocation plus a typed water
   configuration helper replaces one capturing macro; three direct fire-blast
   emissions replace the other. The shared unwritten vector word, live yaw reads,

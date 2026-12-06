@@ -1,12 +1,14 @@
 #include "actor_control.h"
 #include "item.h"
 
-#define GET_CORNER(index, bone) \
-    position = GetModelWorldPoint(&object->owner->model->parts[bone].coord, 0); \
-    setVector(&corners[index], \
-        position->vx - object->owner->position->vx, \
-        position->vy - object->owner->position->vy, \
-        position->vz - object->owner->position->vz)
+static inline void StoreInvisibilityCorner(ItemObject *object, VECTOR *position,
+                                           SVECTOR *corner)
+{
+    setVector(corner,
+        position->vx - object->owner->position->vx,
+        position->vy - object->owner->position->vy,
+        position->vz - object->owner->position->vz);
+}
 
 void ControlInvisibility(ItemSlot *slot)
 {
@@ -29,6 +31,7 @@ void ControlInvisibility(ItemSlot *slot)
             UpdateWeaponTrail(object->trail, 0);
         RemoveItem(slot);
         ConcealmentMode = CONCEALMENT_NONE;
+        /* Retail continues through the trail and tick tests after removal. */
     }
     if (object->ticks == 70) {
         if (object->trail) {
@@ -37,10 +40,14 @@ void ControlInvisibility(ItemSlot *slot)
         }
     } else if (object->ticks < 70) {
         SetEffectTransform(object->owner->position, 0);
-        GET_CORNER(0, 11);
-        GET_CORNER(1, 5);
-        GET_CORNER(2, 14);
-        GET_CORNER(3, 8);
+        position = GetModelWorldPoint(&object->owner->model->parts[11].coord, 0);
+        StoreInvisibilityCorner(object, position, &corners[0]);
+        position = GetModelWorldPoint(&object->owner->model->parts[5].coord, 0);
+        StoreInvisibilityCorner(object, position, &corners[1]);
+        position = GetModelWorldPoint(&object->owner->model->parts[14].coord, 0);
+        StoreInvisibilityCorner(object, position, &corners[2]);
+        position = GetModelWorldPoint(&object->owner->model->parts[8].coord, 0);
+        StoreInvisibilityCorner(object, position, &corners[3]);
         SetEffectTransform(object->owner->position, 0);
         depth = RotTransPers4(&corners[1], &corners[2], &corners[3], &corners[0],
             (long *)&screen[1], (long *)&screen[2], (long *)&screen[3], (long *)&screen[0], 0, 0) >> 2;
@@ -65,5 +72,3 @@ void ControlInvisibility(ItemSlot *slot)
         ConcealmentMode = CONCEALMENT_INVISIBLE;
     }
 }
-
-#undef GET_CORNER
