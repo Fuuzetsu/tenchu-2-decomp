@@ -60,6 +60,6 @@ int UpdateTrialTitleMenu(void)
     }
     DrawBackground(TrialMenuPageBackground, 2047);
     DrawTrialMenuImageLayout(layout);
-    DrawMenuButtonPrompts(1, 0x22, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_SELECT, MENU_PROMPT_CROSS_CANCEL, MENU_PROMPT_NONE);
     return result;
 }

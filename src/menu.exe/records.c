@@ -136,7 +136,7 @@ void RunRecordsMenu(void)
                 ? MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP : 0;
         }
         DrawMenuImageLayout(RecordImageLayout);
-        DrawMenuButtonPrompts(0x82, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CROSS_FINISH, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         PresentFrame(0);
     }
     ClearMenuScreen(0);

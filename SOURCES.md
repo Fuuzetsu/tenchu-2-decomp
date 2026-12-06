@@ -1,5 +1,39 @@
 # Provenance
 
+## Packed menu button prompts (2026-12-06)
+
+Starting at 1180ad9, static inspection of the original menu/image/button.tim and
+select.tim resolves the packed prompt arguments shared by MENU, SAVE and TRIAL.
+The 16x80 four-bit button atlas has five frames: Start, circle, cross, square,
+triangle. The 48x192 label atlas has twelve frames: 選択 (select), 出口 (exit),
+キャンセル (cancel), 追加 (add), 削除 (delete), 開始 (begin), 次頁 (next page),
+再挑戦 (retry), 終了 (finish), 消去 (erase), 決定 (confirm), 了解 (acknowledge).
+Their SHA-256 hashes are respectively
+90352b7b73f0210d4ea479e956b5141e0c77c44b3fa6968007d7506602e7c59d and
+aa726de10fcad15e057c4a6272916ee258e3d89ee0d9104698de907dbe9c3f1b.
+Palette decoding and visual inspection are static; images remain ignored.
+
+The shared renderer uses the low nibble for the button and high nibble for the
+label. Names now identify every used packed combination, independently of the
+controller input masks. The results page's Start retry and circle finish inputs,
+volume's Start preview, keyboard's cross erase and Start finish, and the ordinary
+circle/cross choices corroborate the artwork. Shared paths and three matching
+renderer instances establish the same atlases across executables. Frame counts,
+nibble fields and spacing are named; save-list locals now say prompt, not button.
+
+First-argument -1 releases both cached sprites; other negative values preload
+without drawing. Later -1 arguments omit prompts, and a missing second still
+suppresses the third. Unused zero arguments, unchecked indices, sprite reuse,
+centering arithmetic and draw order remain. All 29 edited C sources have equal
+expanded tokens, allowing only equivalent integer spellings and local renames.
+Thirty-one affected units contain 43 functions and retain 58,456 text plus 972
+switch-data bytes; unedited functions within those units receive no new review
+credit. This deepens earlier menu reviews without new source or storage coverage.
+No sibling knowledge is imported. Ignored decoder, artwork, metadata and logs
+are .build/menu-prompt-labels-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Difficulty labels and reversed gameplay values (2026-12-06)
 
 Starting at 2c07a07, static disc inspection resolves the earlier pending

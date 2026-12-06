@@ -13,7 +13,7 @@ int PollTrialConfirmation(int mode)
     result = UpdateTrialConfirmation(
         TrialMenuCommonLabels[TRIAL_MENU_LABEL_CONFIRM], 0,
         &TrialMenuConfirmationChoice);
-    DrawMenuButtonPrompts(0xa1, 0x22, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL, MENU_PROMPT_NONE);
     if (result)
         TrialMenuConfirmationChoice = MENU_CARD_NO;
     return result;
@@ -26,7 +26,7 @@ int UpdateTrialOverwriteConfirmation(void)
     result = UpdateTrialConfirmation(TrialMenuFileMessages[5],
                                      TrialMenuFileMessages[6],
                                      &TrialMenuConfirmationChoice);
-    DrawMenuButtonPrompts(0xa1, 0x22, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL, MENU_PROMPT_NONE);
     if (result)
         TrialMenuConfirmationChoice = MENU_CARD_NO;
     return result;
@@ -39,7 +39,7 @@ int UpdateTrialDefaultConfirmation(void)
     result = UpdateTrialConfirmation(
         TrialMenuCommonLabels[TRIAL_MENU_LABEL_CONFIRM], 0,
         &TrialMenuConfirmationChoice);
-    DrawMenuButtonPrompts(0xa1, 0x22, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL, MENU_PROMPT_NONE);
     if (result)
         TrialMenuConfirmationChoice = MENU_CARD_NO;
     return result;

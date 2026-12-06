@@ -18,7 +18,7 @@ int main(void)
     InitPadControl();
     InitAudioSystem();
     SelectMenuFont(1);
-    DrawMenuButtonPrompts(-2, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_PRELOAD, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     LoadMenuSound(0, 0);
     SetMenuFontRegions(font_regions);
     for (;;) {

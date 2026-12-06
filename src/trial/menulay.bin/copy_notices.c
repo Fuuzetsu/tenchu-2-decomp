@@ -33,7 +33,7 @@ int DrawTrialCopyCardMissing(int port)
         DrawCenteredTrialMenuText(message, 0, -10, -1);
     } else
         DrawCenteredTrialMenuText(message, 0, -20, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCopyNoticePanel();
     return 0;
 }
@@ -42,7 +42,7 @@ int DrawTrialCardCopyFailure(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_COPY_FAILED],
                              0, -20, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCopyNoticePanel();
     return 0;
 }
@@ -51,7 +51,7 @@ int DrawTrialCardCopyComplete(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_COPY_COMPLETE],
                              0, -20, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCopyNoticePanel();
     return 0;
 }

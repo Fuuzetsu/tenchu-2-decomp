@@ -23,7 +23,7 @@ int UpdateTrialResults(void)
     }
     DrawBackground(TrialMenuPageBackground, 2047);
     DrawTrialMenuImageLayout(layout);
-    DrawMenuButtonPrompts(0x70, 0x81, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_START_RETRY, MENU_PROMPT_CIRCLE_FINISH, MENU_PROMPT_NONE);
     MenuFontSprite->r = 128;
     MenuFontSprite->g = 64;
     MenuFontSprite->b = 64;

@@ -51,7 +51,8 @@ fade:
         }
         VibrationImageLayout[2].y = VibrationImageLayout[MenuSelection].y;
         DrawMenuImageLayout(VibrationImageLayout);
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         PresentFrame(0);
     }
     ClearMenuScreen(0);

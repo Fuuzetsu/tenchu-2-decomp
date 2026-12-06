@@ -43,7 +43,8 @@ fade:
         }
         SoundModeImageLayout[2].y = SoundModeImageLayout[MenuSelection].y;
         DrawMenuImageLayout(SoundModeImageLayout);
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         PresentFrame(0);
     }
     ClearMenuScreen(0);

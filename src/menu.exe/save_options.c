@@ -69,7 +69,8 @@ void RunSaveOptionsMenu(void)
                 ClearMenuScreen(MenuFade);
             SaveOptionsImageLayout[3].y = SaveOptionsImageLayout[MenuSelection].y;
             DrawMenuImageLayout(SaveOptionsImageLayout);
-            DrawMenuButtonPrompts(1, 0x82, -1);
+            DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_SELECT, MENU_PROMPT_CROSS_FINISH,
+                                  MENU_PROMPT_NONE);
             break;
         case MENU_SAVE_LOADING:
             if (UpdateMenuCardLoad()) {

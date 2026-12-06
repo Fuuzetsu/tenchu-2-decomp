@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Menu prompt artwork now grounds names for every used button/label combination.
+The shared renderer names nibble fields, atlas counts and spacing; callers name
+release, preload and omitted prompts. Thirty-one affected units retain 58,456
+text and 972 switch-data bytes. Evidence is .build/menu-prompt-labels-20261206/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Counts and storage are unchanged. Continue game-engine
+source review and the two explicit trial source-form debts.
+
 Original difficulty labels resolve the saved/gameplay ordering: 易/平/難 are
 saved as easy/normal/hard 0/1/2 and converted to gameplay 3/2/1; TRIAL selects
 normal. Shared names now connect the menu, defaults, mission setup and gameplay

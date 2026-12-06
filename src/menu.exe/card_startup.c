@@ -107,7 +107,7 @@ int PollStartupMemoryCard(void)
             DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_INSERT_TO_SAVE_DETAIL], 0, 30, -1);
         } else
             DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_INSERT_TO_SAVE], 0, 10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (StartupCardMissingRetries > 0) {
             StartupCardMissingRetries = 0;
             return 1;
@@ -139,7 +139,7 @@ int PollStartupMemoryCard(void)
         break;
     case STARTUP_CARD_FAILED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_LOAD_FAILED], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
             PlaySoundEffect(2, 127);
@@ -152,7 +152,7 @@ int PollStartupMemoryCard(void)
     case STARTUP_CARD_UNFORMATTED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_UNFORMATTED], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, 10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
             PlaySoundEffect(2, 127);
@@ -185,7 +185,7 @@ int PollStartupMemoryCard(void)
         break;
     case STARTUP_CARD_FORMAT_DONE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMAT_DONE], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
             PlaySoundEffect(2, 127);
@@ -195,7 +195,7 @@ int PollStartupMemoryCard(void)
         break;
     case STARTUP_CARD_FORMAT_FAILED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMAT_FAILED], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
             PlaySoundEffect(2, 127);

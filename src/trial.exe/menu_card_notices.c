@@ -58,7 +58,7 @@ int DrawTrialCardReadFailure(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_READ_FAILED],
                              0, -20, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCardNoticePanel();
     return 0;
 }
@@ -67,7 +67,7 @@ int DrawTrialCardWriteFailure(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITE_FAILED],
                              0, -20, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCardNoticePanel();
     return 0;
 }
@@ -76,7 +76,7 @@ int DrawTrialCardWriteComplete(int port)
 {
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITE_COMPLETE],
                              0, -20, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCardNoticePanel();
     return 0;
 }
@@ -87,7 +87,7 @@ int DrawTrialCardFull(int port)
                              0, -30, -1);
     DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_FULL_DETAIL],
                              0, -10, -1);
-    DrawMenuButtonPrompts(0xb1, -1, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
     DrawCardNoticePanel();
     return 0;
 }

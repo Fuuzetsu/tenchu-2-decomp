@@ -117,7 +117,7 @@ int UpdateTrialBriefingPage(int starting_mission)
         DrawTrialMenuTime(TrialMenuSelectedSettings->records[i].time_ticks, -48, y, 1);
     }
     if (!starting_mission)
-        DrawMenuButtonPrompts(0x51, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_BEGIN, MENU_PROMPT_CROSS_CANCEL, MENU_PROMPT_NONE);
     TrialMenuBriefingLayout[7].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
     TrialMenuBriefingLayout[8].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
     return result;

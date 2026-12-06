@@ -69,7 +69,8 @@ int UpdateTrialCardFormat(int copy_destination)
         for (selection = 0; selection < 2; selection++)
             DrawCenteredTrialMenuText(choices[selection], 0, selection * 14 - 18, -1);
         SetFormatTextColor(128, 128, 128);
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
     } else if (TrialMenuFormatPhase == TRIAL_FORMAT_CONFIRM) {
         selection = PollTrialConfirmation(0);
         if (selection == TRIAL_DIALOG_ACCEPT)
@@ -97,7 +98,7 @@ int UpdateTrialCardFormat(int copy_destination)
     } else if (TrialMenuFormatPhase == TRIAL_FORMAT_COMPLETE) {
         DrawCenteredTrialMenuText(messages[TRIAL_CARD_MESSAGE_FORMAT_COMPLETE],
                                  0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             TrialMenuConfirmationChoice = MENU_CARD_NO;
@@ -107,7 +108,7 @@ int UpdateTrialCardFormat(int copy_destination)
     } else if (TrialMenuFormatPhase == TRIAL_FORMAT_FAILED) {
         DrawCenteredTrialMenuText(messages[TRIAL_CARD_MESSAGE_FORMAT_FAILED],
                                  0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             TrialMenuConfirmationChoice = MENU_CARD_NO;
@@ -121,7 +122,7 @@ int UpdateTrialCardFormat(int copy_destination)
         else
             DrawUnformattedCardNotice(messages,
                                       messages[TRIAL_CARD_MESSAGE_UNFORMATTED]);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             TrialMenuFormatPhase = TRIAL_FORMAT_ASK;

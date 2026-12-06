@@ -64,7 +64,8 @@ int UpdateTrialDeleteMenu(void)
         for (choice = 0; choice < 2; choice++)
             DrawCenteredTrialMenuText(choices[choice], 0, choice * 14 - 18, -1);
         SetDeleteTextColor(128, 128, 128);
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
     } else if (TrialMenuDeletePhase == TRIAL_DELETE_CONFIRM) {
         choice = PollTrialConfirmation(0);
         if (choice == TRIAL_DIALOG_ACCEPT)
@@ -74,7 +75,8 @@ int UpdateTrialDeleteMenu(void)
             TrialMenuDeletePhase = TRIAL_DELETE_ASK;
             TrialMenuDeleteSelection = MENU_CARD_YES;
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         return result;
     } else if (TrialMenuDeletePhase == TRIAL_DELETE_WAIT_FIRST ||
                TrialMenuDeletePhase == TRIAL_DELETE_WAIT_SECOND) {
@@ -90,7 +92,7 @@ int UpdateTrialDeleteMenu(void)
     } else if (TrialMenuDeletePhase == TRIAL_DELETE_COMPLETE) {
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_DELETE_COMPLETE],
                                  0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             result = TRIAL_DIALOG_ACCEPT;
@@ -100,7 +102,7 @@ int UpdateTrialDeleteMenu(void)
     } else if (TrialMenuDeletePhase == TRIAL_DELETE_FAILED) {
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_DELETE_FAILED],
                                  0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             result = TRIAL_DIALOG_DECLINE;

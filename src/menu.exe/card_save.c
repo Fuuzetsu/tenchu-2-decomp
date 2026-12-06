@@ -86,7 +86,7 @@ int UpdateMenuCardSave(void)
             sprintf(message, MenuCardMessages[MENU_CARD_MESSAGE_MISSING_DETAIL], MenuCardPortLabel);
             DrawCenteredMenuText(message, 0, 10, -1);
         }
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
             PlaySoundEffect(2, 127);
@@ -137,7 +137,8 @@ int UpdateMenuCardSave(void)
                 return 1;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case MENU_CARD_SAVE_CREATE_FRAME1:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_WRITING], 0, -10, -1);
@@ -234,7 +235,8 @@ int UpdateMenuCardSave(void)
                 return 1;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case MENU_CARD_SAVE_OVERWRITE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_WRITING], 0, -10, -1);
@@ -293,7 +295,7 @@ int UpdateMenuCardSave(void)
         break;
     case MENU_CARD_SAVE_FAILED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_SAVE_FAILED], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
             PlaySoundEffect(2, 127);
@@ -303,7 +305,7 @@ int UpdateMenuCardSave(void)
         break;
     case MENU_CARD_SAVE_DONE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_SAVE_DONE], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
             PlaySoundEffect(2, 127);
@@ -352,7 +354,8 @@ int UpdateMenuCardSave(void)
                 return 1;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case MENU_CARD_SAVE_FORMAT_FRAME1:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMATTING], 0, -10, -1);
@@ -380,7 +383,7 @@ int UpdateMenuCardSave(void)
         break;
     case MENU_CARD_SAVE_FORMAT_DONE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMAT_DONE], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_CREATE_FRAME1;
             PlaySoundEffect(2, 127);
@@ -392,7 +395,7 @@ int UpdateMenuCardSave(void)
         break;
     case MENU_CARD_SAVE_FORMAT_FAILED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FORMAT_FAILED], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
             PlaySoundEffect(2, 127);
@@ -403,7 +406,7 @@ int UpdateMenuCardSave(void)
     case MENU_CARD_SAVE_FULL:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FULL], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_FULL_DETAIL], 0, 10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
             PlaySoundEffect(2, 127);

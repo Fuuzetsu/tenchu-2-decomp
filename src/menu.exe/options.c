@@ -22,8 +22,8 @@ void RunOptionsMenu(void)
 
     memset(glow, 0, sizeof(glow));
     SetMenuImageArchive(LoadFile(OptionsImageArchivePath));
-    DrawMenuButtonPrompts(-1, 0, 0);
-    DrawMenuButtonPrompts(-2, 0, 0);
+    DrawMenuButtonPrompts(MENU_PROMPT_RELEASE, 0, 0);
+    DrawMenuButtonPrompts(MENU_PROMPT_PRELOAD, 0, 0);
     SelectMenuFont(1);
     OptionsFontData = LoadFile(OptionsFontPath);
     OptionsLargeFontData = LoadFile(OptionsLargeFontPath);
@@ -133,7 +133,8 @@ fade:
             sprite->x = OptionsImageLayout[MenuSelection].x;
             sprite->y = OptionsImageLayout[MenuSelection].y;
             DrawSprite(sprite, 1);
-            DrawMenuButtonPrompts(1, 0x82, -1);
+            DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_SELECT, MENU_PROMPT_CROSS_FINISH,
+                                  MENU_PROMPT_NONE);
             PresentFrame(0);
         }
         ClearMenuScreen(0);

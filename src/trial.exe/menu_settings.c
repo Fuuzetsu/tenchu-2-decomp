@@ -225,8 +225,10 @@ int UpdateTrialMissionSettings(void)
     }
     DrawTrialMenuImageLayout(layout);
     if (!TrialMenuSettingsChanged)
-        DrawMenuButtonPrompts(1, 0x22, 0x50);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_SELECT, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_START_BEGIN);
     else
-        DrawMenuButtonPrompts(1, 0x22, 0xa0);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_SELECT, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_START_CONFIRM);
     return result;
 }

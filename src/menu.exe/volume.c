@@ -98,7 +98,8 @@ fade:
         }
         VolumeImageLayout[4].y = VolumeImageLayout[MenuSelection].y;
         DrawMenuImageLayout(VolumeImageLayout);
-        DrawMenuButtonPrompts(0x50, 0xa1, 0x22);
+        DrawMenuButtonPrompts(MENU_PROMPT_START_BEGIN, MENU_PROMPT_CIRCLE_CONFIRM,
+                              MENU_PROMPT_CROSS_CANCEL);
         PresentFrame(0);
     }
     ClearMenuScreen(0);

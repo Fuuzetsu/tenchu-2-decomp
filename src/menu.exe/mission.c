@@ -29,8 +29,8 @@ void RunMissionMenu(void)
     int i, stage, mission;
 
     SetMenuImageArchive(LoadFile(MissionMenuImagePath));
-    DrawMenuButtonPrompts(-1, 0, 0);
-    DrawMenuButtonPrompts(-2, 0, 0);
+    DrawMenuButtonPrompts(MENU_PROMPT_RELEASE, 0, 0);
+    DrawMenuButtonPrompts(MENU_PROMPT_PRELOAD, 0, 0);
     SelectMenuFont(1);
     SetPolyFT4(&portrait);
     sprite = GetMenuSprite(1);
@@ -243,7 +243,8 @@ void RunMissionMenu(void)
         DrawMenuText(MissionMenuBriefings[i].lines[2], -128, 84);
         MissionMenuImageLayout[8].frame = character;
         DrawMenuImageLayout(MissionMenuImageLayout);
-        DrawMenuButtonPrompts(1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_SELECT, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         if (fade)
             ClearMenuScreen(fade);
 

@@ -22,7 +22,7 @@ int UpdateTrialMissionSaveList(short initial_phase)
     TrialMenuMissionSettings *settings;
     /* The directory/row index also receives the confirmation choice. */
     int i, result = TRIAL_MENU_SAVE_LIST;
-    int first_button, second_button;
+    int first_prompt, second_prompt;
     short waiting = 0;
     short count, old_selection;
     TrialMenuImageLayout *layout = TrialMenuSaveListLayout;
@@ -299,13 +299,13 @@ process_transfers:
             }
             SetSaveListTextColor(128);
         }
-        first_button = 0xa1;
-        second_button = 0x22;
+        first_prompt = MENU_PROMPT_CIRCLE_CONFIRM;
+        second_prompt = MENU_PROMPT_CROSS_CANCEL;
     } else if (count == 0) {
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_NO_SPACE], 0, -40, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_NO_SPACE_DETAIL], 0, -26, -1);
-        first_button = 0x22;
-        second_button = -1;
+        first_prompt = MENU_PROMPT_CROSS_CANCEL;
+        second_prompt = MENU_PROMPT_NONE;
     } else if (count == TRIAL_LIST_MISSING) {
         sprintf(message, TrialMenuCardMessages[TRIAL_CARD_MESSAGE_INSERT_CARD],
                 TrialMenuDigitNames[TrialMenuSaveListIndex - 1]);
@@ -313,17 +313,17 @@ process_transfers:
         sprintf(message, TrialMenuCardMessages[TRIAL_CARD_MESSAGE_INSERT_CARD_DETAIL],
                 TrialMenuDigitNames[TrialMenuSaveListIndex - 1]);
         DrawCenteredTrialMenuText(message, 0, -20, -1);
-        first_button = 0x22;
-        second_button = -1;
+        first_prompt = MENU_PROMPT_CROSS_CANCEL;
+        second_prompt = MENU_PROMPT_NONE;
     } else if (count == TRIAL_LIST_UNFORMATTED) {
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED], 0, -40, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, -20, -1);
-        first_button = 0x22;
-        second_button = -1;
+        first_prompt = MENU_PROMPT_CROSS_CANCEL;
+        second_prompt = MENU_PROMPT_NONE;
     } else
         /* Other negative counts suppress text and prompts, but clear the arrows. */
         goto clear_arrows;
-    DrawMenuButtonPrompts(first_button, second_button, -1);
+    DrawMenuButtonPrompts(first_prompt, second_prompt, MENU_PROMPT_NONE);
 clear_arrows:
     TrialMenuSaveListLayout[0].flags = 0;
     TrialMenuSaveListLayout[1].flags = 0;

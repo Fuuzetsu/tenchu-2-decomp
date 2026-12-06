@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Menu button prompts: original artwork identifies packed icon/label codes,
+  distinct from controller input masks. Names connect all callers to the shared
+  renderer's nibble fields, frame counts and spacing. Release/preload/omission,
+  unchecked indices and missing-second suppression remain. Thirty-one affected
+  units retain 58,456 text and 972 switch-data bytes, with no new coverage credit.
+
 - Difficulty ordering: the original 易/平/難 artwork establishes saved
   easy/normal/hard 0/1/2 and gameplay 3/2/1; TRIAL explicitly selects normal.
   Separate names connect menu/defaults and gameplay consumers. Runtime zero,

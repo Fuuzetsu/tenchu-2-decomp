@@ -191,8 +191,10 @@ int UpdateTrialNameEntry(void)
         DrawMenuGlyph(0x5181, i * 8 - 120, -66, 0);
     SetNameEntryTextColor(128, 128, 128);
     if (TrialMenuKeyboardCategory == TRIAL_KEYBOARD_KANJI)
-        DrawMenuButtonPrompts(0xa1, 0x22, 0x80);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_START_FINISH);
     else
-        DrawMenuButtonPrompts(0xa1, 0x92, 0x80);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_ERASE,
+                              MENU_PROMPT_START_FINISH);
     return result;
 }

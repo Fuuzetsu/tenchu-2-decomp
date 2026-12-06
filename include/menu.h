@@ -73,6 +73,34 @@ enum MenuButtons {
     MENU_BUTTON_SQUARE = 0x8000
 };
 
+/* Atlas indices, distinct from the input masks above. Low nibble: Start,
+ * circle, cross, square, triangle. The high nibble selects the printed label. */
+enum MenuButtonPrompt {
+    MENU_PROMPT_PRELOAD = -2,
+    MENU_PROMPT_RELEASE = -1, /* First argument releases the cached atlases. */
+    MENU_PROMPT_NONE = -1,    /* Later arguments omit a prompt. */
+    MENU_PROMPT_CIRCLE_SELECT = 0x01,
+    MENU_PROMPT_CROSS_CANCEL = 0x22,
+    MENU_PROMPT_START_BEGIN = 0x50,
+    MENU_PROMPT_CIRCLE_BEGIN = 0x51,
+    MENU_PROMPT_START_RETRY = 0x70,
+    MENU_PROMPT_START_FINISH = 0x80,
+    MENU_PROMPT_CIRCLE_FINISH = 0x81,
+    MENU_PROMPT_CROSS_FINISH = 0x82,
+    MENU_PROMPT_CROSS_ERASE = 0x92,
+    MENU_PROMPT_START_CONFIRM = 0xa0,
+    MENU_PROMPT_CIRCLE_CONFIRM = 0xa1,
+    MENU_PROMPT_CIRCLE_ACKNOWLEDGE = 0xb1
+};
+
+enum MenuPromptLayout {
+    MENU_PROMPT_BUTTON_FRAMES = 5,
+    MENU_PROMPT_LABEL_FRAMES = 12,
+    MENU_PROMPT_FRAME_MASK = 15,
+    MENU_PROMPT_LABEL_SHIFT = 4,
+    MENU_PROMPT_GAP = 8
+};
+
 enum MenuTextMode {
     MENU_TEXT_MEASURE = -32768
 };

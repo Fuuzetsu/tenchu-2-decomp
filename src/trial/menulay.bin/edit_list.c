@@ -402,7 +402,7 @@ process_transfers:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED], 0, -40, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, -20, -1);
     }
-    DrawMenuButtonPrompts(0xa1, 0x22, -1);
+    DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL, MENU_PROMPT_NONE);
     TrialMenuEditListLayout[0].flags = 0;
     TrialMenuEditListLayout[1].flags = 0;
     TrialMenuEditListLayout[2].flags = 0;

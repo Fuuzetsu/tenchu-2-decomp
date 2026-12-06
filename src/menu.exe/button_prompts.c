@@ -2,8 +2,8 @@
 #include "memory.h"
 #include "menu.h"
 
-/* -1 frees both cached atlases. Other negative first arguments preload them.
- * Each prompt packs the button in its low nibble and the label in its high one. */
+/* RELEASE frees both cached atlases. Other negative first arguments preload
+ * them. A missing second prompt also suppresses the third; indices are unchecked. */
 
 void DrawMenuButtonPrompts(short first, short second, short third)
 {
@@ -14,7 +14,7 @@ void DrawMenuButtonPrompts(short first, short second, short third)
     void *data;
     GsSPRITE *sprite;
 
-    if (first == -1) {
+    if (first == MENU_PROMPT_RELEASE) {
         if (MenuButtonSprite) {
             FreeSprite(MenuButtonSprite);
             MenuButtonSprite = 0;
@@ -25,9 +25,9 @@ void DrawMenuButtonPrompts(short first, short second, short third)
         }
     } else {
         count = 1;
-        if (second != -1) {
+        if (second != MENU_PROMPT_NONE) {
             count = 3;
-            if (third == -1)
+            if (third == MENU_PROMPT_NONE)
                 count = 2;
         }
         if (!MenuButtonSprite) {
@@ -42,24 +42,27 @@ void DrawMenuButtonPrompts(short first, short second, short third)
         }
         /* Other negative first arguments preload without drawing. */
         if (first >= 0) {
-            x = -((MenuButtonSprite->w + MenuButtonLabelSprite->w + 8) * count >> 1);
+            x = -((MenuButtonSprite->w + MenuButtonLabelSprite->w + MENU_PROMPT_GAP)
+                  * count >> 1);
             for (index = 0; index < count; index++) {
                 switch (index) {
                 case 0: prompt = first; break;
                 case 1: prompt = second; break;
                 case 2: prompt = third; break;
                 }
-                sprite = SliceMenuSpriteVertical(MenuButtonSprite, 5, prompt & 15);
+                sprite = SliceMenuSpriteVertical(MenuButtonSprite,
+                    MENU_PROMPT_BUTTON_FRAMES, prompt & MENU_PROMPT_FRAME_MASK);
                 sprite->x = x + (MenuButtonSprite->w >> 1);
                 sprite->y = MenuButtonPromptY;
                 DrawSprite(sprite, 1);
                 label_x = x + MenuButtonSprite->w;
-                sprite = SliceMenuSpriteVertical(MenuButtonLabelSprite, 12,
-                                                  (prompt >> 4) & 15);
+                sprite = SliceMenuSpriteVertical(MenuButtonLabelSprite,
+                    MENU_PROMPT_LABEL_FRAMES,
+                    (prompt >> MENU_PROMPT_LABEL_SHIFT) & MENU_PROMPT_FRAME_MASK);
                 sprite->x = label_x + (MenuButtonLabelSprite->w >> 1);
                 sprite->y = MenuButtonPromptY;
                 DrawSprite(sprite, 1);
-                label_advance = MenuButtonLabelSprite->w + 8;
+                label_advance = MenuButtonLabelSprite->w + MENU_PROMPT_GAP;
                 x = label_x + label_advance;
             }
         }

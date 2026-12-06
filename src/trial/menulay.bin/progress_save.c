@@ -168,7 +168,8 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case TRIAL_PROGRESS_CONFIRM_CREATE:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_CONFIRM_NEW_FILE], 0, -35, -1);
@@ -194,7 +195,8 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case TRIAL_PROGRESS_CREATE_WAIT_FIRST:
         DrawProgressSaveWriting();
@@ -301,7 +303,8 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case TRIAL_PROGRESS_WRITE:
         DrawProgressSaveWriting();
@@ -317,7 +320,7 @@ int UpdateTrialProgressSave(void)
         break;
     case TRIAL_PROGRESS_FAILED:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITE_FAILED], 0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
             PlaySoundEffect(2, 127);
@@ -326,7 +329,7 @@ int UpdateTrialProgressSave(void)
         break;
     case TRIAL_PROGRESS_COMPLETE:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_WRITE_COMPLETE], 0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
             PlaySoundEffect(2, 127);
@@ -335,7 +338,7 @@ int UpdateTrialProgressSave(void)
     case TRIAL_PROGRESS_UNFORMATTED:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED], 0, -30, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             PlaySoundEffect(2, 127);
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_FORMAT;
@@ -362,7 +365,8 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case TRIAL_PROGRESS_FORMAT_WAIT_FIRST:
         DrawProgressSaveFormatting();
@@ -386,7 +390,7 @@ int UpdateTrialProgressSave(void)
         break;
     case TRIAL_PROGRESS_FORMAT_COMPLETE:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_FORMAT_COMPLETE], 0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CREATE_WAIT_FIRST;
             PlaySoundEffect(2, 127);
@@ -398,7 +402,7 @@ int UpdateTrialProgressSave(void)
         break;
     case TRIAL_PROGRESS_FORMAT_FAILED:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_FORMAT_FAILED], 0, -20, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
             PlaySoundEffect(2, 127);
@@ -408,7 +412,7 @@ int UpdateTrialProgressSave(void)
     case TRIAL_PROGRESS_FULL:
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_FULL], 0, -45, -1);
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_FULL_DETAIL], 0, -29, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
             PlaySoundEffect(2, 127);
@@ -436,14 +440,15 @@ int UpdateTrialProgressSave(void)
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
-        DrawMenuButtonPrompts(0xa1, 0x22, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_CONFIRM, MENU_PROMPT_CROSS_CANCEL,
+                              MENU_PROMPT_NONE);
         break;
     case TRIAL_PROGRESS_INSERT_CARD:
         sprintf(message, TrialMenuCardMessages[TRIAL_CARD_MESSAGE_INSERT_CARD], TrialMenuDigitNames[1]);
         DrawCenteredTrialMenuText(message, 0, -30, -1);
         sprintf(message, TrialMenuCardMessages[TRIAL_CARD_MESSAGE_INSERT_CARD_DETAIL], TrialMenuDigitNames[1]);
         DrawCenteredTrialMenuText(message, 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_INIT;
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;

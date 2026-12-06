@@ -63,7 +63,7 @@ int UpdateMenuCardLoad(void)
             sprintf(message, MenuCardMessages[MENU_CARD_MESSAGE_MISSING_DETAIL], MenuCardPortLabel);
             DrawCenteredMenuText(message, 0, 10, -1);
         }
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardLoadState = MENU_CARD_LOAD_INIT;
             PlaySoundEffect(2, 127);
@@ -73,7 +73,7 @@ int UpdateMenuCardLoad(void)
         break;
     case MENU_CARD_LOAD_NO_SAVE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_NO_SAVE], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardLoadState = MENU_CARD_LOAD_INIT;
             PlaySoundEffect(2, 127);
@@ -97,7 +97,7 @@ int UpdateMenuCardLoad(void)
         break;
     case MENU_CARD_LOAD_FAILED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_LOAD_FAILED], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardLoadState = MENU_CARD_LOAD_INIT;
             PlaySoundEffect(2, 127);
@@ -106,7 +106,7 @@ int UpdateMenuCardLoad(void)
         break;
     case MENU_CARD_LOAD_DONE:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_LOAD_DONE], 0, -10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardLoadState = MENU_CARD_LOAD_INIT;
             PlaySoundEffect(2, 127);
@@ -116,7 +116,7 @@ int UpdateMenuCardLoad(void)
     case MENU_CARD_LOAD_UNFORMATTED:
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_UNFORMATTED], 0, -10, -1);
         DrawCenteredMenuText(MenuCardMessages[MENU_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, 10, -1);
-        DrawMenuButtonPrompts(0xb1, -1, -1);
+        DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardLoadState = MENU_CARD_LOAD_INIT;
             PlaySoundEffect(2, 127);
