@@ -50,7 +50,7 @@ MapExplorationLayer MapExplorationLayerData[31] = {
     {-6100, -32760, 4500, MAP_ORIGIN(0, 0)},       /* GAME_MAP_NINJA_VILLAGE_RAID */
     {3807, -32760, -6257, MAP_ORIGIN(73, 68)},     /* GAME_MAP_BAMBOO_FOREST */
     {10104, -32760, 2504, MAP_ORIGIN(154, 40)},    /* GAME_MAP_KANSEN_CAVERNS */
-    {-750, -32760, 450, MAP_ORIGIN(23, 25)},       /* map 20; identity unresolved */
+    {-750, -32760, 450, MAP_ORIGIN(23, 25)},       /* GAME_MAP_SEA_BATTLE_BRIEFING */
     {-2000, -32760, 13500, MAP_ORIGIN(73, 19)},    /* GAME_MAP_SEA_BATTLE */
     {2400, 250, -250, MAP_ORIGIN(133, 44)},        /* GAME_MAP_FIRE_DEMON, three layers */
     {1500, -300, -2200, MAP_ORIGIN(81, 54)},

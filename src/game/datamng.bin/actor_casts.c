@@ -208,7 +208,7 @@ short MapActorKinds[GAME_MAP_COUNT][CAMPAIGN_CHARACTER_COUNT][16] = {
         },
         {-1},
     },
-    /* Map 20; identity unresolved. */
+    /* GAME_MAP_SEA_BATTLE_BRIEFING. */
     {
         {-1},
         {-1},

@@ -12,6 +12,18 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Story-map identities: all 142 resource/map pairs use verified map names and
+  shared halfword-field/stride/count constants. Original EVT headers agree with
+  the table, and E52/E53 captions identify map 20's Sea Battle briefing role.
+  Map 7 remains unidentified. The unbounded lookup retains 80 text bytes and
+  its table retains 568 data bytes. A typed record view changes instructions
+  and is rejected; comment-only map-table updates add no coverage.
+
+- Actor alert predicate source review: typed inline predicates change GAME
+  from 6,288 to 6,504 bytes and TRIAL from 6,292 to 6,268 bytes. Boolean/control
+  lowering differs, so the matching macros remain. No new coverage or source
+  change is claimed, and the separate trial radar source-form debt stays open.
+
 - Camera vector views and wall probes: typed helpers replace eye/look macros;
   smoothing fields name the distance shift and narrowed prior displacement.
   World-axis probe bits explain the diagonal fallback after zero cardinal push.

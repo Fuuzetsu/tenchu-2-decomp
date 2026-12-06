@@ -1,5 +1,25 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Paused checkpoint (2026-12-06)
+
+Stopped after the story-map increment at the user's request. All 1,500 game C
+instances remain matching; the 20 reviewed handwritten instances and 36 SDK C
+instances remain separate. Humanisation is not complete. Resume with story model
+substitution/character selectors and the remaining source/data interpretation;
+the progress-save entry ordering and trial radar source-form debts remain open.
+
+The 142 story-map pairs now use verified map names and shared halfword-field/
+stride/count constants. Original EVT headers agree with every table map, and
+E52/E53 captions plus sequence links identify map 20 as the Sea Battle briefing
+setting. Map 7 remains unidentified. The lookup retains its unbounded search,
+80 text bytes and 568 table bytes; no function/source/storage counts change.
+A typed record lookup compiles to 76 bytes and is rejected. Typed actor-alert
+predicates also change GAME/TRIAL output, so their original macros remain.
+Evidence is .build/story-map-views-20261206/ and
+.build/actor-local-alert-predicate-20261206/. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No game runtime checks were run.
+
 ## Continuing humanisation (2026-12-06)
 
 Camera eye/look casts are now typed inline view helpers. Smoothing names its

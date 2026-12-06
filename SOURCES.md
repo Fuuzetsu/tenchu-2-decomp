@@ -1,5 +1,67 @@
 # Provenance
 
+## Story-map table and Sea Battle briefing identity (2026-12-06)
+
+Starting at 37d0293, all 142 map halfwords in StoryMapTable use the established
+GameMap identities. Resource IDs retain their own domain and the original
+lexical order. Shared constants name the resource/map fields, two-halfword
+stride and 142-entry storage extent. LookupStoryMap at 800d6e94 still searches
+without a bound or sentinel; its signed resource/map interpretation is unchanged.
+
+Static inspection reads each original o:\cdimage\game\cab\event\E#.CAB from
+VOLUME.DAT and extracts its o:\cdimage\game\event\E#.EVT member. All 142 signed
+map words at EVT offset 12 equal the corresponding StoryMapTable value.
+InitStoryScene uses the lookup before loading map textures; LoadStoryScript
+then replaces CurrentMap only for a nonnegative script map. Thus the agreement
+corroborates both loading stages without altering the negative-map fallback.
+
+Only E52/E53 in this inventory use map 20. Their CP932 caption blocks describe
+the naval war council concerning the enemy ship and the departure of the fleet,
+with Rikimaru preparing to board the enemy ship. The established successful
+campaign chain places these events at sequences 84/86 before Rikimaru's Sea
+Battle gameplay at 87. GAME_MAP_SEA_BATTLE_BRIEFING describes this scene role,
+not an inferred physical location or an official mission title. The map's
+rendering, exploration, item and actor-cast comments now use that identity.
+Map 7 occurs in neither this table nor these EVT headers; that does not prove
+it is globally unused, and its identity remains unresolved.
+
+E52.EVT is 89,832 bytes, SHA-256
+abccdcf6d6604c4fae08618a50d230c1b3818f5661f2d8de47a81f9f359ee8a1;
+E53.EVT is 84,796 bytes, SHA-256
+100dbfc7e01f5982b1bbbf56e3720df8d58deb2b1fd801b83030dacc91520c6d.
+Their caption spans are respectively [880,1100) and [872,1048). The ignored
+script-inventory.json records every EVT/CAB size, hash, packed offset and map;
+sample headers, extracted captions and the static reader remain alongside it
+in .build/story-map-views-20261206/. Original assets are not committed.
+
+A natural two-short StoryMapEntry view was also compiled once. It produces
+76 bytes rather than the original 80: record indexing shifts the index by two
+and uses LH at offset two, replacing the original increment-then-shift halfword
+addressing. The candidate is rejected; the matching short-array representation
+stays explicit. The retained lookup and table match all 80 text and 568 data
+bytes. Four other data-only units receive comments only and retain 3,892 bytes,
+without additional review credit. No sibling implementation or new storage
+is imported. All thirteen complete images compare exactly; 57 build-tool tests
+and Ruff lint/format for 302 Python files pass. No runtime checks were run;
+function/source/storage counts are unchanged.
+
+## Actor local-alert predicate source experiment (2026-12-06)
+
+At 37d0293, separate static inline IsLocalAlertActor predicates were tried for
+GAME and TRIAL, preserving their existing distinct expressions. GAME includes
+the five-kind range beginning at 0x6a plus category 0x10; TRIAL uses only the
+category test. The GAME candidate is fully inlined but materializes zero/one
+values where the original branches directly through the two tests. It grows
+from 6,288 to 6,504 bytes. TRIAL's predicate/control lowering also differs and
+shrinks from 6,292 to 6,268 bytes. Neither candidate matches, and no source
+change is retained. This does not resolve the separate trial radar self-read
+source-form debt or identify category 0x10 as an allegiance group.
+
+Candidates, original/compiled instructions and size/opcode evidence remain in
+.build/actor-local-alert-predicate-20261206/. Evidence comes from T2 source and
+compiler output only; no sibling implementation is imported and no game runtime
+checks were run. The matching explicit-operand macros remain in the source.
+
 ## Camera vector views and wall-probe interpretation (2026-12-06)
 
 Starting at a6c6e67, CameraEyeVector and CameraLookVector replace the two

@@ -77,7 +77,15 @@ extern StoryTextureRegion StoryTextureRegions[];
 extern short StorySpriteOrigins[STORY_SPRITE_SLOTS][2];
 extern StoryTextureLayout StoryTextureData;
 extern GsSPRITE StorySprites[STORY_SPRITE_SLOTS];
-extern short StoryMapTable[]; /* Interleaved event and map identities. */
+/* Interleaved resource/map halfwords; LookupStoryMap advances by two and
+ * searches without a bound or sentinel. The count describes owned storage. */
+enum {
+    STORY_MAP_RESOURCE_FIELD = 0,
+    STORY_MAP_ID_FIELD = 1,
+    STORY_MAP_ENTRY_SHORTS = 2,
+    STORY_MAP_ENTRY_COUNT = 142
+};
+extern short StoryMapTable[STORY_MAP_ENTRY_COUNT * STORY_MAP_ENTRY_SHORTS];
 extern unsigned short StoryCaptionPalette[16];
 extern XaTrack StoryAudioTracks[];
 extern short StoryExitFrame, StoryNextSequenceKind, StoryPicture;

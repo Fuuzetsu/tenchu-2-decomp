@@ -54,7 +54,7 @@ unsigned char MissionItemIndices[GAME_MAP_COUNT][3] = {
     {21, 127, 11},   /* GAME_MAP_NINJA_VILLAGE_RAID */
     {127, 22, 127},  /* GAME_MAP_BAMBOO_FOREST */
     {18, 19, 127},   /* GAME_MAP_KANSEN_CAVERNS */
-    {9, 7, 2},       /* map 20; identity unresolved */
+    {9, 7, 2},       /* GAME_MAP_SEA_BATTLE_BRIEFING */
     {127, 127, 127}, /* GAME_MAP_SEA_BATTLE */
     {127, 127, 127}, /* GAME_MAP_FIRE_DEMON */
     {127, 127, 23}   /* GAME_MAP_FINAL_DAWN */

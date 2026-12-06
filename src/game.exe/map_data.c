@@ -24,7 +24,7 @@ MapRenderSettings MapSettings[GAME_MAP_COUNT] = {
     {18000, MAP_KEEP_CELLS | MAP_SKY | MAP_BACKDROP, {{125, 100, 129}, {0, 0, 0}}}, /* GAME_MAP_NINJA_VILLAGE_RAID */
     {18000, MAP_SKY | MAP_ROTATING_SKY, {{0, 0, 0}, {0, 0, 0}}}, /* GAME_MAP_BAMBOO_FOREST */
     {18000, MAP_KEEP_CELLS, {{0, 0, 0}, {0, 0, 0}}}, /* GAME_MAP_KANSEN_CAVERNS */
-    {24000, 0, {{0, 0, 0}, {0, 0, 0}}}, /* map 20; identity unresolved */
+    {24000, 0, {{0, 0, 0}, {0, 0, 0}}}, /* GAME_MAP_SEA_BATTLE_BRIEFING */
     {21000, MAP_SKY | MAP_ROTATING_SKY, {{0, 0, 0}, {0, 0, 0}}}, /* GAME_MAP_SEA_BATTLE */
     {16000, 0, {{0, 0, 0}, {0, 0, 0}}}, /* GAME_MAP_FIRE_DEMON */
     {18000, MAP_SKY | MAP_ROTATING_SKY, {{0, 0, 0}, {0, 0, 0}}}, /* GAME_MAP_FINAL_DAWN */
@@ -54,7 +54,7 @@ MapTextureAnimation MapTextureAnimations[GAME_MAP_COUNT] = {
     {129, {173, 172, 171}}, /* GAME_MAP_NINJA_VILLAGE_RAID */
     {-1, {0, 0, 0}}, /* GAME_MAP_BAMBOO_FOREST */
     {100, {113, 112, 111}}, /* GAME_MAP_KANSEN_CAVERNS */
-    {-1, {0, 0, 0}}, /* map 20; identity unresolved */
+    {-1, {0, 0, 0}}, /* GAME_MAP_SEA_BATTLE_BRIEFING */
     {76, {140, 139, 138}}, /* GAME_MAP_SEA_BATTLE */
     {-1, {0, 0, 0}}, /* GAME_MAP_FIRE_DEMON */
     {-1, {0, 0, 0}}, /* GAME_MAP_FINAL_DAWN */

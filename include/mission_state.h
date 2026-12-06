@@ -6,9 +6,9 @@ enum {
     CAMPAIGN_MISSION_SLOTS = 11
 };
 
-/* Campaign map resources, named from mission links and the original briefings.
+/* Campaign map resources, named from mission links, briefings and event data.
  * These are separate from trial themes, mission selections and event resources.
- * Rows 7 and 20 exist in map tables but have no confirmed mission identity. */
+ * Row 7 exists in map tables but has no confirmed scene/mission identity. */
 enum GameMap {
     GAME_MAP_TRAINING_VILLAGE = 0,
     GAME_MAP_TRAINING_TEST = 1,
@@ -29,6 +29,7 @@ enum GameMap {
     GAME_MAP_NINJA_VILLAGE_RAID = 17,
     GAME_MAP_BAMBOO_FOREST = 18,
     GAME_MAP_KANSEN_CAVERNS = 19,
+    GAME_MAP_SEA_BATTLE_BRIEFING = 20, /* Prebattle events E52/E53. */
     GAME_MAP_SEA_BATTLE = 21,
     GAME_MAP_FIRE_DEMON = 22,
     GAME_MAP_FINAL_DAWN = 23, /* Shared final area in all three campaigns. */
