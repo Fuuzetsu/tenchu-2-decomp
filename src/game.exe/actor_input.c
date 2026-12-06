@@ -265,7 +265,8 @@ short UpdateCurrentActorInput(void)
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0xf0 &&
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0xe0 &&
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
-                    CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
+                    CurrentActor->target == PlayerActor && !ConcealmentMode &&
+                    CurrentSequence != SEQUENCE_TATSUMARU_TODA_FIGHT)
                 {
                     PlayerSpotter = CurrentActor;
                     SaveState->mission_statistics.detections++;
@@ -338,7 +339,8 @@ short UpdateCurrentActorInput(void)
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0xf0 &&
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != 0xe0 &&
                     (CurrentActor->kind & ACTOR_KIND_GROUP_MASK) != ACTOR_KIND_GROUP_ANIMAL &&
-                    CurrentActor->target == PlayerActor && !ConcealmentMode && CurrentSequence != 200)
+                    CurrentActor->target == PlayerActor && !ConcealmentMode &&
+                    CurrentSequence != SEQUENCE_TATSUMARU_TODA_FIGHT)
                 {
                     PlayerSpotter = CurrentActor;
                     SaveState->mission_statistics.detections++;

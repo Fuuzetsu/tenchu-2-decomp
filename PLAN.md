@@ -2,6 +2,17 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Twenty-five campaign phase IDs now connect original sequence links with camera,
+terrain/layout, audio, actor and result exceptions. Their character/mission,
+objective and target come from original records and successful next links;
+resource IDs stay separate. Fifteen changed instances retain 39,756 text and
+156 rodata bytes; campaign tables retain 4,210 data bytes. The TRIAL ready
+controller excludes its changed branch. Evidence is
+.build/campaign-sequence-identities-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+Counts and storage are unchanged. Continue typed camera view helpers and wall
+probe interpretation.
+
 Campaign model and stealth-event substitutions now name Labor Shortage and
 Secret Harbor instead of map twelve. The all-style Tatsumaru replacement uses
 the shared seven-style bound and actor identity. Two functions retain 7,112

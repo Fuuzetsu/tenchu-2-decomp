@@ -16,9 +16,9 @@ void InitTerrain(short map)
     ActorCollisionCount = 0;
     if (map >= 0)
     {
-        if (CurrentSequence == 179 || CurrentSequence == 216)
+        if (CurrentSequence == SEQUENCE_AYAME_FINAL_DAWN_FIGHT || CurrentSequence == SEQUENCE_TATSUMARU_URANO_FIGHT)
             sprintf(path, TerrainMap2FileFormat, TerrainStageDirectory, map);
-        else if (CurrentSequence == 245)
+        else if (CurrentSequence == SEQUENCE_TATSUMARU_FINAL_DAWN_FIGHT)
             sprintf(path, TerrainMap3FileFormat, TerrainStageDirectory, map);
         else
             sprintf(path, TerrainMapFileFormat, TerrainStageDirectory, map);

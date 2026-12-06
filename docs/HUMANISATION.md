@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Campaign phase exceptions: 25 identities connect original next links with
+  camera, terrain/layout, audio, actor and scoring branches. Resource IDs and
+  the broad signed >93 boundary remain separate. Fifteen changed instances
+  retain 39,756 text and 156 rodata bytes; campaign tables retain 4,210 bytes.
+  TRIAL's unchanged ready branch adds no review credit; counts/storage are stable.
+
 - Campaign resource substitutions: model names identify their Labor Shortage/
   Secret Harbor selectors; Tatsumaru's event replacement names the seven styles.
   Signed/unsigned map predicates, all-slot replacement and event bytes remain.

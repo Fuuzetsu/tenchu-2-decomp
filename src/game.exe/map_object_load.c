@@ -31,22 +31,29 @@ int rand(void);
         else \
             strcat(path, normal); \
     } else if (map == GAME_MAP_FINAL_DAWN) { \
-        if (CurrentSequence == 92 || CurrentSequence == 94 || CurrentSequence == 96) \
+        if (CurrentSequence == SEQUENCE_RIKIMARU_FINAL_DAWN_REACH || \
+            CurrentSequence == SEQUENCE_RIKIMARU_FINAL_DAWN_WEAKEN || \
+            CurrentSequence == SEQUENCE_RIKIMARU_KAGAMI_FIGHT) \
             strcat(path, second); \
-        else if (CurrentSequence == 243 || CurrentSequence == 245) \
+        else if (CurrentSequence == SEQUENCE_TATSUMARU_FINAL_DAWN_ELIMINATE || \
+                 CurrentSequence == SEQUENCE_TATSUMARU_FINAL_DAWN_FIGHT) \
             strcat(path, event); \
         else \
             strcat(path, normal); \
     } else if (map == GAME_MAP_TODA_WAR_CAMP) { \
-        if (CurrentSequence == 28 || CurrentSequence == 30) \
+        if (CurrentSequence == SEQUENCE_RIKIMARU_TODA_CAMP_REACH || CurrentSequence == SEQUENCE_RIKIMARU_TODA_CAMP_WEAKEN) \
             strcat(path, second); \
-        else if (CurrentSequence == 128) \
+        else if (CurrentSequence == SEQUENCE_AYAME_TODA_CAMP_REACH_UNSEEN) \
             strcat(path, second_event); \
         else \
             strcat(path, normal); \
-    } else if (CurrentSequence == 47 || CurrentSequence == 58 || \
-               CurrentSequence == 64 || CurrentSequence == 72 || \
-               CurrentSequence == 74 || CurrentSequence == 79 || CurrentSequence == 144) \
+    } else if (CurrentSequence == SEQUENCE_RIKIMARU_SECRET_HARBOR_REACH || \
+               CurrentSequence == SEQUENCE_RIKIMARU_YUKI_FIGHT || \
+               CurrentSequence == SEQUENCE_RIKIMARU_VILLAGE_DEFENSE || \
+               CurrentSequence == SEQUENCE_RIKIMARU_BAMBOO_FOREST_REACH || \
+               CurrentSequence == SEQUENCE_RIKIMARU_BYAKKO_FIGHT || \
+               CurrentSequence == SEQUENCE_RIKIMARU_KANSEN_CAVERNS_REACH || \
+               CurrentSequence == SEQUENCE_AYAME_QUARANTINE_VILLAGE_REACH) \
         strcat(path, second); \
     else \
         strcat(path, normal)

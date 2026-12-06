@@ -96,7 +96,7 @@ short RunResults(short dim_only)
 
     /* Combat without recorded sightings still incurs a detection penalty. */
     if (MissionStats->combat_kills > MissionStats->bosses &&
-        MissionStats->detections == 0 && CurrentSequence != 207) {
+        MissionStats->detections == 0 && CurrentSequence != SEQUENCE_TATSUMARU_TODA_CAMP_RESULTS) {
         MissionStats->detections = 1 + MissionStats->combat_kills / 2;
     }
     data = buffer;
@@ -143,13 +143,13 @@ short RunResults(short dim_only)
         rank = 0;
     else if (rank > MISSION_RANK_GRAND_MASTER)
         rank = MISSION_RANK_GRAND_MASTER;
-    if (CurrentSequence == 207)
+    if (CurrentSequence == SEQUENCE_TATSUMARU_TODA_CAMP_RESULTS)
         MissionStats->guards -= 2;
     /* This single halfword tests both detections and innocent kills. */
     if (*(unsigned short *)&MissionStats->detections == 0 &&
         MissionStats->stealth_kills >= MissionStats->guards)
         rank = MISSION_RANK_GRAND_MASTER;
-    if (CurrentSequence == 211 && MissionStats->innocents == 0 &&
+    if (CurrentSequence == SEQUENCE_TATSUMARU_LABOR_SHORTAGE_RESULTS && MissionStats->innocents == 0 &&
         MissionStats->combat_kills == 0)
         rank = MISSION_RANK_GRAND_MASTER;
     rank_sprite->v += rank_sprite->h * rank;

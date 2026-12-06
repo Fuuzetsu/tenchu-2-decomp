@@ -127,12 +127,15 @@ void LoadMissionMap(short map)
 
     if (((SequenceRecords[CurrentSequence].kind & SEQUENCE_OBJECTIVE_MASK) == MISSION_OBJECTIVE_WEAKEN ||
          (SequenceRecords[CurrentSequence].kind & SEQUENCE_OBJECTIVE_MASK) == MISSION_OBJECTIVE_DEFEAT) &&
-        CurrentSequence != 147 && CurrentSequence != 179) {
+        CurrentSequence != SEQUENCE_AYAME_QUARANTINE_VILLAGE_FIGHT &&
+        CurrentSequence != SEQUENCE_AYAME_FINAL_DAWN_FIGHT) {
         ResidentMap = map;
         InitMapObjects(map);
         ModelDepthLimit = MapSettings[map].draw_distance >> 4;
     } else {
-        if (ResidentMap == map && CurrentSequence != 1 && CurrentSequence != 102) {
+        if (ResidentMap == map &&
+            CurrentSequence != SEQUENCE_RIKIMARU_TRAINING_VILLAGE &&
+            CurrentSequence != SEQUENCE_AYAME_TRAINING_VILLAGE) {
             for (x = 0; x < MapCellsX; x++) {
                 for (z = 0; z < MapCellsZ; z++) {
                     if (z < MapCacheCenterZ - 2 || z >= MapCacheCenterZ + 3 ||
@@ -150,7 +153,8 @@ void LoadMissionMap(short map)
         LoadFilePack(MapResourcePath);
         sprintf(MapResourcePath, MapDirectoryFormat, MapStageDirectory, map);
         ResidentMap = map;
-        if (CurrentSequence == 1 || CurrentSequence == 102) {
+        if (CurrentSequence == SEQUENCE_RIKIMARU_TRAINING_VILLAGE ||
+            CurrentSequence == SEQUENCE_AYAME_TRAINING_VILLAGE) {
             start_x = start_y = start_z = 0;
             end_x = MapCellsX;
             end_z = MapCellsZ;

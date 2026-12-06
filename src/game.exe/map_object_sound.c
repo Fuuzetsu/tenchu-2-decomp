@@ -6,7 +6,7 @@ int rand(void);
 void UpdateMapObjectSound(VECTOR *position, int kind, short *phase)
 {
     int tick;
-    if (kind == MAP_DECOR_RANDOM_SOUND && CurrentSequence == 128) {
+    if (kind == MAP_DECOR_RANDOM_SOUND && CurrentSequence == SEQUENCE_AYAME_TODA_CAMP_REACH_UNSEEN) {
         *phase = (*phase + 1) & 127;
         if (*phase == 0) {
             if (rand() & 1)

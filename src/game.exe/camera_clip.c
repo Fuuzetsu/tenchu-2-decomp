@@ -8,8 +8,10 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
     int limit, i, floor, height, length;
 
     limit = 21;
-    if (CurrentSequence == 58 || CurrentSequence == 94 ||
-        CurrentSequence == 96 || CurrentSequence == 189)
+    if (CurrentSequence == SEQUENCE_RIKIMARU_YUKI_FIGHT ||
+        CurrentSequence == SEQUENCE_RIKIMARU_FINAL_DAWN_WEAKEN ||
+        CurrentSequence == SEQUENCE_RIKIMARU_KAGAMI_FIGHT ||
+        CurrentSequence == SEQUENCE_TATSUMARU_SHADOW_PURSUIT_REACH)
         limit = 31;
     position = *CameraActor->position;
     floor = GetTerrainHeight(position.vx, position.vy - 10, position.vz,
@@ -26,10 +28,11 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
             } else if (height < floor && (TerrainMaterial & TERRAIN_BLOCKER)) {
                 height = position.vy;
                 position.vy += 1000;
-                if ((CurrentSequence == 94 || CurrentSequence == 96) &&
+                if ((CurrentSequence == SEQUENCE_RIKIMARU_FINAL_DAWN_WEAKEN ||
+                     CurrentSequence == SEQUENCE_RIKIMARU_KAGAMI_FIGHT) &&
                     TerrainLastNode->y < -2500)
                     position.vy = height + 2500;
-                if (CurrentSequence == 58 && TerrainLastNode->y < -600)
+                if (CurrentSequence == SEQUENCE_RIKIMARU_YUKI_FIGHT && TerrainLastNode->y < -600)
                     position.vy += 1500;
                 break;
             }

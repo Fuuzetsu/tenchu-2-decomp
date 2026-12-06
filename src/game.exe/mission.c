@@ -76,7 +76,7 @@ short RunMission(void)
         }
         ShowMissionLoading(-1);
     }
-    if (CurrentCharacter == ACTOR_KIND_RIKIMARU && CurrentSequence > 93)
+    if (CurrentCharacter == ACTOR_KIND_RIKIMARU && CurrentSequence > SEQUENCE_RIKIMARU_FINAL_DAWN_EVENT)
         ActorDefinitions[ACTOR_KIND_RIKIMARU].weapon = 0x1000;
     if (CurrentCharacter == ACTOR_KIND_TATSUMARU) {
         /* These are numeric ranges, not a list of valid campaign selections. */

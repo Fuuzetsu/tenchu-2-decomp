@@ -1,5 +1,39 @@
 # Provenance
 
+## Campaign phase identities at engine exceptions (2026-12-06)
+
+Starting at cadd0ee, twenty-five named CampaignSequence values replace numbered
+phase tests in camera clipping, map loading/layout/terrain and streaming audio,
+actor creation/ready/input, mission setup and scoring. Original GAME.EXE records
+at 80084b2c were decoded as sixteen-byte <HHHh4h records and joined to the already
+verified successful mission chains. Each named phase belongs to exactly one
+character/mission chain. Kind, map, target and links establish the names; Yuki,
+Byakko, Kagami, Toda and Urano fight labels use established actor IDs. Unknown
+boss variants keep map/objective-based names. The event at 93 is identified only
+as Rikimaru's final-area event before the weaken phase, not assigned a guessed
+scene title. Raw records and associations are in the ignored identities.json.
+
+Only corresponding next/failure link fields in campaign_data.c use these names;
+event resources, map IDs, actor IDs, objective parameters and slot numbers retain
+their own domains. Appended row 256's link to 72 remains explicit. Names do not
+turn the >93 weapon/ready threshold into a list or constrain it to the Rikimaru
+record range. Exact phase equalities, comparison order, cross-character/TRIAL
+branches and zero/sentinel behavior remain intact.
+
+The source now directly identifies the extended Yuki/final-area/Shadow Pursuit
+camera probes, training full-map loads, alternate final-fight terrain, the Toda
+fight's detection exemption, and the Toda/Labor Shortage result adjustments.
+The source of these identities is T2's original bytes plus the mission briefing
+provenance recorded above; no sibling implementation or new ownership is added.
+
+Fifteen directly changed function instances retain 39,756 text and 156 rodata
+bytes. TRIAL's 2,648-byte ready controller and its 132 rodata bytes preprocess
+out the changed branch and receive no added review credit. Campaign tables
+retain 4,210 data bytes. Metadata and logs are
+.build/campaign-sequence-identities-20261206/. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. Function/source/storage counts are unchanged. No runtime checks were run.
+
 ## Campaign model and stealth substitution names (2026-12-06)
 
 Starting at af4c5fb, LaborShortageVillageGirlModel names the mati_m override in

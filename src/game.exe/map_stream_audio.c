@@ -17,8 +17,10 @@ void UpdateMapStreamingAudio(void)
         if (MapStreamFadeLevel > 0) {
             SetXaVolume(MapStreamFadeLevel);
         } else {
-            if (CurrentSequence == 30 || CurrentSequence == 216 ||
-                CurrentSequence == 179 || CurrentSequence == 245)
+            if (CurrentSequence == SEQUENCE_RIKIMARU_TODA_CAMP_WEAKEN ||
+                CurrentSequence == SEQUENCE_TATSUMARU_URANO_FIGHT ||
+                CurrentSequence == SEQUENCE_AYAME_FINAL_DAWN_FIGHT ||
+                CurrentSequence == SEQUENCE_TATSUMARU_FINAL_DAWN_FIGHT)
                 MapStreamAudioDelay++;
             StopXaTrack();
             MapStreamFadeLevel = 127;
@@ -26,8 +28,11 @@ void UpdateMapStreamingAudio(void)
             MapStreamTrack = -1;
         }
     }
-    if ((CurrentSequence == 30 || CurrentSequence == 216 ||
-         CurrentSequence == 179 || CurrentSequence == 245) && MapStreamAudioDelay > 0) {
+    if ((CurrentSequence == SEQUENCE_RIKIMARU_TODA_CAMP_WEAKEN ||
+         CurrentSequence == SEQUENCE_TATSUMARU_URANO_FIGHT ||
+         CurrentSequence == SEQUENCE_AYAME_FINAL_DAWN_FIGHT ||
+         CurrentSequence == SEQUENCE_TATSUMARU_FINAL_DAWN_FIGHT) &&
+        MapStreamAudioDelay > 0) {
         MapStreamAudioDelay++;
         MapStreamingBusy = 1;
         if (!(MapStreamAudioDelay & 255))

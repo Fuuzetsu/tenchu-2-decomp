@@ -317,7 +317,7 @@ void ControlCurrentActorReady(void)
     if (CurrentAction == ACTOR_ACTION_SHEATHE_WEAPON &&
         (CurrentActor->kind == ACTOR_KIND_TATSUMARU
 #if !TRIAL_ACTOR_CONTROLS
-         || (CurrentActor->kind == ACTOR_KIND_RIKIMARU && CurrentSequence > 93)
+         || (CurrentActor->kind == ACTOR_KIND_RIKIMARU && CurrentSequence > SEQUENCE_RIKIMARU_FINAL_DAWN_EVENT)
 #endif
         ))
     {

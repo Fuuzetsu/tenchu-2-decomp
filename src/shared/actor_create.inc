@@ -154,7 +154,9 @@ Actor *CreateActor(short kind, VECTOR *position)
     SetActorCollision(actor, 1);
     if ((actor->kind & ACTOR_KIND_GROUP_MASK) == 0 && actor->kind < 3)
         FindNearbyCollision(actor->model->parts[1].rotation.pad, actor->position);
-    if (actor->kind == ACTOR_KIND_TATSUMARU || (actor->kind == ACTOR_KIND_RIKIMARU && CurrentSequence > 93))
+    if (actor->kind == ACTOR_KIND_TATSUMARU ||
+        (actor->kind == ACTOR_KIND_RIKIMARU &&
+         CurrentSequence > SEQUENCE_RIKIMARU_FINAL_DAWN_EVENT))
     {
         UpdateMotion(&actor->motion, ACTOR_ACTION_READY_IDLE);
         actor->state = ACTOR_STATE_READY;
