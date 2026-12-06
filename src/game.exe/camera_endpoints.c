@@ -22,10 +22,10 @@ void TransformCameraEndpoints(SVECTOR *rotation, SVECTOR *pose, VECTOR *points,
         angles->vz = rotation->vz;
         RotMatrixYXZ(angles, matrix);
         matrix->t[0] = CameraActor->position->vx;
-        if (CurrentCharacter != 2 || CameraMode == CAMERA_SWIM)
-            matrix->t[1] = CameraActor->position->vy - 1550;
+        if (CurrentCharacter != ACTOR_KIND_TATSUMARU || CameraMode == CAMERA_SWIM)
+            matrix->t[1] = CameraActor->position->vy - CAMERA_ANCHOR_HEIGHT;
         else
-            matrix->t[1] = CameraActor->position->vy - 1850;
+            matrix->t[1] = CameraActor->position->vy - CAMERA_TATSUMARU_ANCHOR_HEIGHT;
         matrix->t[2] = CameraActor->position->vz;
     } else {
         index = 0;

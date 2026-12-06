@@ -69,6 +69,21 @@ enum {
     CAMERA_LOOK_PITCH_MIN = -796
 };
 
+/* Actor-relative anchor heights before applying the pose/look vector. The
+ * first-person water-action range and the chase camera's SWIM mode are separate
+ * selectors: SWIM uses the ordinary anchor height even for Tatsumaru. */
+enum {
+    CAMERA_ANCHOR_HEIGHT = 1550,
+    CAMERA_TATSUMARU_ANCHOR_HEIGHT = 1850,
+    CAMERA_WATER_ANCHOR_HEIGHT = 400,
+    CAMERA_TATSUMARU_WATER_ANCHOR_HEIGHT = 700,
+    CAMERA_LOOK_FORWARD_OFFSET = 600,
+    /* Eye and reference points lie on opposite sides of this view vector. */
+    CAMERA_LOOK_HALF_SPAN = 1800,
+    CAMERA_LOOK_PROBE_COUNT = 15,
+    CAMERA_LOOK_PROBE_STEP = 200
+};
+
 typedef struct CameraPose {
     SVECTOR points[CAMERA_POINT_COUNT];
 } CameraPose;

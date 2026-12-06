@@ -32,9 +32,9 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
     else if (CameraAimYaw < -CAMERA_LOOK_YAW_LIMIT)
         CameraAimYaw = -CAMERA_LOOK_YAW_LIMIT;
 
-    forward_x = rsin(CameraActor->rotation->vy) * 600 >> 12;
-    forward_z = rcos(CameraActor->rotation->vy) * 600 >> 12;
-    setVector(&view, 0, 0, 1800);
+    forward_x = rsin(CameraActor->rotation->vy) * CAMERA_LOOK_FORWARD_OFFSET >> 12;
+    forward_z = rcos(CameraActor->rotation->vy) * CAMERA_LOOK_FORWARD_OFFSET >> 12;
+    setVector(&view, 0, 0, CAMERA_LOOK_HALF_SPAN);
     RotateVectorS(&view, CameraActor->rotation->vx + CameraAimPitch,
         CameraActor->rotation->vy + CameraAimYaw, CameraActor->rotation->vz);
     anchor.vx = CameraActor->position->vx;
@@ -44,14 +44,14 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
     if ((unsigned short)CameraActor->motion.action - (unsigned int)ACTOR_ACTION_WATER_SURFACE <
         ACTOR_ACTION_JUMP_BASE - ACTOR_ACTION_WATER_SURFACE) {
         if (CurrentCharacter != ACTOR_KIND_TATSUMARU)
-            anchor.vy = CameraActor->position->vy - 400;
+            anchor.vy = CameraActor->position->vy - CAMERA_WATER_ANCHOR_HEIGHT;
         else
-            anchor.vy = CameraActor->position->vy - 700;
+            anchor.vy = CameraActor->position->vy - CAMERA_TATSUMARU_WATER_ANCHOR_HEIGHT;
     } else {
         if (CurrentCharacter != ACTOR_KIND_TATSUMARU)
-            anchor.vy = CameraActor->position->vy - 1550;
+            anchor.vy = CameraActor->position->vy - CAMERA_ANCHOR_HEIGHT;
         else
-            anchor.vy = CameraActor->position->vy - 1850;
+            anchor.vy = CameraActor->position->vy - CAMERA_TATSUMARU_ANCHOR_HEIGHT;
     }
     if (CameraActor->motion.action != ACTOR_ACTION_LEDGE_HANG) {
         PushCameraFromWalls(&anchor, 1000);
@@ -62,13 +62,13 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
         anchor.vz += forward_z;
     }
     probe = anchor;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < CAMERA_LOOK_PROBE_COUNT; i++) {
         height = GetTerrainHeight(probe.vx, probe.vy, probe.vz,
             TERRAIN_HEIGHT_UNCACHED);
         if (height == TERRAIN_MISSING &&
             (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER)
             break;
-        probe.vy -= 200;
+        probe.vy -= CAMERA_LOOK_PROBE_STEP;
     }
     if (view.vy > 0) {
         anchor.vy -= view.vy + (short)(view.vy / 3);

@@ -12,6 +12,11 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Camera anchor geometry: shared names connect ordinary/Tatsumaru anchor heights
+  while preserving the distinct chase-mode and first-person water selectors.
+  First-person forward offset, view half-span and vertical probes are explicit.
+  Four GAME/TRIAL instances retain 5,616 bytes without new coverage or storage.
+
 - Trial shade lookups: names distinguish corner-cache offsets and shade-channel
   indices from face levels. Bank/kind/level metadata and surface-action tests
   retain their unchecked/partial-mask behavior. A typed helper emits different

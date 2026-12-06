@@ -1,5 +1,37 @@
 # Provenance
 
+## Camera anchor heights and first-person geometry (2026-12-06)
+
+Starting at b64af7c, TransformCameraEndpoints and MakeFirstPersonCameraDifference
+share names for the ordinary 1,550-unit and Tatsumaru 1,850-unit actor-relative
+anchor heights. The first-person water-action interval instead uses 400/700;
+chase CAMERA_SWIM still uses 1,550 even for Tatsumaru. These distinct predicates
+remain separate, including the first-person unsigned action subtraction and
+unused action IDs inside that interval. The remaining numeric character test
+now names ACTOR_KIND_TATSUMARU.
+
+First-person setup names its 600-unit forward offset, 1,800-unit view half-span,
+fifteen terrain probes and 200-unit vertical step. Eye and reference are still
+formed by adding/subtracting the same rotated short vector. Multiplication and
+shift order, ledge reversal, blocker tests, pitch corrections, final smoothing
+divisions and the otherwise-unused last probe decrement remain unchanged.
+Unaccessed sixteen-byte stack intervals and the separate camera scratch addresses
+retain their documented unknown boundaries; no original type is guessed.
+
+Read-only T1 src/main.exe/CAMERA.C (CameraType1, CameraDirection and
+MakeCameraPosition), src/main.exe/tuning.h (CAMERA_EYE_HEIGHT), and the shared
+src/trial.exe/CAMERA.C wrapper were compared at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1 corroborates the ordinary 1,550-unit
+actor-relative origin and opposing eye/reference offsets; T2's character/water
+rules, directional arithmetic and terrain probes come from its own source and
+instructions. No T1 implementation or stack type is imported.
+
+Four directly affected GAME/TRIAL instances retain 5,616 text bytes, with no
+new functions, sources or storage. Earlier camera reviews overlap. Ignored unit
+metadata and logs are .build/camera-anchor-height-20261206/. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
 ## Trial terrain shade lookup domains and face metadata (2026-12-06)
 
 Starting at 1b0fdfa, TrialTerrainFaceSampleOffsets and

@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Camera setup now shares named actor-relative anchor heights while retaining
+its distinct chase-mode and first-person action-range water rules. First-person
+forward offset, symmetric view span and vertical-probe bounds are explicit.
+Four GAME/TRIAL instances retain 5,616 bytes. Evidence is
+.build/camera-anchor-height-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue trial terrain/editor face-mode interpretation.
+
 Trial terrain lighting now distinguishes cache sample offsets, face levels and
 shade channels, with named bank/level/kind fields and explicit surface-action
 masks. A typed shade helper shrinks/reorders instructions and is rejected; the
