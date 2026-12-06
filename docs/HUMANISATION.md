@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Water layers and fire breath: explicit effect allocation plus a typed water
+  configuration helper replaces one capturing macro; three direct fire-blast
+  emissions replace the other. The shared unwritten vector word, live yaw reads,
+  burst timing, separate equal map cases and weather fallthrough remain. Three
+  functions retain 1,568 text bytes and the 80-byte switch table. Inlining the
+  factory or fire emission changes instructions and is rejected. No new function
+  or storage coverage is claimed.
+
 - Trial object definitions: action, variant and detail fields now connect setup,
   collision terrain, patrol eligibility and rendering. The four flame variants
   describe their verified height/scale/lighting behavior; container ID 13 names

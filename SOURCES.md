@@ -1,5 +1,35 @@
 # Provenance
 
+## Water-layer setup and fire-breath emission source forms (2026-12-06)
+
+Starting at 1c8c671, InitMapEffects allocates each texture-scroll effect at its
+call site and passes the returned pointer to ConfigureMapWaterLayer. The typed
+inline helper replaces the statement macro's hidden local-variable capture.
+It preserves all 792 text bytes and the 80-byte switch table, including the
+separate map-9/map-19 arms, map-15 weather fallthrough, two layers per water
+case and original write order. The two unexplained scroll bytes remain unnamed.
+An inline factory that also allocates the effect emits 752 bytes: the compiler
+removes ten copies of the returned pointer. Keeping creation at the call site
+retains the original source variable naturally, without dummy operations.
+
+ControlFireBreath now contains its three emission blocks explicitly: center,
+negative 682, positive 682. Each reads the live owner yaw, calls GetMoveVector,
+applies the same ordered arithmetic and calls SpawnFireBlast. The one shared
+VECTOR retains its unwritten fourth word for all copies. The incremented ticks
+still select 3/7/11/15; removal retains its post-increment comparison and sound
+still occurs only for phase zero. No loop, cached yaw or initialization is added.
+The ordinary inline emission helper changes allocation and grows the combined
+UseActorFireBreath/ControlFireBreath span from 776 to 796 bytes, so it is rejected.
+The explicit form retains all 776 bytes and the existing frame.
+
+Three functions in two existing sources retain 1,568 matching text bytes; no
+source, function or storage count is added. This deepens the earlier map/item
+review. No sibling code or knowledge is imported. Ignored
+.build/map-effect-helpers-20261206/ retains the rejected candidates, compiler
+outputs, accepted comparison logs and source hashes. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
 ## Trial object-definition fields and consumers (2026-12-06)
 
 Starting at 2661cd6, include/trial_map.h names the three independently consumed

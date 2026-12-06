@@ -26,16 +26,6 @@ void *UseActorFireBreath(Actor *actor)
     return object;
 }
 
-#define EMIT_BLAST(yaw_offset) \
-    GetMoveVector(&position, 1, 0, object->owner->rotation->vy + (yaw_offset)); \
-    position.vx >>= 1; \
-    position.vy = phase * -1024; \
-    position.vz >>= 1; \
-    position.vx += object->part.coord.coord.t[0]; \
-    position.vy += 1024 + object->part.coord.coord.t[1]; \
-    position.vz += object->part.coord.coord.t[2]; \
-    SpawnFireBlast(object->owner, &position)
-
 void ControlFireBreath(ItemSlot *slot)
 {
     /* GetMoveVector leaves the fourth word for each blast to copy unchanged. */
@@ -47,15 +37,39 @@ void ControlFireBreath(ItemSlot *slot)
         RemoveItem(slot);
         return;
     }
+    /* Use the incremented tick: bursts occur at 3, 7, 11 and 15. */
     ticks = object->ticks;
     if ((ticks & 3) == 3) {
         phase = ticks >> 2;
-        EMIT_BLAST(0);
-        EMIT_BLAST(-682);
-        EMIT_BLAST(682);
+        /* Center, then the two sides of the fan. Each call reads the live yaw. */
+        GetMoveVector(&position, 1, 0, object->owner->rotation->vy);
+        position.vx >>= 1;
+        position.vy = phase * -1024;
+        position.vz >>= 1;
+        position.vx += object->part.coord.coord.t[0];
+        position.vy += 1024 + object->part.coord.coord.t[1];
+        position.vz += object->part.coord.coord.t[2];
+        SpawnFireBlast(object->owner, &position);
+
+        GetMoveVector(&position, 1, 0, object->owner->rotation->vy - 682);
+        position.vx >>= 1;
+        position.vy = phase * -1024;
+        position.vz >>= 1;
+        position.vx += object->part.coord.coord.t[0];
+        position.vy += 1024 + object->part.coord.coord.t[1];
+        position.vz += object->part.coord.coord.t[2];
+        SpawnFireBlast(object->owner, &position);
+
+        GetMoveVector(&position, 1, 0, object->owner->rotation->vy + 682);
+        position.vx >>= 1;
+        position.vy = phase * -1024;
+        position.vz >>= 1;
+        position.vx += object->part.coord.coord.t[0];
+        position.vy += 1024 + object->part.coord.coord.t[1];
+        position.vz += object->part.coord.coord.t[2];
+        SpawnFireBlast(object->owner, &position);
+
         if (phase == 0)
             PlayActorSound((VECTOR *)object->part.coord.coord.t, 51);
     }
 }
-
-#undef EMIT_BLAST

@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Map water setup now allocates explicitly and uses a typed configuration helper;
+fire breath spells out the center/side emissions with its shared vector. Both
+capturing statement macros are gone. Three functions retain 1,568 text bytes
+and the 80-byte map switch table. A factory helper removed ten pointer copies;
+a fire-emission helper changed allocation, so neither is used. Evidence is
+.build/map-effect-helpers-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+other capturing source forms, remaining ownership and the three trial debts.
+
 TRIAL object definitions now name the action/variant/detail fields, flame and
 lighting variants, full-cell footprint, container subtypes and editor height.
 Thirteen reviewed functions retain 20,972 text bytes; the shared plain container
