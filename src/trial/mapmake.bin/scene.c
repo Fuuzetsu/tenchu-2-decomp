@@ -52,13 +52,15 @@ void DrawTrialEditorScene(void)
             ScaleMatrix(&model->parts[0].coord.coord, &TrialEditorPlacementScale);
             TrialEditorDrawModel = *model;
             if (selected) {
-                SetModelColors(MODEL_COLOR_OBJECTS, (unsigned char *)TrialEditorFogImageData + 20);
-                SetModelColors(MODEL_COLOR_WORLD, (unsigned char *)TrialEditorFogImageData + 20);
+                SetModelColors(MODEL_COLOR_OBJECTS,
+                               (unsigned char *)TrialEditorFogImageData + MODEL_COLOR_TIM_RGB_OFFSET);
+                SetModelColors(MODEL_COLOR_WORLD,
+                               (unsigned char *)TrialEditorFogImageData + MODEL_COLOR_TIM_RGB_OFFSET);
                 GsGetLs(&TrialEditorDrawModel.parts[0].coord, &matrix);
                 cursor_matrix = matrix;
                 if (ModelDrawMode == MODEL_DRAW_WIREFRAME || TrialEditorTerrainView == TRIAL_EDITOR_VIEW_HIDE_RAISED ||
                     ((cell->action & TRIAL_TERRAIN_PIT) && cell->object == TRIAL_MAP_NO_OBJECT) ||
-                    (cell->action & 0x88))
+                    (cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_WHIRLPOOL)))
                     draw_cursor = 1;
             }
             DrawModelInstance(&TrialEditorDrawModel);

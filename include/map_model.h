@@ -94,12 +94,7 @@ typedef struct MapLayoutCell {
     short present, unused;
 } MapLayoutCell;
 
-enum {
-    MAP_LAYOUT_HEADER_RECORDS = sizeof(MapLayoutHeader) / sizeof(MapLayoutCell),
-    /* mapfog*.tim contains direct 24-bit pixels after its 20-byte header.
-     * Only the first 256 RGB triples become model colors, even in taller files. */
-    MAP_FOG_RGB_OFFSET = 20
-};
+enum { MAP_LAYOUT_HEADER_RECORDS = sizeof(MapLayoutHeader) / sizeof(MapLayoutCell) };
 
 extern MapRenderSettings MapSettings[];
 extern char MapResourcePath[64];

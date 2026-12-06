@@ -68,6 +68,10 @@ enum {
     MODEL_COLOR_UNINITIALIZED = 0xff
 };
 
+/* Game fog TIMs store direct 24-bit RGB pixels after a 20-byte header.
+ * Color-table consumers take only the first 256 triples, even in taller files. */
+enum { MODEL_COLOR_TIM_RGB_OFFSET = 20 };
+
 extern unsigned int ModelColorTables[MODEL_COLOR_BANK_COUNT][MODEL_COLOR_COUNT];
 extern unsigned int SavedModelColorTables[MODEL_COLOR_BANK_COUNT][MODEL_COLOR_COUNT];
 extern unsigned int *CurrentModelColors;

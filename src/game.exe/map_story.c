@@ -33,8 +33,8 @@ void LoadStoryMap(short map)
         strcat(MapResourcePath, MapFogFile);
     if (FileExists(MapResourcePath)) {
         data = LoadFile(MapResourcePath);
-        SetModelColors(MODEL_COLOR_OBJECTS, data + MAP_FOG_RGB_OFFSET);
-        SetModelColors(MODEL_COLOR_WORLD, data + MAP_FOG_RGB_OFFSET);
+        SetModelColors(MODEL_COLOR_OBJECTS, data + MODEL_COLOR_TIM_RGB_OFFSET);
+        SetModelColors(MODEL_COLOR_WORLD, data + MODEL_COLOR_TIM_RGB_OFFSET);
         vfree(data);
     } else {
         SetModelColors(MODEL_COLOR_OBJECTS, 0);

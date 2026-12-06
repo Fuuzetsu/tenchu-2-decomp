@@ -1,5 +1,32 @@
 # Provenance
 
+## Trial card-title and editor fog file views (2026-12-06)
+
+Starting at f0c4be8, CopyTrialMissionCardTitle derives the 0x20c source offset
+from sizeof(mission->header) and both 64-byte copy extents from the destination
+card-title field. It deliberately keeps a character view of the complete mission
+object, rather than shortening the read to its 32-byte title. The 68-byte local
+clear and source read across author/password/first-record bytes when no zero
+occurs remain. The existing typed header ends exactly where the mission title begins.
+
+MODEL_COLOR_TIM_RGB_OFFSET moves the already established GAME fog offset beside
+the shared model-color interface and also names the editor's two color-table
+reads. Static inspection of o:\cdimage\trial\mapedit\fogdat.tim through
+tools/disc.py finds 788 bytes: TIM signature 16, mode 3, a 20-byte prefix and one
+row of 256 RGB triples. This agrees with the earlier GAME fog formats. Ignored
+.build/trial-file-fields-20261206/fog-header.json records metadata/hash only.
+The editor's 0x88 cursor test is the existing water/whirlpool bit pair.
+
+Scene review preserves 11x11 traversal, unchecked map/model/face access, scratch
+model aliases, selected-cell palette timing and two-bank resets, copied cursor
+matrix lifetime, object-height adjustment, cosine/yaw arithmetic, placement draw
+order and final cursor/panel submission. Two reviewed TRIAL functions retain
+2,188 text bytes, overlapping earlier menu/editor reviews. GAME's two loaders
+receive only the shared constant rename, retaining another 7,788 bytes. No new
+functions, C files or storage are added; no sibling knowledge is imported.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Story letterbox geometry and typed-helper limits (2026-12-06)
 
 Starting at 7559847, RunEventModule names its central 256x32 clear rectangles at

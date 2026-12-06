@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial file views: card-title offset/copy widths derive from existing types,
+  retaining the 64-byte cross-field read. The editor shares the verified fog RGB
+  offset with GAME and names the water/whirlpool cursor bits. Two reviewed
+  functions retain 2,188 bytes; two GAME loaders receive constant naming only.
+  Editor scratch aliases, palette timing and cursor/placement ordering remain.
+  No new function or storage credit is added.
+
 - Story letterbox clearing: named buffer rectangles derive the existing 16 KiB
   allocation and descending 4,096-word clear. Repeated allocations, upload/sync
   ordering, transition gates and playback scheduling remain. Typed extraction

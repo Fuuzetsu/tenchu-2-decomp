@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial card-title publication now derives its source offset from the mission
+header and its 64-byte copies from the card-title field, preserving the overread
+across title/author/password/record bytes. The editor shares the verified fog-TIM
+RGB offset with GAME's loaders and names the water/whirlpool cursor mask. Two
+reviewed functions retain 2,188 bytes; two GAME callers receive naming only.
+Evidence is .build/trial-file-fields-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+Counts and storage are unchanged.
+
 Story playback names the 256x32 clear region in both frame buffers and derives
 its 16 KiB allocation/4,096-word loop. The explicit-operand macro remains: a
 whole helper emits 2,488 bytes, a split allocating helper 2,464, and upload-only
