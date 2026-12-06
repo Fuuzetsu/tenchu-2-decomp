@@ -1,5 +1,32 @@
 # Provenance
 
+## Actor voice cues and stealth-event parameter fields (2026-12-06)
+
+Starting at 22e7bdc, actor-relative cue 11 names the alternate exertion selected
+by attack power, water exit and taunts after player death. Cue 12 names the
+living-player taunt. Existing cue 10 remains the other exertion. Their callers
+retain conditional RNG, frame tests, power threshold and sound order.
+
+Stealth events have two different sound paths. Victim events use PlayActorVoice;
+attacker parameters below twelve use the player voice bank, while twelve and
+above go directly to PlayActorSound and may rumble. The dispatch boundary now
+has its own name. Existing known voice/body/movement cues name the appropriate
+table parameters; absolute attacker cues 12..15 remain numeric, not mislabeled
+as the equal-numbered actor-relative taunt/hurt/death cues. Blood's six-bit body
+part and upper two quarter-turn bits, and control's low nibble, share named
+masks/shifts with their consumer. No body-part identity or meaning for ignored
+control bits is inferred.
+
+The one-event exact-frame rule, skipped-event behavior, terminators, shared
+sequences, pointer advance and rumble/control ordering remain. After expanding
+constants, all five edited implementation/data sources have identical tokens.
+Eight controller instances retain 37,856 text and 944 switch-data bytes; both
+module event-table copies retain 1,640 data bytes. Earlier reviews overlap;
+no functions, C sources or storage are added. No sibling knowledge is imported.
+Ignored evidence is .build/stealth-cue-fields-20261206/. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
 ## Actor clips with special controller behavior (2026-12-06)
 
 Starting at 44dd083, actor_clip.h names 21 MotionData.id values used by the

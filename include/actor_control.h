@@ -49,6 +49,14 @@ enum StealthEffect {
     STEALTH_EFFECT_CONTROL = 4
 };
 
+enum {
+    STEALTH_BLOOD_PART_MASK = 0x3f,
+    STEALTH_BLOOD_TURN_SHIFT = 6,
+    STEALTH_CONTROL_MASK = 0xf,
+    /* Attacker event cues 12 and above bypass the actor's voice bank. */
+    STEALTH_ATTACKER_ABSOLUTE_CUE_MIN = 12
+};
+
 enum StealthControl {
     STEALTH_HOLD_WEAPON = 1,
     STEALTH_RELEASE_WEAPON,

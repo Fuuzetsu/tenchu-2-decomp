@@ -494,7 +494,8 @@ contact_result:
                 CurrentActor->weapon_trails[i++] = CreateWeaponTrail();
             }
         if (rand() & 1)
-            PlayActorVoice(CurrentActor, attack->power < 20 ? 10 : 11);
+            PlayActorVoice(CurrentActor, attack->power < 20 ?
+                ACTOR_VOICE_EXERTION : ACTOR_VOICE_EXERTION_ALT);
     }
     else if (CurrentActorMotion->count == attack->trail_end && CurrentAction != ACTOR_ACTION_ATTACK_AIR)
     {

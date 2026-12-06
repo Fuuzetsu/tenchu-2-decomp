@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Voice and stealth-event fields: taunt/exertion cues, blood part/turn fields
+  and control masks have names. Attacker absolute cues remain distinct from
+  equal-numbered actor voices; the dispatch threshold is explicit. Eight
+  instances retain 37,856 text and 944 switch-data bytes, with 1,640 unchanged
+  event-table bytes. Earlier reviews overlap; no new source/storage credit.
+
 - Special attack/taunt clips: 21 verified clip names connect controller checks
   to ten motion-registration sources, preserving shared catalog users and the
   explicit Kagami F5 identity boundary. Four controller instances retain 16,048

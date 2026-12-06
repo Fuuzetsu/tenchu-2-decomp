@@ -201,12 +201,13 @@ void ControlCurrentActorDeath(void)
                 break;
             case STEALTH_EFFECT_BLOOD:
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_BLOOD);
-                i = CurrentActorRotation->vy + (CurrentStealthEvent->parameter >> 6) * 1024;
+                i = CurrentActorRotation->vy +
+                    (CurrentStealthEvent->parameter >> STEALTH_BLOOD_TURN_SHIFT) * 1024;
                 SpawnHitBlood(GetModelWorldPoint(
-                    &CurrentActor->model->parts[CurrentStealthEvent->parameter & 0x3f].coord, 0), i);
+                    &CurrentActor->model->parts[CurrentStealthEvent->parameter & STEALTH_BLOOD_PART_MASK].coord, 0), i);
                 break;
             case STEALTH_EFFECT_ATTACKER_CUE:
-                if (CurrentStealthEvent->parameter >= 12)
+                if (CurrentStealthEvent->parameter >= STEALTH_ATTACKER_ABSOLUTE_CUE_MIN)
                 {
                     PlayActorSound(0, CurrentStealthEvent->parameter);
                     switch (CurrentStealthEvent->parameter)
@@ -227,7 +228,7 @@ void ControlCurrentActorDeath(void)
                     PlayActorVoice(PlayerActor, CurrentStealthEvent->parameter);
                 break;
             case STEALTH_EFFECT_CONTROL:
-                switch (CurrentStealthEvent->parameter & 0xf)
+                switch (CurrentStealthEvent->parameter & STEALTH_CONTROL_MASK)
                 {
                 case STEALTH_HOLD_WEAPON:
                     saved = CurrentActor;

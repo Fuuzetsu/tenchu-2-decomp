@@ -508,6 +508,9 @@ enum ActorVoiceCue {
     ACTOR_VOICE_ALERT = 8,
     ACTOR_VOICE_SEARCH = 9,
     ACTOR_VOICE_EXERTION = 10,
+    ACTOR_VOICE_EXERTION_ALT = 11,
+    /* The taunt controller uses this while the player is alive. */
+    ACTOR_VOICE_TAUNT = 12,
     ACTOR_VOICE_HURT = 13,
     ACTOR_VOICE_HURT_ALT = 14,
     ACTOR_VOICE_DEATH = 15

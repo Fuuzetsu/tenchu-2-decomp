@@ -184,7 +184,7 @@ void ControlCurrentActorSwimming(void)
             CurrentActorMotion->count = 5;
             GetMoveSpeed(CurrentActorVelocity, 150, 0, CurrentActorRotation->vy);
             PlayActorVoice(CurrentActor, ACTOR_SOUND_LONG_JUMP);
-            PlayActorVoice(CurrentActor, 11);
+            PlayActorVoice(CurrentActor, ACTOR_VOICE_EXERTION_ALT);
         }
         break;
     case ACTOR_ACTION_WATER_GRAPPLE_AIM - ACTOR_ACTION_WATER_BASE:

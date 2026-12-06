@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Actor taunt/exertion cues and stealth-event fields now have shared names.
+Victim voices, attacker voice-bank cues and absolute attacker sounds remain
+separate domains; absolute 12..15 are not mislabeled as actor voices. Blood part,
+quarter-turn and control masks connect the tables to their consumer. Eight
+instances retain 37,856 text and 944 switch-data bytes; both event-table copies
+retain 1,640 data bytes. Evidence is .build/stealth-cue-fields-20261206/. All
+thirteen images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. Counts and storage are unchanged. Continue projectile
+sound-call review; the two trial source-form debts remain open.
+
 Twenty-one special attack/taunt clips now share verified names between controller
 checks and motion-registration tables. Names distinguish clip IDs from action
 codes and preserve shared catalogs and the unresolved Kagami F5 story identity.

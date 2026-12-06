@@ -185,7 +185,8 @@ void ControlCurrentActorTransitions(void)
             switch (CurrentAction)
             {
             case ACTOR_ACTION_TAUNT:
-                value = PlayerActor->health ? 12 : ((rand() & 1) ? 10 : 11);
+                value = PlayerActor->health ? ACTOR_VOICE_TAUNT :
+                    ((rand() & 1) ? ACTOR_VOICE_EXERTION : ACTOR_VOICE_EXERTION_ALT);
                 break;
             case ACTOR_ACTION_IDLE_GESTURE:
                 value = ACTOR_VOICE_IDLE_GESTURE;
