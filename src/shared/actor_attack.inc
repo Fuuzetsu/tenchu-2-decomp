@@ -95,19 +95,19 @@ void ControlCurrentActorAttack(void)
         i = 0;
         switch (CurrentActorMotion->motion->id)
         {
-        case 0x205:
+        case ACTOR_CLIP_HANNYA_BOW_ATTACK:
             i = CurrentActorMotion->count == 9 ? 1 :
                 CurrentActorMotion->count == 49 ? 2 : 0;
             break;
-        case 0x2bc:
+        case ACTOR_CLIP_BUSI_BOW_ATTACK:
             i = CurrentActorMotion->count == 6 ? 1 :
                 CurrentActorMotion->count == 40 ? 2 : 0;
             break;
-        case 0x418:
+        case ACTOR_CLIP_KISI_GUN_ATTACK:
             if (CurrentActorMotion->count == 22)
                 i = 3;
             break;
-        case 0x10c:
+        case ACTOR_CLIP_SHIUNSAI_ATTACK_START:
             if ((i = CurrentActorMotion->count == 9) ||
                 CurrentActorMotion->count == 27)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
@@ -180,7 +180,7 @@ void ControlCurrentActorAttack(void)
     case ACTOR_ACTION_ATTACK_SPECIAL - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
-        case 0x48f:
+        case ACTOR_CLIP_MOTOHIDE_ATTACK_SPECIAL:
             if ((i = CurrentActorMotion->count == 10) ||
                 CurrentActorMotion->count == 40)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_SECONDARY, ACTOR_WEAPON_SECONDARY_ALTERNATE,
@@ -192,7 +192,7 @@ void ControlCurrentActorAttack(void)
                 FireActorGun(CurrentActor, CurrentActor->target, &direction);
             }
             break;
-        case 0x177:
+        case ACTOR_CLIP_YUKI_ATTACK_SPECIAL:
             if (CurrentActorMotion->count == 16)
             {
                 int projectile;
@@ -207,7 +207,7 @@ void ControlCurrentActorAttack(void)
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
             break;
-        case 0x110:
+        case ACTOR_CLIP_SHIUNSAI_ATTACK_SPECIAL:
             if ((i = CurrentActorMotion->count == 12) ||
                 CurrentActorMotion->count == 47)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
@@ -216,7 +216,7 @@ void ControlCurrentActorAttack(void)
         }
         break;
     case ACTOR_ACTION_ATTACK_COMBO_2 - ACTOR_ACTION_ATTACK_BASE:
-        if (CurrentActorMotion->motion->id == 0x4e1)
+        if (CurrentActorMotion->motion->id == ACTOR_CLIP_KAGAMI_F5_ATTACK_COMBO_2)
         {
             if ((i = CurrentActorMotion->count == 4) ||
                 CurrentActorMotion->count == 7)
@@ -248,7 +248,7 @@ void ControlCurrentActorAttack(void)
     case ACTOR_ACTION_ATTACK_RIGHT - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
-        case 0x510:
+        case ACTOR_CLIP_YUKI_ATTACK_RIGHT:
             if (CurrentActorMotion->count == 15)
             {
                 VECTOR *delta = GetVectorDifference(CurrentActorPosition, CurrentActor->target->position);
@@ -256,13 +256,13 @@ void ControlCurrentActorAttack(void)
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
             break;
-        case 0x10d:
+        case ACTOR_CLIP_SHIUNSAI_ATTACK_RIGHT:
             if ((i = CurrentActorMotion->count == 5) ||
                 CurrentActorMotion->count == 34)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                        i + WEAPON_SWAP_RESTORE);
             break;
-        case 0x4e2:
+        case ACTOR_CLIP_KAGAMI_F5_ATTACK_RIGHT:
             if ((i = CurrentActorMotion->count == 9) ||
                 CurrentActorMotion->count == 12)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
@@ -286,7 +286,7 @@ void ControlCurrentActorAttack(void)
     case ACTOR_ACTION_ATTACK_LEFT - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
-        case 0x176:
+        case ACTOR_CLIP_YUKI_ATTACK_LEFT:
             if (CurrentActorMotion->count == 15)
             {
                 VECTOR *delta = GetVectorDifference(CurrentActorPosition, CurrentActor->target->position);
@@ -294,19 +294,19 @@ void ControlCurrentActorAttack(void)
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_PROJECTILE_RELEASE);
             }
             break;
-        case 0xbc:
+        case ACTOR_CLIP_TATSUMARU_ATTACK_LEFT:
             if ((i = CurrentActorMotion->count == 5) ||
                 CurrentActorMotion->count == 31)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                        i + WEAPON_SWAP_RESTORE);
             break;
-        case 0x10e:
+        case ACTOR_CLIP_SHIUNSAI_ATTACK_LEFT:
             if ((i = CurrentActorMotion->count == 12) ||
                 CurrentActorMotion->count == 37)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                        i + WEAPON_SWAP_RESTORE);
             break;
-        case 0x4e3:
+        case ACTOR_CLIP_KAGAMI_F5_ATTACK_LEFT:
             if ((i = CurrentActorMotion->count == 10) ||
                 CurrentActorMotion->count == 14)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
@@ -330,19 +330,19 @@ void ControlCurrentActorAttack(void)
     case ACTOR_ACTION_ATTACK_FORWARD - ACTOR_ACTION_ATTACK_BASE:
         switch (CurrentActorMotion->motion->id)
         {
-        case 0xbd:
+        case ACTOR_CLIP_TATSUMARU_ATTACK_FORWARD:
             if ((i = CurrentActorMotion->count == 2) ||
                 CurrentActorMotion->count == 30)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                        i + WEAPON_SWAP_RESTORE);
             break;
-        case 0x10f:
+        case ACTOR_CLIP_SHIUNSAI_ATTACK_FORWARD:
             if ((i = CurrentActorMotion->count == 10) ||
                 CurrentActorMotion->count == 50)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                        i + WEAPON_SWAP_RESTORE);
             break;
-        case 0x4e4:
+        case ACTOR_CLIP_KAGAMI_F5_ATTACK_FORWARD:
             if ((i = CurrentActorMotion->count == 11) ||
                 CurrentActorMotion->count == 16)
                 SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
@@ -366,7 +366,8 @@ void ControlCurrentActorAttack(void)
         }
         else if (CurrentActorMotion->loop > 0)
             CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
-        else if (CurrentActorMotion->count == 1 && CurrentActorMotion->motion->id == 0x4c2)
+        else if (CurrentActorMotion->count == 1 &&
+                 CurrentActorMotion->motion->id == ACTOR_CLIP_TATSUMARU_ATTACK_AIR)
             SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                    WEAPON_SWAP_APPLY);
         break;
@@ -387,7 +388,8 @@ void ControlCurrentActorAttack(void)
                 PlayActorVoice(CurrentActor, ACTOR_SOUND_LAND);
             }
         }
-        else if (CurrentActorMotion->motion->id == 0x4c3 && CurrentActorMotion->count == 18)
+        else if (CurrentActorMotion->motion->id == ACTOR_CLIP_TATSUMARU_ATTACK_LAND &&
+                 CurrentActorMotion->count == 18)
             SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
                                    WEAPON_SWAP_RESTORE);
         break;

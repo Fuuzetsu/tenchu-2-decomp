@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Twenty-one special attack/taunt clips now share verified names between controller
+checks and motion-registration tables. Names distinguish clip IDs from action
+codes and preserve shared catalogs and the unresolved Kagami F5 story identity.
+Four controller instances retain 16,048 text and 312 switch-data bytes; affected
+table units retain 21,816 data bytes. Evidence is .build/actor-special-clips-20261206/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. No functions, C sources or storage are added. Continue
+voice/event parameter review and the two explicit trial source-form debts.
+
 Trial collision footprints now name the center, axis strips and four half-cell
 masks consistently across application, queries, neighbor extension and the
 rectangle table. Map-edge clipping names its row/column bits. Three functions

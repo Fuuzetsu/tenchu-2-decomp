@@ -1,5 +1,29 @@
 # Provenance
 
+## Actor clips with special controller behavior (2026-12-06)
+
+Starting at 44dd083, actor_clip.h names 21 MotionData.id values used by the
+attack and transition controllers. GAME/TRIAL MotionRegistry entries establish
+the actor catalog and action for every value. The names connect Tatsumaru's
+weapon swaps, Shiunsai's five attacks, Yuki's three kunai attacks, Motohide's
+special gun attack, Garan's spit taunt and the Kagami F5 catalog's four swaps.
+F5 remains explicit; the data does not establish a particular story phase.
+Hannya, busi and kisi name shared bow/gun catalog clips, also used by other
+ninja, samurai, thief, bandit and gunner definitions. No test is changed from
+clip identity to actor kind, and no T1 clip IDs or symbols are imported.
+
+Ten registration sources and two shared controller implementations now use
+the same names. After constant expansion their source tokens are unchanged.
+Frame tests, paired swap selectors, gunfire else arms, target reads, RNG calls,
+combo fallthrough and projectile/collision ownership remain. Four compiled
+controller instances retain 16,048 text and 312 switch-data bytes. Affected
+registration units retain 21,816 data bytes; unchanged entries in those units
+receive no new review credit. A new header adds no function, C source or storage.
+Earlier combat/registration reviews overlap. Ignored catalog references, token
+comparison and source hashes are .build/actor-special-clips-20261206/. All
+thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Trial collision footprint geometry (2026-12-06)
 
 Starting at e4d074a, seven repeated masks name their occupied geometry: the

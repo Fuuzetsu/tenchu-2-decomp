@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Special attack/taunt clips: 21 verified clip names connect controller checks
+  to ten motion-registration sources, preserving shared catalog users and the
+  explicit Kagami F5 identity boundary. Four controller instances retain 16,048
+  text and 312 switch-data bytes; affected tables retain 21,816 data bytes.
+  Frame, swap, RNG, projectile and combo policies remain. No new coverage,
+  functions, C sources or storage are claimed.
+
 - Trial collision footprints: seven geometry masks connect object cutouts,
   raised surfaces, queries, neighbor extension and the rectangle table. Edge
   clipping names row/column bits while preserving all mask operations and

@@ -163,7 +163,8 @@ void ControlCurrentActorTransitions(void)
         }
         break;
     case ACTOR_ACTION_TAUNT - ACTOR_ACTION_TRANSITION_BASE:
-        if (CurrentActorMotion->motion->id == 0x121 && CurrentActorMotion->count == 20)
+        if (CurrentActorMotion->motion->id == ACTOR_CLIP_GARAN_TAUNT &&
+            CurrentActorMotion->count == 20)
         {
             position = GetModelWorldPoint(
                 &CurrentActor->model->parts[CurrentActor->weapon->part].coord,

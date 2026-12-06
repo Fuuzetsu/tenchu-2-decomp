@@ -2,6 +2,7 @@
 #define TENCHU2_ACTOR_REGISTRY_H
 
 #include "actor.h"
+#include "actor_clip.h"
 
 /* Original model identifiers and shared action-to-clip registrations. */
 extern char ActorModelName_ayame[];

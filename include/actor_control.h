@@ -2,6 +2,7 @@
 #define TENCHU2_ACTOR_CONTROL_H
 
 #include "actor.h"
+#include "actor_clip.h"
 #include "camera.h"
 
 enum ActorWaterDepth {
