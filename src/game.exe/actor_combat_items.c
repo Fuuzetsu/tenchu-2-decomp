@@ -6,7 +6,7 @@ short ChooseActorCombatItem(short choices)
 {
     short input = 0;
 
-    if (GameDifficulty == 3)
+    if (GameDifficulty == ACTOR_ITEM_CHOOSER_DISABLED_DIFFICULTY)
         return 0;
     if (choices & ACTOR_COMBAT_ITEM_BOMBS)
     {

@@ -3,6 +3,11 @@
 int rand(void);
 int abs(int value);
 
+enum ApproachBurningTargetPhase {
+    APPROACH_CHASE_BURNING_TARGET = 0,
+    APPROACH_HOLD_NEAR_BURNING_TARGET = 1
+};
+
 short ThinkActorApproach(void)
 {
     short input = 0;
@@ -30,19 +35,19 @@ short ThinkActorApproach(void)
     }
     if (CurrentActor->target->flags & ACTOR_BURNING)
     {
-        if (!CurrentActorThinking->phase)
+        if (CurrentActorThinking->phase == APPROACH_CHASE_BURNING_TARGET)
         {
             input = GetActorChaseInput(ActorCombatRanges[ACTOR_COMBAT_APPROACH_RANGE][category] - 200);
             if (input && !(ActorThinkingFlags & ACTOR_ATTACK_CONTACT))
                 return input;
-            CurrentActorThinking->phase = 1;
+            CurrentActorThinking->phase = APPROACH_HOLD_NEAR_BURNING_TARGET;
         }
     }
     else
-        CurrentActorThinking->phase = 0;
-    if (CurrentActorThinking->target_angle > 200)
+        CurrentActorThinking->phase = APPROACH_CHASE_BURNING_TARGET;
+    if (CurrentActorThinking->target_angle > ACTOR_COMBAT_TURN_ANGLE)
         input = PAD_RIGHT;
-    else if (CurrentActorThinking->target_angle < -200)
+    else if (CurrentActorThinking->target_angle < -ACTOR_COMBAT_TURN_ANGLE)
         input = PAD_LEFT;
     close_range = category != WEAPON_CATEGORY_RANGED ? ActorCombatRanges[ACTOR_COMBAT_CLOSE_RANGE][category] : 4000;
     if (CurrentActorThinking->target_distance < close_range ||
@@ -77,7 +82,7 @@ short ThinkActorApproach(void)
                 input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
                 if (!input)
                 {
-                    if (CurrentActor->kind == 0xe0 && !(rand() & 3))
+                    if (CurrentActor->kind == ACTOR_KIND_GARAN && !(rand() & 3))
                     {
                         ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                         input &= PAD_HORIZONTAL;
@@ -93,7 +98,8 @@ short ThinkActorApproach(void)
                 if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                     input |= PAD_DOWN;
             }
-            else if (CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
+            else if (CurrentActorThinking->input_ticks >
+                     GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY &&
                      (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
             {
                 CurrentActorThinking->decision_code = 10;
@@ -103,8 +109,9 @@ short ThinkActorApproach(void)
                     input |= PAD_ATTACK;
             }
         }
-        else if (CurrentActor->kind == 0xee ||
-                 (CurrentActor->kind == 0xe2 && CurrentActorThinking->target_distance < 1000))
+        else if (CurrentActor->kind == ACTOR_KIND_URANO ||
+                 (CurrentActor->kind == ACTOR_KIND_TAHAI &&
+                  CurrentActorThinking->target_distance < 1000))
             input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
         else if (abs(CurrentActorThinking->player_angle) < 512)
             input = PAD_UP;

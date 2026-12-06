@@ -20,18 +20,20 @@ short ThinkActorBlade(void)
     if (CurrentActor->state == ACTOR_STATE_JUMP)
     {
         int jump_input = (short)PAD_ATTACK;
-        if (CurrentActorThinking->target_distance >= 3000)
+        if (CurrentActorThinking->target_distance >= ACTOR_MELEE_JUMP_ATTACK_RANGE)
             jump_input = 0;
         return jump_input;
     }
-    if ((unsigned short)CurrentActor->motion.action - (unsigned int)ACTOR_ACTION_READY_DODGE_RIGHT < 2 && ActorFacingAngle < 200)
+    if ((unsigned short)CurrentActor->motion.action -
+        (unsigned int)ACTOR_ACTION_READY_DODGE_RIGHT < 2 &&
+        ActorFacingAngle < ACTOR_MELEE_DODGE_ALIGN_ANGLE)
     {
         ActorFacingAngle = 0;
         CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;
     }
     if (CurrentActor->motion.action == ACTOR_ACTION_GUARD_RECOIL)
-        return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
+        return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) * PAD_DOWN;
     if (CurrentActor->motion.action == ACTOR_ACTION_READY_DODGE_FORWARD &&
         CurrentActorThinking->target_distance > 3500)
     {
@@ -39,7 +41,7 @@ short ThinkActorBlade(void)
         return PAD_JUMP;
     }
     if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
-        CurrentActorThinking->input_ticks += 10;
+        CurrentActorThinking->input_ticks += ACTOR_COMBAT_CONTACT_TICKS;
     if (CurrentActorThinking->phase == ACTOR_MELEE_CHASE)
     {
         input = GetActorChaseInput(3000);
@@ -68,9 +70,9 @@ short ThinkActorBlade(void)
     else
     {
         CurrentActorThinking->decision_code = 555;
-        if (CurrentActorThinking->target_angle > 200)
+        if (CurrentActorThinking->target_angle > ACTOR_COMBAT_TURN_ANGLE)
             input = PAD_RIGHT;
-        else if (CurrentActorThinking->target_angle < -200)
+        else if (CurrentActorThinking->target_angle < -ACTOR_COMBAT_TURN_ANGLE)
             input = PAD_LEFT;
         decision_frame = CurrentActor->motion.count % ACTOR_MELEE_DECISION_FRAMES;
         if (decision_frame)
@@ -106,7 +108,8 @@ short ThinkActorBlade(void)
             if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                 CurrentActor->health < (CurrentActor->max_health >> 1))
                 input = GetActorItemInput(ITEM_HEALING_POTION);
-            else if (ActorFacingAngle < 500 && GameDifficulty != 3)
+            else if (ActorFacingAngle < 500 &&
+                     GameDifficulty != ACTOR_ITEM_CHOOSER_DISABLED_DIFFICULTY)
                 input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_PROJECTILES);
             thinking = CurrentActorThinking;
             thinking->phase = ACTOR_MELEE_CHASE;
@@ -122,7 +125,8 @@ short ThinkActorBlade(void)
         {
             if (ActorFacingAngle < 200)
             {
-                if ((CurrentActorThinking->input_ticks > GameDifficulty * 10 ||
+                if ((CurrentActorThinking->input_ticks >
+                         GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY ||
                      (GameDifficulty < 2 && abs(CurrentActorThinking->player_angle) > 512)) &&
                     (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                 {
@@ -154,7 +158,7 @@ short ThinkActorBlade(void)
                     input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS);
                     if (input)
                         goto finish;
-                    if (CurrentActor->kind == 0xe0 && !(rand() & 3))
+                    if (CurrentActor->kind == ACTOR_KIND_GARAN && !(rand() & 3))
                     {
                         ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                         input &= PAD_HORIZONTAL;
@@ -165,7 +169,8 @@ short ThinkActorBlade(void)
                 else if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
                          abs(CurrentActorThinking->player_angle) < 512)
                     goto guard;
-                else if (CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
+                else if (CurrentActorThinking->input_ticks >
+                         GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY &&
                          (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                 {
                     CurrentActorThinking->decision_code = 10;
@@ -175,8 +180,9 @@ short ThinkActorBlade(void)
                         input |= PAD_ATTACK;
                 }
             }
-            else if (CurrentActor->kind == 0xee ||
-                     (CurrentActor->kind == 0xe2 && CurrentActorThinking->target_distance < 1000))
+            else if (CurrentActor->kind == ACTOR_KIND_URANO ||
+                     (CurrentActor->kind == ACTOR_KIND_TAHAI &&
+                      CurrentActorThinking->target_distance < 1000))
                 input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
             else if (abs(CurrentActorThinking->player_angle) < 512)
                 input = PAD_UP;
@@ -197,7 +203,7 @@ short ThinkActorBlade(void)
                     input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_BOMBS | ACTOR_COMBAT_ITEM_PROJECTILES);
                     if (!input || CurrentActor->target->state == ACTOR_STATE_HURT)
                         input = PAD_ATTACK;
-                    if (CurrentActor->kind == 0xf1)
+                    if (CurrentActor->kind == ACTOR_KIND_MOTOHIDE)
                         input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
                 }
                 else if (CurrentActor->target->state == ACTOR_STATE_ATTACK &&
@@ -215,12 +221,12 @@ short ThinkActorBlade(void)
         }
         else
         {
-            if (CurrentActor->kind == 0xe0 && ActorFacingAngle < 512 && !(rand() & 3))
+            if (CurrentActor->kind == ACTOR_KIND_GARAN && ActorFacingAngle < 512 && !(rand() & 3))
             {
                 ChangeCurrentActorAction(ACTOR_ACTION_TAUNT, 1);
                 return input;
             }
-            if (CurrentActor->kind == 0xf1 && ActorFacingAngle < 512 && !(rand() & 3))
+            if (CurrentActor->kind == ACTOR_KIND_MOTOHIDE && ActorFacingAngle < 512 && !(rand() & 3))
                 input = (PAD_ATTACK | PAD_UP | PAD_DOWN);
             else if (CurrentActorThinking->target_distance > 3900 && ActorFacingAngle < 500)
             {

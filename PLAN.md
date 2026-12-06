@@ -2,6 +2,18 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The combat AI pass reviews twenty C instances in twelve sources, retaining
+25,844 text bytes across GAME and trial/datamng.bin. Six catalog-backed actor
+IDs, counter/wait/turn constants, melee recoil input, burning-target phases,
+ranged thresholds and the dog update timer are clearer. Byte wrapping, RNG
+order, input overwrites, short returns and TRIAL's empty tactics remain intact.
+T1's different timer-30 animal voice is comparison context only; T2's unreachable
+zero-timer bark is preserved. Evidence is
+.build/actor-combat-ai-humanisation-20261206/. Counts and storage are unchanged;
+wider source/ownership review and the three explicit source-form debts remain.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
 Menu image storage now owns three complete default font sprites and the three
 image-descriptor arrays, totaling 4,700 external BSS bytes. The descriptor
 capacities are inferred from repeated 28-byte layouts ending at independently

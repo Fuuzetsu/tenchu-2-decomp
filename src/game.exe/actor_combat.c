@@ -4,7 +4,9 @@ short ThinkActorCombat(void)
 {
     short input;
 
-    /* This increment can wrap. Only the later idle increment saturates. */
+    /* IDs with low-byte bits 0xe0 set advance every update; others advance
+     * every fourth game tick. This byte increment can wrap. Only the later
+     * nonattacking increment saturates. */
     if ((CurrentActor->kind & 0xe0) == 0xe0 || !(GameTick & 3))
         CurrentActorThinking->input_ticks++;
     input = ActorCombatPrograms[CurrentActor->weapon->kind >> WEAPON_CATEGORY_SHIFT]();
@@ -21,6 +23,6 @@ short ThinkActorCombat(void)
     }
     /* Player dispatch resets this phase. In GAME, the unchecked difficulty-zero
      * item-odds index reaches its adjacent halfword. */
-    ActorCombatPhase = (ActorCombatPhase + 0x6db) & 4095;
+    ActorCombatPhase = (ActorCombatPhase + ACTOR_COMBAT_PHASE_STEP) & ACTOR_COMBAT_PHASE_MASK;
     return input;
 }

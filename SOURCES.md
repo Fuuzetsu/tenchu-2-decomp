@@ -1,5 +1,52 @@
 # Provenance
 
+## Combat AI callback humanisation (2026-12-06)
+
+Starting at f1d7478, this pass reads the ten campaign combat/tactic callbacks and
+their ten TRIAL actor-module counterparts: twenty C instances in twelve sources,
+totaling 25,844 matching text bytes. Evidence is
+.build/actor-combat-ai-humanisation-20261206/, including per-function notes and
+original/source hashes. The earlier combat-interface review overlaps this scope;
+this is not an additive global humanisation percentage.
+
+Six actor IDs now use names from the recovered T2 resource catalog: garan/e0,
+boron/e1, tahai/e2, yuki/e9, urano/ee and motohide/f1. ActorDefinitions and the
+model-name strings in game/datamng.bin, with the corresponding retained TRIAL
+entries, establish those associations. The resource spelling is retained; no
+T1 debug symbols or guessed translated character identities are used. Their
+conditional taunts, directional attacks, special attacks and RNG gates remain
+unchanged. Catalog initializer edits are names only, not new table ownership.
+
+Contact-counter boosts, per-difficulty attack waits, steering/dodge alignment,
+jumping-attack range and the shared phase step/mask now have names. The three
+melee guard-recoil returns express the same boolean times PAD_DOWN instead of
+an unexplained shift by six; the pinned compiler retains every instruction.
+Blade's unsigned adjacent-action subtraction remains, and all attack-button
+short narrowing stays intact. Heavy still clears both held attack and item input
+between decisions, while blade/unarmed clear only item input. Heavy still lacks
+the others' early attack-state combo path. Every random draw remains in order.
+
+Approach's burning-target chase/hold phases and ranged sight/combo/retreat/
+backstep/caltrop/approach thresholds have names. Ranged aiming or item selection
+can still replace a previously chosen attack. Its gun-specific water rejection
+and caltrop request latch remain. The disabled chooser difficulty applies to
+ChooseActorCombatItem, not direct item requests in other branches. Difficulty
+zero still uses the preceding phase halfword as an unchecked item-odds divisor.
+Numeric decision_code writes remain callback-specific branch markers; no
+recovered reader establishes a common gameplay-state enum.
+
+The dog timer counts byte-sized callback updates, with 30/90-update movement
+thresholds. The subsequent zero test still makes its bark unreachable, including
+on byte wrap. Read-only ../tenchu-decomp/src/main.exe/THINK.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies AttackShort/AttackAnimal comparison
+context: T1's animal voice tests timer 30, so that predicate is explicitly not
+imported into T2. No sibling function body or SDK implementation is imported.
+TRIAL's three passive tactic entries and item chooser remain return-zero stubs.
+No new storage, functions or C sources are claimed; broader ownership and the
+three existing trial source-form debts remain open. All twenty targeted function
+instances and all thirteen complete images compare exactly. The 51 build-tool
+tests and Ruff lint/format for 302 Python files pass. No game runtime checks run.
+
 ## Menu image descriptors and default font sprites (2026-12-06)
 
 Starting at 499627b, three new C sources own 4,700 bytes of external BSS across

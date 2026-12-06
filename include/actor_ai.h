@@ -122,7 +122,16 @@ enum {
     /* The range table has no sixth column, despite the six-way dispatch. */
     ACTOR_COMBAT_RANGE_CATEGORY_COUNT = 5,
     ACTOR_MELEE_DECISION_FRAMES = 10,
-    ACTOR_COMBAT_COUNTER_MAX = 255
+    ACTOR_COMBAT_COUNTER_MAX = 255,
+    ACTOR_COMBAT_CONTACT_TICKS = 10,
+    ACTOR_COMBAT_WAIT_PER_DIFFICULTY = 10,
+    ACTOR_COMBAT_TURN_ANGLE = 200,
+    ACTOR_MELEE_DODGE_ALIGN_ANGLE = 200,
+    ACTOR_MELEE_JUMP_ATTACK_RANGE = 3000,
+    /* Direct item requests elsewhere still work at this difficulty. */
+    ACTOR_ITEM_CHOOSER_DISABLED_DIFFICULTY = 3,
+    ACTOR_COMBAT_PHASE_STEP = 0x6db,
+    ACTOR_COMBAT_PHASE_MASK = 4095
 };
 
 typedef struct ActorThinkingRegistration {

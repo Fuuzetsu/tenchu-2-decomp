@@ -600,6 +600,16 @@ the review scope, not completed humanisation.
   and lookups remain unchecked. This resolves those specific allocation reviews,
   adding three C sources without function or file-byte credit.
 
+- Combat AI callbacks: twenty GAME/TRIAL instances in twelve sources cover
+  dispatch, approach/home/flank tactics, item choice, the three melee styles,
+  ranged combat and dog movement. Six catalog-backed adversary IDs, contact/
+  wait/turn constants, recoil input, burning-target phases and ranged/dog
+  thresholds have names. RNG order, byte wrapping versus saturation, short
+  attack returns, input replacement and callback-specific branch markers remain.
+  T2's unreachable zero-timer bark is preserved despite T1's different timer-30
+  voice. Trial tactics/item choice stay empty. Earlier combat-interface work
+  overlaps; no storage or additional matching-function credit is claimed.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -625,6 +635,8 @@ the review scope, not completed humanisation.
 | Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and three trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
 | Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample workspace capacity and wider ownership remain. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
 
+| Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Three trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
+
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
 The per-function notes and source hashes are recorded in
@@ -646,8 +658,9 @@ The per-function notes and source hashes are recorded in
 `.build/actor-input-humanisation-20261205/function-review.json`,
 `.build/actor-search-humanisation-20261205/function-review.json`,
 `.build/actor-item-feedback-humanisation-20261205/function-review.json`,
-`.build/engine-utilities-humanisation-20261205/function-review.json` and
-`.build/audio-interfaces-humanisation-20261205/function-review.json`; source
+`.build/engine-utilities-humanisation-20261205/function-review.json`,
+`.build/audio-interfaces-humanisation-20261205/function-review.json` and
+`.build/actor-combat-ai-humanisation-20261206/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

@@ -33,7 +33,13 @@ enum ActorKind {
     ACTOR_KIND_WOLF = 0x79,
     ACTOR_KIND_DOG = 0x7a,
     ACTOR_KIND_CAT = 0x7b,
-    ACTOR_KIND_TIGER = 0xe5
+    ACTOR_KIND_GARAN = 0xe0,
+    ACTOR_KIND_BORON = 0xe1,
+    ACTOR_KIND_TAHAI = 0xe2,
+    ACTOR_KIND_TIGER = 0xe5,
+    ACTOR_KIND_YUKI = 0xe9,
+    ACTOR_KIND_URANO = 0xee,
+    ACTOR_KIND_MOTOHIDE = 0xf1
 };
 
 /* The animal nibble excludes the separately numbered ninja dog and tiger.
@@ -494,7 +500,10 @@ typedef struct ActorThinking {
     unsigned char input_ticks, pause_ticks, behavior, phase;
     short idle_wait;
     short visibility; /* Last nonzero ActorSightResult. */
-    short player_angle, decision_code;
+    short player_angle;
+    /* Retained branch markers have no recovered reader. Their numeric meanings
+     * differ between callbacks; they are not a shared behavior enum. */
+    short decision_code;
     unsigned short floor_materials[4];
     int target_distance;
     int floor_heights[4];

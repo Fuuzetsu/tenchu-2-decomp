@@ -19,22 +19,22 @@ short ThinkActorUnarmed(void)
     if (CurrentActor->state == ACTOR_STATE_JUMP)
     {
         int jump_input = (short)PAD_ATTACK;
-        if (CurrentActorThinking->target_distance >= 3000)
+        if (CurrentActorThinking->target_distance >= ACTOR_MELEE_JUMP_ATTACK_RANGE)
             jump_input = 0;
         return jump_input;
     }
     if (CurrentActor->motion.action == ACTOR_ACTION_GUARD_RECOIL)
-        return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) << 6;
+        return ((rand() & 255) < ActorCombatProbabilities[GameDifficulty]) * PAD_DOWN;
     if ((CurrentActor->motion.action == ACTOR_ACTION_READY_DODGE_RIGHT ||
          CurrentActor->motion.action == ACTOR_ACTION_READY_DODGE_LEFT) &&
-        ActorFacingAngle < 200)
+        ActorFacingAngle < ACTOR_MELEE_DODGE_ALIGN_ANGLE)
     {
         ActorFacingAngle = 0;
         CurrentActor->rotation->vy += CurrentActorThinking->target_angle;
         CurrentActorThinking->target_angle = 0;
     }
     if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
-        CurrentActorThinking->input_ticks += 10;
+        CurrentActorThinking->input_ticks += ACTOR_COMBAT_CONTACT_TICKS;
     if (CurrentActorThinking->phase == ACTOR_MELEE_CHASE)
     {
         if (CurrentActorThinking->target_distance < 2500 && ActorFacingAngle < 1000)
@@ -67,9 +67,9 @@ short ThinkActorUnarmed(void)
     }
     else
     {
-        if (CurrentActorThinking->target_angle > 200)
+        if (CurrentActorThinking->target_angle > ACTOR_COMBAT_TURN_ANGLE)
             input = PAD_RIGHT;
-        else if (CurrentActorThinking->target_angle < -200)
+        else if (CurrentActorThinking->target_angle < -ACTOR_COMBAT_TURN_ANGLE)
             input = PAD_LEFT;
         CurrentActorThinking->decision_code = 555;
         decision_frame = CurrentActor->motion.count % ACTOR_MELEE_DECISION_FRAMES;
@@ -106,7 +106,8 @@ short ThinkActorUnarmed(void)
             if (CurrentActor->inventory[ITEM_HEALING_POTION] &&
                 CurrentActor->health < (CurrentActor->max_health >> 1))
                 input = GetActorItemInput(ITEM_HEALING_POTION);
-            else if (ActorFacingAngle < 500 && GameDifficulty != 3)
+            else if (ActorFacingAngle < 500 &&
+                     GameDifficulty != ACTOR_ITEM_CHOOSER_DISABLED_DIFFICULTY)
                 input = ChooseActorCombatItem(ACTOR_COMBAT_ITEM_PROJECTILES);
             CurrentActorThinking->phase = ACTOR_MELEE_CHASE;
             if (CurrentActorThinking->target_distance > 5000)
@@ -121,7 +122,8 @@ short ThinkActorUnarmed(void)
             {
                 if (ActorFacingAngle < 300)
                 {
-                    if ((CurrentActorThinking->input_ticks > GameDifficulty * 10 ||
+                    if ((CurrentActorThinking->input_ticks >
+                             GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY ||
                          (GameDifficulty < 2 && abs(CurrentActorThinking->player_angle) > 512)) &&
                         (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                     {
@@ -153,7 +155,8 @@ short ThinkActorUnarmed(void)
                         if ((rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                             input |= PAD_DOWN;
                     }
-                    else if (CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
+                    else if (CurrentActorThinking->input_ticks >
+                             GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY &&
                              (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                     {
                         CurrentActorThinking->decision_code = 10;
@@ -198,7 +201,7 @@ short ThinkActorUnarmed(void)
             }
             else
             {
-                if (CurrentActor->kind == 0xe9 && (rand() & 1))
+                if (CurrentActor->kind == ACTOR_KIND_YUKI && (rand() & 1))
                 {
                     if (ActorFacingAngle < 512)
                         input = (PAD_ATTACK | PAD_UP | PAD_DOWN);

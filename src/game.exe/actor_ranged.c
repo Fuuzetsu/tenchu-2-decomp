@@ -8,30 +8,41 @@ enum RangedCaltropState {
     RANGED_CALTROPS_REQUESTED = 1
 };
 
-enum { RANGED_GUN_SUBTYPE = 4 }; /* Weapon kind 0x4004 uses the juu model. */
+enum {
+    RANGED_GUN_SUBTYPE = 4, /* Weapon kind 0x4004 uses the juu model. */
+    RANGED_KEEP_SIGHT_RANGE = 20000,
+    RANGED_COMBO_RANGE = 20000,
+    RANGED_COMBO_ANGLE = 500,
+    RANGED_RETREAT_RANGE = 5500,
+    RANGED_BACKSTEP_NEAR_RANGE = 1500,
+    RANGED_BACKSTEP_FAR_RANGE = 3000,
+    RANGED_CALTROP_ESCAPE_RANGE = 3500,
+    RANGED_APPROACH_RANGE = 15000
+};
 
 short ThinkActorRanged(void)
 {
     short input = 0;
     int subtype = CurrentActor->weapon->kind & WEAPON_SUBTYPE_MASK;
 
-    if (CurrentActorThinking->target_distance < 20000 && ActorVisibility != ACTOR_SIGHT_LOST)
+    if (CurrentActorThinking->target_distance < RANGED_KEEP_SIGHT_RANGE &&
+        ActorVisibility != ACTOR_SIGHT_LOST)
         ActorVisibility = ACTOR_SIGHT_UNCHANGED;
     if (CurrentActorThinking->forced_input || CurrentActor->state == ACTOR_STATE_ITEM)
         return input;
     if (CurrentActor->state == ACTOR_STATE_ATTACK)
-        return GetActorComboInput(20000, 500);
+        return GetActorComboInput(RANGED_COMBO_RANGE, RANGED_COMBO_ANGLE);
     if (CurrentActor->state == ACTOR_STATE_JUMP)
         return input;
     if (CurrentActor->flags & ACTOR_ATTACK_CONTACT)
-        CurrentActorThinking->input_ticks += 10;
-    if (CurrentActorThinking->target_distance < 5500)
+        CurrentActorThinking->input_ticks += ACTOR_COMBAT_CONTACT_TICKS;
+    if (CurrentActorThinking->target_distance < RANGED_RETREAT_RANGE)
     {
         if (ActorFacingAngle < 1000)
         {
             input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
-            if (CurrentActorThinking->target_distance < 1500 ||
-                CurrentActorThinking->target_distance > 3000)
+            if (CurrentActorThinking->target_distance < RANGED_BACKSTEP_NEAR_RANGE ||
+                CurrentActorThinking->target_distance > RANGED_BACKSTEP_FAR_RANGE)
             {
                 input |= PAD_DOWN;
                 CurrentActorThinking->decision_code = 1;
@@ -46,7 +57,7 @@ short ThinkActorRanged(void)
         else
         {
             input = PAD_UP;
-            if (CurrentActorThinking->target_distance > 3500)
+            if (CurrentActorThinking->target_distance > RANGED_CALTROP_ESCAPE_RANGE)
             {
                 if (CurrentActor->inventory[ITEM_CALTROPS] && !(rand() & 3) && CurrentActorThinking->phase == RANGED_CALTROPS_READY)
                 {
@@ -66,7 +77,8 @@ short ThinkActorRanged(void)
     }
     else
     {
-        if (ActorFacingAngle < 200 && CurrentActorThinking->input_ticks > GameDifficulty * 10 &&
+        if (ActorFacingAngle < 200 && CurrentActorThinking->input_ticks >
+            GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY &&
             (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
         {
             if (subtype == RANGED_GUN_SUBTYPE)
@@ -82,12 +94,13 @@ short ThinkActorRanged(void)
             input = PAD_ATTACK;
             CurrentActorThinking->decision_code = 10;
         }
-        else if (CurrentActorThinking->target_distance > 15000)
+        else if (CurrentActorThinking->target_distance > RANGED_APPROACH_RANGE)
             input = GetActorMovementInput(0, 0);
+    /* A turn or item request here replaces the attack selected above. */
     aim:
-        if (CurrentActorThinking->target_angle > 200)
+        if (CurrentActorThinking->target_angle > ACTOR_COMBAT_TURN_ANGLE)
             input = PAD_RIGHT;
-        else if (CurrentActorThinking->target_angle < -200)
+        else if (CurrentActorThinking->target_angle < -ACTOR_COMBAT_TURN_ANGLE)
             input = PAD_LEFT;
         else if (CurrentActor->inventory[ITEM_GRENADE] && !(rand() % 10))
             input = GetActorItemInput(ITEM_GRENADE);
