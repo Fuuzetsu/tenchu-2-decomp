@@ -1,5 +1,5 @@
 #include "item.h"
 #include "terrain.h"
 
-#define GRAPPLE_TARGET_MATERIAL_MASK 0xf00
+#define GRAPPLE_TARGET_MATERIAL_MASK TERRAIN_CLASS_MASK
 #include "../shared/grapple_aim_trace.inc"

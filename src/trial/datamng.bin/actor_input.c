@@ -484,11 +484,11 @@ short UpdateCurrentActorInput(void)
         if ((input & PAD_DOWN) && abs(CurrentActorThinking->floor_heights[ACTOR_BEHIND]) > 5000 &&
             CurrentActorThinking->floor_heights[ACTOR_BEHIND] != TERRAIN_MISSING)
             input &= (0xffff & ~(PAD_JUMP | PAD_DOWN));
-        if ((input & PAD_UP) && ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x300) ||
-                              ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & 0x400) && !ActorAlertTimer)))
+        if ((input & PAD_UP) && ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & (TERRAIN_BLOCKER | TERRAIN_WATER)) ||
+                              ((CurrentActorThinking->floor_materials[ACTOR_AHEAD] & TERRAIN_EFFECT) && !ActorAlertTimer)))
             input &= (0xffff & ~(PAD_JUMP | PAD_UP));
-        if ((input & PAD_DOWN) && ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x300) ||
-                              ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & 0x400) && !ActorAlertTimer)))
+        if ((input & PAD_DOWN) && ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & (TERRAIN_BLOCKER | TERRAIN_WATER)) ||
+                              ((CurrentActorThinking->floor_materials[ACTOR_BEHIND] & TERRAIN_EFFECT) && !ActorAlertTimer)))
             input &= (0xffff & ~(PAD_JUMP | PAD_DOWN));
     }
     if (PlayerActor->health <= 0)

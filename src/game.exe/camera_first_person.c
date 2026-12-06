@@ -39,13 +39,16 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
         CameraActor->rotation->vy + CameraAimYaw, CameraActor->rotation->vz);
     anchor.vx = CameraActor->position->vx;
     anchor.vz = CameraActor->position->vz;
-    if ((unsigned short)CameraActor->motion.action - 0x510U < 0xf0) {
-        if (CurrentCharacter != 2)
+    /* The unsigned range includes every action from surface swimming up to
+     * the jump-state boundary, including unused action IDs in that range. */
+    if ((unsigned short)CameraActor->motion.action - (unsigned int)ACTOR_ACTION_WATER_SURFACE <
+        ACTOR_ACTION_JUMP_BASE - ACTOR_ACTION_WATER_SURFACE) {
+        if (CurrentCharacter != ACTOR_KIND_TATSUMARU)
             anchor.vy = CameraActor->position->vy - 400;
         else
             anchor.vy = CameraActor->position->vy - 700;
     } else {
-        if (CurrentCharacter != 2)
+        if (CurrentCharacter != ACTOR_KIND_TATSUMARU)
             anchor.vy = CameraActor->position->vy - 1550;
         else
             anchor.vy = CameraActor->position->vy - 1850;
@@ -72,7 +75,7 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
         if (height == TERRAIN_MISSING &&
             (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER) {
             height = TerrainLastNode->y * 10;
-            if ((TerrainMaterial & 0x100) && height < CameraActor->position->vy &&
+            if ((TerrainMaterial & TERRAIN_BLOCKER) && height < CameraActor->position->vy &&
                 anchor.vy - height < 500) {
                 anchor.vy = height + 500;
                 anchor.vx += forward_x * 3 >> 1;
@@ -84,7 +87,7 @@ void MakeFirstPersonCameraDifference(GsRVIEW2 *difference)
         if (height == TERRAIN_MISSING &&
             (TerrainLastNode->material & TERRAIN_CLASS_MASK) == TERRAIN_BLOCKER) {
             height = TerrainLastNode->y * 10;
-            if ((TerrainMaterial & 0x100) && height < CameraActor->position->vy) {
+            if ((TerrainMaterial & TERRAIN_BLOCKER) && height < CameraActor->position->vy) {
                 if (anchor.vy < height + 1000)
                     anchor.vy = height + 1000;
             }

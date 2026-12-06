@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Terrain consumers: named partial class-bit tests distinguish blocker/water
+  masks from submerged-class equality and preserve GAME/TRIAL grapple policy.
+  Camera height selection names its unsigned water-action interval and character
+  exception. Nine instances retain 21,608 bytes; no new coverage is claimed.
+  Static MCD headers establish varying unread values, not their meaning, so
+  unknown00 remains explicit. The trial radar source-form debt is unchanged.
+
 - Mission map and rice markers: grid dimensions and exploration-row stride
   connect rendering to the original clamped/inclusive updates. Five rice slots
   and the following player slot share names across placement, reset, drawing

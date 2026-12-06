@@ -19,11 +19,11 @@ int ClipCameraRay(VECTOR *near, VECTOR *far, VECTOR *result)
             height = GetTerrainHeight(position.vx, position.vy - 10, position.vz,
                 TERRAIN_HEIGHT_UNCACHED);
             if (CameraMode == CAMERA_SWIM) {
-                if (height < floor && (TerrainMaterial & 0x300)) {
+                if (height < floor && (TerrainMaterial & (TERRAIN_BLOCKER | TERRAIN_WATER))) {
                     position.vy += 1000;
                     break;
                 }
-            } else if (height < floor && (TerrainMaterial & 0x100)) {
+            } else if (height < floor && (TerrainMaterial & TERRAIN_BLOCKER)) {
                 height = position.vy;
                 position.vy += 1000;
                 if ((CurrentSequence == 94 || CurrentSequence == 96) &&

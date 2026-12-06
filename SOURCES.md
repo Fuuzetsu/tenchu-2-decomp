@@ -1,5 +1,43 @@
 # Provenance
 
+## Terrain consumers and unread collision-header word (2026-12-06)
+
+Starting at 67c3a40, actor movement input, trial patrol and camera probes name
+partial material tests as TERRAIN_BLOCKER | TERRAIN_WATER, TERRAIN_BLOCKER or
+TERRAIN_EFFECT. These remain bit tests; the equal-valued TERRAIN_SUBMERGED class
+is not substituted for the 0x300 mask. Effects still block movement only when
+the alert timer is absent. GAME's grapple target rejects the full class mask;
+TRIAL rejects only the blocker/water bits. Query order, thresholds and input
+clears are unchanged. First-person camera height selection names the original
+unsigned action interval [WATER_SURFACE, JUMP_BASE) and Tatsumaru override,
+retaining the halfword conversion and including unused action IDs in that range.
+Nine affected instances retain 21,608 text bytes, overlapping prior reviews.
+The trial input dispatcher keeps its explicit radar self-assignment debt.
+No functions, C sources or storage are added.
+
+Read-only disc parsing resolves map.mcd/map2.mcd/map3.mcd under the 24 stage
+directories: 26 contain full headers/cells/nodes and map7/map.mcd contains one
+zero byte. Every complete file's cell count equals columns times rows, and its
+last node ends at EOF. The unread first word has 25 distinct values between
+0xa0912404 and 0xa0928525. Its appearance alone does not establish a timestamp,
+checksum or flag format. The only recovered C access writes zero while publishing
+a trial map; the header comment states that difference without inventing a name.
+No parsing rule or gameplay validation is added. Ignored metadata/hashes are
+.build/terrain-header-review-20261206/; no asset bytes are committed.
+
+Read-only context ../tenchu-viewer/src/collision.rs at
+677cdc1f37710eec17b0479e7714dc3be09f2003 describes T1 ACM data with different
+attributes, bounds and slopes. A focused search of ../tenchu-decomp-glitch-research
+at 05b3cf5a0d0f468f94cc44197bf6e79e8c9dd511 found no T2 MCD header interpretation.
+No sibling implementation, type or field meaning is imported. The T1 trial
+PHASE_ALERT code in ../tenchu-decomp/src/trial.exe/THINK.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 also has a different weapon/target policy;
+it does not explain the T2 radar branch and leaves that debt open.
+
+Ignored change evidence is .build/terrain-consumer-masks-20261206/. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Mission-map grid and marker roles (2026-12-06)
 
 Starting at 02b1eb2, DrawMissionMap and UpdateItems share the verified 20-column,

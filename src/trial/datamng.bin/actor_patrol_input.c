@@ -60,14 +60,14 @@ short GetActorPatrolInput(Actor *actor)
         if ((ActorThinkingFlags & (ACTOR_SOLID_CONTACT | ACTOR_TERRAIN_BLOCKED)) ||
             (abs(actor->thinking.floor_heights[ACTOR_AHEAD]) > 5000 &&
              actor->thinking.floor_heights[ACTOR_AHEAD] != TERRAIN_MISSING && (input & PAD_UP)) ||
-            ((actor->thinking.floor_materials[ACTOR_AHEAD] & 0x300) &&
+            ((actor->thinking.floor_materials[ACTOR_AHEAD] & (TERRAIN_BLOCKER | TERRAIN_WATER)) &&
              distance > 3000 && (input & PAD_UP)))
         {
             if (actor->thinking.floor_heights[ACTOR_LEFT] != TERRAIN_MISSING &&
-                !(actor->thinking.floor_materials[ACTOR_LEFT] & 0x300))
+                !(actor->thinking.floor_materials[ACTOR_LEFT] & (TERRAIN_BLOCKER | TERRAIN_WATER)))
                 CurrentActorThinking->forced_input = ACTOR_PATROL_OBSTACLE_TURN / actor->turn | (PAD_LEFT << 16);
             else if (actor->thinking.floor_heights[ACTOR_RIGHT] != TERRAIN_MISSING &&
-                     !(actor->thinking.floor_materials[ACTOR_RIGHT] & 0x300))
+                     !(actor->thinking.floor_materials[ACTOR_RIGHT] & (TERRAIN_BLOCKER | TERRAIN_WATER)))
                 CurrentActorThinking->forced_input = ACTOR_PATROL_OBSTACLE_TURN / actor->turn | (PAD_RIGHT << 16);
         }
     }

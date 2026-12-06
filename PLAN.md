@@ -2,6 +2,19 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Terrain consumers now spell out partial blocker/water/effect bit tests, keeping
+GAME's full grapple-class rejection distinct from TRIAL's mask. First-person
+camera height selection names its unsigned water-action interval and Tatsumaru
+override. Nine affected instances retain 21,608 text bytes; the trial radar debt
+is unchanged. All thirteen images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. Evidence is
+.build/terrain-consumer-masks-20261206/. Counts and storage are unchanged.
+
+Static collision-file inspection finds 26 complete MCD maps and one one-byte
+placeholder. Their leading unread word varies; generated trial maps set zero.
+No timestamp, checksum or flag meaning is established. The field remains
+unknown00 with a clearer comment; evidence is .build/terrain-header-review-20261206/.
+
 Mission-map rendering and exploration updates now share their 20x15 grid,
 eight-pixel tiles and three-byte row stride. Marker constants distinguish five
 rice colors from the following player slot across drawing, placement, reset

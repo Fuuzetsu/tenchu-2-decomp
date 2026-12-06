@@ -66,6 +66,7 @@ typedef struct TerrainCell {
 } TerrainCell;
 
 typedef struct TerrainMap {
+    /* Unread by GAME; shipped MCD values vary. Trial publication sets zero. */
     unsigned int unknown00;
     short origin_x, origin_z, columns, rows, cell_size, cell_count;
     TerrainCell cells[1];
