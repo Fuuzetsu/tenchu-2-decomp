@@ -14,9 +14,9 @@ void RunDifficultyMenu(void)
         MenuInput = ReadPadPorts();
         if (MenuPreviousInput == 0 && MenuFade == 0) {
             previous = MenuSelection;
-            if (MenuInput == PAD_UP && MenuSelection != 0)
+            if (MenuInput == PAD_UP && MenuSelection != SAVED_DIFFICULTY_EASY)
                 MenuSelection--;
-            else if (MenuInput == PAD_DOWN && MenuSelection != 2)
+            else if (MenuInput == PAD_DOWN && MenuSelection != SAVED_DIFFICULTY_HARD)
                 MenuSelection++;
             else if (MenuInput == MENU_BUTTON_CONFIRM) {
                 MenuFade = -8;
@@ -41,7 +41,7 @@ fade:
             if (MenuFade)
                 ClearMenuScreen(MenuFade);
         }
-        DifficultyImageLayout[3].y = DifficultyImageLayout[MenuSelection].y;
+        DifficultyImageLayout[SAVED_DIFFICULTY_COUNT].y = DifficultyImageLayout[MenuSelection].y;
         DrawMenuImageLayout(DifficultyImageLayout);
         DrawMenuButtonPrompts(0xa1, 0x22, -1);
         PresentFrame(0);

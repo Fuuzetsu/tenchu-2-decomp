@@ -6,6 +6,14 @@ enum {
     CAMPAIGN_MISSION_SLOTS = 11
 };
 
+/* GAME stores 3 - the saved option; TRIAL selects NORMAL directly. Zero has
+ * separate code paths/table entries but no choice in the ordinary menu. */
+enum GameplayDifficulty {
+    GAME_DIFFICULTY_HARD = 1,
+    GAME_DIFFICULTY_NORMAL = 2,
+    GAME_DIFFICULTY_EASY = 3
+};
+
 /* Campaign sequence low nibbles. Trial/editor objectives use a different set. */
 enum CampaignMissionObjective {
     MISSION_OBJECTIVE_REACH = 1,

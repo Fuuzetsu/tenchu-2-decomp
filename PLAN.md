@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Original difficulty labels resolve the saved/gameplay ordering: 易/平/難 are
+saved as easy/normal/hard 0/1/2 and converted to gameplay 3/2/1; TRIAL selects
+normal. Shared names now connect the menu, defaults, mission setup and gameplay
+comparisons. Zero remains outside the ordinary menu choices, with its existing
+branches and unchecked indexing preserved. Thirty-seven directly affected units
+retain 73,168 text, 874 switch-data and 246 initialized data/sdata bytes. Evidence
+is .build/difficulty-labels-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue packed menu-prompt and label review.
+
 Motion registries and attack records now explicitly name clip_id; attacks name
 their exclusive steering_end frame. Five affected units retain 17,096 text and
 184 switch-data bytes. The three registry resolvers and two attack controllers

@@ -393,7 +393,7 @@ short UpdateCurrentActorInput(void)
             input = GetActorMovementInput(0, 0) & PAD_HORIZONTAL;
         if (CurrentActor->target &&
             (CurrentActor->target->motion.action == ACTOR_ACTION_RELEASE_THROW || CurrentActor->target->motion.action == ACTOR_ACTION_THROW_BOMB) &&
-            GameDifficulty != 3 && !(rand() % (GameDifficulty + 1)))
+            GameDifficulty != GAME_DIFFICULTY_EASY && !(rand() % (GameDifficulty + 1)))
         {
             short direction = rand() % 3;
             if (!direction && CurrentActorThinking->floor_heights[ACTOR_RIGHT] != TERRAIN_MISSING &&

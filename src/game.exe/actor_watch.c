@@ -18,7 +18,7 @@ short ThinkActorWatch(void)
     if (!CurrentActorThinking->phase && CurrentActorThinking->target_distance < 16000 &&
         ActorFacingAngle < 300 &&
         (CurrentActor->motion.loop == 1 || (CurrentActor->motion.loop & 8)) &&
-        GameDifficulty == 1)
+        GameDifficulty == GAME_DIFFICULTY_HARD)
     {
         item = (rand() & 1) ? ITEM_SHURIKEN : ITEM_POISON_DART;
         if (CurrentActor->inventory[item] && !(rand() % (GameDifficulty + 1)))

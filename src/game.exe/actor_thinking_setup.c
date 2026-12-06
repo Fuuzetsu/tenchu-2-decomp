@@ -36,10 +36,10 @@ short SetupActorThinking(ActorThinking *thinking, short code)
         case 16:
         case 18:
         case 19:
-            if (GameDifficulty == 3 &&
+            if (GameDifficulty == GAME_DIFFICULTY_EASY &&
                 (mode & ACTOR_THINK_IDLE_MASK) == ACTOR_THINK_LOOK_AROUND && (rand() & 1))
                 thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorSleep;
-            if (GameDifficulty == 1 && (mode & ACTOR_THINK_IDLE_MASK) == ACTOR_THINK_SLEEP)
+            if (GameDifficulty == GAME_DIFFICULTY_HARD && (mode & ACTOR_THINK_IDLE_MASK) == ACTOR_THINK_SLEEP)
                 thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorLookAround;
             break;
         }

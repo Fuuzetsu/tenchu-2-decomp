@@ -186,7 +186,7 @@ void ControlCurrentActorHurt(void)
         {
             if (CurrentActor->health != 0)
                 RumbleActor(CurrentActor, 2, 1);
-            if (GameDifficulty == 1)
+            if (GameDifficulty == GAME_DIFFICULTY_HARD)
                 AlertActorDamage();
             if ((CurrentActor->terrain.material & TERRAIN_CLASS_MASK) == TERRAIN_WATER)
             {

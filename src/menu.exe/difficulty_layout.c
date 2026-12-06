@@ -1,5 +1,6 @@
 #include "menu.h"
 
+/* The first three rows are easy/normal/hard; the cursor follows them. */
 MenuImageLayout DifficultyImageLayout[8] = {
     {{MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP}, 12, 60, -32, 1, 14, 7},
     {{MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP}, 12, 60, 0, 1, 14, 8},

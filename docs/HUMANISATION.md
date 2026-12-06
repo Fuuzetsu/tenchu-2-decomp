@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Difficulty ordering: the original 易/平/難 artwork establishes saved
+  easy/normal/hard 0/1/2 and gameplay 3/2/1; TRIAL explicitly selects normal.
+  Separate names connect menu/defaults and gameplay consumers. Runtime zero,
+  invalid saved options, signed comparisons and unchecked indices remain.
+  Thirty-seven directly affected units retain 73,168 text, 874 switch-data and
+  246 initialized bytes; no new function or storage coverage is claimed.
+
 - Motion/attack record fields: clip_id distinguishes the loaded animation ID
   from the action key, and steering_end names its exclusive frame bound. Five
   affected units retain 17,096 text and 184 switch-data bytes; only five of their

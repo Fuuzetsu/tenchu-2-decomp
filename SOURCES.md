@@ -1,5 +1,37 @@
 # Provenance
 
+## Difficulty labels and reversed gameplay values (2026-12-06)
+
+Starting at 2c07a07, static disc inspection resolves the earlier pending
+difficulty-label review. o:\cdimage\menu\image\options.arc is a 24-entry pointer
+bundle (SHA-256 7d1e6224cb9b1bd74d1eb481cd3c7e5916634fdc4296c43bd86e92f81e7f2c96).
+SetMenuImageArchive adds the bundle's four-byte header to each offset. Entry 12
+is a 120x224 four-bit TIM at file offset 0x21e74; DifficultyImageLayout selects
+frames 7, 8 and 9 from fourteen vertical divisions. Static palette decoding and
+visual inspection read these glyphs as 易, 平, 難: easy, normal, hard. No game
+execution, screen capture or playback was used. Decoded images stay ignored.
+
+RunDifficultyMenu stores the selected index directly, and LoadMissionActors
+computes 3 minus the saved unsigned byte. Thus saved easy/normal/hard are 0/1/2,
+while GameDifficulty uses 3/2/1. TRIAL explicitly chooses normal (2); the shared
+initial value before mission setup is hard (1). Separate enums name the two
+domains. Defaults, menu bounds/cursor position, mission carry/setup, corpse
+notices, AI, item choice, damage/fall reactions and combat thresholds now use
+the supported names. The chooser-specific disabled-difficulty alias remains,
+so direct item requests are still separate. Table comments record their order.
+
+Runtime zero has explicit code and table entries but no ordinary menu choice.
+It remains numeric; there is no invented fourth difficulty label, input clamp,
+change to comparisons below NORMAL, or repair to unchecked difficulty-minus-one
+indices/divisors. All 22 edited source files have identical expanded tokens.
+Thirty-seven directly affected units contain thirty functions and retain 73,168
+text, 874 switch-data, 198 data and 48 sdata bytes. This is naming within earlier
+reviews, not new function/source/storage coverage. No sibling knowledge is
+imported. Ignored parser, hashes, label images, metadata and check logs are
+.build/difficulty-labels-20261206/. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks were run.
+
 ## Motion registry and attack-record fields (2026-12-06)
 
 Starting at c19c0b2, MotionRegistry.id and AttackDefinition.motion become clip_id:

@@ -33,7 +33,7 @@ int NoticeCurrentActorCorpse(void)
         (unsigned)(observer->kind - 0x6a) < 5 ||
 #endif
         (observer->kind & ACTOR_KIND_GROUP_MASK) == 0x10 ||
-        GameDifficulty == 3)
+        GameDifficulty == GAME_DIFFICULTY_EASY)
         return result;
     delta.vx = CurrentActor->position->vx - observer->position->vx;
     delta.vy = CurrentActor->position->vy - observer->position->vy;

@@ -116,7 +116,7 @@ short RunMission(void)
         if (SaveState->equipment_flags & SAVED_EQUIPMENT_POISONED)
             PlayerActor->flags |= ACTOR_POISONED;
         if ((SaveState->equipment_flags & SAVED_EQUIPMENT_WEAPON_DRAWN) ||
-            SaveState->difficulty_option == 0) {
+            SaveState->difficulty_option == SAVED_DIFFICULTY_EASY) {
             PlayerActor->state = ACTOR_STATE_READY;
             UpdateMotion(&PlayerActor->motion, ACTOR_ACTION_READY_IDLE);
             SetActorWeapon(PlayerActor, WEAPON_DRAW);

@@ -124,7 +124,7 @@ short ThinkActorUnarmed(void)
                 {
                     if ((CurrentActorThinking->input_ticks >
                              GameDifficulty * ACTOR_COMBAT_WAIT_PER_DIFFICULTY ||
-                         (GameDifficulty < 2 && abs(CurrentActorThinking->player_angle) > 512)) &&
+                         (GameDifficulty < GAME_DIFFICULTY_NORMAL && abs(CurrentActorThinking->player_angle) > 512)) &&
                         (rand() & 255) < ActorCombatProbabilities[GameDifficulty])
                     {
                         input = PAD_ATTACK;

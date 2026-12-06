@@ -11,5 +11,5 @@ ActorThinkingFunction ActorCombatPrograms[ACTOR_COMBAT_PROGRAM_COUNT] = {
     ThinkActorBlade
 };
 
-/* Compared with rand() & 255 at the original call sites. */
+/* Index zero, hard, normal, easy; compared with rand() & 255. */
 int ActorCombatProbabilities[4] = {256, 192, 96, 64};

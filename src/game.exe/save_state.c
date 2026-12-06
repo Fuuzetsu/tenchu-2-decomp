@@ -15,7 +15,7 @@ void InitSaveState(void)
     state->signature = SAVE_STATE_SIGNATURE;
     state->music_volume = state->effects_volume = 127;
     state->idle_timeout_seconds = 180;
-    state->difficulty_option = 1;
+    state->difficulty_option = SAVED_DIFFICULTY_NORMAL;
     state->save_enabled = 1;
     uncleared_time = MISSION_RECORD_UNCLEARED;
     for (index = 2; index >= 0; index--)

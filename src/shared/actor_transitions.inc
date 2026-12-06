@@ -83,9 +83,9 @@ void ControlCurrentActorTransitions(void)
             {
                 AlignCurrentActorToFloor();
                 if (!CurrentActor->health ||
-                    (CurrentActor->last_vertical_velocity >= 100 && GameDifficulty != 3))
+                    (CurrentActor->last_vertical_velocity >= 100 && GameDifficulty != GAME_DIFFICULTY_EASY))
                 {
-                    if (GameDifficulty == 1
+                    if (GameDifficulty == GAME_DIFFICULTY_HARD
 #if TRIAL_ACTOR_CONTROLS
                         || CurrentActor->kind == ACTOR_KIND_KIKU
 #endif

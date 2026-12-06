@@ -5,6 +5,15 @@
 #include "mission_state.h"
 #include "item_kind.h"
 
+/* MENU.EXE's original labels, in order: 易 (easy), 平 (normal), 難 (hard).
+ * Mission loading converts this saved option to the reversed gameplay value. */
+enum SavedDifficulty {
+    SAVED_DIFFICULTY_EASY = 0,
+    SAVED_DIFFICULTY_NORMAL = 1,
+    SAVED_DIFFICULTY_HARD = 2,
+    SAVED_DIFFICULTY_COUNT = 3
+};
+
 /* Shared progression, executable-handoff and mission state. Other bits remain
  * unnamed until their consumers in the remaining executables are reviewed. */
 enum GameSaveFlags {

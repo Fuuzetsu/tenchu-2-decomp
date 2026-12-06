@@ -17,7 +17,7 @@ void LoadMissionActors(short character, short map)
     start.vy = 0;
     start.vz = 0;
     start.pad = 0;
-    GameDifficulty = 2;
+    GameDifficulty = GAME_DIFFICULTY_NORMAL;
     PlayerActor = CreateActor(character, &start);
     SetupActorThinking(&PlayerActor->thinking, ACTOR_THINK_PAD1);
     PlayerActor->thinking.id = 0;

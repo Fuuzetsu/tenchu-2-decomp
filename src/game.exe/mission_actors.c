@@ -22,7 +22,7 @@ void LoadMissionActors(short character, short map)
     short i;
     int j, kind, value, distance;
 
-    GameDifficulty = 3 - SaveState->difficulty_option;
+    GameDifficulty = GAME_DIFFICULTY_EASY - SaveState->difficulty_option;
     sprintf(path, ActorLayoutFormat, ActorLayoutDirectory, CurrentSequence);
     layout_bytes = LoadFile(path);
     start = *(VECTOR *)layout_bytes;

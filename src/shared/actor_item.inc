@@ -95,7 +95,7 @@ void ControlCurrentActorItem(void)
                     if (CurrentActor == CameraActor)
                         CameraMode = PreviousCameraMode;
                     ThrowActorShuriken(CurrentActor, &direction);
-                    if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0x40 && rand() % 3 == 0 && GameDifficulty == 1)
+                    if ((CurrentActor->kind & ACTOR_KIND_GROUP_MASK) == 0x40 && rand() % 3 == 0 && GameDifficulty == GAME_DIFFICULTY_HARD)
                         CurrentActorMotion->count = 0;
                     break;
                 }

@@ -303,7 +303,7 @@ void ControlCurrentActorDamage(void)
         {
             if (CurrentActor == PlayerActor && (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR))
                 damage /= 3;
-            else if (GameDifficulty != 3)
+            else if (GameDifficulty != GAME_DIFFICULTY_EASY)
                 damage -= damage * (short)(CurrentActor->skill % 5) / 10;
         }
         if (attacker->state == ACTOR_STATE_ATTACK)
