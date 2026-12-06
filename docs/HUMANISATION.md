@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Weapon attachment timing: clip IDs and exact swap frames have distinct names;
+  all 22 entries connect to draw/sheathe registration catalogs. First-match,
+  sentinel, duration fallback and zero-frame behavior remain. Two instances
+  retain 5,044 text and 128 switch-data bytes, with two unchanged 92-byte tables.
+  Typed helper forms change loads or scheduling, so the matching loops remain.
+  This deepens earlier reviews without new function/source/storage credit.
+
 - Terrain consumers: named partial class-bit tests distinguish blocker/water
   masks from submerged-class equality and preserve GAME/TRIAL grapple policy.
   Camera height selection names its unsigned water-action interval and character

@@ -1,5 +1,34 @@
 # Provenance
 
+## Weapon attachment clip timing (2026-12-06)
+
+Starting at c7bd7f7, WeaponMotionFrame names clip_id and swap_frame explicitly.
+The compared identifier is MotionData.id, not the ActorAction registration key.
+All eleven drawing IDs occur under ACTOR_ACTION_DRAW_WEAPON and the eleven
+following sheathing IDs under ACTOR_ACTION_SHEATHE_WEAPON. The matching local
+registration catalogs identify their users; comments retain catalog spellings
+where no more precise identity is established. No new animation behavior is
+inferred from the numerical clip IDs.
+
+Both transition controllers preserve first-match lookup, the signed -1 sentinel,
+the signed duration / 3 fallback followed by a short cast, and exact equality
+with MotionManager.count. Frame zero remains valid. Weapon-state gates, swapping,
+voice calls and subsequent action transitions retain their order. The two
+instances retain 5,044 text and 128 switch-data bytes; GAME/TRIAL module copies
+each retain the complete 92-byte table. No functions, C sources or storage are
+added, and earlier controller/registry reviews overlap.
+
+A typed helper taking MotionData * moves the manager/motion loads before the
+sentinel check and removes fallback reloads, emitting 2,480/2,500 instead of
+2,512/2,532 bytes. A no-argument current-actor helper keeps path-local reads but
+changes register roles and scheduling, inserting two load-delay nops. A common
+scalar return has the same eight-byte growth. These source forms are rejected;
+the original matching lookup loops remain. No broad permutations were run.
+Ignored sources, instruction listings, catalog references and hashes are in
+.build/weapon-frame-lookup-20261206/. No sibling knowledge is imported. All
+thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Terrain consumers and unread collision-header word (2026-12-06)
 
 Starting at 67c3a40, actor movement input, trial patrol and camera probes name

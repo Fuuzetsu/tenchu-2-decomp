@@ -57,7 +57,7 @@ enum StealthControl {
 };
 
 typedef struct WeaponMotionFrame {
-    short motion, frame;
+    short clip_id, swap_frame;
 } WeaponMotionFrame;
 
 extern WeaponMotionFrame WeaponMotionFrames[];

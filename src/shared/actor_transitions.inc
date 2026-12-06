@@ -14,13 +14,13 @@ void ControlCurrentActorTransitions(void)
     case ACTOR_ACTION_DRAW_WEAPON - ACTOR_ACTION_TRANSITION_BASE:
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
         {
-            for (value = 0; WeaponMotionFrames[value].motion != -1; value++)
-                if (WeaponMotionFrames[value].motion == CurrentActorMotion->motion->id)
+            for (value = 0; WeaponMotionFrames[value].clip_id != -1; value++)
+                if (WeaponMotionFrames[value].clip_id == CurrentActorMotion->motion->id)
                     break;
-            if (WeaponMotionFrames[value].motion == -1)
+            if (WeaponMotionFrames[value].clip_id == -1)
                 value = (short)(CurrentActorMotion->motion->time / 3);
             else
-                value = WeaponMotionFrames[value].frame;
+                value = WeaponMotionFrames[value].swap_frame;
             if (CurrentActorMotion->count == value)
             {
                 EquipCurrentActorWeapon(WEAPON_DRAW);
@@ -37,13 +37,13 @@ void ControlCurrentActorTransitions(void)
     case ACTOR_ACTION_SHEATHE_WEAPON - ACTOR_ACTION_TRANSITION_BASE:
         if (CurrentActor->flags & ACTOR_WEAPON_DRAWN)
         {
-            for (value = 0; WeaponMotionFrames[value].motion != -1; value++)
-                if (WeaponMotionFrames[value].motion == CurrentActorMotion->motion->id)
+            for (value = 0; WeaponMotionFrames[value].clip_id != -1; value++)
+                if (WeaponMotionFrames[value].clip_id == CurrentActorMotion->motion->id)
                     break;
-            if (WeaponMotionFrames[value].motion == -1)
+            if (WeaponMotionFrames[value].clip_id == -1)
                 value = (short)(CurrentActorMotion->motion->time / 3);
             else
-                value = WeaponMotionFrames[value].frame;
+                value = WeaponMotionFrames[value].swap_frame;
             if (CurrentActorMotion->count == value)
             {
                 EquipCurrentActorWeapon(WEAPON_SHEATHE);

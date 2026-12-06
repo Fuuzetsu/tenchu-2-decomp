@@ -2,6 +2,17 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Weapon attachment timing now distinguishes motion clip IDs from actor action
+keys and names the exact swap frame. All 22 entries are linked to their draw or
+sheathe registration catalogs; the missing-clip duration fallback is unchanged.
+Two controller instances retain 5,044 text and 128 switch-data bytes, and both
+module copies retain their 92-byte table. Typed lookup helpers change pointer
+loads or instruction scheduling, so the matching loops remain. Evidence is
+.build/weapon-frame-lookup-20261206/. All thirteen images compare exactly; 57
+build-tool tests and Ruff lint/format for 302 Python files pass. No function,
+source or storage counts change. Continue remaining source/data interpretation
+and the two explicit trial source-form debts.
+
 Terrain consumers now spell out partial blocker/water/effect bit tests, keeping
 GAME's full grapple-class rejection distinct from TRIAL's mask. First-person
 camera height selection names its unsigned water-action interval and Tatsumaru
