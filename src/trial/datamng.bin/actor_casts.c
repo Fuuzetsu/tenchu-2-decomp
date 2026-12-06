@@ -1,10 +1,11 @@
 #include "actor.h"
+#include "trial_map.h"
 
 /* Voice-bank lookup order for twelve trial maps and three characters. Each
  * character keeps its own sixteen-slot row even where all three rows agree.
  * CreateActor searches to -1, then uses the matching index plus five. */
-short MapActorKinds[12][3][16] = {
-    /* Map 0. */
+short MapActorKinds[TRIAL_MAP_COUNT][3][16] = {
+    /* Dojo. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -25,7 +26,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_WOMAN, -1
         },
     },
-    /* Map 1. */
+    /* Village. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -46,7 +47,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_VILLAGE_GIRL, -1
         },
     },
-    /* Map 2. */
+    /* Castle. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -64,7 +65,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_TODA_SAMURAI_SPEAR, ACTOR_KIND_TODA_SAMURAI_BOW, ACTOR_KIND_WOMAN, -1
         },
     },
-    /* Map 3. */
+    /* Mountain. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -82,7 +83,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_TENGU_SICKLES, ACTOR_KIND_TENGU_BOW, ACTOR_KIND_VILLAGER, -1
         },
     },
-    /* Map 4. */
+    /* Lake. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -106,7 +107,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_MONK, -1
         },
     },
-    /* Map 5. */
+    /* Island. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -127,7 +128,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_VILLAGE_GIRL, -1
         },
     },
-    /* Map 6. */
+    /* Town. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -148,7 +149,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_TOWNSMAN, -1
         },
     },
-    /* Map 7. */
+    /* Bamboo forest. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -169,7 +170,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_YASHA_CLAWS, ACTOR_KIND_OLD_MAN, -1
         },
     },
-    /* Map 8. */
+    /* Cave. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -190,7 +191,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_PLAGUE_VICTIM, -1
         },
     },
-    /* Map 9. */
+    /* Giant ship. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -214,7 +215,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_VILLAGER, -1
         },
     },
-    /* Map 10. */
+    /* Western castle. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,
@@ -232,7 +233,7 @@ short MapActorKinds[12][3][16] = {
             ACTOR_KIND_NOBLEWOMAN, -1
         },
     },
-    /* Map 11. */
+    /* Office. */
     {
         {
             ACTOR_KIND_MATSUNOSHIN, ACTOR_KIND_KIKU, ACTOR_KIND_KEI, ACTOR_KIND_SEKIYA,

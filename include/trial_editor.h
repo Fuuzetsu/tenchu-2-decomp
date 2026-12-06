@@ -96,7 +96,7 @@ extern short TrialEditorPatrolPlacement, TrialEditorPatrolFacing;
 extern short TrialEditorPatrolPreviewStep, TrialEditorPatrolPreviewDirection;
 extern short TrialEditorSkipCursor;
 
-extern unsigned char *TrialEditorActorKinds[]; /* Per-map, 255-terminated lists. */
+extern unsigned char *TrialEditorActorKinds[TRIAL_MAP_COUNT]; /* Each list ends at 255. */
 extern short TrialEditorCursor[2]; /* Column and row in the 32x32 map. */
 extern VECTOR TrialEditorEye, TrialEditorTarget;
 extern SVECTOR TrialEditorRotation;

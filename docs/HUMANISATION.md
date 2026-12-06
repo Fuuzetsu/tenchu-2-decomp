@@ -12,6 +12,11 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial map identities: twelve original menu labels connect map tables and
+  menu/mission/editor/narration code. Static preset records confirm the unlock
+  base of four; range and invalid-index behavior remain. Eleven units retain
+  13,420 text, 338 switch-data and 1,545 initialized bytes, without new coverage.
+
 - Input history and commands: shared slot/expiry/sentinel names connect decoding,
   recognition, injection and actor callers. Source explains changed nonzero
   insertion, exact expiry, first-match/single-slot consumption and analog/digital

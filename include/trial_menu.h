@@ -199,6 +199,7 @@ enum TrialMenuSettingRow {
 enum {
     TRIAL_PRESET_COUNT = 32,
     TRIAL_PRESET_SET_COUNT = 16,
+    TRIAL_PRESET_MAP_UNLOCK_BASE = 4,
     TRIAL_MISSION_LIST_ROWS = 4,
     TRIAL_SAVE_LIST_ROWS = 8
 };
@@ -228,7 +229,7 @@ extern char *TrialMenuCommonLabels[TRIAL_MENU_LABEL_COUNT];
 extern char TrialMissionFilePrefix[TRIAL_MISSION_FILE_PREFIX_LENGTH + 1];
 extern char TrialMissionFileIdFormat[];
 extern char TrialMissionAuthorOpen[], TrialMissionAuthorClose[];
-extern char *TrialMenuMapNames[];
+extern char *TrialMenuMapNames[TRIAL_MAP_COUNT];
 enum TrialMissionList {
     TRIAL_LIST_WORKING = 0,
     TRIAL_LIST_PRESETS = 1,

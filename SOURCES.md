@@ -1,5 +1,38 @@
 # Provenance
 
+## Trial map identities and preset gates (2026-12-06)
+
+Starting at be42e99, the original TrialMenuMapNames strings establish twelve
+trial themes in order: 道場/dojo, 村/village, 城/castle, 山/mountain, 湖/lake,
+島/island, 町/town, 竹林/bamboo forest, 洞窟/cave, 巨大船/giant ship,
+西洋城/western castle and オフィス/office. TrialMapTheme names this domain
+separately from campaign maps. LoadTrialMapTheme adds one only when formatting
+stage/cab resource filenames; menu, mission, actor-catalog and music indices
+remain zero-based. The four twelve-entry tables now share the named bound.
+
+Static inspection of default.mhd again yields SHA-256
+6d02fee3687f41c198a170f076af1ede8962c64d5706de7c4a2d9354228b2e73.
+Its 128-byte records at indices 4..15 contain map halfwords 0..11 at offset four.
+This directly corroborates the menu's preset-base-plus-map unlock lookup. The
+named base remains separate from the sixteen-mission preset-set size. The first
+five presets are still forced open in descending order, ordinary prerequisites
+cover village through western castle, and the code unlock targets the office.
+
+Names connect narration branches, the mountain scrolling texture, the two-map
+completion-narration exclusion, actor-choice threshold, default bamboo theme
+and menu width reference. Signed/unsigned narrowing and range comparisons remain:
+the editor still includes invalid values above western castle, while the mission
+narration excludes only indices ten and eleven. No map clamp, table guard or
+new behavior is introduced. The voice-bank cast rows gain matching comments.
+
+Eleven affected units contain six functions and retain 13,420 text, 338 switch-
+data, 1,476 data and 69 sdata bytes. Earlier menu/mission/data reviews overlap;
+no functions, source or storage are added. No sibling identities are imported.
+Ignored static label/catalog metadata and logs are
+.build/trial-map-identities-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Input history, command sentinels and analog directions (2026-12-06)
 
 Starting at a9864c1, PadInput history and PadCommand sequences share their seven

@@ -16,17 +16,17 @@ void PlayTrialMissionBriefing(TrialMenuMissionSettings *settings)
         /* The target narration depends on the map. */
         track = TRIAL_NARRATION_ASSASSINATE;
         switch (settings->map) {
-        case 0: track += 36; break; /* Dojo. */
-        case 2: track += 8; break; /* Castle. */
-        case 3: track += 12; break; /* Mountain. */
-        case 4: track += 28; break; /* Lake. */
-        case 5: track += 20; break; /* Island. */
-        case 6: track += 4; break; /* Town. */
-        case 7: track += 16; break; /* Bamboo forest. */
-        case 8: track += 24; break; /* Cave. */
-        case 9: track += 32; break; /* Ship. */
-        case 10:
-        case 11: track += 40; break; /* Western castle and office. */
+        case TRIAL_MAP_DOJO: track += 36; break;
+        case TRIAL_MAP_CASTLE: track += 8; break;
+        case TRIAL_MAP_MOUNTAIN: track += 12; break;
+        case TRIAL_MAP_LAKE: track += 28; break;
+        case TRIAL_MAP_ISLAND: track += 20; break;
+        case TRIAL_MAP_TOWN: track += 4; break;
+        case TRIAL_MAP_BAMBOO_FOREST: track += 16; break;
+        case TRIAL_MAP_CAVE: track += 24; break;
+        case TRIAL_MAP_GIANT_SHIP: track += 32; break;
+        case TRIAL_MAP_WESTERN_CASTLE:
+        case TRIAL_MAP_OFFICE: track += 40; break;
         }
         break;
     case TRIAL_OBJECTIVE_ELIMINATE_ALL: track = TRIAL_NARRATION_ELIMINATE_ALL; break;

@@ -98,7 +98,7 @@ short RunTrialMission(void)
     ShowMissionLoading(7);
     LoadMissionActors(SaveState->selected_character, 0);
     SetupTrialMissionActors();
-    if (CurrentMap == 3) {
+    if (CurrentMap == TRIAL_MAP_MOUNTAIN) {
         scroll = CreateTextureScrollEffect();
         scroll->rectangle.y = scroll->rectangle.x = 0;
         scroll->rectangle.w = 16;
@@ -520,7 +520,8 @@ objectives:
             case TRIAL_OBJECTIVE_ASSASSINATE:
                 if (countdown == TRIAL_COMPLETION_NARRATION_TICKS) {
                     StopXaTrack();
-                    if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
+                    if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - TRIAL_MAP_WESTERN_CASTLE)
+                            >= TRIAL_MAP_COUNT - TRIAL_MAP_WESTERN_CASTLE) {
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                         PlayXaTrack(TRIAL_NARRATION_ASSASSINATE_COMPLETE);
                     }
@@ -529,7 +530,8 @@ objectives:
             case TRIAL_OBJECTIVE_ELIMINATE_ALL:
                 if (countdown == TRIAL_COMPLETION_NARRATION_TICKS) {
                     StopXaTrack();
-                    if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
+                    if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - TRIAL_MAP_WESTERN_CASTLE)
+                            >= TRIAL_MAP_COUNT - TRIAL_MAP_WESTERN_CASTLE) {
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                         PlayXaTrack(TRIAL_NARRATION_ELIMINATE_ALL_COMPLETE);
                     }

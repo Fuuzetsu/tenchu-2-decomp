@@ -61,7 +61,7 @@ enum TrialNarrationCue {
 
 extern int TrialElapsedTicks;
 extern short TrialRemainingEnemies, TrialMissionMode;
-extern short TrialThemeMusic[];
+extern short TrialThemeMusic[TRIAL_MAP_COUNT];
 extern char TrialMissionDataModulePath[], TrialMissionMusicPath[];
 extern char TrialNarrationPath[];
 extern XaTrack TrialNarrationTracks[84];

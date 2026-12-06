@@ -38,7 +38,7 @@ void BuildTrialEditorActorChoices(void)
         extra = -1;
     else if ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_RECOVER)
         extra = -1;
-    if (TrialMissionHeaderData.map >= 10 &&
+    if (TrialMissionHeaderData.map >= TRIAL_MAP_WESTERN_CASTLE &&
         (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) == TRIAL_OBJECTIVE_REACH)
         extra = 0;
 

@@ -5,6 +5,23 @@
 #include "terrain.h"
 #include "file.h"
 
+/* Japanese trial-menu theme order. Campaign map/resource IDs are separate. */
+enum TrialMapTheme {
+    TRIAL_MAP_DOJO = 0,
+    TRIAL_MAP_VILLAGE = 1,
+    TRIAL_MAP_CASTLE = 2,
+    TRIAL_MAP_MOUNTAIN = 3,
+    TRIAL_MAP_LAKE = 4,
+    TRIAL_MAP_ISLAND = 5,
+    TRIAL_MAP_TOWN = 6,
+    TRIAL_MAP_BAMBOO_FOREST = 7,
+    TRIAL_MAP_CAVE = 8,
+    TRIAL_MAP_GIANT_SHIP = 9,
+    TRIAL_MAP_WESTERN_CASTLE = 10,
+    TRIAL_MAP_OFFICE = 11,
+    TRIAL_MAP_COUNT = 12
+};
+
 enum {
     TRIAL_MAP_COLUMNS = 32,
     TRIAL_MAP_ROWS = 32,

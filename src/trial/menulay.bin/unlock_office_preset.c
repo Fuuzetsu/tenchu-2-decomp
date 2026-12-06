@@ -14,7 +14,8 @@ void CheckTrialOfficePresetUnlockCode(void)
             TrialMenuOfficePresetUnlockSequence[TrialMenuOfficePresetUnlockProgress]) {
             TrialMenuOfficePresetUnlockProgress++;
             if (TrialMenuOfficePresetUnlockSequence[TrialMenuOfficePresetUnlockProgress] == -1) {
-                TrialMenuPresetUnlocked[15] = SaveState->trial_preset_unlocked[15] = 1;
+                TrialMenuPresetUnlocked[TRIAL_PRESET_MAP_UNLOCK_BASE + TRIAL_MAP_OFFICE] =
+                    SaveState->trial_preset_unlocked[TRIAL_PRESET_MAP_UNLOCK_BASE + TRIAL_MAP_OFFICE] = 1;
                 for (preset = 0, count = 0; preset < TRIAL_PRESET_COUNT; preset++) {
                     if (TrialMenuPresetUnlocked[preset]) {
                         TrialMenuMissionLists[TRIAL_LIST_PRESETS][count] = TrialMenuPresetSettings[preset];

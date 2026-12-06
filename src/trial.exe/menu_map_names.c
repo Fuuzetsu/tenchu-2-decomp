@@ -1,7 +1,7 @@
 #include "trial_menu.h"
 
 /* Shift-JIS labels in the original menu-index order. */
-char *TrialMenuMapNames[] = {
+char *TrialMenuMapNames[TRIAL_MAP_COUNT] = {
     "\x93\xb9\x8f\xea", /* 道場 */
     "\x91\xba", /* 村 */
     "\x8f\xe9", /* 城 */

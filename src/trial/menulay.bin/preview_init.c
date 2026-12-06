@@ -15,8 +15,9 @@ void InitTrialMenuPreviews(void)
 {
     char path[64];
     char *names[3] = {"rikimaru", "ayame", "tatumaru"};
-    /* Either character/mission pair can unlock the corresponding preset. */
-    unsigned char prerequisites[10][4] = {
+    /* Village through western castle: either character/mission pair unlocks
+     * that theme's preset. Dojo is initially open; office uses its unlock code. */
+    unsigned char prerequisites[TRIAL_MAP_OFFICE - TRIAL_MAP_VILLAGE][4] = {
         {0, 1, 1, 1}, {0, 2, 1, 2}, {0, 3, 1, 3}, {0, 6, 0, 6},
         {0, 5, 1, 4}, {1, 6, 1, 6}, {0, 8, 1, 8}, {0, 9, 1, 9},
         {0, 10, 1, 10}, {2, 6, 2, 6}
@@ -78,15 +79,16 @@ void InitTrialMenuPreviews(void)
     /* The first five presets are always available, written from 4 down to 0. */
     {
         int default_unlocked = 1;
-        for (i = 4, unlocked = &TrialMenuPresetUnlocked[i]; i >= 0; i--, unlocked--)
+        for (i = TRIAL_PRESET_MAP_UNLOCK_BASE + TRIAL_MAP_DOJO,
+             unlocked = &TrialMenuPresetUnlocked[i]; i >= 0; i--, unlocked--)
             *unlocked = default_unlocked;
     }
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < TRIAL_MAP_OFFICE - TRIAL_MAP_VILLAGE; i++) {
         if ((unsigned int)(SaveState->records[prerequisites[i][0]][prerequisites[i][1]].time_tenths - 1) <=
                 MISSION_RECORD_UNCLEARED - 2 ||
             (unsigned int)(SaveState->records[prerequisites[i][2]][prerequisites[i][3]].time_tenths - 1) <=
                 MISSION_RECORD_UNCLEARED - 2)
-            TrialMenuPresetUnlocked[i + 5] = 1;
+            TrialMenuPresetUnlocked[i + (TRIAL_PRESET_MAP_UNLOCK_BASE + TRIAL_MAP_VILLAGE)] = 1;
     }
     for (i = 0, count = 0; i < TRIAL_PRESET_COUNT; i++)
         if (TrialMenuPresetUnlocked[i])

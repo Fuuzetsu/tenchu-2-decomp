@@ -91,7 +91,7 @@ static unsigned char TrialOfficeActorKinds[] = {
 };
 
 /* Same map-index order as TrialMenuMapNames. */
-unsigned char *TrialEditorActorKinds[] = {
+unsigned char *TrialEditorActorKinds[TRIAL_MAP_COUNT] = {
     TrialDojoActorKinds,
     TrialVillageActorKinds,
     TrialCastleActorKinds,

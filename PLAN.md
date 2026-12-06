@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial map names now follow the twelve original Japanese menu labels. The shipped
+preset catalog confirms map unlocks at base four; menu, narration, mission and
+editor consumers share the identities without altering invalid-value behavior.
+Eleven units retain 13,420 text, 338 switch-data and 1,545 initialized data/sdata
+bytes. Evidence is .build/trial-map-identities-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. Counts and storage are unchanged. Continue campaign map-label interpretation.
+
 Input history now shares named seven-slot bounds, eight-tick expiry and separate
 command/disconnected sentinels. The source explains changed-input insertion,
 newest-first matching, single-slot consumption, reverse injection and analog

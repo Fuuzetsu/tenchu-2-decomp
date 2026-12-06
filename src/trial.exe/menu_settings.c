@@ -22,8 +22,8 @@ int UpdateTrialMissionSettings(void)
     TrialMenuMissionSettings *settings = &TrialMenuWorkingSettings;
     TrialMenuImageLayout *layout = TrialMenuSettingsLayout;
 
-    for (i = 0, available_maps = 0; i < 12; i++)
-        if (TrialMenuPresetUnlocked[4 + i])
+    for (i = 0, available_maps = 0; i < TRIAL_MAP_COUNT; i++)
+        if (TrialMenuPresetUnlocked[TRIAL_PRESET_MAP_UNLOCK_BASE + i])
             available_maps++;
     if (TrialMenuSettingsTextPending == 1 && TrialMenuNameAccepted) {
         switch (TrialMenuSettingRow) {
@@ -112,12 +112,12 @@ int UpdateTrialMissionSettings(void)
                 if (!TrialMenuSettingsChanged) {
                     if (!(TrialMenuPressedInput & PAD_LEFT)) {
                         do {
-                            settings->map = (settings->map + 1) % 12;
-                        } while (!TrialMenuPresetUnlocked[4 + settings->map]);
+                            settings->map = (settings->map + 1) % TRIAL_MAP_COUNT;
+                        } while (!TrialMenuPresetUnlocked[TRIAL_PRESET_MAP_UNLOCK_BASE + settings->map]);
                     } else {
                         do {
-                            settings->map = (settings->map + 11) % 12;
-                        } while (!TrialMenuPresetUnlocked[4 + settings->map]);
+                            settings->map = (settings->map + (TRIAL_MAP_COUNT - 1)) % TRIAL_MAP_COUNT;
+                        } while (!TrialMenuPresetUnlocked[TRIAL_PRESET_MAP_UNLOCK_BASE + settings->map]);
                     }
                 }
                 break;
@@ -199,7 +199,8 @@ int UpdateTrialMissionSettings(void)
     else
         DrawMenuText(TrialMenuCommonLabels[TRIAL_MENU_LABEL_NONE], -48, 75);
 
-    widths[3] = DrawMenuText(TrialMenuMapNames[11], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
+    widths[3] = DrawMenuText(TrialMenuMapNames[TRIAL_MAP_OFFICE],
+                           MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
     widths[4] = 0;
     for (i = 0; i < TRIAL_OBJECTIVE_COUNT; i++) {
         widths[5] = DrawMenuText(TrialMenuObjectiveNames[i], MENU_TEXT_MEASURE, MENU_TEXT_MEASURE) + 8;
