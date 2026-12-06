@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The shared attack controller exposes twelve paired weapon-swap checks as
+ordinary if statements, including the gunfire else arm. Terrain shading now
+passes every lookup input explicitly; its typed helper changed instructions and
+is rejected. Three instances retain 12,588 text bytes and 184 jump-table bytes.
+Evidence is .build/attack-shade-helpers-20261206/. No function/storage count
+changes. All thirteen images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. Continue the remaining source forms and
+storage boundaries; the three explicit trial debts are still open.
+
 GAME/TRIAL visible-actor rosters now own their forty-pointer intervals as typed
 C storage, adding 320 external BSS bytes in one new source (1,307 total). T2's
 repeated complete intervals and reader/writer roles are corroborated by T1's

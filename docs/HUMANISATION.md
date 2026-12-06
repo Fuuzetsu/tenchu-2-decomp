@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Combat and terrain macro inputs: twelve paired weapon-swap checks are ordinary
+  if statements, exposing their hold/release selector and the special attack's
+  following gunfire branch. Shade sampling now names every input explicitly;
+  the typed sampler changes instructions and is rejected. GAME/TRIAL attack and
+  TRIAL terrain shading retain 12,588 text bytes and 184 jump-table bytes. Frame
+  combinations, combo fallthrough, RNG order and partial/unbounded shade writes
+  remain. No function or storage coverage is added.
+
 - Visible-actor storage: GAME/TRIAL now define forty-pointer render rosters,
   adding 320 external BSS bytes in one shared C source. Repeated T2 intervals,
   indexed publication/consumption and T1's verified forty-entry roster support

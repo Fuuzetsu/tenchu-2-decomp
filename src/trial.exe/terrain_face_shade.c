@@ -4,8 +4,8 @@ void *memset(void *target, int value, unsigned int bytes);
 
 /* Each corner selects one of eleven height samples in the 33-by-33 cache.
  * Only the first shade byte of each vertex is written. */
-#define SAMPLE_SHADE(corner, height_index) \
-    samples[(corner)].shade[TrialTerrainShadeLevels[bank][(height_index)]]
+#define SAMPLE_SHADE(samples, bank, corner, height_index) \
+    (samples)[(corner)].shade[TrialTerrainShadeLevels[(bank)][(height_index)]]
 
 void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
                           TrialTerrainLightSamples *samples)
@@ -23,16 +23,16 @@ void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
             height_offsets[2] = height_offsets[3] = -1;
         }
         /* The first rotation index is deliberately unmasked. */
-        face->shade[0][0] = SAMPLE_SHADE(
+        face->shade[0][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[0][face_kind][cell->terrain_rotation],
             height_index + height_offsets[0]);
-        face->shade[1][0] = SAMPLE_SHADE(
+        face->shade[1][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[0][face_kind][(cell->terrain_rotation + 1) & 3],
             height_index + height_offsets[1]);
-        face->shade[2][0] = SAMPLE_SHADE(
+        face->shade[2][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[0][face_kind][(cell->terrain_rotation + 3) & 3],
             height_index + height_offsets[2]);
-        face->shade[3][0] = SAMPLE_SHADE(
+        face->shade[3][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[0][face_kind][(cell->terrain_rotation + 2) & 3],
             height_index + height_offsets[3]);
     } else if (!bank) {
@@ -42,47 +42,47 @@ void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
             (cell->heights >> 8) == height_index) {
             short slope_set = face_kind != TRIAL_TERRAIN_FACE_EAST;
             /* This slope writes three vertices; the fourth shade is retained. */
-            face->shade[0][0] = SAMPLE_SHADE(
+            face->shade[0][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainSlopeShadeCorners[slope_set]
                     [(face_kind + cell->terrain_rotation) & 3][0],
                 height_index);
-            face->shade[1][0] = SAMPLE_SHADE(
+            face->shade[1][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainSlopeShadeCorners[slope_set]
                     [(face_kind + cell->terrain_rotation) & 3][1],
                 height_index - 1);
-            face->shade[2][0] = SAMPLE_SHADE(
+            face->shade[2][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainSlopeShadeCorners[slope_set]
                     [(face_kind + cell->terrain_rotation) & 3][2],
                 height_index - 1);
         } else {
-            face->shade[0][0] = SAMPLE_SHADE(
+            face->shade[0][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][0],
                 height_index);
-            face->shade[1][0] = SAMPLE_SHADE(
+            face->shade[1][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][1],
                 height_index);
-            face->shade[2][0] = SAMPLE_SHADE(
+            face->shade[2][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][2],
                 height_index - 1);
-            face->shade[3][0] = SAMPLE_SHADE(
+            face->shade[3][0] = SAMPLE_SHADE(samples, bank,
                 TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][3],
                 height_index - 1);
         }
     } else {
-        if (cell->action & 0x40)
+        if (cell->action & TRIAL_TERRAIN_PIT)
             height_offsets[0] = height_offsets[1] = 2;
         else
             height_offsets[0] = height_offsets[1] = 1;
-        face->shade[0][0] = SAMPLE_SHADE(
+        face->shade[0][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][0],
             height_index - height_offsets[0]);
-        face->shade[1][0] = SAMPLE_SHADE(
+        face->shade[1][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][1],
             height_index - height_offsets[1]);
-        face->shade[2][0] = SAMPLE_SHADE(
+        face->shade[2][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][2],
             height_index);
-        face->shade[3][0] = SAMPLE_SHADE(
+        face->shade[3][0] = SAMPLE_SHADE(samples, bank,
             TrialTerrainShadeCorners[bank][(face_kind + cell->terrain_rotation) & 3][3],
             height_index);
     }

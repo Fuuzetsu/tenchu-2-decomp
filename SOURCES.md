@@ -1,5 +1,32 @@
 # Provenance
 
+## Attack weapon-swap checks and terrain shade inputs (2026-12-06)
+
+Starting at 7bf4b26, the shared ControlCurrentActorAttack implementation replaces
+twelve SWAP_WEAPON_AT expansions with ordinary if statements. Their hold-frame
+comparison still assigns zero/one into the shared i cursor; adding the restore
+mode selects RESTORE/APPLY. Each original motion/frame/weapon-slot combination
+is retained. The special attack's gunfire check now attaches its else directly
+to the visible swap condition. Combo fallthrough, live motion-count reads,
+attack-table selection, projectile/RNG order and all other controller logic
+remain unchanged. GAME/TRIAL retain 5,592/5,412 text bytes and their two 92-byte
+jump tables. No new helper symbol or controller variant is introduced.
+
+ShadeTrialTerrainFace passes the sample array and bank explicitly alongside the
+corner and height index to its pure expression macro. The pit test uses the
+already established terrain name. Its 1,584 bytes remain exact; a typed inline
+sampler emits 1,460 bytes and is rejected. The unmasked first rotation, unchecked
+height/corner indexing, slope's retained fourth shade, first-byte-only writes
+and original bank/level evaluation remain. No validation or cache is added.
+
+Three function instances retain 12,588 matching text bytes and 184 jump-table
+bytes, with no new source-function or storage credit. This deepens the earlier
+combat and terrain-render reviews. No sibling code or knowledge is imported.
+Ignored .build/attack-shade-helpers-20261206/ records the rejected sampler,
+accepted comparisons, source hashes and required logs. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
 ## Visible-actor roster storage (2026-12-06)
 
 Starting at 6801f53, VisibleActors gains one shared C definition with an inferred
