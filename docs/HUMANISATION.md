@@ -12,6 +12,15 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Map drawing and visibility: named background pitch rows, flicker palette and
+  model/page-owner sentinels connect rendering to residency. Six renderer
+  instances retain 8,960 bytes, including the unchanged screen and distance
+  helpers. Nearby-index wrapping, local/published Y-clamp differences, culling
+  thresholds, palette RNG/draw order and background-blue behavior remain.
+  Independent phase locals lose a saved register, so the original shared work
+  locals remain. Five loader/cache/storage instances receive sentinel names only.
+  No new function or storage coverage is added.
+
 - Trial object tables: twelve-entry model-pointer and definition arrays own both
   complete 48-byte intervals before the map layout. Themes 2/3 actually fill all
   twelve entries; all shipped list/definition/model counts agree, including the
@@ -790,6 +799,7 @@ the review scope, not completed humanisation.
 | Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |
 | Resident TRIAL mission/actor helpers, HUD, timer/notices/failure prompt and pause image | 15 C functions in 11 sources; 13,236 matching text bytes | Earlier actor/HUD/interface reviews overlap. Mission path capacity and wider storage remain; session/pickup changes are interface naming only. |
 | File-pack loading, game primitive submission and world-line projection | 21 C instances in three sources; 6,008 matching text bytes | The pack loader's unaccessed stack interval remains unidentified. Earlier file/effect interface reviews overlap; rain/campaign changes name interface arguments only. |
+| Map drawing, nearby marking, distance, visibility and screen tests | Six C instances in five sources; 8,960 matching text bytes | Earlier map-interface and screen-helper reviews overlap. Map loader/cache/storage caller edits name sentinels only; broader ownership remains separate. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.

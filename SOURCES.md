@@ -1,5 +1,45 @@
 # Provenance
 
+## Map rendering, palette roles and residency sentinels (2026-12-06)
+
+Starting at feac33e, MapRenderSettings names its two background-color rows by
+their signed camera-pitch selection, retaining the threshold 224 and row order.
+DrawMap also names the eight animated colors beginning at 248 and the saved
+color endpoints 200/255. Its palette intensity local has a clearer name without
+changing lifetime. Model slots' missing first page and page owners' free marker
+have distinct names through their loader, cache, release and drawing consumers.
+
+The renderer review preserves sky/view/depth restoration, backdrop and terrain
+mode selection, scratch-stack visibility calls, resident-slot counting even for
+invisible cells, and the sticky all-cells-loaded flag. Palette animation keeps
+one RNG call before eight sine samples, after terrain drawing and before props.
+Contact, action and audio updates retain their order and alternate-layout gate.
+Pitch-selected background colors retain forced-black sequences and the original
+effect that tests blue plus 32 but stores unadjusted blue below the limit.
+
+Nearby marking retains signed division, short flattened indices, the unsigned
+normal Y shift, map four's divided height, and asymmetric current/next versus
+previous-cell marking. It does not add individual X/Z bounds. Visibility retains
+map-specific vertical ranges, published versus local max-Y clamp differences,
+Y/X/Z traversal, prior nearby marks, axis/sphere gates and discontinuous distance-
+dependent screen limits. The earlier 36-point screen helper and both copies of
+the wrapped distance calculation are reviewed unchanged.
+
+An ignored source with independent saved-depth, resident-count, palette and
+pitch locals emits 1,736 instead of 1,744 bytes: shorter palette lifetimes use one
+fewer saved register and shrink the frame from 80 to 72 bytes. It is rejected;
+no dummy use, register constraint or extra storage compensates for that change.
+The accepted DrawMap retains all 1,744 bytes and its original shared work locals.
+
+Six renderer function instances in five sources account for 8,960 reviewed text
+bytes, overlapping earlier interface/screen work. Five loader/cache/storage
+instances receive only sentinel naming. All eleven compared instances retain
+18,904 bytes; no functions, source files or storage are added. Ignored
+.build/map-render-locals-20261206/ records the rejected source/listings, accepted
+comparisons and review notes. No sibling implementation or knowledge is imported.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Trial object-model and definition storage (2026-12-06)
 
 Starting at 25d17a9, TrialMapObjectModels and TrialObjectDefinitions gain typed

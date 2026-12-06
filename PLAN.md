@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Map rendering names its background pitch rows, animated palette range and the
+distinct unused model/page-owner sentinels. Six renderer instances receive
+recorded reviews of drawing, nearby marks, distance, visibility and screen tests;
+five loader/cache/storage instances receive sentinel naming only. All eleven
+retain 18,904 text bytes. Splitting DrawMap's work locals removes a saved-register
+pair and is rejected. Evidence is .build/map-render-locals-20261206/. All thirteen
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. Counts and storage are unchanged. Next clarify the trial placement
+AI programs and patrol command fields.
+
 TRIAL's parallel object-model and definition tables now own 96 external BSS
 bytes in one C source (1,308 total). Themes 2/3 each load twelve four-byte entries
 into both complete 48-byte intervals, leaving no presumed spare slot. The actual

@@ -10,20 +10,20 @@ int CacheMapModel(int bytes, short x, short y, short z)
     short pages = (bytes >> MAP_MODEL_PAGE_SHIFT) + 1;
 
     for (slot = 0; slot < MAP_MODEL_SLOTS; slot++)
-        if (MapModelSlots[slot].first_page == -1)
+        if (MapModelSlots[slot].first_page == MAP_MODEL_NO_PAGE)
             break;
     if (slot >= MAP_MODEL_SLOTS)
         return MAP_CELL_NO_MODEL_SLOT;
 
     for (page = 0; page < MAP_MODEL_PAGES; page++) {
-        if (MapModelPageOwners[page] != -1) {
+        if (MapModelPageOwners[page] != MAP_PAGE_NO_OWNER) {
             page += MapModelSlots[MapModelPageOwners[page]].page_count - 1;
             continue;
         }
         if (page + pages > MAP_MODEL_PAGES)
             break;
         for (end = page + 1; end < page + pages; end++)
-            if (MapModelPageOwners[end] != -1)
+            if (MapModelPageOwners[end] != MAP_PAGE_NO_OWNER)
                 break;
         if (end < page + pages) {
             page = page + pages - 1;
@@ -55,9 +55,9 @@ int CacheMapModel(int bytes, short x, short y, short z)
 
     /* A trailing gap is not reconsidered after the last block is moved. */
     for (page = 0; page < MAP_MODEL_PAGES; page++) {
-        if (MapModelPageOwners[page] == -1) {
+        if (MapModelPageOwners[page] == MAP_PAGE_NO_OWNER) {
             for (end = page + 1; end < MAP_MODEL_PAGES; end++) {
-                if (MapModelPageOwners[end] != -1) {
+                if (MapModelPageOwners[end] != MAP_PAGE_NO_OWNER) {
                     if ((short)(end - page) >= pages) {
                         /* Use the gap before this occupied model. */
                         memcpy(MapModelData + (page << MAP_MODEL_PAGE_SHIFT), MapModelScratch, bytes);
@@ -89,7 +89,7 @@ int CacheMapModel(int bytes, short x, short y, short z)
                                   MapModelData + end * MAP_MODEL_PAGE_SIZE);
                     for (; end < MapModelSlots[moved].first_page +
                                  MapModelSlots[moved].page_count; end++)
-                        MapModelPageOwners[end] = -1;
+                        MapModelPageOwners[end] = MAP_PAGE_NO_OWNER;
                     for (end = page; end < page + MapModelSlots[moved].page_count; end++)
                         MapModelPageOwners[end] = moved;
                     MapModelSlots[moved].first_page = page;

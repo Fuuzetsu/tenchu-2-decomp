@@ -8,6 +8,7 @@ void MarkNearbyMapModels(VECTOR *position)
     int high_x, high_z, low_x, low_z;
     short y, cell;
 
+    /* Snap around the nearest cell center using truncating signed division. */
     x = position->vx / 16000 * 16000;
     z = position->vz / 16000 * 16000;
     remainder_x = position->vx - x;
@@ -44,18 +45,19 @@ void MarkNearbyMapModels(VECTOR *position)
                 cell = y + (low_x + high_z);
             else if (i == 3)
                 cell = y + (low_x + low_z);
+            /* Only the flattened index is checked; X/Z are not clamped. */
             if (cell >= 0 && cell < MapCellCount) {
                 if (!(MapCellSlots[cell] & MAP_CELL_STATUS_MASK) &&
-                    MapModelSlots[MapCellSlots[cell]].first_page != -1) {
+                    MapModelSlots[MapCellSlots[cell]].first_page != MAP_MODEL_NO_PAGE) {
                     MapModelSlots[MapCellSlots[cell]].model.header->signature = 1;
                     if (cell < MapCellCount - 1) {
                         if (!(MapCellSlots[cell + 1] & MAP_CELL_STATUS_MASK) &&
-                            MapModelSlots[MapCellSlots[cell + 1]].first_page != -1)
+                            MapModelSlots[MapCellSlots[cell + 1]].first_page != MAP_MODEL_NO_PAGE)
                             MapModelSlots[MapCellSlots[cell + 1]].model.header->signature = 1;
                     }
                 } else if (cell > 0) {
                     if (!(MapCellSlots[cell - 1] & MAP_CELL_STATUS_MASK) &&
-                        MapModelSlots[MapCellSlots[cell - 1]].first_page != -1)
+                        MapModelSlots[MapCellSlots[cell - 1]].first_page != MAP_MODEL_NO_PAGE)
                         MapModelSlots[MapCellSlots[cell - 1]].model.header->signature = 1;
                 }
             }

@@ -7,13 +7,13 @@ int ReleaseMapModel(short index)
     short page;
     if ((unsigned short)index >= MAP_MODEL_SLOTS)
         return MAP_CELL_NOT_RESIDENT;
-    if (MapModelSlots[index].first_page == -1)
+    if (MapModelSlots[index].first_page == MAP_MODEL_NO_PAGE)
         return MAP_CELL_NOT_RESIDENT;
     for (page = MapModelSlots[index].first_page;
          page < MapModelSlots[index].first_page + MapModelSlots[index].page_count;
          page++)
-        MapModelPageOwners[page] = -1;
-    MapModelSlots[index].first_page = -1;
+        MapModelPageOwners[page] = MAP_PAGE_NO_OWNER;
+    MapModelSlots[index].first_page = MAP_MODEL_NO_PAGE;
     MapModelSlots[index].page_count = 0;
     MapModelSlots[index].model.header->signature = 0;
     return MAP_CELL_NOT_RESIDENT;

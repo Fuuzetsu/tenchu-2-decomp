@@ -16,7 +16,7 @@ void UpdateMapVisibility(void)
     MATRIX translation;
 
     for (i = 0; i < MAP_MODEL_SLOTS; i++) {
-        if (MapModelSlots[i].first_page != -1)
+        if (MapModelSlots[i].first_page != MAP_MODEL_NO_PAGE)
             MapModelSlots[i].model.header->signature = 0;
     }
     translation.t[0] = translation.t[1] = translation.t[2] = 0;
@@ -96,6 +96,7 @@ void UpdateMapVisibility(void)
         MapViewMaxY = MapCellsY - 1;
     if (min_y < 0)
         min_y = 0;
+    /* The loop's strict comparison differs from the published range above. */
     if (max_y > MapCellsY)
         max_y = MapCellsY - 1;
     for (y = min_y; y <= max_y; y++) {
@@ -103,7 +104,7 @@ void UpdateMapVisibility(void)
             for (z = min_z * MapCellsY; z <= max_z * MapCellsY; z += MapCellsY) {
                 i = x + z + y;
                 if (i >= 0 && i < MapCellCount && !(MapCellSlots[i] & MAP_CELL_STATUS_MASK)) {
-                    if (MapModelSlots[MapCellSlots[i]].first_page != -1) {
+                    if (MapModelSlots[MapCellSlots[i]].first_page != MAP_MODEL_NO_PAGE) {
                         slot = &MapModelSlots[MapCellSlots[i]];
                         if (slot->model.header->signature == 0) {
                             dx = slot->model.root.coord.coord.t[0] - camera_x;

@@ -45,12 +45,30 @@ enum MapStreamAudioMode {
     MAP_STREAM_AUDIO_WAIT = 1
 };
 
-enum { MAP_STREAM_NO_CELL = -1 };
+enum {
+    MAP_STREAM_NO_CELL = -1,
+    MAP_MODEL_NO_PAGE = -1,
+    MAP_PAGE_NO_OWNER = -1
+};
+
+/* The renderer selects row one below the signed camera-pitch threshold. */
+enum MapBackgroundShade {
+    MAP_BACKGROUND_HIGH_PITCH,
+    MAP_BACKGROUND_LOW_PITCH,
+    MAP_BACKGROUND_SHADE_COUNT
+};
+
+enum {
+    MAP_BACKGROUND_PITCH_SPLIT = 224,
+    MAP_FLICKER_BASE_COLOR = 200,
+    MAP_FLICKER_FULL_COLOR = 255,
+    MAP_FLICKER_FIRST_COLOR = 248
+};
 
 typedef struct MapRenderSettings {
     int draw_distance;
     unsigned int flags;
-    short background_colors[2][3];
+    short background_colors[MAP_BACKGROUND_SHADE_COUNT][3];
 } MapRenderSettings;
 
 enum MapRenderFlags {

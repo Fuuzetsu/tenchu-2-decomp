@@ -80,7 +80,7 @@ void LoadMissionMap(short map)
         memset(MapModelScratch, 0, MAP_MODEL_SCRATCH_BYTES);
         memset(MapModelPageOwners, 0xffff, sizeof(MapModelPageOwners));
         for (i = 0; i < MAP_MODEL_SLOTS; i++)
-            MapModelSlots[i].first_page = -1;
+            MapModelSlots[i].first_page = MAP_MODEL_NO_PAGE;
         strrchr(MapResourcePath, '\\')[1] = 0;
         strcat(MapResourcePath, MapLayoutFile);
         layout = LoadFile(MapResourcePath);
