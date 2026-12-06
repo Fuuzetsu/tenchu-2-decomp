@@ -1,5 +1,24 @@
 # Provenance
 
+## Motion registry and attack-record fields (2026-12-06)
+
+Starting at c19c0b2, MotionRegistry.id and AttackDefinition.motion become clip_id:
+both are compared directly to MotionData.id, while MotionRegistry.action is the
+separate dispatch key. AttackDefinition.steering becomes steering_end, the
+exclusive bound in a count >= 0 && count < limit test. Negative blend frames,
+turn-rate clipping and velocity updates retain their original order.
+
+No field layout or scalar type changes. The registry's negative-action sentinel,
+its null-entry dereference on a failed library lookup, cached motion pointers,
+and the attack table's exact -1 clip sentinel remain. Five affected units contain
+eighteen function instances and retain 17,096 text plus 184 switch-data bytes;
+only three registry resolvers and two attack controllers receive field naming.
+The other functions receive no new review credit. Earlier animation/combat
+reviews overlap, without new functions, C sources or storage. No sibling
+knowledge is imported. Ignored evidence is .build/motion-record-fields-20261206/.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Projectile and blast sound call roles (2026-12-06)
 
 Starting at 2636f2c, arrow, shuriken and kunai controllers share named world-impact

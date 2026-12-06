@@ -11,11 +11,11 @@ MotionRegistry *SetupMotionRegist(MotionRegistry *registry)
     for (index = 0; registry[index].action >= 0; index++)
     {
         for (motion_index = 0; MotionLibrary[motion_index]; motion_index++)
-            if (MotionLibrary[motion_index]->id == registry[index].id)
+            if (MotionLibrary[motion_index]->id == registry[index].clip_id)
                 break;
         /* Retail still dereferences the null entry when no ID matches. */
         registry[index].motion =
-            MotionLibrary[motion_index]->id == registry[index].id
+            MotionLibrary[motion_index]->id == registry[index].clip_id
             ? MotionLibrary[motion_index] : 0;
     }
     return registry;

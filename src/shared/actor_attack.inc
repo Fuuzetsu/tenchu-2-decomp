@@ -68,16 +68,17 @@ void ControlCurrentActorAttack(void)
             return;
         if (CurrentActor == PlayerActor)
             CurrentActor->target = TrackedActor = FindActor(CurrentActor, -3000);
-        for (i = 0; AttackDefinitions[i].motion != -1; i++)
-            if (AttackDefinitions[i].motion == CurrentActorMotion->motion->id)
+        for (i = 0; AttackDefinitions[i].clip_id != -1; i++)
+            if (AttackDefinitions[i].clip_id == CurrentActorMotion->motion->id)
                 break;
         CurrentActor->attack_index = i;
     }
     attack = &AttackDefinitions[CurrentActor->attack_index];
     combo = abs(CurrentActorMotion->count - attack->combo_frame) < ATTACK_COMBO_WINDOW &&
         (CurrentInput & PAD_ATTACK) && (~CurrentActor->pad.previous & PAD_ATTACK);
+    /* Steering ends before steering_end and excludes negative blend frames. */
     if (CurrentActor->target && CurrentAction != ACTOR_ACTION_GUARD_RECOIL &&
-        CurrentActorMotion->count >= 0 && CurrentActorMotion->count < attack->steering)
+        CurrentActorMotion->count >= 0 && CurrentActorMotion->count < attack->steering_end)
     {
         i = GetDirection(CurrentActor->target->position->vx - CurrentActorPosition->vx,
                          CurrentActor->target->position->vz - CurrentActorPosition->vz,
@@ -430,7 +431,7 @@ void ControlCurrentActorAttack(void)
         }
         return;
     }
-    if (attack->motion == -1 || CurrentActorMotion->loop != 0)
+    if (attack->clip_id == -1 || CurrentActorMotion->loop != 0)
         return;
     if (CurrentActorMotion->count == attack->contact_start)
     {

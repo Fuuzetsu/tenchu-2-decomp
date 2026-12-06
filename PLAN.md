@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Motion registries and attack records now explicitly name clip_id; attacks name
+their exclusive steering_end frame. Five affected units retain 17,096 text and
+184 switch-data bytes. The three registry resolvers and two attack controllers
+receive field naming only, with other functions in those units unchanged.
+Evidence is .build/motion-record-fields-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+Counts and storage are unchanged. Static menu-label inspection is now resolving
+the saved-option versus gameplay-difficulty ordering.
+
 Projectile controllers now name their impact, body-hit, weapon-clash, grapple,
 caltrop and shared blast cues from their call sites. Seventeen affected units
 retain 16,504 text bytes; three unchanged launcher instances receive no new

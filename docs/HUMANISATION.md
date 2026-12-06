@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Motion/attack record fields: clip_id distinguishes the loaded animation ID
+  from the action key, and steering_end names its exclusive frame bound. Five
+  affected units retain 17,096 text and 184 switch-data bytes; only five of their
+  eighteen functions receive naming changes. Layout, sentinel and failed-lookup
+  behavior remain, with no new source/storage coverage.
+
 - Projectile sound roles: named impact/body-hit/clash, grapple, caltrop and
   blast cues reflect their callers while retaining filters, repeats, alerts,
   timing and cleanup order. Seventeen affected units retain 16,504 bytes; three

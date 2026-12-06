@@ -553,8 +553,8 @@ enum ActorSoundCue {
 };
 
 typedef struct AttackDefinition {
-    short motion;
-    unsigned char power, steering, combo_frame, contact_start, contact_end;
+    short clip_id; /* MotionData.id; -1 terminates the attack table. */
+    unsigned char power, steering_end, combo_frame, contact_start, contact_end;
     unsigned char trail_start, trail_end, unknown09[3];
     unsigned int part_mask;
 } AttackDefinition;

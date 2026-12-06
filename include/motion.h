@@ -15,7 +15,7 @@ typedef struct MotionData {
 } MotionData;
 
 typedef struct MotionRegistry {
-    short action, id;
+    short action, clip_id; /* Actor/menu action key, then the MotionData.id. */
     MotionData *motion;
 } MotionRegistry;
 
