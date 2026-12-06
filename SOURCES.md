@@ -1,5 +1,39 @@
 # Provenance
 
+## Trial terrain shade lookup domains and face metadata (2026-12-06)
+
+Starting at 1b0fdfa, TrialTerrainFaceSampleOffsets and
+TrialTerrainSlopeSampleOffsets explicitly name offsets 0/1/33/34 in the 33-column
+lighting cache. TrialTerrainShadeChannels maps a bank and encoded face level to
+one of eleven shade bytes; its values are channel indices, not physical heights.
+The face controller's locals now name levels and level offsets. The two banks,
+six tabled face kinds and eight levels have shared bounds/masks. Face-kind bits
+still admit values six/seven, and the first top/underside rotation remains
+unmasked. Top/underside sample permutations still use the upper bank even when
+the face's channel lookup uses the lower bank.
+
+PrepareTrialTerrainFaces names the existing surface-action mask components,
+water/whirlpool equality checks, solid-bit test and pit exception. Partial masks
+remain partial; equalities remain exact. Slope-side three-vertex writes still
+retain the fourth shade. No table guard, height normalization, invalid-ID filter,
+new initialization or merging-order change is introduced. Symbol names in the
+legacy lighting checker are updated for the rename only; that checker was not
+executed and no runtime checks were added.
+
+A single source-form hypothesis replaced SAMPLE_SHADE with a typed inline byte
+lookup taking integer bank/sample-offset/level arguments. It emits 1,460 rather
+than 1,584 text bytes and changes evaluation/register order; static instruction
+counts drop from 36 to 33 halfword loads and from thirteen to twelve byte stores.
+The candidate is rejected, with its source/listings kept ignored. The explicit
+expression macro remains, with accurate argument/table names.
+
+Two affected functions retain 5,456 text bytes, and their related data unit retains
+244 bytes. Earlier reviews overlap; no new functions, sources or storage are
+added. No sibling knowledge is imported. Ignored candidate/unit metadata and logs
+are .build/trial-shade-lookup-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Screen-blend scratch layout, dimensions and pattern inputs (2026-12-06)
 
 Starting at 6c00a72, DrawPatternedScreenBlend uses a 44-byte scratchpad view:

@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial terrain lighting now distinguishes cache sample offsets, face levels and
+shade channels, with named bank/level/kind fields and explicit surface-action
+masks. A typed shade helper shrinks/reorders instructions and is rejected; the
+matching expression macro remains. Two functions retain 5,456 text bytes and
+the related tables retain 244 data bytes. Evidence is
+.build/trial-shade-lookup-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No new
+coverage or storage. Continue camera-anchor and first-person source review.
+
 Screen blending now names its 320x240 coverage, 40x30 cells, corner count and
 intensity delay step. A typed packet/rectangle scratch view matches both 900-byte
 renderers, and thirty callers name their uniform pattern. Twenty-one affected

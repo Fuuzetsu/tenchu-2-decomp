@@ -17,7 +17,7 @@ unsigned char TrialTerrainLightBase[TRIAL_TERRAIN_LIGHT_CHANNELS] = {
 
 /* Corner offsets in the 33-column sample cache: 0/1 and the next row's 33/34.
  * The slope rows select three vertices for each of the four rotations. */
-short TrialTerrainSlopeShadeCorners[2][4][3] = {
+short TrialTerrainSlopeSampleOffsets[2][4][3] = {
     {
         {0, 0, 1}, {1, 1, 34}, {34, 34, 33}, {33, 33, 0}
     },
@@ -27,7 +27,7 @@ short TrialTerrainSlopeShadeCorners[2][4][3] = {
 };
 
 /* Two banks of six face kinds, each containing four corner selections. */
-short TrialTerrainShadeCorners[2][6][4] = {
+short TrialTerrainFaceSampleOffsets[TRIAL_TERRAIN_FACE_BANK_COUNT][TRIAL_TERRAIN_FACE_KIND_COUNT][4] = {
     {
         {1, 0, 1, 0}, {34, 1, 34, 1}, {33, 34, 33, 34},
         {0, 33, 0, 33}, {0, 1, 34, 33}, {33, 34, 1, 0}
@@ -38,7 +38,8 @@ short TrialTerrainShadeCorners[2][6][4] = {
     }
 };
 
-short TrialTerrainShadeLevels[2][8] = {
+/* Face level to cache-channel index; these entries are not physical heights. */
+short TrialTerrainShadeChannels[TRIAL_TERRAIN_FACE_BANK_COUNT][TRIAL_TERRAIN_FACE_LEVEL_COUNT] = {
     {5, 4, 3, 2, 1, 1, 0, 0},
     {5, 6, 7, 8, 9, 9, 10, 10}
 };

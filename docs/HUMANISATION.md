@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial shade lookups: names distinguish corner-cache offsets and shade-channel
+  indices from face levels. Bank/kind/level metadata and surface-action tests
+  retain their unchecked/partial-mask behavior. A typed helper emits different
+  code and is rejected. Two functions retain 5,456 text bytes and related tables
+  retain 244 data bytes, without new coverage or storage.
+
 - Screen-blend layout and inputs: a typed packet/rectangle scratch view, shared
   coverage/cell dimensions, corner count and delay step clarify the renderer.
   Thirty callers name the uniform pattern; invalid patterns retain old cells.

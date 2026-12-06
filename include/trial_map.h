@@ -96,13 +96,24 @@ enum TrialTerrainFaceKind {
     TRIAL_TERRAIN_FACE_SOUTH = 2,
     TRIAL_TERRAIN_FACE_WEST = 3,
     TRIAL_TERRAIN_FACE_TOP = 4,
-    TRIAL_TERRAIN_FACE_UNDERSIDE = 5
+    TRIAL_TERRAIN_FACE_UNDERSIDE = 5,
+    TRIAL_TERRAIN_FACE_KIND_COUNT = 6
+};
+
+enum TrialTerrainFaceBank {
+    TRIAL_TERRAIN_UPPER_BANK = 0,
+    TRIAL_TERRAIN_LOWER_BANK = 1,
+    TRIAL_TERRAIN_FACE_BANK_COUNT = 2
 };
 
 enum {
     TRIAL_TERRAIN_FACE_KIND_SHIFT = 9,
+    TRIAL_TERRAIN_FACE_KIND_MASK = 7, /* Encodings 6/7 remain unchecked. */
     TRIAL_TERRAIN_FACE_LEVEL_SHIFT = 12,
+    TRIAL_TERRAIN_FACE_LEVEL_COUNT = 8,
+    TRIAL_TERRAIN_FACE_LEVEL_MASK = 7,
     TRIAL_TERRAIN_FACE_BANK_SHIFT = 15,
+    TRIAL_TERRAIN_FACE_BANK_MASK = 1,
     TRIAL_TERRAIN_FACE_LOWER_BANK = 0x8000
 };
 
@@ -282,9 +293,11 @@ extern TerrainNode *TrialCollisionNodes;
 extern TrialCollisionMapStorage TrialCollisionMap;
 extern short TrialTerrainLightHeights[TRIAL_TERRAIN_LIGHT_CHANNELS], TrialTerrainLightMaskOffsets[16];
 extern unsigned char TrialTerrainLightBase[TRIAL_TERRAIN_LIGHT_CHANNELS];
-extern short TrialTerrainSlopeShadeCorners[2][4][3];
-extern short TrialTerrainShadeCorners[2][6][4]; /* Bank, face kind, corner. */
-extern short TrialTerrainShadeLevels[2][8];
+extern short TrialTerrainSlopeSampleOffsets[2][4][3];
+/* Bank, face kind, corner; entries are offsets from the cell's light sample. */
+extern short TrialTerrainFaceSampleOffsets
+    [TRIAL_TERRAIN_FACE_BANK_COUNT][TRIAL_TERRAIN_FACE_KIND_COUNT][4];
+extern short TrialTerrainShadeChannels[TRIAL_TERRAIN_FACE_BANK_COUNT][TRIAL_TERRAIN_FACE_LEVEL_COUNT];
 extern char TrialMapResourcePath[];
 extern const char TrialMapPackFormat[], TrialMapPackDirectory[];
 extern const char TrialMapListFormat[], TrialMapStageDirectory[];

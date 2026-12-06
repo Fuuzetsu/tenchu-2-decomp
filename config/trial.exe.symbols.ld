@@ -4,9 +4,9 @@ PROVIDE(ShadeTrialTerrainFace = 0x8004fd68);
 PROVIDE(TrialTerrainLightHeights = 0x8007a1ac);
 PROVIDE(TrialTerrainLightMaskOffsets = 0x8007a1c4);
 PROVIDE(TrialTerrainLightBase = 0x8007a1e4);
-PROVIDE(TrialTerrainSlopeShadeCorners = 0x8007a1f0);
-PROVIDE(TrialTerrainShadeCorners = 0x8007a220);
-PROVIDE(TrialTerrainShadeLevels = 0x8007a280);
+PROVIDE(TrialTerrainSlopeSampleOffsets = 0x8007a1f0);
+PROVIDE(TrialTerrainFaceSampleOffsets = 0x8007a220);
+PROVIDE(TrialTerrainShadeChannels = 0x8007a280);
 /* JP TRIAL.EXE: verified shared engine references; see SOURCES.md. */
 /* Trial theme resources and expanded map; verified retail calls and accesses. */
 PROVIDE(TrialMapPackFormat = 0x80012d10);

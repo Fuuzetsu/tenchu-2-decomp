@@ -153,9 +153,11 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         }
     }
 
-    if (mode && !(cell->action & 0x4f8))
+    if (mode && !(cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_OVER_WATER |
+                                 TRIAL_TERRAIN_CAVE | TRIAL_TERRAIN_PIT |
+                                 TRIAL_TERRAIN_WHIRLPOOL | TRIAL_TERRAIN_UNDERGROUND)))
         ModelDrawMode = MODEL_DRAW_WIREFRAME;
-    else if (cell->action & 8)
+    else if (cell->action & TRIAL_TERRAIN_WATER)
         ModelDrawMode = MODEL_DRAW_TEXTURED;
     else
         ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
@@ -163,18 +165,19 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         ShadeTrialTerrainFace(cell, &faces[i], samples);
 
     for (i = 0; i < count; i++, faces++) {
-        bank = (faces->texture_page >> TRIAL_TERRAIN_FACE_BANK_SHIFT) & 1;
-        kind = (faces->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & 7;
-        level = (faces->texture_page >> TRIAL_TERRAIN_FACE_LEVEL_SHIFT) & 7;
+        bank = (faces->texture_page >> TRIAL_TERRAIN_FACE_BANK_SHIFT) & TRIAL_TERRAIN_FACE_BANK_MASK;
+        kind = (faces->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & TRIAL_TERRAIN_FACE_KIND_MASK;
+        level = (faces->texture_page >> TRIAL_TERRAIN_FACE_LEVEL_SHIFT) & TRIAL_TERRAIN_FACE_LEVEL_MASK;
         if (level == 0 && kind == TRIAL_TERRAIN_FACE_TOP &&
-            (cell->action == 8 || cell->action == 128) && ((GameTick >> 5) & 1)) {
+            (cell->action == TRIAL_TERRAIN_WATER || cell->action == TRIAL_TERRAIN_WHIRLPOOL) &&
+            ((GameTick >> 5) & 1)) {
             faces->uv[0][0] += 63;
             faces->uv[1][0] -= 63;
             faces->uv[2][0] += 63;
             faces->uv[3][0] -= 63;
         }
         if (mode) {
-            if ((!bank && !(cell->action & 1) && !level) ||
+            if ((!bank && !(cell->action & TRIAL_TERRAIN_SOLID) && !level) ||
                 (mode == 2 && !bank && level)) {
                 faces->vertex_offset[0] = faces->vertex_offset[1] =
                     faces->vertex_offset[2] = faces->vertex_offset[3] = 0;
@@ -199,7 +202,7 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         }
         if (!TrialTerrainMergeFaces)
             continue;
-        kind = (faces->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & 7;
+        kind = (faces->texture_page >> TRIAL_TERRAIN_FACE_KIND_SHIFT) & TRIAL_TERRAIN_FACE_KIND_MASK;
         if (!bank && (level == 1 || level == 3) &&
             (cell->heights >> 8) != level) {
             if (cell->action == TRIAL_TERRAIN_SLOPE_TWO_LEVELS && ((cell->heights >> 8) != 4 || level != 1))
@@ -247,7 +250,7 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
                     faces->vertex_offset[2] = faces->vertex_offset[3] = 0;
             }
         } else if (bank && (level & 1) && (cell->heights & 255) != level &&
-                   cell->action != 0x40) {
+                   cell->action != TRIAL_TERRAIN_PIT) {
             int face_offset = i * sizeof(ModelFace);
 
             face_offset += 4 * sizeof(ModelFace);

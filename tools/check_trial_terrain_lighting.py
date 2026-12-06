@@ -183,9 +183,9 @@ def initial_state(s, *, heap=False):
         ("TrialTerrainLightHeights", LEVELS, "h"),
         ("TrialTerrainLightMaskOffsets", MASKS, "h"),
         ("TrialTerrainLightBase", BASES, "B"),
-        ("TrialTerrainSlopeShadeCorners", SLOPES, "h"),
-        ("TrialTerrainShadeCorners", CORNERS, "h"),
-        ("TrialTerrainShadeLevels", CHANNELS, "h"),
+        ("TrialTerrainSlopeSampleOffsets", SLOPES, "h"),
+        ("TrialTerrainFaceSampleOffsets", CORNERS, "h"),
+        ("TrialTerrainShadeChannels", CHANNELS, "h"),
     ):
         patch(state, s[name], struct.pack("<" + str(len(values)) + fmt, *values))
     return state
@@ -294,7 +294,7 @@ class Expected(resources.Expected):
 
         def shade(vertex, corner, level):
             channel = self.value(
-                self.s["TrialTerrainShadeLevels"] + (layer * 8 + level) * 2
+                self.s["TrialTerrainShadeChannels"] + (layer * 8 + level) * 2
             )
             patch(
                 self.state,
@@ -310,7 +310,7 @@ class Expected(resources.Expected):
             for vertex, turn in enumerate((0, 1, 3, 2)):
                 index = rotation() if not turn else (rotation() + turn) & 3
                 corner = self.value(
-                    self.s["TrialTerrainShadeCorners"] + (kind * 4 + index) * 2
+                    self.s["TrialTerrainFaceSampleOffsets"] + (kind * 4 + index) * 2
                 )
                 shade(vertex, corner, height - int(slope and vertex >= 2))
         elif (
@@ -321,7 +321,7 @@ class Expected(resources.Expected):
         ):
             for vertex in range(3):
                 at = (
-                    self.s["TrialTerrainSlopeShadeCorners"]
+                    self.s["TrialTerrainSlopeSampleOffsets"]
                     + (int(kind != 1) * 12 + ((kind + rotation()) & 3) * 3 + vertex) * 2
                 )
                 shade(vertex, self.value(at), height - int(vertex > 0))
@@ -330,7 +330,7 @@ class Expected(resources.Expected):
             for vertex in range(4):
                 index = layer * 6 + ((kind + rotation()) & 3)
                 corner = self.value(
-                    self.s["TrialTerrainShadeCorners"] + (index * 4 + vertex) * 2
+                    self.s["TrialTerrainFaceSampleOffsets"] + (index * 4 + vertex) * 2
                 )
                 level = (
                     height - (drop if vertex < 2 else 0)
@@ -370,7 +370,7 @@ def helper_checks(machines, component, s):
         (0, 1),
         (1, 3, 4, 5),
         (0, 4, 7),
-        (FACE, CACHE, CACHE + 12, s["TrialTerrainShadeLevels"] - 12),
+        (FACE, CACHE, CACHE + 12, s["TrialTerrainShadeChannels"] - 12),
     ):
         state = initial_state(s)
         patch(state, CELL + 1, bytes([rotation]))
