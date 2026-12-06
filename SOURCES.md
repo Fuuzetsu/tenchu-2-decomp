@@ -1,5 +1,48 @@
 # Provenance
 
+## File-pack lifetime and game primitive submission (2026-12-06)
+
+Starting at 4e70c7c, LoadFilePack names FILE_PACK_DETACH, its four-byte count-word
+offset and 16 KiB heap reserve. Null alone frees the currently published pack.
+Every call clears that pointer, including named replacement, failed lookup/size
+check and detach; those paths retain the old FilePackSize. The capacity gate
+keeps unsigned subtraction and its possible underflow. Relocation keeps the
+live signed count, unchecked loaded pointer and wrapped offset arithmetic. The
+unaccessed eighty-byte stack interval remains explicitly unidentified. All five
+240-byte executable copies match. RunCampaign now names its existing detach call.
+
+The seven game-authored primitive wrappers retain caller mutation before packet
+copying, the TILE_1 prefix versus full TILE distinction, and exact work-pointer
+advances. DRAW_BLEND_ENABLE describes the game parameter's bit two; its low two
+bits remain the texture-page blend mode. Quad helpers still take a separate
+boolean. Point/rectangle submission conditionally emits a page, while Gouraud
+lines always emit it. Prepending that page after the primitive makes it execute
+first. Packet aliases, ordering depth and unchecked work-buffer writes remain.
+Both executable copies retain 2,136 bytes each. DrawWorldLine retains its narrowed
+delta, repeated-origin projection, endpoint-only screen test and nonzero negative
+depth acceptance, with both 268-byte bodies exact. Rain callers name the same
+blend enable without changing their mode-one value or receiving a new full review.
+
+This records 21 function-instance reviews and 6,008 text bytes, overlapping older
+interface work rather than adding matching coverage. With campaign/rain interface
+edits, 24 affected instances retain 8,796 text bytes. No functions, sources or
+storage are added. Read-only T1 revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8, include/psxsdk/libgpu.h, confirms the
+already used packet macros. src/main.exe/FILEIO.C was read for comparison but
+establishes no shared pack implementation. No SDK or T1 implementation is added.
+Ignored .build/pack-primitive-humanisation-20261206/ records unit/source hashes,
+comparisons and review notes. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass.
+
+The companion .build/ripple-object-helpers-20261206/ records rejected typed
+extractions. Ripple drawing emits 1,872 instead of 1,904 bytes in both targets,
+with a smaller frame and different saved registers. Trial object setup emits
+3,944 instead of 3,820 bytes as pointer capture changes loop allocation. Explicit
+body expansion matches all three originals, but repeats four drawing blocks and
+seven transform blocks without clarifying their already explicit inputs. Neither
+alternative is promoted; the existing small macros remain. No game runtime checks
+were run for either investigation.
+
 ## Shared trial edit-list row preparation (2026-12-06)
 
 Starting at 2f76455, UpdateTrialMissionEditList replaces the selected preset's

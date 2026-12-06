@@ -45,7 +45,7 @@ void DrawRain(void)
                     (long *)&line.x1, &unused, 0, 0) >> 2;
                 if (depth != 0 && depth <= ModelDepthLimit &&
                     abs(line.x1) <= 192 && abs(line.y1) <= 152)
-                    DrawGouraudLine(&line, 5, depth);
+                    DrawGouraudLine(&line, DRAW_BLEND_ENABLE | 1, depth);
             }
             else if (block->time[j] < -2)
             {

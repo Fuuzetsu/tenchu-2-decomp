@@ -312,6 +312,10 @@ void InitEffectFlatQuad(POLY_FT4 *quad, GsIMAGE *image, int blend);
 short PresentFrame(short interval);
 short SwitchDrawingBuffer(short interval);
 void CompactOrderingTable(void);
+/* Tile/line helpers pack the texture-page blend mode into bits 0..1 and use
+ * bit 2 to enable semitransparency. Quad helpers take a separate boolean. */
+enum { DRAW_BLEND_ENABLE = 4 };
+
 void DrawTexturedQuad(POLY_GT4 *quad, int depth, short semi_transparent);
 void DrawFlatTexturedQuad(POLY_FT4 *quad, int depth, short semi_transparent);
 void DrawPointTile(TILE *tile, short blend, int depth);

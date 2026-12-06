@@ -2,6 +2,22 @@
 
 ## Continuing humanisation (2026-12-06)
 
+File-pack loading now names its detach sentinel, count-word offset and unsigned
+heap reserve. Game primitive submission names its blend-enable bit separately
+from the quad helpers' boolean interface. Twenty-one instances receive explicit
+reviews; two rain callers and the campaign caller receive interface naming only.
+All 24 affected instances retain 8,796 text bytes. No new functions, sources or
+storage are added. Evidence is .build/pack-primitive-humanisation-20261206/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
+Typed ripple-quadrant and trial object-part helpers change instructions. Direct
+body expansion matches, but duplicating four drawing blocks and seven transform
+blocks offers no clearer abstraction, so the existing explicit-operand macros
+remain. Evidence is .build/ripple-object-helpers-20261206/. The camera pass
+already covers its shared control paths; no additional source change is warranted.
+Continue remaining ownership and the two explicit trial source-form debts.
+
 The edit-list row preparation now serves both the highlighted preset title and
 ordinary preset rows. Record completion controls the real completion marker in
 ordinary rows; highlighting sets full intensity and omits that marker. Keeping

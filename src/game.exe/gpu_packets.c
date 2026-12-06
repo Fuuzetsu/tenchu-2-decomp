@@ -2,7 +2,7 @@
 
 void DrawPointTile(TILE *tile, short blend, int depth)
 {
-    short semi_transparent = (blend & 4) > 0;
+    short semi_transparent = (blend & DRAW_BLEND_ENABLE) > 0;
     unsigned char *packet = GsGetWorkBase();
 
     setTile1(tile);
@@ -22,7 +22,7 @@ void DrawPointTile(TILE *tile, short blend, int depth)
 
 void DrawRectangleTile(TILE *tile, short blend, int depth)
 {
-    short semi_transparent = (blend & 4) > 0;
+    short semi_transparent = (blend & DRAW_BLEND_ENABLE) > 0;
     unsigned char *packet = GsGetWorkBase();
 
     setTile(tile);
@@ -46,9 +46,11 @@ void DrawGouraudLine(LINE_G2 *line, short blend, int depth)
     DR_TPAGE *page;
 
     setLineG2(line);
-    setSemiTrans(line, blend & 4);
+    setSemiTrans(line, blend & DRAW_BLEND_ENABLE);
     *(LINE_G2 *)packet = *line;
     addPrim(CurrentOrderingTable->org + depth, packet);
+    /* Lines always publish a texture-page command, even when opaque. The
+     * second prepend makes the page execute before the line at this depth. */
     page = (DR_TPAGE *)(packet + sizeof(LINE_G2));
     setDrawTPage(page, 0, 1, getTPage(0, blend, 0, 0));
     addPrim(CurrentOrderingTable->org + depth, page);

@@ -18,7 +18,7 @@ int RunCampaign(void)
         CurrentSequence = next;
         next = sequence->next;
         CurrentResource = CurrentMap = sequence->resource;
-        LoadFilePack((char *)-1);
+        LoadFilePack(FILE_PACK_DETACH);
         PadButtonMapping = GamePadButtonMapping;
         for (mission = 0; mission < CAMPAIGN_MISSION_SLOTS; mission++) {
             if (MissionSequenceStarts[CurrentCharacter][mission] == CurrentSequence)

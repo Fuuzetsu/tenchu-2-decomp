@@ -12,6 +12,16 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Pack lifetime and primitive submission: the detach sentinel is distinct from
+  null/free, and header/reserve constants expose the existing pack format and
+  unsigned capacity gate. Seven drawing wrappers distinguish the game blend bit
+  from quad booleans, preserving caller mutation, prefix copies, page ordering
+  and work-pointer advances. World-line projection keeps its repeated origin,
+  short delta and endpoint-only gate. Twenty-one instances retain 6,008 bytes;
+  campaign/rain interface naming brings the affected scope to 24 instances and
+  8,796 bytes. No functions or storage are added. Ripple/object-part macros remain
+  explicit: typed extraction fails, while body duplication adds no clarity.
+
 - Trial edit-list row preparation: a shared helper handles the highlighted title
   and ordinary preset rows. Completion controls the ordinary-row marker, while
   highlighting selects white text without a marker. Keeping the existing color
@@ -770,6 +780,7 @@ the review scope, not completed humanisation.
 | Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, two trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
 | Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |
 | Resident TRIAL mission/actor helpers, HUD, timer/notices/failure prompt and pause image | 15 C functions in 11 sources; 13,236 matching text bytes | Earlier actor/HUD/interface reviews overlap. Mission path capacity and wider storage remain; session/pickup changes are interface naming only. |
+| File-pack loading, game primitive submission and world-line projection | 21 C instances in three sources; 6,008 matching text bytes | The pack loader's unaccessed stack interval remains unidentified. Earlier file/effect interface reviews overlap; rain/campaign changes name interface arguments only. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.

@@ -18,6 +18,13 @@ typedef struct FilePack {
     PackedFileEntry entries[1];
 } FilePack;
 
+/* Pack offsets start after the count word. Loading leaves a 16 KiB heap reserve;
+ * its unsigned subtraction is intentionally not clamped for smaller heaps. */
+enum { FILE_PACK_HEADER_BYTES = 4, FILE_PACK_HEAP_RESERVE_BYTES = 0x4000 };
+
+/* LoadFilePack(NULL) frees the published pack; this sentinel only detaches it. */
+#define FILE_PACK_DETACH ((char *)-1)
+
 typedef struct VolumeFile {
     int sector;
     unsigned int size;
