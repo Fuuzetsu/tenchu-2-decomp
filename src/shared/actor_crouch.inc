@@ -59,7 +59,7 @@ void ControlCurrentActorCrouch(void)
         {
             PadCommands = ActorCrouchingCommands;
             result = GetCommand(&CurrentActor->pad);
-            if (result != -1)
+            if (result != PAD_COMMAND_NONE)
             {
                 CurrentAction = result;
                 CurrentActionSpeed = 1;

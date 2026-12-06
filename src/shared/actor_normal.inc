@@ -22,7 +22,7 @@ void ControlCurrentActorNormal(void)
     case ACTOR_ACTION_NORMAL_IDLE:
         PadCommands = ActorStandingCommands;
         command = GetCommand(&CurrentActor->pad);
-        if (command != -1)
+        if (command != PAD_COMMAND_NONE)
         {
             CurrentAction = command;
             CurrentActionSpeed = 1;

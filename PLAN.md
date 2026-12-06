@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Input history now shares named seven-slot bounds, eight-tick expiry and separate
+command/disconnected sentinels. The source explains changed-input insertion,
+newest-first matching, single-slot consumption, reverse injection and analog
+sign/magnitude directions. Twenty-five affected units retain 29,692 text, 1,076
+switch-data and 480 command-table bytes. Evidence is
+.build/pad-history-semantics-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue trial map identity and caller review.
+
 Campaign patrol actions now use a typed halfword/low-byte union instead of raw
 pointer casts. The high byte remains uninterpreted; TRIAL's direction-index
 layout stays separate. Both changed functions retain 1,548 text bytes, with no

@@ -29,7 +29,7 @@ short ReadPadPorts(void)
         case PAD_DISCONNECTED:
             PadActuatorsAligned[port] = 0;
             PadPorts[port].state = state;
-            PadPorts[port].packet.buttons = -1;
+            PadPorts[port].packet.buttons = PAD_REPORT_DISCONNECTED;
             break;
 
         default:
@@ -65,7 +65,8 @@ short ReadPadPorts(void)
                 if (value & (unsigned short)PadButtonMapping[index].physical)
                     buttons |= PadButtonMapping[index].logical;
             }
-            PadPorts[port].packet.buttons = buttons != -1 ? buttons : 0;
+            /* Reserve the disconnected marker even if every mapped bit is set. */
+            PadPorts[port].packet.buttons = buttons != PAD_REPORT_DISCONNECTED ? buttons : 0;
             break;
         }
     }

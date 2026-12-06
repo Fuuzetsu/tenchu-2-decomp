@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Input history and commands: shared slot/expiry/sentinel names connect decoding,
+  recognition, injection and actor callers. Source explains changed nonzero
+  insertion, exact expiry, first-match/single-slot consumption and analog/digital
+  coexistence. Twenty-five units retain 29,692 text, 1,076 switch-data and 480
+  table bytes, without new function or storage coverage.
+
 - Campaign patrol actions: a typed packed-halfword/turn-byte union replaces raw
   stores while preserving the unread high byte and 12-byte waypoint layout.
   Home-point termination uses the existing wait sentinel. Two functions retain

@@ -1,5 +1,38 @@
 # Provenance
 
+## Input history, command sentinels and analog directions (2026-12-06)
+
+Starting at a9864c1, PadInput history and PadCommand sequences share their seven
+input-slot count; eight ticks names the exact expiry comparison. UpdatePadHistory
+inserts only changed nonzero masks, while releases still replace the live mask
+and allow a repeated press. Expiry clears history without resetting or saturating
+the signed short age. GetCommand compares newest first, accepts a full seven-mask
+sequence without a zero terminator, chooses the first matching record, and clears
+only history[0]. SetCommand injects oldest first with intervening releases; an
+unknown command or empty sequence leaves the current buttons unchanged. Existing
+null-table assumptions and signed counter wrap are not changed.
+
+Separate names distinguish command-table/no-match -1, sequence-end zero and the
+normalized disconnected-report -1. Actor consumers and all three command tables
+use the appropriate command name, preserving the two unused zero rows. The
+shared input copier names movement axes two/three, the magnitude direction bit
+and existing sign bit. It derives the four-byte axis copy from its field size
+and retains both digital and analog directions even when they conflict. Port
+validation remains the same bit test. ReadPadPorts still collapses all mapped
+button bits set to zero, reserving -1 for disconnection, and does not clear stale
+axes in its disconnect branch.
+
+Read-only T1 src/main.exe/PADCMD.C (GetCommand/SetCommand) at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 was compared. Its pointer-array command
+catalog, success-time history shift and direct injection differ; these behaviors
+are not transferred to T2. No SDK implementation or compiler option changes.
+Twenty-five directly affected units contain 33 function instances and retain
+29,692 text, 1,076 switch-data and 480 initialized command-table bytes. This
+clarifies earlier input/actor reviews without adding source or storage coverage.
+Ignored metadata and logs are .build/pad-history-semantics-20261206/. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Typed campaign patrol action storage (2026-12-06)
 
 Starting at aa70479, ActorWaypoint exposes its action through a two-byte union:

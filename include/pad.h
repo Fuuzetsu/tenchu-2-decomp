@@ -7,11 +7,18 @@ enum {
     PAD_PORT_RECORD_COUNT = PAD_PORT_COUNT * 2,
     PAD_ACTUATOR_COUNT = 2,
     PAD_AXIS_COUNT = 4,
+    PAD_MOVEMENT_AXIS_X = 2,
+    PAD_MOVEMENT_AXIS_Y = 3,
     PAD_ANALOG_PACKET_ID = 0x73,
     PAD_AXIS_SIGN = 0x80,
     PAD_AXIS_MAGNITUDE_MASK = 0x7f,
+    PAD_AXIS_DIRECTION_BIT = 0x40,
     PAD_INFO_CURRENT_OFFSET = 3
 };
+
+/* Normalized reports reserve all ones for a disconnected pad. Raw SDK reports
+ * are active-low and use a different meaning for this same button bit pattern. */
+enum { PAD_REPORT_DISCONNECTED = -1 };
 
 enum PadConnectionState {
     PAD_DISCONNECTED = 0,
@@ -54,6 +61,13 @@ enum GamePadButton {
     PAD_ATTACK = 0x8000
 };
 
+enum PadCommandFormat {
+    PAD_COMMAND_NONE = -1,
+    PAD_COMMAND_INPUT_END = 0,
+    PAD_COMMAND_INPUT_COUNT = 7,
+    PAD_HISTORY_EXPIRE_TICKS = 8
+};
+
 typedef struct PadPacket {
     unsigned char status;
     unsigned char id;
@@ -74,12 +88,12 @@ typedef struct PadInput {
     short history_age;
     short unknown06;
     unsigned char axes[PAD_AXIS_COUNT];
-    short history[7];
+    short history[PAD_COMMAND_INPUT_COUNT]; /* Newest changed nonzero input first. */
 } PadInput;
 
 typedef struct PadCommand {
     short command;
-    short buttons[7];
+    short buttons[PAD_COMMAND_INPUT_COUNT]; /* Newest first, with an optional zero end. */
 } PadCommand;
 
 typedef struct PadButtonMap {

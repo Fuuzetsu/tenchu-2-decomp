@@ -20,13 +20,13 @@ void ControlCurrentActorReady(void)
     {
     case ACTOR_ACTION_READY_IDLE - ACTOR_ACTION_READY_BASE:
         PadCommands = ActorStandingCommands;
-        if ((command = GetCommand(&CurrentActor->pad)) == -1)
+        if ((command = GetCommand(&CurrentActor->pad)) == PAD_COMMAND_NONE)
         {
             PadCommands = ActorJumpingCommands;
             if ((command = GetCommand(&CurrentActor->pad)) != ACTOR_ACTION_ATTACK_FORWARD)
-                command = -1;
+                command = PAD_COMMAND_NONE;
         }
-        if (command != -1)
+        if (command != PAD_COMMAND_NONE)
         {
             CurrentAction = command;
             CurrentActionSpeed = 1;

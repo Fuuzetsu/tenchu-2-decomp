@@ -7,7 +7,7 @@ PadCommand ActorCommandTables[3][5] = {
         {ACTOR_ACTION_READY_DODGE_BACKWARD, {PAD_DOWN, PAD_DOWN}},
         {ACTOR_ACTION_READY_DODGE_RIGHT, {PAD_RIGHT, PAD_RIGHT}},
         {ACTOR_ACTION_READY_DODGE_LEFT, {PAD_LEFT, PAD_LEFT}},
-        {-1, {0}}
+        {PAD_COMMAND_NONE, {PAD_COMMAND_INPUT_END}}
     },
     { /* Crouching: direction, release direction, direction while holding crouch. */
         {ACTOR_ACTION_CROUCH_DODGE_FORWARD,
@@ -18,12 +18,12 @@ PadCommand ActorCommandTables[3][5] = {
          {PAD_CROUCH | PAD_RIGHT, PAD_CROUCH, PAD_CROUCH | PAD_RIGHT}},
         {ACTOR_ACTION_CROUCH_DODGE_LEFT,
          {PAD_CROUCH | PAD_LEFT, PAD_CROUCH, PAD_CROUCH | PAD_LEFT}},
-        {-1, {0}}
+        {PAD_COMMAND_NONE, {PAD_COMMAND_INPUT_END}}
     },
     { /* Jump/ready specials; the final two records are unused zero rows. */
         {ACTOR_ACTION_JUMP_TURN, {PAD_JUMP | PAD_UP, PAD_UP, PAD_DOWN}},
         {ACTOR_ACTION_ATTACK_FORWARD, {PAD_ATTACK | PAD_UP, PAD_UP}},
-        {-1, {0}},
+        {PAD_COMMAND_NONE, {PAD_COMMAND_INPUT_END}},
         {0, {0}},
         {0, {0}}
     }

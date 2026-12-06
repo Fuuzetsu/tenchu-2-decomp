@@ -72,7 +72,7 @@ void ControlCurrentActorWall(void)
 
         PadCommands = ActorCrouchingCommands;
         action = GetCommand(&CurrentActor->pad);
-        if (action != -1)
+        if (action != PAD_COMMAND_NONE)
         {
             CurrentAction = action;
             CurrentActionSpeed = 1;
@@ -187,7 +187,7 @@ void ControlCurrentActorWall(void)
     case ACTOR_ACTION_WALL_SLIDE_RIGHT - ACTOR_ACTION_WALL_BASE:
         PadCommands = ActorCrouchingCommands;
         action = GetCommand(&CurrentActor->pad);
-        if (action != -1)
+        if (action != PAD_COMMAND_NONE)
         {
             CurrentAction = action;
             CurrentActionSpeed = 1;
