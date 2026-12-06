@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Fragment UV sampling: a typed pointer helper replaces the random edge macro
+  in both GAME/TRIAL initializers, retaining 3,440 bytes and 152-byte frames.
+  Endpoint reads stay after each RNG call, and all six stores still overwrite
+  triangle.u0. Face distribution, unused midpoint, random-call order, narrowing
+  and basis construction remain. No linked functions, sources or storage are
+  added; earlier fragment review overlaps.
+
 - Object drawing range: three renderers share a typed axis-range helper, retaining
   4,076 bytes. GAME static drawing retains its expression macro because inlining
   changes registers. All four name their culling limits and retain 6,172 bytes,

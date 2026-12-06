@@ -4,8 +4,12 @@
 
 int rand(void);
 
-#define RandomEdgeCoordinate(a, b) \
-    ((a) + (((-(a) + (b)) * (rand() & 255)) >> 8))
+/* Sample one texture-coordinate component with an eight-bit random fraction. */
+static inline int RandomEdgeCoordinate(const unsigned char *start,
+                                       const unsigned char *end)
+{
+    return *start + (((-*start + *end) * (rand() & 255)) >> 8);
+}
 
 ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
                                     VECTOR *velocity, short speed, short gravity)
@@ -36,12 +40,12 @@ ModelFragments *CreateModelFragments(ModelInstance *model, VECTOR *bounds,
         fragment->is_quad = 0;
         setPolyGT3(&fragment->polygon.triangle);
         /* Retail overwrites u0 for all six samples, leaving the other UVs intact. */
-        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(face->uv[0][0], face->uv[1][0]);
-        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(face->uv[0][1], face->uv[1][1]);
-        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(face->uv[1][0], face->uv[2][0]);
-        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(face->uv[1][1], face->uv[2][1]);
-        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(face->uv[2][0], face->uv[0][0]);
-        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(face->uv[2][1], face->uv[0][1]);
+        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(&face->uv[0][0], &face->uv[1][0]);
+        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(&face->uv[0][1], &face->uv[1][1]);
+        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(&face->uv[1][0], &face->uv[2][0]);
+        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(&face->uv[1][1], &face->uv[2][1]);
+        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(&face->uv[2][0], &face->uv[0][0]);
+        fragment->polygon.triangle.u0 = RandomEdgeCoordinate(&face->uv[2][1], &face->uv[0][1]);
         setRGB0(&fragment->polygon.triangle,
                 face->shade[0][0], face->shade[0][0], face->shade[0][0]);
         setRGB1(&fragment->polygon.triangle,

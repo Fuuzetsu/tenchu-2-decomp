@@ -1,5 +1,29 @@
 # Provenance
 
+## Typed fragment UV edge sampling (2026-12-06)
+
+Starting at b99143b, RandomEdgeCoordinate in src/game.exe/fragment_init.c becomes
+a typed inline function taking two unsigned-byte pointers. The original sampler
+calls rand before loading its UV endpoints. Passing eager byte values would
+move those reads across the call; pointer inputs retain the original memory
+expression and arithmetic tree. This single source hypothesis matches both
+complete 1,720-byte GAME/TRIAL instances and their 152-byte frames. No frame
+padding, register constraints or extra locals are introduced.
+
+The six assignments remain visible at their call sites and still overwrite
+triangle.u0, leaving the other UV fields untouched. The complete initializer
+retains its unused bounds midpoint, fixed 64-fragment pool, one-based face
+threshold and strict comparison, unchecked face-count division, RNG ordering,
+zero-Y random vertices, short centroids, normalized basis and narrowed velocity.
+The helper preserves negative edge differences, multiplication and signed shift
+before caller byte narrowing. No SDK implementation is recovered or changed.
+
+This revisits two already matching/reviewed instances, adding no linked functions,
+C source files or storage. No sibling knowledge is imported. Ignored evidence
+and per-function notes are in .build/fragment-edge-helper-20261206/. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Object renderer range helper and culling limits (2026-12-06)
 
 Starting at 64c245c, include/map_object_draw.h supplies a typed axis-range helper

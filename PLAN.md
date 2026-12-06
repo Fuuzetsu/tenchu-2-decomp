@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The fragment UV sampler now uses a typed pointer helper in place of its macro.
+Both GAME/TRIAL instances retain 3,440 text bytes and their 152-byte frames,
+including post-RNG endpoint reads and all six overwrites of triangle.u0.
+Evidence is .build/fragment-edge-helper-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No functions, C sources or storage are added. Continue with the story letterbox
+macro and remaining ownership, keeping the two trial source-form debts explicit.
+
 Three GAME/TRIAL object renderers replace duplicate range macros with a shared
 typed axis-range helper, retaining 4,076 bytes. GAME static drawing keeps its
 macro: inlining changes 22 register-bearing words despite identical length.
