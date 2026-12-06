@@ -5608,6 +5608,15 @@
       }
     },
     {
+      "source": "src/game.exe/visible_actors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c2eb8",
+        "size": 160,
+        "symbol": "VisibleActors"
+      }
+    },
+    {
       "source": "src/game.exe/actor_wall_probe.c",
       "functions": [],
       "bss": {
@@ -13226,6 +13235,15 @@
       "data": {
         "start": "0xff0",
         "size": 18
+      }
+    },
+    {
+      "source": "src/game.exe/visible_actors.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b8620",
+        "size": 160,
+        "symbol": "VisibleActors"
       }
     },
     {

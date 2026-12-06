@@ -638,7 +638,10 @@ extern SVECTOR *CurrentActorRotation, *CurrentActorVelocity;
 extern short CurrentAction;
 extern MissionStatistics *MissionStats;
 extern short CurrentSequence, CurrentCharacter, CurrentResource, CurrentMap;
-extern Actor *VisibleActors[];
+/* Inferred storage for the per-frame render roster; the main actor registry
+ * and active-actor quota are separate. Updates retain unchecked appends. */
+enum { ACTOR_VISIBLE_CAPACITY = 40 };
+extern Actor *VisibleActors[ACTOR_VISIBLE_CAPACITY];
 extern short VisibleActorCount;
 extern int PlayerTravel, CurrentWaterBottom;
 extern short MapActorKinds[][3][16];

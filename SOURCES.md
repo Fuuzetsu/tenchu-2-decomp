@@ -1,5 +1,39 @@
 # Provenance
 
+## Visible-actor roster storage (2026-12-06)
+
+Starting at 6801f53, VisibleActors gains one shared C definition with an inferred
+forty-pointer capacity. GAME's 800c2eb8..800c2f58 and TRIAL's
+800b8620..800b86c0 are complete repeated 160-byte intervals ending at the
+independently addressed Actors registries. The matching UpdateActor bodies
+append CurrentActor through a four-byte scaled index; UpdateAndDrawActors resets
+the count and consumes exactly that published pointer sequence. These roles
+establish the element type and live-count relationship, not a checked limit.
+
+Additional read-only comparison comes from ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/main.exe/main.exe.h declares
+VISIBLE_CHARACTERS_ON_STAGE_[MAX_HUMANS], and HUMAN.C's creation check establishes
+MAX_HUMANS as forty. The update/draw functions publish and consume its visible
+roster by count. config/symbols.main.exe.txt and symbols.trial.exe.txt each place
+the next independently addressed debug-camera storage exactly 160 bytes later.
+This corroborates the allocation inference in T2; it is not a claim of matching
+T1/T2 controller instructions, recovered T2 debug symbols or imported SDK code.
+
+This combined layout/type/precedent evidence resolves the earlier conservative
+visible-roster ownership question. T2 still performs unchecked appends and count-
+limited drawing. The forty-slot storage is distinct from the active quota of
+four through eight, the two local activation partitions of 36, and Actors' own
+144-byte neighboring intervals. The Actors array remains unsized; neither T1's
+live-actor limit nor its separate saved-draw-mode array is imported into T2.
+
+Two BSS owners reserve 320 bytes inside the original startup-clear ranges and
+beyond both file payloads. They add no function or initialized-file-byte credit.
+One new C file brings the game C-source scope to 1,307. Ignored
+.build/visible-actor-storage-20261206/ records the source-object extent, original
+and linked boundaries, reference hashes/revision and required logs. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Map visibility exits and collision-node construction (2026-12-06)
 
 Starting at 07e4bbe, IsMapCellOnScreen and IsTrialTerrainOnScreen share a typed

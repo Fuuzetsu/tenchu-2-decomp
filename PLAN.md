@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+GAME/TRIAL visible-actor rosters now own their forty-pointer intervals as typed
+C storage, adding 320 external BSS bytes in one new source (1,307 total). T2's
+repeated complete intervals and reader/writer roles are corroborated by T1's
+forty-entry roster layout and usage. This is an inferred allocation, not a new
+T2 bounds check or a capacity for the separate Actors registry. Evidence is
+.build/visible-actor-storage-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+remaining ownership/source review and the three explicit trial source forms.
+
 Map visibility now shares a typed projection helper and coordinate predicate,
 with every early return visible in its caller. TRIAL collision-node construction
 uses typed bounds and explicit node completion. Three functions retain 9,488
