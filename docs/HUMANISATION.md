@@ -583,6 +583,14 @@ the review scope, not completed humanisation.
   GAME/TRIAL; following zero bytes and decoded-workspace capacity stay separate.
   Prior mission-audio/interface work overlaps this review.
 
+- Standalone audio/record data: MENU/SAVE/boot reuse the matching bank/level
+  definitions, and MENU reuses the XA playback/archive records. Their 46 bytes
+  remain file-backed zero storage, with intervening gaps separate. Two inline
+  record-screen formats naturally join the existing uncleared-time literal,
+  adding seven data bytes while preserving all 1,992 text bytes and string
+  pooling. Existing linker aliases refer into the source-owned literal block.
+  No new source file, function review or SDK implementation is counted.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |

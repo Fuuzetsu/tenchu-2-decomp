@@ -1,5 +1,18 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Continuing humanisation (2026-12-06)
+
+Standalone audio state now reuses the existing GAME/TRIAL typed definitions:
+46 file-backed zero bytes in MENU/SAVE/boot. MENU's record screen uses ordinary
+inline name/integer formats, naturally reproducing its fifteen-byte literal
+block and all 1,992 instruction bytes. The seven newly owned literal bytes bring
+this increment to 53 net file bytes, with no new C sources or functions.
+Evidence is .build/standalone-data-humanisation-20261206/. Wider storage review
+and all three trial source-form debts remain open. Continue humanising; the
+user has explicitly requested ongoing work until completion or another stop.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
 ## Resumed humanisation (2026-12-05)
 
 The user resumed humanisation after the temporary pause at 72038f8. The audio

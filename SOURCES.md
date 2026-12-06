@@ -1,5 +1,36 @@
 # Provenance
 
+## Standalone audio storage and record-screen literals (2026-12-06)
+
+Starting at ecbaea7, the existing sound_effect_state.c definitions now own the
+bank and level halfwords in MENU (80139508), SAVE (801b9a2c) and boot (80036388).
+MENU also reuses xa_state.c at 80139510 for the seven playback fields (26 bytes)
+and xa_archive_state.c at 80139530 for the catalog pointer and CD position
+(eight bytes). The matching audio consumers establish the field widths and
+order. All 46 bytes are zero in the pinned original payloads; the separate
+inter-object gaps remain preserved. This recovers game-owned state passed to
+Sony routines, without recovering another SDK implementation.
+
+RunRecordsMenu now spells its name and integer formats as ordinary string
+literals. Their order around the existing uncleared-time literal naturally
+emits the complete fifteen-byte block at 80139484: "_%s", "00:00.0", "%d",
+including each terminator. The shared integer literal remains pooled. The
+function retains all 1,992 original instruction bytes, including the unused
+formatted name. Its data ownership expands by seven bytes; the old eight bytes
+are not counted again. RecordNameFormat and RecordNumberFormat remain linker
+aliases into this source-owned literal block, with no external C declarations.
+
+Evidence is .build/standalone-data-humanisation-20261206/. Original image hashes
+are pinned in config/images.json; before.json records the individual byte spans.
+This adds 53 net file bytes and fifteen scalar/record definitions using existing
+sources. Function counts and the 1,291 distinct game C source count are unchanged.
+No new sibling source or knowledge is imported. The previous audio and menu
+read-throughs cover these callers; this is data ownership, not another additive
+function-review count. Wider storage and the three trial source-form debts
+remain open. All thirteen images compare exactly; 51 build-tool tests and Ruff
+lint/format for 302 Python files pass. Fifteen definitions link at their original
+addresses. No game runtime checks were run.
+
 ## Audio interfaces, playback and signal sampling (2026-12-05)
 
 Starting at 5a19fd1, this pass records read-throughs of 57 C instances in eighteen

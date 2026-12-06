@@ -95,7 +95,7 @@ void RunRecordsMenu(void)
                 continue;
             }
             /* The original formats the name here without drawing that string. */
-            sprintf(message, RecordNameFormat, MenuStageNames[index]);
+            sprintf(message, "_%s", MenuStageNames[index]);
             index = RecordStageOrder[character][first + row];
             if (first + row == selected)
                 stage_sprite->r = stage_sprite->g = stage_sprite->b = 128;
@@ -116,9 +116,9 @@ void RunRecordsMenu(void)
                 strcpy(message, "00:00.0");
             DrawRecordNumbers(message, -25, RecordImageLayout[row + 3].y - 8);
             SetMenuFontMode(0);
-            sprintf(message, RecordNumberFormat, record->score);
+            sprintf(message, "%d", record->score);
             DrawRecordNumbers(message, 40, RecordImageLayout[row + 3].y - 8);
-            sprintf(message, RecordNumberFormat, record->stealth_kills);
+            sprintf(message, "%d", record->stealth_kills);
             DrawRecordNumbers(message, 105, RecordImageLayout[row + 3].y - 8);
         }
         /* Arrow visibility is narrowed to a signed byte before the layout store. */

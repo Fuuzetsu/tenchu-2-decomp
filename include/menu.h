@@ -155,7 +155,7 @@ extern char *MenuStageText;
 extern char MenuStageTextPath[], MenuStageLineDelimiter[];
 extern char PrologueBackgroundPath[], PrologueTextFirstPath[], PrologueTextLastPath[];
 extern char MenuNarrationPath[];
-extern char RecordNameFormat[], RecordTimeFormat[], RecordNumberFormat[];
+extern char RecordTimeFormat[];
 extern MenuImageLayout SaveOptionsImageLayout[6], SaveOptionsBackdropLayout[3];
 extern int MenuSaveOptionsMode;
 extern unsigned int MenuCardFlags[];

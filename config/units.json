@@ -17466,8 +17466,8 @@
         "RunRecordsMenu"
       ],
       "sdata": {
-        "start": "0x39c88",
-        "size": 8
+        "start": "0x39c84",
+        "size": 15
       },
       "gp_externs": [
         "MenuPreviousInput",
@@ -18166,6 +18166,30 @@
         "address": "0x8016ea38",
         "size": 16,
         "symbol": "VectorDifference"
+      }
+    },
+    {
+      "source": "src/game.exe/sound_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d08",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/xa_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d10",
+        "size": 26
+      }
+    },
+    {
+      "source": "src/game.exe/xa_archive_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x39d30",
+        "size": 8
       }
     }
   ],
@@ -19361,6 +19385,14 @@
         "start": "0x2c204",
         "size": 4
       }
+    },
+    {
+      "source": "src/game.exe/sound_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x2c22c",
+        "size": 4
+      }
     }
   ],
   "slps_030.40": [
@@ -20052,6 +20084,14 @@
       "functions": [],
       "sdata": {
         "start": "0x24b94",
+        "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/sound_effect_state.c",
+      "functions": [],
+      "sdata": {
+        "start": "0x24b88",
         "size": 4
       }
     }

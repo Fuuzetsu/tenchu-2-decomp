@@ -357,6 +357,7 @@ PROVIDE(MenuStageLineDelimiter = 0x8013947c);
 PROVIDE(LoadMenuStageNames = 0x8010b0a4);
 PROVIDE(strtok = 0x8012a444);
 PROVIDE(atoi = 0x8012b8e4);
+/* Literal aliases owned by records.c. */
 PROVIDE(RecordNameFormat = 0x80139484);
 PROVIDE(RecordUnknownTime = 0x80139488);
 PROVIDE(RecordNumberFormat = 0x80139490);
