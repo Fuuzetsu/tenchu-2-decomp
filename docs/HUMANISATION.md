@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Screen-blend layout and inputs: a typed packet/rectangle scratch view, shared
+  coverage/cell dimensions, corner count and delay step clarify the renderer.
+  Thirty callers name the uniform pattern; invalid patterns retain old cells.
+  Twenty-one units retain 32,888 text and 220 switch-data bytes, without new
+  function/source/storage coverage.
+
 - Visibility scratchpad views: typed 308-byte map and 16-byte object layouts
   replace independent address casts. Point pads, TRIAL's unread extent writes,
   repeated limit loads and projection/return order remain. Four GAME/TRIAL

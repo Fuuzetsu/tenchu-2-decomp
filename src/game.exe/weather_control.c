@@ -1,4 +1,5 @@
 #include "weather.h"
+#include "screen_effect.h"
 #include "audio.h"
 
 int rand(void);
@@ -25,7 +26,7 @@ void UpdateThunder(void)
     {
         if ((rand() & 255) == 0)
         {
-            DrawPatternedScreenBlend(128, 0, 1, 4);
+            DrawPatternedScreenBlend(128, SCREEN_BLEND_UNIFORM, 1, 4);
             ThunderDelay = rand() & 31;
             ThunderTime = ThunderDelay + 4;
         }
@@ -34,7 +35,8 @@ void UpdateThunder(void)
     {
         ThunderTime--;
         if (ThunderTime >= ThunderDelay)
-            DrawPatternedScreenBlend((short)((ThunderTime - ThunderDelay) * 32), 0, 1, 4);
+            DrawPatternedScreenBlend((short)((ThunderTime - ThunderDelay) * 32),
+                                    SCREEN_BLEND_UNIFORM, 1, 4);
         else if (!ThunderTime)
             PlaySoundEffect(43, 127);
     }

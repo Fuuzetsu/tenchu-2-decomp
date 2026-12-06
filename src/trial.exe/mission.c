@@ -572,7 +572,7 @@ objectives:
                     countdown = 0;
                     if (fade >= TRIAL_FAILURE_SHADE)
                         fade = TRIAL_FAILURE_SHADE;
-                    DrawPatternedScreenBlend(fade, 0, 2, 1);
+                    DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 1);
                     if (fade == TRIAL_FAILURE_SHADE)
                         DrawTrialFailurePrompt();
                     if (pressed == MENU_BUTTON_CONFIRM) {
@@ -601,7 +601,7 @@ objectives:
                 fade = TRIAL_SCREEN_BLACK;
                 phase = TRIAL_MISSION_FINISHED;
             }
-            DrawPatternedScreenBlend(fade, 0, 2, 1);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 1);
             if (phase == TRIAL_MISSION_FINISHED)
                 break;
         }

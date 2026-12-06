@@ -32,7 +32,7 @@ short RunTrialMapEditor(void)
                 phase = EDITOR_EDIT;
                 TrialEditorRawInput = ReadPadPorts();
             }
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
             UpdateTrialEditorTools();
             break;
         case EDITOR_EDIT:
@@ -153,7 +153,7 @@ request_menu_reset:
                 fade = 255;
                 running = 0;
             }
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
             UpdateTrialEditorTools();
             break;
         }

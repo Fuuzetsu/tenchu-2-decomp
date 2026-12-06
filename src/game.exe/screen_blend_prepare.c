@@ -13,7 +13,8 @@ void PrepareScreenBlend(int depth)
     quad = (POLY_F4 *)(page + 1);
     setPolyF4(quad);
     setSemiTrans(quad, 1);
-    setXYWH(quad, -160, -120, 320, 240);
+    setXYWH(quad, -SCREEN_BLEND_WIDTH / 2, -SCREEN_BLEND_HEIGHT / 2,
+            SCREEN_BLEND_WIDTH, SCREEN_BLEND_HEIGHT);
     setRGB0(quad, 0, 0, 0);
     setDrawTPage(page, 0, 1, getTPage(2, 1, 0, 0));
     MargePrim(page, quad);

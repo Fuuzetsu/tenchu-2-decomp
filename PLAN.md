@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Screen blending now names its 320x240 coverage, 40x30 cells, corner count and
+intensity delay step. A typed packet/rectangle scratch view matches both 900-byte
+renderers, and thirty callers name their uniform pattern. Twenty-one affected
+units retain 32,888 text and 220 switch-data bytes. Evidence is
+.build/screen-blend-layout-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue trial terrain-lighting source review.
+
 Map and object visibility now expose their scratchpad layouts through typed
 views: 36 input points plus projected coordinates/limits, and the separate
 single-point object probe. All four instances individually match 8,208 text

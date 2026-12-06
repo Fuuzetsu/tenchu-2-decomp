@@ -4,6 +4,7 @@ void InitScreenBlendPattern(ScreenBlendCell *cell, short pattern)
 {
     int row, column, distance;
 
+    /* Unknown pattern IDs leave every existing cell unchanged. */
     for (row = 0; row < SCREEN_BLEND_GRID_HEIGHT; row++) {
         for (column = 0; column < SCREEN_BLEND_GRID_WIDTH; cell++, column++) {
             if (pattern == SCREEN_BLEND_UNIFORM) {

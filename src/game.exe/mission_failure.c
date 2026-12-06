@@ -51,10 +51,10 @@ short RunMissionFailure(void)
         }
         if (fade > 0) {
             fade -= 4;
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
         } else if (fade < 0) {
             fade += 4;
-            DrawPatternedScreenBlend(fade + 256, 0, 2, 0);
+            DrawPatternedScreenBlend(fade + 256, SCREEN_BLEND_UNIFORM, 2, 0);
             if (fade >= 0)
                 break;
         }

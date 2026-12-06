@@ -1,4 +1,5 @@
 #include "story_playback.h"
+#include "screen_effect.h"
 #include "actor.h"
 #include "effect.h"
 #include "memory.h"
@@ -96,17 +97,17 @@ int RunEventModule(void)
             }
             if (StoryPicture > 0) {
                 if ((short)StoryPictureRemaining < 8) {
-                    DrawPatternedScreenBlend(StoryPictureRemaining << 5, 0, 2, 3);
+                    DrawPatternedScreenBlend(StoryPictureRemaining << 5, SCREEN_BLEND_UNIFORM, 2, 3);
                     StoryPictureSprite.r = StoryPictureSprite.g =
                         StoryPictureSprite.b = (unsigned char)StoryPictureRemaining * 16;
                 } else if ((short)StoryPictureRemaining > (short)StoryPictureDuration - 8) {
                     DrawPatternedScreenBlend((StoryPictureDuration -
-                                             StoryPictureRemaining) << 5, 0, 2, 3);
+                                             StoryPictureRemaining) << 5, SCREEN_BLEND_UNIFORM, 2, 3);
                     StoryPictureSprite.r = StoryPictureSprite.g = StoryPictureSprite.b =
                         ((unsigned char)StoryPictureDuration -
                          (unsigned char)StoryPictureRemaining) * 16;
                 } else {
-                    DrawPatternedScreenBlend(255, 0, 2, 3);
+                    DrawPatternedScreenBlend(255, SCREEN_BLEND_UNIFORM, 2, 3);
                     StoryPictureSprite.r = StoryPictureSprite.g = StoryPictureSprite.b = 128;
                 }
                 DrawSprite(&StoryPictureSprite, 2);

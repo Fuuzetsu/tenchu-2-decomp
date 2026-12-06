@@ -1,5 +1,31 @@
 # Provenance
 
+## Screen-blend scratch layout, dimensions and pattern inputs (2026-12-06)
+
+Starting at 6c00a72, DrawPatternedScreenBlend uses a 44-byte scratchpad view:
+its 36-byte POLY_G4 template is followed by the eight-byte moving RECT at offset
+0x24. The view replaces independent address casts without allocating storage.
+Both GAME/TRIAL copies individually retain all 900 instruction bytes. The
+renderer shares names for 320x240 coverage, eight-by-eight cells of 40x30 pixels,
+four corners and the intensity reduction of eight per delay unit. Flat color
+and blend-preparation quads use the same named coverage.
+
+All thirty source call sites now explicitly select SCREEN_BLEND_UNIFORM. The
+GPU blend parameter and ordering-table depth remain distinct unchanged inputs.
+Cell-level clamping precedes corner-level clamping; short intensity narrowing,
+packet copy/link order, texture-page setup and final work pointer are unchanged.
+Unknown pattern IDs still leave existing cells untouched, and the caller still
+caches those IDs after initialization. No pattern clamp or zeroing is added.
+
+Twenty-one directly affected units contain 28 function instances, including
+unchanged functions in the same units, and retain 32,888 text and 220 switch-data
+bytes. The ScreenBlendCell layout and all storage are unchanged. This deepens
+prior source reviews without adding functions, sources or coverage. No sibling
+code or identities are imported. Ignored unit/call-site metadata and logs are
+.build/screen-blend-layout-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Typed visibility scratchpad views (2026-12-06)
 
 Starting at aea323d, include/map_visibility.h describes the scratch layout shared

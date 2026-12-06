@@ -1,4 +1,5 @@
 #include "mission.h"
+#include "screen_effect.h"
 #include "actor_ai.h"
 #include "actor_damage.h"
 #include "audio.h"
@@ -328,7 +329,8 @@ short RunMission(void)
             if (--ending_ticks <= i)
                 break;
             if (ending_ticks < MISSION_FADE_TICKS) {
-                DrawPatternedScreenBlend((MISSION_FADE_TICKS - ending_ticks) * 4, 0, 2, 0);
+                DrawPatternedScreenBlend((MISSION_FADE_TICKS - ending_ticks) * 4,
+                                        SCREEN_BLEND_UNIFORM, 2, 0);
                 SetMasterVolume(ending_ticks * 2);
             }
             continue;

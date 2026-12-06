@@ -1,4 +1,5 @@
 #include "actor.h"
+#include "screen_effect.h"
 #include "camera.h"
 
 int rand(void);
@@ -15,10 +16,10 @@ void UpdateMapEffects(short map)
             SpawnAmbientImpact();
         break;
     case GAME_MAP_KUBON_ISLAND:
-        DrawPatternedScreenBlend(96, 0, 1, 4);
+        DrawPatternedScreenBlend(96, SCREEN_BLEND_UNIFORM, 1, 4);
         break;
     case GAME_MAP_DEMON_MOUNTAIN:
-        DrawPatternedScreenBlend(64, 0, 1, 4);
+        DrawPatternedScreenBlend(64, SCREEN_BLEND_UNIFORM, 1, 4);
         if (!PlayerActor)
             return;
         if (!(rand() & 255)) {

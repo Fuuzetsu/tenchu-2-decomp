@@ -1,4 +1,5 @@
 #include "mission_scenario.h"
+#include "screen_effect.h"
 #include "audio.h"
 #include "effect.h"
 #include "file.h"
@@ -283,10 +284,10 @@ short SelectMissionEquipment(void)
         if (fade) {
             if (fade > 0) {
                 fade -= EQUIPMENT_FADE_STEP;
-                DrawPatternedScreenBlend(fade, 0, 2, 0);
+                DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
             } else {
                 fade -= EQUIPMENT_FADE_STEP;
-                DrawPatternedScreenBlend(abs(fade), 0, 2, 0);
+                DrawPatternedScreenBlend(abs(fade), SCREEN_BLEND_UNIFORM, 2, 0);
                 if (fade <= -EQUIPMENT_FADE_LIMIT)
                     break;
             }

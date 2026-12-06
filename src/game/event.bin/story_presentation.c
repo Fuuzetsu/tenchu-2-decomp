@@ -12,22 +12,26 @@ void DrawStoryPresentation(int frame)
 
     switch ((short)(StoryFade.kind - STORY_FADE_IN)) {
     case STORY_FADE_IN - STORY_FADE_IN:
-        DrawPatternedScreenBlend(255 - StoryFade.elapsed * 255 / StoryFade.duration, 0, 2, 2);
+        DrawPatternedScreenBlend(255 - StoryFade.elapsed * 255 / StoryFade.duration,
+                                SCREEN_BLEND_UNIFORM, 2, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.kind = STORY_SCREEN_NONE;
         break;
     case STORY_FADE_OUT - STORY_FADE_IN:
-        DrawPatternedScreenBlend(StoryFade.elapsed * 255 / StoryFade.duration, 0, 2, 2);
+        DrawPatternedScreenBlend(StoryFade.elapsed * 255 / StoryFade.duration,
+                                SCREEN_BLEND_UNIFORM, 2, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.elapsed = StoryFade.duration;
         break;
     case STORY_WHITE_IN - STORY_FADE_IN:
-        DrawPatternedScreenBlend(255 - StoryFade.elapsed * 255 / StoryFade.duration, 0, 1, 2);
+        DrawPatternedScreenBlend(255 - StoryFade.elapsed * 255 / StoryFade.duration,
+                                SCREEN_BLEND_UNIFORM, 1, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.kind = STORY_SCREEN_NONE;
         break;
     case STORY_WHITE_OUT - STORY_FADE_IN:
-        DrawPatternedScreenBlend(StoryFade.elapsed * 255 / StoryFade.duration, 0, 1, 2);
+        DrawPatternedScreenBlend(StoryFade.elapsed * 255 / StoryFade.duration,
+                                SCREEN_BLEND_UNIFORM, 1, 2);
         if (StoryFade.elapsed++ > StoryFade.duration)
             StoryFade.elapsed = StoryFade.duration;
         break;

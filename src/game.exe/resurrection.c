@@ -1,4 +1,5 @@
 #include "actor_damage.h"
+#include "screen_effect.h"
 #include "audio.h"
 #include "camera.h"
 #include "item.h"
@@ -122,9 +123,10 @@ void ControlResurrection(ItemSlot *slot)
             face = model->header->faces;
             for (i = 0; i < model->header->face_count; i++)
                 face[i].texture_page &= 0xff9f;
-            DrawPatternedScreenBlend(255, 0, 1, 4);
+            DrawPatternedScreenBlend(255, SCREEN_BLEND_UNIFORM, 1, 4);
         } else if (object->ticks >= 46) {
-            DrawPatternedScreenBlend(((unsigned short)object->ticks - 45) * 4, 0, 1, 4);
+            DrawPatternedScreenBlend(((unsigned short)object->ticks - 45) * 4,
+                                    SCREEN_BLEND_UNIFORM, 1, 4);
         } else if (object->ticks == 15) {
             position = *(VECTOR *)object->part.coord.coord.t;
             position.vy -= 500;
@@ -136,7 +138,7 @@ void ControlResurrection(ItemSlot *slot)
             (!MapStreamingBusy && XaPlaybackState == XA_STOPPED))
             ResurrectionReturnTicks++;
         if (ResurrectionReturnTicks < 15) {
-            DrawPatternedScreenBlend(255, 0, 1, 4);
+            DrawPatternedScreenBlend(255, SCREEN_BLEND_UNIFORM, 1, 4);
             if (object->target.actor && (ResurrectionVoiceTicks++ & 15) == 15)
                 if (!(rand() & 3))
                     PlayActorVoiceRelativeTo(object->target.actor,
@@ -144,7 +146,8 @@ void ControlResurrection(ItemSlot *slot)
             setVector(object->owner->position, ResurrectionPosition.vx,
                 ResurrectionPosition.vy, ResurrectionPosition.vz);
         } else {
-            DrawPatternedScreenBlend((unsigned short)object->ticks * 4 + 255, 0, 1, 4);
+            DrawPatternedScreenBlend((unsigned short)object->ticks * 4 + 255,
+                                    SCREEN_BLEND_UNIFORM, 1, 4);
             if (object->ticks < -63) {
                 ConcealmentMode = CONCEALMENT_NONE;
                 RemoveItem(slot);

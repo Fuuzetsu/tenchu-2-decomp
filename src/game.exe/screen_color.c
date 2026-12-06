@@ -6,7 +6,8 @@ void DrawColorScreenBlend(unsigned long color, int unused, short blend, int dept
     POLY_F4 *quad = (POLY_F4 *)GsGetWorkBase();
     DR_TPAGE *page;
 
-    setXYWH(quad, -160, -120, 320, 240);
+    setXYWH(quad, -SCREEN_BLEND_WIDTH / 2, -SCREEN_BLEND_HEIGHT / 2,
+            SCREEN_BLEND_WIDTH, SCREEN_BLEND_HEIGHT);
     *(unsigned long *)&quad->r0 = color;
     setPolyF4(quad);
     setSemiTrans(quad, 1);

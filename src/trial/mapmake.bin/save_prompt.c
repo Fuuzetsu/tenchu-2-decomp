@@ -1,4 +1,5 @@
 #include "trial_menu.h"
+#include "screen_effect.h"
 #include "menu.h"
 #include "audio.h"
 #include "pad.h"
@@ -24,7 +25,7 @@ short ConfirmTrialEditorSave(void)
                 fade = 255;
                 phase = SHOW_PROMPT;
             }
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
         } else if (phase == SHOW_PROMPT) {
             fade -= 16;
             if (fade <= 0) {
@@ -32,7 +33,7 @@ short ConfirmTrialEditorSave(void)
                 buttons = ReadPadPorts();
                 phase = CHOOSE_SAVE;
             }
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
         } else if (phase == CHOOSE_SAVE) {
             pressed = buttons;
             buttons = ReadPadPorts();
@@ -58,7 +59,7 @@ short ConfirmTrialEditorSave(void)
                 fade = 255;
                 phase = PROMPT_DONE;
             }
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
         }
         if (phase > HIDE_EDITOR) {
             UpdateTrialConfirmation(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_SAVE_BEFORE_EXIT],

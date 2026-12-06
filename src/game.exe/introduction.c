@@ -84,7 +84,7 @@ short RunIntroduction(void)
         DrawSprite(sprite, 1);
         DrawSprite(subtitle, 1);
         shade = i < 0 ? -i : i;
-        DrawPatternedScreenBlend(shade, 0, 2, 0);
+        DrawPatternedScreenBlend(shade, SCREEN_BLEND_UNIFORM, 2, 0);
         PresentFrame(0);
         i--;
     } while (i > -256);
@@ -150,10 +150,10 @@ short RunIntroduction(void)
         DrawBackground(background, 2);
         if (fade > 0) {
             fade -= 4;
-            DrawPatternedScreenBlend(fade, 0, 2, 0);
+            DrawPatternedScreenBlend(fade, SCREEN_BLEND_UNIFORM, 2, 0);
         } else if (fade < 0) {
             fade += 4;
-            DrawPatternedScreenBlend(fade + 256, 0, 2, 0);
+            DrawPatternedScreenBlend(fade + 256, SCREEN_BLEND_UNIFORM, 2, 0);
             if (fade >= 0)
                 break;
         }
