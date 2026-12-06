@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial collision footprints: seven geometry masks connect object cutouts,
+  raised surfaces, queries, neighbor extension and the rectangle table. Edge
+  clipping names row/column bits while preserving all mask operations and
+  signed narrowing. Three functions retain 2,632 bytes and related tables retain
+  80 bytes; earlier coverage overlaps, with no new source or storage credit.
+
 - Trial packed maps: shared index/rotation field names connect encoding,
   decoding and editor rotation. The decoder names its placement-surface mask;
   unmasked packing, truncation, placement overwrites and brush-update policy

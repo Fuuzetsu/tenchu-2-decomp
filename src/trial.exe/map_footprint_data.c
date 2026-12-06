@@ -17,9 +17,9 @@ unsigned short TrialFootprintNeighborMasks[9] = {
 /* Only these raised masks become plain rectangles. Each hexadecimal digit is
  * one row of the 4-by-4 mask; zero terminates the ordered search. */
 short TrialRectangularFootprints[20] = {
-    0x0660, 0x0ee0, 0x6660, 0x0666, 0x0770,
+    TRIAL_FOOTPRINT_CENTER_MASK, 0x0ee0, 0x6660, 0x0666, 0x0770,
     0x7770, 0x0777, (short)0xeee0, 0x0eee,
-    0x0ff0, 0x6666, 0x0fff, (short)0xfff0,
-    (short)0xeeee, 0x7777, 0x00ff, 0x3333,
-    (short)0xff00, (short)0xcccc, 0
+    TRIAL_FOOTPRINT_X_STRIP_MASK, TRIAL_FOOTPRINT_Z_STRIP_MASK, 0x0fff, (short)0xfff0,
+    (short)0xeeee, 0x7777, TRIAL_FOOTPRINT_LOW_Z_MASK, TRIAL_FOOTPRINT_LOW_X_MASK,
+    (short)TRIAL_FOOTPRINT_HIGH_Z_MASK, (short)TRIAL_FOOTPRINT_HIGH_X_MASK, 0
 };

@@ -1,5 +1,28 @@
 # Provenance
 
+## Trial collision footprint geometry (2026-12-06)
+
+Starting at e4d074a, seven repeated masks name their occupied geometry: the
+central four subcells, full-X/full-Z strips and low/high halves of each axis.
+GetTerrainHeight establishes bit order as subcell_z * 4 + subcell_x, with offsets
+measured from x1/z1. ApplyTrialObjectFootprint stores the complement in the
+ground node and the occupied mask in the raised node. GetTrialObjectFootprint,
+ExtendTrialObjectFootprint and the ordered rectangle table now share the names.
+No assumed model identity or compass direction is needed. Map-edge clipping
+names its first/last row/column bits and their four corner combinations; row
+order runs opposite world Z. Remaining hexadecimal edge masks preserve their
+explicit bit layouts.
+
+Strict containment, differing height gates, unknown nonzero kinds' unwritten
+local mask, signed complements/casts, neighbor-mask ordering and the first
+matching rectangle remain unchanged. The table's zero terminator and all 80
+data bytes are exact. Three function instances retain 2,632 text bytes, with no
+new functions, sources or storage. Earlier terrain/object reviews overlap.
+No sibling knowledge is imported. Ignored evidence is
+.build/trial-footprint-masks-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Trial packed map fields (2026-12-06)
 
 Starting at 859d782, DecodeTrialMap, PackTrialMap and EditTrialTerrain share

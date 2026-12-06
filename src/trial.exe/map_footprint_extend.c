@@ -6,6 +6,12 @@ int abs(int value);
  * masks to ordinary rectangles. The ground mask remains subdivided. */
 void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
 {
+    enum {
+        CLIP_FIRST_ROW = 1,
+        CLIP_LAST_ROW = 2,
+        CLIP_FIRST_COLUMN = 4,
+        CLIP_LAST_COLUMN = 8
+    };
     int row = abs(ground->z2 - 3200) / 200;
     int column = (ground->x1 + 3200) / 200;
     unsigned short footprint = ~ground->coverage_mask;
@@ -19,47 +25,47 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
     first_row = row - 1;
     if (first_row < 0) {
         first_row = row;
-        if (footprint == 0x0660) {
+        if (footprint == TRIAL_FOOTPRINT_CENTER_MASK) {
             ground->coverage_mask &= 0x9fff;
-            mask = 1;
-        } else if (footprint == 0x0ff0)
+            mask = CLIP_FIRST_ROW;
+        } else if (footprint == TRIAL_FOOTPRINT_X_STRIP_MASK)
             ground->coverage_mask &= 0x000f;
     }
     last_row = row + 1;
-    if (last_row >= 32) {
+    if (last_row >= TRIAL_MAP_ROWS) {
         last_row = row;
-        if (footprint == 0x0660) {
+        if (footprint == TRIAL_FOOTPRINT_CENTER_MASK) {
             ground->coverage_mask &= 0xfff9;
-            mask |= 2;
-        } else if (footprint == 0x0ff0)
+            mask |= CLIP_LAST_ROW;
+        } else if (footprint == TRIAL_FOOTPRINT_X_STRIP_MASK)
             ground->coverage_mask &= 0xf000;
     }
     first_column = column - 1;
     if (first_column < 0) {
         first_column = column;
-        if (footprint == 0x0660) {
+        if (footprint == TRIAL_FOOTPRINT_CENTER_MASK) {
             ground->coverage_mask &= 0xfeef;
-            mask |= 4;
-        } else if (footprint == 0x6666)
+            mask |= CLIP_FIRST_COLUMN;
+        } else if (footprint == TRIAL_FOOTPRINT_Z_STRIP_MASK)
             ground->coverage_mask &= 0x8888;
     }
     last_column = column + 1;
-    if (last_column >= 32) {
+    if (last_column >= TRIAL_MAP_COLUMNS) {
         last_column = column;
-        if (footprint == 0x0660) {
+        if (footprint == TRIAL_FOOTPRINT_CENTER_MASK) {
             ground->coverage_mask &= 0xf77f;
-            mask |= 8;
-        } else if (footprint == 0x6666)
+            mask |= CLIP_LAST_COLUMN;
+        } else if (footprint == TRIAL_FOOTPRINT_Z_STRIP_MASK)
             ground->coverage_mask &= 0x1111;
     }
-    if (footprint == 0x0660) {
-        if (mask == 5)
+    if (footprint == TRIAL_FOOTPRINT_CENTER_MASK) {
+        if (mask == (CLIP_FIRST_ROW | CLIP_FIRST_COLUMN))
             ground->coverage_mask &= 0x8eef;
-        if (mask == 9)
+        if (mask == (CLIP_FIRST_ROW | CLIP_LAST_COLUMN))
             ground->coverage_mask &= 0x177f;
-        if (mask == 6)
+        if (mask == (CLIP_LAST_ROW | CLIP_FIRST_COLUMN))
             ground->coverage_mask &= 0xfee8;
-        if (mask == 10)
+        if (mask == (CLIP_LAST_ROW | CLIP_LAST_COLUMN))
             ground->coverage_mask &= 0xf771;
     }
     for (r = first_row; r <= last_row; r++) {
@@ -69,27 +75,27 @@ void ExtendTrialObjectFootprint(TerrainNode *ground, TerrainNode *raised)
             neighbor = (r - row + 1) * 3 + (c - column + 1);
             mask = GetTrialObjectFootprint(r, c, ground->y);
             switch (footprint) {
-            case 0x0660:
+            case TRIAL_FOOTPRINT_CENTER_MASK:
                 if (!((unsigned short)mask & TrialFootprintNeighborTests[neighbor]))
                     ground->coverage_mask &= TrialFootprintNeighborMasks[neighbor];
                 break;
-            case 0x0ff0:
+            case TRIAL_FOOTPRINT_X_STRIP_MASK:
                 if (neighbor == 1 && (mask & 0x000f) != 0x000f)
                     ground->coverage_mask &= 0x0fff;
                 if (neighbor == 7 && (mask & 0xf000) != 0xf000)
                     ground->coverage_mask &= 0xfff0;
                 break;
-            case 0x6666:
+            case TRIAL_FOOTPRINT_Z_STRIP_MASK:
                 if (neighbor == 3 && (mask & 0x8008) != 0x8008)
                     ground->coverage_mask &= 0xeeee;
                 if (neighbor == 5 && (mask & 0x1001) != 0x1001)
                     ground->coverage_mask &= 0x7777;
                 break;
             /* Half-cell shapes do not extend into adjacent cells. */
-            case 0x00ff:
-            case 0x3333:
-            case 0xff00:
-            case 0xcccc:
+            case TRIAL_FOOTPRINT_LOW_Z_MASK:
+            case TRIAL_FOOTPRINT_LOW_X_MASK:
+            case TRIAL_FOOTPRINT_HIGH_Z_MASK:
+            case TRIAL_FOOTPRINT_HIGH_X_MASK:
                 break;
             }
         }

@@ -187,6 +187,19 @@ enum TrialObjectFootprintKind {
     TRIAL_FOOTPRINT_HALF = 4
 };
 
+/* Occupied portions of TerrainNode's 4-by-4 X/Z grid. Bit zero is the
+ * low-X/low-Z corner; each higher nibble advances toward high Z. Ground
+ * cutouts use the complement, while raised object surfaces use these bits. */
+enum TrialObjectFootprintMask {
+    TRIAL_FOOTPRINT_CENTER_MASK = 0x0660,
+    TRIAL_FOOTPRINT_X_STRIP_MASK = 0x0ff0,
+    TRIAL_FOOTPRINT_Z_STRIP_MASK = 0x6666,
+    TRIAL_FOOTPRINT_LOW_Z_MASK = 0x00ff,
+    TRIAL_FOOTPRINT_LOW_X_MASK = 0x3333,
+    TRIAL_FOOTPRINT_HIGH_Z_MASK = 0xff00,
+    TRIAL_FOOTPRINT_HIGH_X_MASK = 0xcccc
+};
+
 /* These select the campaign container IDs, but trial never drops their items.
  * Every other subtype selects the plain breakable-container ID. */
 enum TrialObjectContainerKind {

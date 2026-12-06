@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial collision footprints now name the center, axis strips and four half-cell
+masks consistently across application, queries, neighbor extension and the
+rectangle table. Map-edge clipping names its row/column bits. Three functions
+retain 2,632 text bytes and the related tables retain 80 data bytes. Evidence is
+.build/trial-footprint-masks-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue actor cue and clip-specific behavior review.
+
 Trial map packing, decoding and editor rotation now share named six-bit index
 and two-bit rotation fields. Decoding uses the existing placement-surface mask;
 packing retains unmasked inputs and byte truncation. Three functions retain
