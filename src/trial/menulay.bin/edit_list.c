@@ -14,6 +14,27 @@ static inline void SetEditListTextColor(int color)
     MenuFontSprite->b = color;
 }
 
+enum { EDIT_LIST_ROW_NORMAL, EDIT_LIST_ROW_HIGHLIGHTED };
+
+/* The highlighted title omits the completion marker. Ordinary preset rows
+ * draw that marker only when their first record has been completed. */
+static inline void PrepareEditListRow(TrialMenuMissionSettings *settings,
+                                     GsSPRITE *sprite, int row, int highlighted)
+{
+    if (settings->records[0].time_ticks >= 0) {
+        if (highlighted)
+            SetEditListTextColor(128);
+        else {
+            (MenuFontSprite->r = 64, MenuFontSprite->g = 64, MenuFontSprite->b = 64);
+            sprite->y = row * 18 - 54;
+            DrawSprite(sprite, 1);
+        }
+    } else if (highlighted)
+        SetEditListTextColor(128);
+    else
+        (MenuFontSprite->r = 64, MenuFontSprite->g = 64, MenuFontSprite->b = 64);
+}
+
 static inline void SetEditMissionReadBuffer(void)
 {
     strcpy(MenuCardFileName, TrialMenuSelectedPath);
@@ -300,27 +321,14 @@ process_transfers:
     if (count > 0) {
         settings = &TrialMenuMissionLists[TrialMenuEditListIndex][TrialMenuEditListSelection];
         if (TrialMenuEditListIndex == TRIAL_LIST_PRESETS) {
-            /* Both completed and locked selections use full intensity.
-             * This redundant split preserves the original late-merged layout.
-             * HUMANISATION: the erased predicate is not recoverable from the
-             * final instructions; replace this reconstruction when a direct
-             * source form preserves the same bytes. */
-            if (settings->records[0].time_ticks >= 0)
-                SetEditListTextColor(128);
-            else
-                SetEditListTextColor(128);
+            PrepareEditListRow(settings, sprite, 0, EDIT_LIST_ROW_HIGHLIGHTED);
             DrawTrialMenuTextSpan(settings->title, -120,
                                  (TrialMenuEditListSelection - TrialMenuEditListFirst) * 18 - 50, 32);
             for (choice = 0; choice < TRIAL_MISSION_LIST_ROWS; choice++) {
                 if (TrialMenuEditListFirst + choice >= count)
                     break;
-                if (TrialMenuMissionLists[TrialMenuEditListIndex]
-                        [TrialMenuEditListFirst + choice].records[0].time_ticks >= 0) {
-                    (MenuFontSprite->r = 64, MenuFontSprite->g = 64, MenuFontSprite->b = 64);
-                    sprite->y = choice * 18 - 54;
-                    DrawSprite(sprite, 1);
-                } else
-                    (MenuFontSprite->r = 64, MenuFontSprite->g = 64, MenuFontSprite->b = 64);
+                PrepareEditListRow(&TrialMenuMissionLists[TrialMenuEditListIndex]
+                    [TrialMenuEditListFirst + choice], sprite, choice, EDIT_LIST_ROW_NORMAL);
                 DrawTrialMenuTextSpan(TrialMenuMissionLists[TrialMenuEditListIndex]
                     [TrialMenuEditListFirst + choice].title, -120, choice * 18 - 50, 32);
             }

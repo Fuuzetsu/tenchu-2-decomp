@@ -2,6 +2,17 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The edit-list row preparation now serves both the highlighted preset title and
+ordinary preset rows. Record completion controls the real completion marker in
+ordinary rows; highlighting sets full intensity and omits that marker. Keeping
+the existing white/gray color expression forms retains all 5,072 text bytes and
+the 128-byte frame. This removes the artificial selected-title branch without
+claiming that the helper's spelling is recovered original source. Evidence is
+.build/edit-list-row-style-20261206/. No function, source or storage counts
+change. Two explicit source-form debts remain: progress-save entry ordering and
+the trial actor radar's discarded read. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass.
+
 The shared attack controller exposes twelve paired weapon-swap checks as
 ordinary if statements, including the gunfire else arm. Terrain shading now
 passes every lookup input explicitly; its typed helper changed instructions and

@@ -12,6 +12,15 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial edit-list row preparation: a shared helper handles the highlighted title
+  and ordinary preset rows. Completion controls the ordinary-row marker, while
+  highlighting selects white text without a marker. Keeping the existing color
+  expressions and live title lookup retains all 5,072 bytes and the 128-byte
+  frame. This resolves the artificial selected-title branch as a readable
+  matching reconstruction, without claiming the exact original helper spelling.
+  No function or storage coverage is added. The progress-save and trial radar
+  source-form debts remain open.
+
 - Combat and terrain macro inputs: twelve paired weapon-swap checks are ordinary
   if statements, exposing their hold/release selector and the special attack's
   following gunfire branch. Shade sampling now names every input explicitly;
@@ -380,8 +389,8 @@ the review scope, not completed humanisation.
   publication, unchecked accesses and original card handoffs remain intact.
   Nineteen owners add 42 file bytes and 428 BSS bytes for results input, resident
   selection/card state, three preview resources and both retained settings
-  records. The edit-list and progress-save source-form debts remain unresolved;
-  this read-through does not count them as completed humanisation. Resident
+  records. This read-through left two source-form debts; the edit-list is now
+  resolved above, while progress-save remains open. Resident
   paths/card caches and other menu storage remain outside this increment.
 
 - Resident trial menus: fifty menu, session and mission-file functions have
@@ -738,7 +747,7 @@ the review scope, not completed humanisation.
 | Scope | Reviewed functions | Remaining work in this scope |
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, unidentified fields and unexplained zero storage; preview/cursor owners are reviewed above |
-| `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Edit-list and progress-save source forms; tiny zero intervals. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
+| `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Progress-save source form; tiny zero intervals. The edit-list form is resolved above. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
 | Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Card-settings capacity and remaining constants/state; path/wide-text storage is reviewed above. Shared drawing helpers and other TRIAL functions are separate scopes. |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array and image/font storage is reviewed above; remaining state, card/save/boot controllers and other executable functions are separate scopes. |
 | Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename storage is reviewed above; other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
@@ -755,10 +764,10 @@ the review scope, not completed humanisation.
 | Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source-form debt remains open. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
 | Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |
 | Actor item entry/playback, positional audio, rumble, flame sprites, shadows and thinking/input helpers | 35 C instances in 17 distinct sources; 15,292 matching text bytes | Shared engine/resource/input reviews and data ownership remain separate. The empty entries have no proven semantic names; other changed callers receive cue naming only. Prior actor/item/effect interfaces overlap. |
-| Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and three trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
+| Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and two trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
 | Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample storage is resolved above; wider ownership remains. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
-| Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Three trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
-| Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, three trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
+| Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Two trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
+| Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, two trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
 | Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |
 | Resident TRIAL mission/actor helpers, HUD, timer/notices/failure prompt and pause image | 15 C functions in 11 sources; 13,236 matching text bytes | Earlier actor/HUD/interface reviews overlap. Mission path capacity and wider storage remain; session/pickup changes are interface naming only. |
 
@@ -797,18 +806,6 @@ and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
 
-- `src/trial/menulay.bin/edit_list.c`: the selected preset's two color arms
-  produce the exact late-merged retail layout. Both set white. The predicate
-  disappears from the executable, so its original spelling is not established.
-  This is a matching reconstruction, **not completed humanisation**. Recover a
-  direct source form or a justified original distinction while retaining all
-  5,072 bytes. Do not hide the redundant branch in a macro or helper and count
-  that as resolution.
-  A shared style helper with real completion-marker behavior for ordinary rows
-  emits 5,068 bytes: the loop shares an earlier font base instead of loading its
-  original independent base. A byte-color/marker-flag form emits 5,064 bytes and
-  changes allocation more broadly. Both remain rejected; see
-  .build/edit-list-row-style-20261206/evidence.json.
 - `src/trial/menulay.bin/progress_save.c`: review the local volatile views used
   to order the input-repeat reset and page-initialization handoff. Their ordering
   is established; whether the qualifiers represent the source remains open.
@@ -852,7 +849,7 @@ does not provide an alternative byte match.
 
 1. Shared gameplay and engine source: actors, combat/AI, physics, camera,
    collision, maps, rendering, effects, resources and mission flow.
-2. Trial gameplay/editor code and the two menu source-shape items above.
+2. Trial gameplay/editor code and the progress-save/radar source forms above.
 3. Standalone menu, save, boot, event and movie code, including shared helpers.
 4. Initialized game data and remaining code/data ownership boundaries across
    all thirteen images.

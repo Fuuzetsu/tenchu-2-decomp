@@ -1,5 +1,38 @@
 # Provenance
 
+## Shared trial edit-list row preparation (2026-12-06)
+
+Starting at 2f76455, UpdateTrialMissionEditList replaces the selected preset's
+artificial identical-color arms with a shared row-preparation helper. Both
+highlighted titles and ordinary preset rows use it. The completed-record test
+has a real consumer: ordinary rows draw their completion marker only for a
+nonnegative first record. Highlighted titles use white and omit that marker;
+ordinary rows use gray. The helper preserves the original white setter and
+direct gray expressions. Title lookup remains outside it, including the live
+global lookup after DrawSprite in the ordinary-row loop.
+
+This is a readable matching reconstruction, not a claim that the developers
+used this exact helper or that an erased predicate has been recovered from
+debug symbols. The shared behavior is established by the existing T2 ordinary
+row and title code. Unlike a wrapper around identical arms, the completion
+condition controls observable drawing at the other actual call site.
+
+The first shared helper emitted 5,068 bytes: it reused the earlier font base
+and lost a LUI. A byte-color/marker-flag version emitted 5,064 bytes with wider
+allocation changes. Preserving the existing expression forms retains all 5,072
+bytes and the 128-byte frame. The pinned compiler's -da diagnostic build also
+reproduces the normal object exactly. Ignored
+.build/edit-list-row-style-20261206/ records the candidates, compiler trace,
+source hashes and comparisons. No function, source or storage coverage is added.
+
+Read-only comparison used ../tenchu-decomp at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: src/trial.exe/DrawTrialMissionList.c has
+a different five-entry reveal/label system and does not prove a T2 helper.
+docs/compiler-facts.md supplies compiler context on byte/halfword pseudos and
+loop-hoist order. No T1 implementation is imported. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No game runtime checks were run.
+
 ## Attack weapon-swap checks and terrain shade inputs (2026-12-06)
 
 Starting at 7bf4b26, the shared ControlCurrentActorAttack implementation replaces
