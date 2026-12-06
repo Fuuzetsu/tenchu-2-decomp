@@ -7,20 +7,32 @@
 #include "scratchpad.h"
 #include "sequence.h"
 
-#define clearLetterboxRows(rectangle, pixels, i) { \
-    (pixels) = valloc(0x4000); \
-    for ((i) = 4095; (i) >= 0; (i)--) \
+/* Clear the bottom 32 rows of the central 256 pixels in both draw buffers. */
+enum {
+    LETTERBOX_CLEAR_X = 32,
+    LETTERBOX_CLEAR_Y0 = 208,
+    LETTERBOX_CLEAR_Y1 = 448,
+    LETTERBOX_CLEAR_WIDTH = 256,
+    LETTERBOX_CLEAR_HEIGHT = 32,
+    LETTERBOX_CLEAR_BYTES = LETTERBOX_CLEAR_WIDTH * LETTERBOX_CLEAR_HEIGHT * sizeof(unsigned short),
+    LETTERBOX_CLEAR_WORDS = LETTERBOX_CLEAR_BYTES / sizeof(unsigned long)
+};
+
+/* Each call allocates again; the original path does not free this buffer here. */
+#define ClearLetterboxRows(rectangle, pixels, i) { \
+    (pixels) = valloc(LETTERBOX_CLEAR_BYTES); \
+    for ((i) = LETTERBOX_CLEAR_WORDS - 1; (i) >= 0; (i)--) \
         (pixels)[i] = 0; \
-    (rectangle).x = 32; \
-    (rectangle).y = 208; \
-    (rectangle).w = 256; \
-    (rectangle).h = 32; \
+    (rectangle).x = LETTERBOX_CLEAR_X; \
+    (rectangle).y = LETTERBOX_CLEAR_Y0; \
+    (rectangle).w = LETTERBOX_CLEAR_WIDTH; \
+    (rectangle).h = LETTERBOX_CLEAR_HEIGHT; \
     LoadImage(&(rectangle), (pixels)); \
     DrawSync(0); \
-    (rectangle).x = 32; \
-    (rectangle).y = 448; \
-    (rectangle).w = 256; \
-    (rectangle).h = 32; \
+    (rectangle).x = LETTERBOX_CLEAR_X; \
+    (rectangle).y = LETTERBOX_CLEAR_Y1; \
+    (rectangle).w = LETTERBOX_CLEAR_WIDTH; \
+    (rectangle).h = LETTERBOX_CLEAR_HEIGHT; \
     LoadImage(&(rectangle), (pixels)); \
     DrawSync(0); \
 }
@@ -141,14 +153,14 @@ int RunEventModule(void)
                         StoryFade.elapsed = 0;
                     } else {
                         StoryExitFrame = 16;
-                        clearLetterboxRows(rectangle, pixels, i);
+                        ClearLetterboxRows(rectangle, pixels, i);
                     }
                     break;
                 case SEQUENCE_MISSION_PHASE:
                     if ((short)SequenceRecords[next].resource != 1 &&
-                        (unsigned int)((SequenceRecords[next].kind & 15) - 3) < 2) {
+                        (unsigned int)((SequenceRecords[next].kind & SEQUENCE_OBJECTIVE_MASK) - MISSION_OBJECTIVE_WEAKEN) < 2) {
                         StoryExitFrame = 16;
-                        clearLetterboxRows(rectangle, pixels, i);
+                        ClearLetterboxRows(rectangle, pixels, i);
                     }
                     break;
                 case SEQUENCE_RESULTS:
@@ -158,11 +170,11 @@ int RunEventModule(void)
                         StoryFade.elapsed = 0;
                     } else {
                         StoryExitFrame = 16;
-                        clearLetterboxRows(rectangle, pixels, i);
+                        ClearLetterboxRows(rectangle, pixels, i);
                     }
                     break;
                 default:
-                    clearLetterboxRows(rectangle, pixels, i);
+                    ClearLetterboxRows(rectangle, pixels, i);
                     break;
                 }
             }

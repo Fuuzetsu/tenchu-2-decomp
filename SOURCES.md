@@ -1,5 +1,36 @@
 # Provenance
 
+## Story letterbox geometry and typed-helper limits (2026-12-06)
+
+Starting at 7559847, RunEventModule names its central 256x32 clear rectangles at
+X 32 and buffer Y 208/448, deriving the 16,384-byte allocation and 4,096-word
+clear from the 16-bit pixel size. These cover the bottom rows of the two 320x240
+draw buffers. Allocation still occurs at each selected clear path; writes count
+down, each LoadImage is followed by DrawSync, and this code does not free the
+buffer. The existing low-nibble weaken/defeat range also receives its verified
+objective names. README's old editor-list debt note is updated to the current
+progress-save and trial-radar source-form questions.
+
+An ordinary helper using the caller-owned rectangle avoids the earlier
+helper-local workspace duplication but emits 2,488 instead of 2,476 bytes:
+evaluating the rectangle argument before allocation changes address scheduling
+and fade-load sharing. Separating an allocating helper from uploads emits 2,464
+bytes; the returned pixel pointer is published after clearing, changing the
+three early saved-register copies. Keeping allocation and the short clear loop
+in each caller arm restores 2,476 bytes, but upload-only extraction still changes
+S0/S1 selection and stack-relative stores into pointer-relative stores. None is
+promoted. The small explicit-operand macro remains without fixed registers or
+manufactured lifetimes.
+
+The wider playback review preserves dormant pause control, disconnected input,
+reset hold, cancel/confirm results, XA start/wait and catch-up, signed picture
+timing and byte colors, scratch-stack update ordering, signed sequence links,
+event skipping, fade policies and background cleanup. No sibling knowledge is
+imported, and no function, C source or storage is added. Ignored sources/listings
+and review notes are in .build/story-letterbox-helper-20261206/. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Typed fragment UV edge sampling (2026-12-06)
 
 Starting at b99143b, RandomEdgeCoordinate in src/game.exe/fragment_init.c becomes

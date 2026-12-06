@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Story letterbox clearing: named buffer rectangles derive the existing 16 KiB
+  allocation and descending 4,096-word clear. Repeated allocations, upload/sync
+  ordering, transition gates and playback scheduling remain. Typed extraction
+  changes size or register/addressing choices, so the explicit-operand macro
+  stays. This revisits the 2,476-byte controller without new coverage credit.
+
 - Fragment UV sampling: a typed pointer helper replaces the random edge macro
   in both GAME/TRIAL initializers, retaining 3,440 bytes and 152-byte frames.
   Endpoint reads stay after each RNG call, and all six stores still overwrite

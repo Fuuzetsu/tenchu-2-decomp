@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Story playback names the 256x32 clear region in both frame buffers and derives
+its 16 KiB allocation/4,096-word loop. The explicit-operand macro remains: a
+whole helper emits 2,488 bytes, a split allocating helper 2,464, and upload-only
+extraction retains 2,476 bytes but changes registers and stack addressing.
+Evidence is .build/story-letterbox-helper-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+README now reflects the resolved edit-list branch and the two remaining trial
+source-form debts. No function, source or storage counts change.
+
 The fragment UV sampler now uses a typed pointer helper in place of its macro.
 Both GAME/TRIAL instances retain 3,440 text bytes and their 152-byte frames,
 including post-RNG endpoint reads and all six overwrites of triangle.u0.
