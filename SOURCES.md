@@ -1,5 +1,49 @@
 # Provenance
 
+## Weapon draw policy and visible model slots (2026-12-06)
+
+Starting at 72fc038, the 0x0f00 field of WeaponDefinition.kind names the existing
+draw/sheathe swap policy. It is separate from the high-nibble combat callback
+and low-byte subtype. EquipCurrentActorWeapon establishes no automatic swap,
+primary-pair swap, or both-pair swaps; the last exchanges secondary first and
+falls through to primary. Other values still skip both swaps.
+The draw flag toggles before the switch, and contact-only modes skip it.
+
+UpdateAndDrawActors draws exactly slots 0/1/2. Slots 3/4 are the alternate
+primary/secondary models exchanged by equipment and selected attack clips.
+The names describe these storage roles, not left/right hands or the presence of
+a scabbard. CreateActor still loads each named table record into its selected
+slot without validation. The table names 131 model-bearing slot entries;
+body-only contact records and the sentinel retain their original unused zeros.
+All 153 records, 58 kind groups, geometry, duplicate slots, resource pointers and
+cache fields remain in the same order. No full weapon-ID renaming is inferred.
+
+Damage, death, swimming and attack callers receive slot names only. Their
+original unconditional versus latched swaps remain, as do the special ranged
+copy from primary alternate to visible secondary, the later nulling, clip-frame
+gates and voice calls. The shared swap-active bit is not replaced by per-pair
+state. Draw/sheathe collision registration remains independent of which models
+are visible, preserving repeated-part contacts, removal and trail behavior.
+Fourteen affected compilation units retain 50,416 text bytes, 1,056 jump-table
+bytes and 11,016 initialized data bytes across GAME/TRIAL. Earlier controller
+and table reviews overlap; no functions, sources or storage are added. No sibling
+knowledge is imported. Evidence is .build/weapon-slot-humanisation-20261206/.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
+## Trial record-code typed bit helper limits (2026-12-06)
+
+At 72fc038, two ordinary inline RecordSymbolBit helpers preserve the source bit
+extraction expression but change BuildTrialRecordCode's allocation. One accepts
+an unsigned-byte value; the second keeps an int expression parameter and casts
+to byte inside, matching the macro's promoted-input form. Both emit 1,244 bytes
+and a 120-byte frame instead of 1,264/128: the input stealth-count spill disappears
+and register choices change throughout the encoder. Neither is promoted.
+The explicit-operand RECORD_BIT macro remains; no artificial spill or register
+constraint is introduced. Ignored candidates, instruction comparisons and hashes
+are in .build/record-bit-helper-20261206/. No source or coverage change, sibling
+import or game runtime check results from this investigation.
+
 ## Civilian actor category and query policies (2026-12-06)
 
 Starting at 8d0d08f, ACTOR_KIND_GROUP_CIVILIAN names the high-nibble value 0x60.

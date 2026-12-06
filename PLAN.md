@@ -2,6 +2,21 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Weapon equipment now names the draw/sheathe slot-pair policy and the five model
+slots. The shared table names all 131 model-bearing slot entries; contacts,
+per-clip swaps and the secondary-before-primary order remain. Fourteen affected
+units retain 50,416 text, 1,056 switch-data and 11,016 initialized table bytes.
+Evidence is .build/weapon-slot-humanisation-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No function, source or storage counts change.
+
+Typed record-bit extraction removes the encoder's stealth-count spill and
+shrinks its frame from 128 to 120 bytes, emitting 1,244 instead of 1,264 text
+bytes. Both a byte parameter and an int parameter with the byte cast inside are
+rejected. The readable explicit-operand macro remains; evidence is
+.build/record-bit-helper-20261206/. Continue remaining source/data interpretation
+and the two explicit trial source-form debts.
+
 Actor category 0x60 now has a shared civilian-group name grounded in mission
 population and defeat scoring. It explicitly includes armed ninja variants;
 the distinct 0x10 category and GAME/TRIAL policies remain. Actor lookup, teleport

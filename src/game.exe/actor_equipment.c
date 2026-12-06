@@ -13,15 +13,17 @@ void EquipCurrentActorWeapon(short mode)
         if (mode == WEAPON_SHEATHE && !(CurrentActor->flags & ACTOR_WEAPON_DRAWN))
             return;
         CurrentActor->flags ^= ACTOR_WEAPON_DRAWN;
-        switch (weapon->kind & 0xf00)
+        switch (weapon->kind & WEAPON_DRAW_SWAP_MASK)
         {
-        case 0:
+        case WEAPON_DRAW_SWAP_NONE:
             break;
-        case 0x200:
-            SwapCurrentActorWeapons(1, 4, WEAPON_SWAP_UNCONDITIONAL);
-            /* Two-weapon groups also exchange the first pair. */
-        case 0x100:
-            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_UNCONDITIONAL);
+        case WEAPON_DRAW_SWAP_BOTH:
+            SwapCurrentActorWeapons(ACTOR_WEAPON_SECONDARY, ACTOR_WEAPON_SECONDARY_ALTERNATE,
+                                   WEAPON_SWAP_UNCONDITIONAL);
+            /* Exchange the secondary pair first, then the primary pair. */
+        case WEAPON_DRAW_SWAP_PRIMARY:
+            SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                   WEAPON_SWAP_UNCONDITIONAL);
             break;
         }
     }

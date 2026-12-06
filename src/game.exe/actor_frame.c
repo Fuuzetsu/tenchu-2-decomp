@@ -29,12 +29,12 @@ void UpdateAndDrawActors(void)
             ResetScratchpadStack();
         }
         ModelDrawMode = MODEL_DRAW_FADED | MODEL_DRAW_SKIP_OBJECT_CHECKS | MODEL_DRAW_SKIP_VERTEX_CLIP;
-        if (actor->weapons[0])
-            DrawModelInstance(actor->weapons[0]);
-        if (actor->weapons[1])
-            DrawModelInstance(actor->weapons[1]);
-        if (actor->weapons[2])
-            DrawModelInstance(actor->weapons[2]);
+        if (actor->weapons[ACTOR_WEAPON_PRIMARY])
+            DrawModelInstance(actor->weapons[ACTOR_WEAPON_PRIMARY]);
+        if (actor->weapons[ACTOR_WEAPON_SECONDARY])
+            DrawModelInstance(actor->weapons[ACTOR_WEAPON_SECONDARY]);
+        if (actor->weapons[ACTOR_WEAPON_EXTRA])
+            DrawModelInstance(actor->weapons[ACTOR_WEAPON_EXTRA]);
         ModelOrderingBias = 0;
         if (actor->state == ACTOR_STATE_ATTACK) {
             trail_index = 0;

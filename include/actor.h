@@ -389,6 +389,27 @@ enum {
     WEAPON_SUBTYPE_MASK = 0xff
 };
 
+/* The middle nibble controls model swaps when drawing or sheathing.
+ * These select slot pairs, not the number of collision shapes or weapons. */
+enum {
+    WEAPON_DRAW_SWAP_MASK = 0x0f00,
+    WEAPON_DRAW_SWAP_NONE = 0x0000,
+    WEAPON_DRAW_SWAP_PRIMARY = 0x0100,
+    WEAPON_DRAW_SWAP_BOTH = 0x0200
+};
+
+/* Only the first three slots are drawn. Drawing/sheathing exchanges primary
+ * with its alternate; two-pair groups exchange secondary first. Attack clips
+ * can also exchange or copy these slots independently. */
+enum ActorWeaponModelSlot {
+    ACTOR_WEAPON_PRIMARY = 0,
+    ACTOR_WEAPON_SECONDARY = 1,
+    ACTOR_WEAPON_EXTRA = 2,
+    ACTOR_WEAPON_PRIMARY_ALTERNATE = 3,
+    ACTOR_WEAPON_SECONDARY_ALTERNATE = 4,
+    ACTOR_WEAPON_MODEL_COUNT = 5
+};
+
 enum ActorWeaponMode {
     WEAPON_DRAW = 0,
     WEAPON_SHEATHE,
@@ -481,7 +502,7 @@ typedef struct WeaponDefinition {
     short kind, unknown02;
     char *model_name;
     short trail_start[3], part;
-    short trail_end[3], slot;
+    short trail_end[3], slot; /* ActorWeaponModelSlot for named model entries. */
     short center[3], radius;
     ModelHeader *model;
 } WeaponDefinition;
@@ -532,8 +553,7 @@ typedef struct ActorLootDefinition {
 enum {
     ACTOR_TEXTURE_SLOT_COUNT = 6,
     ACTOR_TEXTURE_PAGE_LOCATION_MASK = 31,
-    ACTOR_TEXTURE_ROW_HEIGHT = 128,
-    ACTOR_WEAPON_MODEL_COUNT = 5
+    ACTOR_TEXTURE_ROW_HEIGHT = 128
 };
 
 typedef struct ActorTexturePlacement {

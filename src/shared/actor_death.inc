@@ -232,13 +232,15 @@ void ControlCurrentActorDeath(void)
                 case STEALTH_HOLD_WEAPON:
                     saved = CurrentActor;
                     CurrentActor = PlayerActor;
-                    SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_APPLY);
+                    SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                           WEAPON_SWAP_APPLY);
                     CurrentActor = saved;
                     break;
                 case STEALTH_RELEASE_WEAPON:
                     saved = CurrentActor;
                     CurrentActor = PlayerActor;
-                    SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+                    SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                           WEAPON_SWAP_RESTORE);
                     CurrentActor = saved;
                     break;
                 case STEALTH_FREEZE_ROOT:

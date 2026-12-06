@@ -58,16 +58,20 @@ void ControlCurrentActorDamage(void)
         switch (CurrentActor->kind)
         {
         case ACTOR_KIND_TATSUMARU:
-            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+            SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                   WEAPON_SWAP_RESTORE);
             break;
         case 0xed:
-            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+            SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                   WEAPON_SWAP_RESTORE);
             break;
         case 0xf5:
-            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+            SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                   WEAPON_SWAP_RESTORE);
             break;
         case 0xf1:
-            SwapCurrentActorWeapons(1, 4, WEAPON_SWAP_RESTORE);
+            SwapCurrentActorWeapons(ACTOR_WEAPON_SECONDARY, ACTOR_WEAPON_SECONDARY_ALTERNATE,
+                                   WEAPON_SWAP_RESTORE);
             break;
         }
     }

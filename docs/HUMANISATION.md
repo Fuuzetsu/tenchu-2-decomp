@@ -12,6 +12,17 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Weapon equipment slots: named visible/alternate model slots connect 131
+  model-bearing table records to drawing, draw/sheathe policy and per-clip swaps.
+  Collision records remain independent of visible slots; paired swaps retain
+  secondary-before-primary ordering. Fourteen affected units retain 50,416 text,
+  1,056 switch-data and 11,016 table bytes. Earlier controller/data reviews
+  overlap; no new functions, source or storage are added.
+
+- Record bit helper: both typed extraction forms change register allocation,
+  losing the input kill-count spill and emitting 1,244 instead of 1,264 bytes.
+  The existing macro already exposes its operands and remains unchanged.
+
 - Civilian actor category: mission population/defeat scoring establishes the
   shared 0x60 name, including its armed ninja variants. Selection, body dragging,
   stealth, death and GAME/TRIAL AI retain their distinct category policies.

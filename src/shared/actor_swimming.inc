@@ -336,7 +336,8 @@ void ControlCurrentActorSwimming(void)
         {
             SpawnCurrentActorSplash(ACTOR_SPLASH_LARGE);
             if (CurrentActor->kind == ACTOR_KIND_TATSUMARU && (CurrentActor->flags & ACTOR_WEAPON_SWAP_ACTIVE))
-                SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       WEAPON_SWAP_RESTORE);
         }
         else if (CurrentActorMotion->loop > 0)
         {

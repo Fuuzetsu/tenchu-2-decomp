@@ -37,7 +37,8 @@ void ControlCurrentActorAttack(void)
                 else
                     RecoverCurrentActor();
                 if (CurrentActor->kind == ACTOR_KIND_TATSUMARU)
-                    SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+                    SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                           WEAPON_SWAP_RESTORE);
                 CurrentActor->target = 0;
                 *CurrentActorPosition = StealthAttackOrigin;
             }
@@ -109,7 +110,8 @@ void ControlCurrentActorAttack(void)
         case 0x10c:
             if ((i = CurrentActorMotion->count == 9) ||
                 CurrentActorMotion->count == 27)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             i = 0;
             break;
         }
@@ -118,12 +120,12 @@ void ControlCurrentActorAttack(void)
             switch (i)
             {
             case 1:
-                CurrentActor->weapons[1] = CurrentActor->weapons[3];
+                CurrentActor->weapons[ACTOR_WEAPON_SECONDARY] = CurrentActor->weapons[ACTOR_WEAPON_PRIMARY_ALTERNATE];
                 PlayActorVoice(CurrentActor, 3);
                 break;
             case 2:
             case 3:
-                CurrentActor->weapons[1] = 0;
+                CurrentActor->weapons[ACTOR_WEAPON_SECONDARY] = 0;
                 GetMoveVector(&direction,
                     direction.pad = GetHorizontalDistance(CurrentActorPosition, CurrentActor->target->position),
                     0, CurrentActorRotation->vy);
@@ -181,7 +183,8 @@ void ControlCurrentActorAttack(void)
         case 0x48f:
             if ((i = CurrentActorMotion->count == 10) ||
                 CurrentActorMotion->count == 40)
-                SwapCurrentActorWeapons(1, 4, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_SECONDARY, ACTOR_WEAPON_SECONDARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             else if (CurrentActorMotion->count == 23)
             {
                 GetMoveVector(&direction, 1, 0, CurrentActorRotation->vy);
@@ -207,7 +210,8 @@ void ControlCurrentActorAttack(void)
         case 0x110:
             if ((i = CurrentActorMotion->count == 12) ||
                 CurrentActorMotion->count == 47)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         }
         break;
@@ -216,7 +220,8 @@ void ControlCurrentActorAttack(void)
         {
             if ((i = CurrentActorMotion->count == 4) ||
                 CurrentActorMotion->count == 7)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
         }
     case ACTOR_ACTION_ATTACK_COMBO_2_RIGHT - ACTOR_ACTION_ATTACK_BASE:
     case ACTOR_ACTION_ATTACK_COMBO_2_LEFT - ACTOR_ACTION_ATTACK_BASE:
@@ -254,12 +259,14 @@ void ControlCurrentActorAttack(void)
         case 0x10d:
             if ((i = CurrentActorMotion->count == 5) ||
                 CurrentActorMotion->count == 34)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         case 0x4e2:
             if ((i = CurrentActorMotion->count == 9) ||
                 CurrentActorMotion->count == 12)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         }
         if (combo)
@@ -290,17 +297,20 @@ void ControlCurrentActorAttack(void)
         case 0xbc:
             if ((i = CurrentActorMotion->count == 5) ||
                 CurrentActorMotion->count == 31)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         case 0x10e:
             if ((i = CurrentActorMotion->count == 12) ||
                 CurrentActorMotion->count == 37)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         case 0x4e3:
             if ((i = CurrentActorMotion->count == 10) ||
                 CurrentActorMotion->count == 14)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         }
         if (combo)
@@ -323,17 +333,20 @@ void ControlCurrentActorAttack(void)
         case 0xbd:
             if ((i = CurrentActorMotion->count == 2) ||
                 CurrentActorMotion->count == 30)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         case 0x10f:
             if ((i = CurrentActorMotion->count == 10) ||
                 CurrentActorMotion->count == 50)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         case 0x4e4:
             if ((i = CurrentActorMotion->count == 11) ||
                 CurrentActorMotion->count == 16)
-                SwapCurrentActorWeapons(0, 3, i + WEAPON_SWAP_RESTORE);
+                SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                       i + WEAPON_SWAP_RESTORE);
             break;
         }
         break;
@@ -354,7 +367,8 @@ void ControlCurrentActorAttack(void)
         else if (CurrentActorMotion->loop > 0)
             CurrentActorMotion->loop = MOTION_LOOP_STOPPED;
         else if (CurrentActorMotion->count == 1 && CurrentActorMotion->motion->id == 0x4c2)
-            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_APPLY);
+            SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                   WEAPON_SWAP_APPLY);
         break;
     case ACTOR_ACTION_ATTACK_LAND - ACTOR_ACTION_ATTACK_BASE:
         if (CurrentActorMotion->count == 1)
@@ -374,7 +388,8 @@ void ControlCurrentActorAttack(void)
             }
         }
         else if (CurrentActorMotion->motion->id == 0x4c3 && CurrentActorMotion->count == 18)
-            SwapCurrentActorWeapons(0, 3, WEAPON_SWAP_RESTORE);
+            SwapCurrentActorWeapons(ACTOR_WEAPON_PRIMARY, ACTOR_WEAPON_PRIMARY_ALTERNATE,
+                                   WEAPON_SWAP_RESTORE);
         break;
     case ACTOR_ACTION_ATTACK_TURN_BACK - ACTOR_ACTION_ATTACK_BASE:
         if (CurrentActorMotion->loop > 0)
