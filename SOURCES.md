@@ -1,5 +1,43 @@
 # Provenance
 
+## XA signal-meter workspace and transfer type (2026-12-06)
+
+Starting at 24610a6, XaDecodedSamples gains a shared typed definition in
+GAME/TRIAL/MENU. Sony's [Run-Time Library Reference, March 2000,
+SpuDecodeData (15-6)](https://psx.arthus.net/sdk/Psy-Q/DOCS/LibRef47.pdf#page=985)
+and [SpuReadDecodedData (15-75)](https://psx.arthus.net/sdk/Psy-Q/DOCS/LibRef47.pdf#page=1054)
+provide the API layout: four 512-short channels, 4,096 bytes total. Only this
+interface type is recovered here; the library implementation remains preserved.
+
+The typed object's complete size agrees with the three repeated intervals
+ending at independently addressed LoadedImage objects: GAME 800935c0..800945c0,
+TRIAL 80088d38..80089d38 and MENU 8013df40..8013ef40. This additional API/layout
+evidence resolves the earlier ownership question that the 2,048-byte mode-five
+write alone could not settle. The unconsumed upper half is part of the reserved
+object; it gains no new read, write or clear.
+
+GetXaSignalLevel now passes the object address and indexes its left CD field.
+The existing (1 - return_value) half choice, every-fourth sample over the first
+64 positions, sixteen absolute values, division by 1,024 and saturation at 99
+remain unchanged. Return values are still unchecked. All three 156-byte bodies
+match under their original profiles; the field lies at offset zero and introduces
+no new address calculation. The source does not average both channels or enlarge
+the mode-five transfer.
+
+One new shared C source adds three 4,096-byte BSS owners, 12,288 bytes total,
+within the original startup-clear ranges. The distinct game C scope is 1,306.
+There is no additional function or initialized-file-byte credit. T1 AUDIO.C/
+OPAUDIO.C in ../tenchu-decomp at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 were
+searched read-only; they supplied no decoded-buffer declaration or imported
+implementation. Other search results (PS2 headers and unrelated decomps) are
+not the authority for this PS1 interface.
+
+Ignored .build/xa-decoded-storage-20261206/ records the source object extent,
+targeted text comparisons, linked boundaries and required logs. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. Wider ownership and three trial source forms remain
+open. No game runtime checks were run.
+
 ## Menu filenames, parsed stage catalog and text workspaces (2026-12-06)
 
 Starting at dc07232, three MenuCardFileName buffers reuse one 32-byte C

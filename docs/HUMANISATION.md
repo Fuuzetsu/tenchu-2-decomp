@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,305 distinct game C files and six distinct assembly
+The manifest currently owns 1,306 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -266,8 +266,8 @@ the review scope, not completed humanisation.
   from the saved read position. Eleven owners add 110 initialized bytes and
   128 BSS bytes for shared state, program timers, ambience and trial's twelve
   theme-track entries. Packed BCD arithmetic, retries and the CD reply overread
-  remain unchanged. The decoded-sample buffer's full allocation is unresolved;
-  its 2048-byte active SDK write does not prove the entire 4096-byte interval.
+  remain unchanged. The later XA workspace increment below resolves the full
+  decoded-buffer allocation using the API type and all three repeated layouts.
   This reviews the game sound/XA wrappers and affected music interfaces, not
   broader mission flow, standalone audio or SDK implementations.
 
@@ -678,6 +678,13 @@ the review scope, not completed humanisation.
   objects in six owners add 1,728 external BSS bytes and four C sources, with
   no new function or initialized-file-byte credit.
 
+- XA signal workspace: the complete decoded-data object now has a typed owner
+  in GAME/TRIAL/MENU, adding 12,288 external BSS bytes in one shared source.
+  Its size agrees with the repeated LoadedImage boundary and the documented
+  API type. The meter names its left-channel input while retaining all three
+  156-byte bodies, unchecked half selection, sampling and saturation. The
+  unconsumed storage gains no access, and no SDK implementation is added.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -701,7 +708,7 @@ the review scope, not completed humanisation.
 | Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |
 | Actor item entry/playback, positional audio, rumble, flame sprites, shadows and thinking/input helpers | 35 C instances in 17 distinct sources; 15,292 matching text bytes | Shared engine/resource/input reviews and data ownership remain separate. The empty entries have no proven semantic names; other changed callers receive cue naming only. Prior actor/item/effect interfaces overlap. |
 | Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and three trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
-| Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample workspace capacity and wider ownership remain. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
+| Audio initialization, bank loading, effect playback/volume/reverb, ambience and XA control/signal sampling | 57 C instances in 18 distinct sources; 10,056 matching text bytes | Decoded-sample storage is resolved above; wider ownership remains. Earlier mission-audio/state/interface reviews overlap; changed mission/story callers receive selector names only. |
 | Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Three trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
 | Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, three trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
 | Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |

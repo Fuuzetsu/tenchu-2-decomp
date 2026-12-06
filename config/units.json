@@ -6735,6 +6735,15 @@
         "symbol": "VolumeDirectories",
         "file_zero_size": 880
       }
+    },
+    {
+      "source": "src/game.exe/xa_decoded_samples.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800935c0",
+        "size": 4096,
+        "symbol": "XaDecodedSamples"
+      }
     }
   ],
   "game/event.bin": [
@@ -14969,6 +14978,15 @@
         "size": 32,
         "symbol": "TrialMenuWideTextBuffer"
       }
+    },
+    {
+      "source": "src/game.exe/xa_decoded_samples.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80088d38",
+        "size": 4096,
+        "symbol": "XaDecodedSamples"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -18387,6 +18405,15 @@
         "address": "0x8016e428",
         "size": 1536,
         "symbol": "MenuStageNames"
+      }
+    },
+    {
+      "source": "src/game.exe/xa_decoded_samples.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8013df40",
+        "size": 4096,
+        "symbol": "XaDecodedSamples"
       }
     }
   ],

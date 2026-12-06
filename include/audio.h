@@ -14,8 +14,17 @@ typedef struct VabHdr {
 enum {
     VAB_FIXED_METADATA_SIZE = 0xa20,
     VAB_TONE_BYTES_PER_PROGRAM = 512,
+    SPU_DECODE_CHANNEL_SAMPLES = 512,
     SPU_DECODE_CD_ONLY = 5
 };
+
+/* PsyQ transfer-buffer layout. CD-only reads leave the voice channels unused. */
+typedef struct SpuDecodedData {
+    short cd_left[SPU_DECODE_CHANNEL_SAMPLES];
+    short cd_right[SPU_DECODE_CHANNEL_SAMPLES];
+    short voice1[SPU_DECODE_CHANNEL_SAMPLES];
+    short voice3[SPU_DECODE_CHANNEL_SAMPLES];
+} SpuDecodedData;
 
 typedef struct XaTrack {
     short id;
@@ -76,7 +85,7 @@ extern unsigned char SoundBankPrefixes[];
 extern char MenuSoundBankFormat[], MenuSoundBankDirectory[];
 extern char MissionSoundBankFormat[], MissionSoundBankDirectory[];
 extern char NoSoundBankBufferMessage[];
-extern short XaDecodedSamples[];
+extern SpuDecodedData XaDecodedSamples;
 
 void InitAudioSystem(void);
 void ShutdownAudioSystem(void);
@@ -114,7 +123,7 @@ void SsVabClose(short bank);
 short SsVabOpenHead(unsigned char *header, short bank);
 short SsVabTransBody(unsigned char *body, short bank);
 short SsVabTransCompleted(short mode);
-long SpuReadDecodedData(void *decoded, long flag);
+long SpuReadDecodedData(SpuDecodedData *decoded, long flag);
 
 short SsUtKeyOnV(short voice, short bank, short program, short tone,
                   short note, short fine, short left, short right);

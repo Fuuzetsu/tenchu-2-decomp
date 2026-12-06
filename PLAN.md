@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The XA sample workspace now uses the documented PsyQ transfer-buffer type,
+matching the complete 4,096-byte interval before LoadedImage in GAME/TRIAL/MENU.
+The game signal meter explicitly samples the left CD channel, retaining all
+three 156-byte bodies and unchecked half selection. One new C source adds
+12,288 external BSS bytes and brings the game C scope to 1,306; no SDK
+implementation, functions or file bytes are added. Evidence is
+.build/xa-decoded-storage-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+map/effect helper clarity, remaining storage and the three trial source forms.
+
 Shared card filenames, MENU's paired stage-name/ID arrays and TRIAL's mission
 path/full-width text buffers now have typed C storage. Seven objects in six
 owners add 1,728 external BSS bytes; four new sources bring the game C scope to
@@ -176,7 +186,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,305 distinct game C sources, six assembly sources and their shared headers
+all 1,306 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 
