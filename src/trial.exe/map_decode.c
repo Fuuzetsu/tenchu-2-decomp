@@ -11,10 +11,10 @@ void DecodeTrialMap(const TrialPackedCell *packed)
     TrialLayoutObjectCount = 0;
     memset(cell, 0, sizeof(TrialMapLayout));
     for (i = 0; i < TRIAL_MAP_ROWS * TRIAL_MAP_COLUMNS; i++, packed++, cell++) {
-        cell->terrain = packed->terrain & 63;
-        cell->terrain_rotation = packed->terrain >> 6;
-        cell->object = packed->object & 63;
-        cell->object_rotation = packed->object >> 6;
+        cell->terrain = packed->terrain & TRIAL_MAP_INDEX_MASK;
+        cell->terrain_rotation = packed->terrain >> TRIAL_MAP_ROTATION_SHIFT;
+        cell->object = packed->object & TRIAL_MAP_INDEX_MASK;
+        cell->object_rotation = packed->object >> TRIAL_MAP_ROTATION_SHIFT;
         cell->heights = TrialTerrainDefinitions[cell->terrain].heights;
         cell->action = TrialTerrainDefinitions[cell->terrain].action;
         FindTrialTerrainVariant(cell->terrain, &cell->terrain_group,
@@ -40,7 +40,7 @@ void DecodeTrialMap(const TrialPackedCell *packed)
             object_height = cell->heights >> 8;
             if (object_height >= 6 ||
                 (cell->action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH ||
-                !(cell->action & 0x431)) {
+                !(cell->action & TRIAL_TERRAIN_PLACEMENT_SURFACES)) {
                 cell->terrain_group = 0;
                 cell->terrain_variant = 0;
                 cell->terrain = TrialTerrainGroups[0].tiles[0];

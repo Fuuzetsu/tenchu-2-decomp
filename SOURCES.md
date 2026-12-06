@@ -1,5 +1,22 @@
 # Provenance
 
+## Trial packed map fields (2026-12-06)
+
+Starting at 859d782, DecodeTrialMap, PackTrialMap and EditTrialTerrain share
+names for six-bit model indices, the packed rotation shift and two-bit rotation
+wrapping. The index mask remains distinct from the equal-valued NO_OBJECT
+sentinel. Packing still does not mask its inputs: overlapping index/rotation
+bits are ORed, then truncated by the byte store. Decoding retains its unsigned
+loads, overwrite order for repeated placements, object-count decrements and
+fallback terrain selection. Its 0x431 test now names the existing placement
+surface mask, including partial-bit acceptance. Rotation edits retain their
+signed +/-1 expressions and only mirror a brush with matching group/object.
+The three functions retain 3,152 text bytes; no functions, C sources or storage
+are added. Earlier editor/map reviews overlap. No sibling knowledge is imported.
+Ignored evidence is .build/trial-packed-map-20261206/. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No game runtime checks were run.
+
 ## Weapon attachment clip timing (2026-12-06)
 
 Starting at c7bd7f7, WeaponMotionFrame names clip_id and swap_frame explicitly.

@@ -108,6 +108,14 @@ enum TrialTerrainTrapKind {
     TRIAL_TERRAIN_SMOKE_TRAP = 0x8000
 };
 
+/* Each packed byte has a six-bit index and a two-bit quarter-turn rotation.
+ * NO_OBJECT is an object sentinel, independent of the shared index mask. */
+enum {
+    TRIAL_MAP_INDEX_MASK = 63,
+    TRIAL_MAP_ROTATION_SHIFT = 6,
+    TRIAL_MAP_ROTATION_MASK = 3
+};
+
 /* Two on-disc bytes expand into the twelve-byte working cell above. */
 typedef struct TrialPackedCell {
     unsigned char terrain, object; /* Six-bit index, then two-bit rotation. */

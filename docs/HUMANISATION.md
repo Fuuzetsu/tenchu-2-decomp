@@ -12,6 +12,11 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial packed maps: shared index/rotation field names connect encoding,
+  decoding and editor rotation. The decoder names its placement-surface mask;
+  unmasked packing, truncation, placement overwrites and brush-update policy
+  remain. Three functions retain 3,152 bytes without new coverage or storage.
+
 - Weapon attachment timing: clip IDs and exact swap frames have distinct names;
   all 22 entries connect to draw/sheathe registration catalogs. First-match,
   sentinel, duration fallback and zero-frame behavior remain. Two instances

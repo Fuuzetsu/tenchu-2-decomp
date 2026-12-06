@@ -2,6 +2,13 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial map packing, decoding and editor rotation now share named six-bit index
+and two-bit rotation fields. Decoding uses the existing placement-surface mask;
+packing retains unmasked inputs and byte truncation. Three functions retain
+3,152 bytes. Evidence is .build/trial-packed-map-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. Counts and storage are unchanged. Continue trial collision footprint review.
+
 Weapon attachment timing now distinguishes motion clip IDs from actor action
 keys and names the exact swap frame. All 22 entries are linked to their draw or
 sheathe registration catalogs; the missing-clip duration fallback is unchanged.

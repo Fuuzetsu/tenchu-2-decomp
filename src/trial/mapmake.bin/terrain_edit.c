@@ -8,11 +8,11 @@ void EditTrialTerrain(TrialMapCell *cell)
     if (TrialEditorRawInput & MENU_BUTTON_R1) {
         if (TrialEditorRawPressedInput == MENU_BUTTON_TRIANGLE) {
             if (cell->object == TRIAL_MAP_NO_OBJECT) {
-                cell->terrain_rotation = (cell->terrain_rotation + 1) & 3;
+                cell->terrain_rotation = (cell->terrain_rotation + 1) & TRIAL_MAP_ROTATION_MASK;
                 if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group)
                     TrialEditorTerrainBrush.terrain_rotation = cell->terrain_rotation;
             } else {
-                cell->object_rotation = (cell->object_rotation + 1) & 3;
+                cell->object_rotation = (cell->object_rotation + 1) & TRIAL_MAP_ROTATION_MASK;
                 if (TrialEditorTerrainBrush.object == cell->object)
                     TrialEditorTerrainBrush.object_rotation = cell->object_rotation;
             }
@@ -20,11 +20,11 @@ void EditTrialTerrain(TrialMapCell *cell)
             PlaySoundEffect(7, 127);
         } else if (TrialEditorRawPressedInput == MENU_BUTTON_SQUARE) {
             if (cell->object == TRIAL_MAP_NO_OBJECT) {
-                cell->terrain_rotation = (cell->terrain_rotation - 1) & 3;
+                cell->terrain_rotation = (cell->terrain_rotation - 1) & TRIAL_MAP_ROTATION_MASK;
                 if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group)
                     TrialEditorTerrainBrush.terrain_rotation = cell->terrain_rotation;
             } else {
-                cell->object_rotation = (cell->object_rotation - 1) & 3;
+                cell->object_rotation = (cell->object_rotation - 1) & TRIAL_MAP_ROTATION_MASK;
                 if (TrialEditorTerrainBrush.object == cell->object)
                     TrialEditorTerrainBrush.object_rotation = cell->object_rotation;
             }
