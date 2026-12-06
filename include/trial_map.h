@@ -88,6 +88,16 @@ enum {
         TRIAL_TERRAIN_WHIRLPOOL | TRIAL_TERRAIN_UNDERGROUND
 };
 
+/* Gameplay uses the normal view. Editor cutaways remove selected upper faces
+ * and may use wireframe; HIDE_RAISED also removes nonzero upper-bank levels.
+ * The renderer treats every nonzero value as a cutaway, not just these two. */
+enum TrialTerrainView {
+    TRIAL_TERRAIN_VIEW_NORMAL = 0,
+    TRIAL_TERRAIN_VIEW_CUTAWAY = 1,
+    TRIAL_TERRAIN_VIEW_HIDE_RAISED = 2,
+    TRIAL_TERRAIN_VIEW_COUNT = 3
+};
+
 /* Source terrain models store face metadata above the GPU texture-page bits.
  * Cardinal sides are local to the tile and rotate with terrain_rotation. */
 enum TrialTerrainFaceKind {
@@ -317,7 +327,7 @@ void UpdateTrialTerrainLighting(short column, short row, short variation);
 void ShadeTrialTerrainFace(TrialMapCell *cell, ModelFace *face,
                           TrialTerrainLightSamples *samples);
 void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
-                             short count, short mode);
+                             short count, short view);
 ModelInstance *BuildTrialTerrainChunk(short column, short row);
 void BuildTrialTerrainModels(void);
 void DrawTrialTerrain(void);

@@ -5,7 +5,7 @@
 /* Neighbors cover a side only up to the lower of their two height bands.
  * Opposing slopes need separate adjustments on each cardinal side. */
 void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
-                             short count, short mode)
+                             short count, short view)
 {
     TrialMapCell *cell = &TrialMapLayout[row][column];
     TrialMapCell *neighbor;
@@ -153,7 +153,7 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
         }
     }
 
-    if (mode && !(cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_OVER_WATER |
+    if (view != TRIAL_TERRAIN_VIEW_NORMAL && !(cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_OVER_WATER |
                                  TRIAL_TERRAIN_CAVE | TRIAL_TERRAIN_PIT |
                                  TRIAL_TERRAIN_WHIRLPOOL | TRIAL_TERRAIN_UNDERGROUND)))
         ModelDrawMode = MODEL_DRAW_WIREFRAME;
@@ -176,9 +176,9 @@ void PrepareTrialTerrainFaces(ModelFace *faces, short column, short row,
             faces->uv[2][0] += 63;
             faces->uv[3][0] -= 63;
         }
-        if (mode) {
+        if (view != TRIAL_TERRAIN_VIEW_NORMAL) {
             if ((!bank && !(cell->action & TRIAL_TERRAIN_SOLID) && !level) ||
-                (mode == 2 && !bank && level)) {
+                (view == TRIAL_TERRAIN_VIEW_HIDE_RAISED && !bank && level)) {
                 faces->vertex_offset[0] = faces->vertex_offset[1] =
                     faces->vertex_offset[2] = faces->vertex_offset[3] = 0;
             }

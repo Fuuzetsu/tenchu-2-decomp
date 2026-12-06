@@ -1,5 +1,28 @@
 # Provenance
 
+## Shared trial terrain view selectors (2026-12-06)
+
+Starting at 18c3237, the normal/cutaway/hide-raised enum moves from the editor
+header to include/trial_map.h and names PrepareTrialTerrainFaces' view argument.
+BuildTrialTerrainChunk passes NORMAL; the editor's initial state, reset, camera
+cycle, scene and water-cursor branches use the same domain. The cycling bound is
+three. The global and function parameter remain signed shorts, and cycling
+retains the original signed remainder.
+
+The renderer still handles every nonzero view as a cutaway. Only value two
+removes all nonzero-level upper-bank faces. Other nonzero values are neither
+rejected nor converted to normal; solid/action masks, water cursor behavior,
+normal-view texture-page clearing and all face shading/culling/merge order stay
+unchanged. This connects already established T2 semantics across callers; no
+sibling code, source identity or new data ownership is inferred.
+
+Six directly affected functions retain 15,156 text bytes; their units also retain
+197 rodata and 16 sdata bytes. The editor state unit retains 22 data bytes. No
+function/source/storage count increases. Ignored metadata and logs are
+.build/trial-terrain-views-20261206/. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No game runtime
+checks were run.
+
 ## Camera anchor heights and first-person geometry (2026-12-06)
 
 Starting at b64af7c, TransformCameraEndpoints and MakeFirstPersonCameraDifference

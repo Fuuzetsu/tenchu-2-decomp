@@ -6,7 +6,7 @@
 void ControlTrialEditorCamera(short only_when_moving)
 {
     if ((TrialEditorRawInput & MENU_BUTTON_L1) && TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM) {
-        TrialEditorTerrainView = (TrialEditorTerrainView + 1) % 3;
+        TrialEditorTerrainView = (TrialEditorTerrainView + 1) % TRIAL_TERRAIN_VIEW_COUNT;
         PlaySoundEffect(5, 127);
     }
     if (!TrialEditorYawStep && !TrialEditorPitchStep && !TrialEditorZoomStep) {

@@ -11,7 +11,7 @@ void DrawTrialEditorCursor(void)
     short height, slope;
 
     cell = &TrialMapLayout[TrialEditorCursor[1]][TrialEditorCursor[0]];
-    if (TrialEditorTerrainView && (cell->action & TRIAL_TERRAIN_WATER))
+    if (TrialEditorTerrainView != TRIAL_TERRAIN_VIEW_NORMAL && (cell->action & TRIAL_TERRAIN_WATER))
         height = (cell->heights & 255) * 1000;
     else {
         level = cell->heights >> 8;

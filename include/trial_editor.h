@@ -49,14 +49,6 @@ enum {
     TRIAL_EDITOR_FACE_BUTTONS = 0xf000
 };
 
-/* Both cutaway views remove selected upper faces and may use wireframe.
- * The last view also removes every upper-bank face with a nonzero level. */
-enum TrialEditorTerrainView {
-    TRIAL_EDITOR_VIEW_NORMAL = 0,
-    TRIAL_EDITOR_VIEW_CUTAWAY = 1,
-    TRIAL_EDITOR_VIEW_HIDE_RAISED = 2
-};
-
 /* New and shipped missions use version 3. Loading an older signed value resets
  * actor placements; that compatibility path does not rewrite the version. */
 enum { TRIAL_MISSION_FORMAT_VERSION = 3 };

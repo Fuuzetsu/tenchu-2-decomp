@@ -58,7 +58,7 @@ void DrawTrialEditorScene(void)
                                (unsigned char *)TrialEditorFogImageData + MODEL_COLOR_TIM_RGB_OFFSET);
                 GsGetLs(&TrialEditorDrawModel.parts[0].coord, &matrix);
                 cursor_matrix = matrix;
-                if (ModelDrawMode == MODEL_DRAW_WIREFRAME || TrialEditorTerrainView == TRIAL_EDITOR_VIEW_HIDE_RAISED ||
+                if (ModelDrawMode == MODEL_DRAW_WIREFRAME || TrialEditorTerrainView == TRIAL_TERRAIN_VIEW_HIDE_RAISED ||
                     ((cell->action & TRIAL_TERRAIN_PIT) && cell->object == TRIAL_MAP_NO_OBJECT) ||
                     (cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_WHIRLPOOL)))
                     draw_cursor = 1;

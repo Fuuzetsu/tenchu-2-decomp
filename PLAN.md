@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Trial terrain display modes now belong to the renderer interface shared by
+chunk construction and the editor. Named normal/cutaway/hide-raised selectors
+preserve every nonzero cutaway input and the signed editor-cycle remainder.
+Six functions retain 15,156 text bytes, with 197 switch/literal bytes, 16 sdata
+bytes and 22 editor-state bytes unchanged. Evidence is
+.build/trial-terrain-views-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue terrain face-merge source interpretation.
+
 Camera setup now shares named actor-relative anchor heights while retaining
 its distinct chase-mode and first-person action-range water rules. First-person
 forward offset, symmetric view span and vertical-probe bounds are explicit.

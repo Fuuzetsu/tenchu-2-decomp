@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial terrain views: the shared renderer interface now names normal/cutaway/
+  hide-raised selectors across chunk construction and editor control/drawing.
+  Invalid nonzero views and signed cycling retain their behavior. Six functions
+  retain 15,156 text bytes, plus 197 rodata, 16 sdata and 22 state bytes, without
+  additional coverage or storage.
+
 - Camera anchor geometry: shared names connect ordinary/Tatsumaru anchor heights
   while preserving the distinct chase-mode and first-person water selectors.
   First-person forward offset, view half-span and vertical probes are explicit.

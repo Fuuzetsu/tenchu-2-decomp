@@ -17,7 +17,7 @@ void InitTrialEditor(short map)
 
     TrialEditorTerrainChanged = 0;
     TrialEditorRepeatTicks = 0;
-    TrialEditorTerrainView = TRIAL_EDITOR_VIEW_NORMAL;
+    TrialEditorTerrainView = TRIAL_TERRAIN_VIEW_NORMAL;
     TrialEditorCellEdited = 0;
     TrialEditorMode = TRIAL_EDITOR_TERRAIN;
     TrialEditorPatrolPreviewStep = 0;

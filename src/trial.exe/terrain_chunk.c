@@ -214,7 +214,8 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
             for (i = 0; i < TrialTerrainSourceModels[cell->terrain]->header->face_count; i++)
                 faces[i] = TrialTerrainSourceModels[cell->terrain]->header->faces[i];
             PrepareTrialTerrainFaces(faces, column + x, z + row,
-                TrialTerrainSourceModels[cell->terrain]->header->face_count, 0);
+                TrialTerrainSourceModels[cell->terrain]->header->face_count,
+                TRIAL_TERRAIN_VIEW_NORMAL);
             for (i = 0; i < TrialTerrainSourceModels[cell->terrain]->header->face_count; i++) {
                 *scratch_face = faces[i];
                 if (scratch_face->vertex_offset[0] || scratch_face->vertex_offset[1] ||
