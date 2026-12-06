@@ -1,21 +1,21 @@
 #include "actor.h"
 
-/* Mission order, then Rikimaru/Ayame/Tatsumaru. Each cast ends with -1;
+/* Campaign map order, then Rikimaru/Ayame/Tatsumaru. Each cast ends with -1;
  * the remaining slots retain their original zero initialization. */
-short MapActorKinds[24][3][16] = {
-    /* Map 0. */
+short MapActorKinds[GAME_MAP_COUNT][CAMPAIGN_CHARACTER_COUNT][16] = {
+    /* GAME_MAP_TRAINING_VILLAGE. */
     {
         {0x5f, ACTOR_KIND_OLD_MAN, 0x69, 0x60, ACTOR_KIND_CHICKEN, 0x82, -1},
         {0x5f, ACTOR_KIND_OLD_MAN, 0x69, 0x60, ACTOR_KIND_CHICKEN, 0x82, -1},
         {-1},
     },
-    /* Map 1. */
+    /* GAME_MAP_TRAINING_TEST. */
     {
         {ACTOR_KIND_NINJA_DOG, 0x5e, 0x5f, ACTOR_KIND_MONKEY, ACTOR_KIND_DOG, -1},
         {ACTOR_KIND_NINJA_DOG, 0x5e, 0x5f, ACTOR_KIND_MONKEY, ACTOR_KIND_DOG, -1},
         {-1},
     },
-    /* Map 2. */
+    /* GAME_MAP_THIEVES_VILLAGE. */
     {
         {
             ACTOR_KIND_GARAN, ACTOR_KIND_THIEF_SWORD, ACTOR_KIND_THIEF_SICKLES,
@@ -24,7 +24,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {-1},
     },
-    /* Map 3. */
+    /* GAME_MAP_BANDIT_VILLAGE. */
     {
         {-1},
         {
@@ -33,7 +33,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 4. */
+    /* GAME_MAP_GOHDA_CASTLE. */
     {
         {
             ACTOR_KIND_MOTOHIDE, ACTOR_KIND_MOTOHIDE_SAMURAI_SWORD,
@@ -43,7 +43,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {-1},
     },
-    /* Map 5. */
+    /* GAME_MAP_KEI_RESCUE. */
     {
         {-1},
         {
@@ -53,7 +53,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 6. */
+    /* GAME_MAP_SHADOW_PURSUIT. */
     {
         {-1},
         {-1},
@@ -64,13 +64,13 @@ short MapActorKinds[24][3][16] = {
             ACTOR_KIND_TODA_NINJA_BOW, 0x14, 0x15, 0x16, ACTOR_KIND_WOMAN, 0xf3, -1
         },
     },
-    /* Map 7. */
+    /* Map 7; identity unresolved. */
     {
         {-1},
         {-1},
         {-1},
     },
-    /* Map 8. */
+    /* GAME_MAP_TODA_WAR_CAMP. */
     {
         {
             0xf7, ACTOR_KIND_TODA_SAMURAI_SWORD, ACTOR_KIND_TODA_SAMURAI_SPEAR,
@@ -89,7 +89,7 @@ short MapActorKinds[24][3][16] = {
             ACTOR_KIND_TODA_NINJA_BOW, 0x84, -1
         },
     },
-    /* Map 9. */
+    /* GAME_MAP_DEMON_MOUNTAIN. */
     {
         {
             ACTOR_KIND_KAMADOMA, ACTOR_KIND_TENGU_SWORD, ACTOR_KIND_TENGU_SICKLES,
@@ -98,7 +98,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {-1},
     },
-    /* Map 10. */
+    /* GAME_MAP_KUBON_ISLAND. */
     {
         {-1},
         {
@@ -107,7 +107,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 11. */
+    /* GAME_MAP_ISLAND_FORT. */
     {
         {-1},
         {
@@ -117,7 +117,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 12. */
+    /* GAME_MAP_LABOR_SHORTAGE. */
     {
         {-1},
         {-1},
@@ -126,7 +126,7 @@ short MapActorKinds[24][3][16] = {
             ACTOR_KIND_CAT, -1
         },
     },
-    /* Map 13. */
+    /* GAME_MAP_SECRET_HARBOR. */
     {
         {
             0xe3, ACTOR_KIND_CHINESE_SWORD, ACTOR_KIND_CHINESE_TRIDENTS, ACTOR_KIND_CHINESE_GUN,
@@ -136,7 +136,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {ACTOR_KIND_URANO, 0x26, 0x27, 0x28, ACTOR_KIND_SHARK, ACTOR_KIND_VILLAGER, -1},
     },
-    /* Map 14. */
+    /* GAME_MAP_QUARANTINE_VILLAGE. */
     {
         {-1},
         {
@@ -146,7 +146,7 @@ short MapActorKinds[24][3][16] = {
         },
         {0x26, 0x27, 0x28, 0x63, ACTOR_KIND_PLAGUE_VICTIM, -1},
     },
-    /* Map 15. */
+    /* GAME_MAP_TEMPLE_OF_DREAMS. */
     {
         {
             ACTOR_KIND_YUKI, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES,
@@ -157,7 +157,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {-1},
     },
-    /* Map 16. */
+    /* GAME_MAP_CHERRY_TREE_HILL. */
     {
         {-1},
         {
@@ -167,7 +167,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 17. */
+    /* GAME_MAP_NINJA_VILLAGE_RAID. */
     {
         {
             0xf8, ACTOR_KIND_HANNYA_SWORD, ACTOR_KIND_HANNYA_SICKLES, ACTOR_KIND_HANNYA_BOW,
@@ -177,7 +177,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {ACTOR_KIND_SHIUNSAI, 0x56, 0x57, 0x58, 0x59, 0x5a, ACTOR_KIND_DOG, 0x6d, -1},
     },
-    /* Map 18. */
+    /* GAME_MAP_BAMBOO_FOREST. */
     {
         {
             ACTOR_KIND_BYAKKO, ACTOR_KIND_YASHA_SHORT_SWORDS, ACTOR_KIND_YASHA_CLAWS,
@@ -192,7 +192,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 19. */
+    /* GAME_MAP_KANSEN_CAVERNS. */
     {
         {
             ACTOR_KIND_MIZUHEBI_NINJA_SWORD, ACTOR_KIND_MIZUHEBI_NINJA_SICKLES,
@@ -208,13 +208,13 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 20. */
+    /* Map 20; identity unresolved. */
     {
         {-1},
         {-1},
         {-1},
     },
-    /* Map 21. */
+    /* GAME_MAP_SEA_BATTLE. */
     {
         {
             ACTOR_KIND_SUZAKU, ACTOR_KIND_HANNYA_SICKLES, ACTOR_KIND_HANNYA_BOW,
@@ -225,7 +225,7 @@ short MapActorKinds[24][3][16] = {
         {-1},
         {-1},
     },
-    /* Map 22. */
+    /* GAME_MAP_FIRE_DEMON. */
     {
         {-1},
         {
@@ -236,7 +236,7 @@ short MapActorKinds[24][3][16] = {
         },
         {-1},
     },
-    /* Map 23. */
+    /* GAME_MAP_FINAL_DAWN. */
     {
         {
             ACTOR_KIND_KAGAMI, 0xf5, ACTOR_KIND_KARASU_NINJA_SWORD,

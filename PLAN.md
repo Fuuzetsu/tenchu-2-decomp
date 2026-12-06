@@ -2,6 +2,13 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Campaign map tables now name the 22 identities established by mission links,
+Japanese briefings and original title assets. Maps 7/20 remain unresolved; event
+resources, menu indices and title-image IDs stay separate. Four data-only units
+retain 7,634 bytes. Evidence is .build/campaign-map-labels-20261206/. All thirteen
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. Counts and storage are unchanged. Continue map/gameplay consumers.
+
 Trial map names now follow the twelve original Japanese menu labels. The shipped
 preset catalog confirms map unlocks at base four; menu, narration, mission and
 editor consumers share the identities without altering invalid-value behavior.

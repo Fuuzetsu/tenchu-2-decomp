@@ -12,6 +12,11 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Campaign map identities: mission links and original briefings/title assets
+  establish 22 map names across sequence, title, rendering and actor-cast tables.
+  Rows 7/20 remain unnamed; event/menu/title-image indices retain their distinct
+  domains. Four data-only units retain 7,634 bytes, without new coverage.
+
 - Trial map identities: twelve original menu labels connect map tables and
   menu/mission/editor/narration code. Static preset records confirm the unlock
   base of four; range and invalid-index behavior remain. Eleven units retain

@@ -6,6 +6,35 @@ enum {
     CAMPAIGN_MISSION_SLOTS = 11
 };
 
+/* Campaign map resources, named from mission links and the original briefings.
+ * These are separate from trial themes, mission selections and event resources.
+ * Rows 7 and 20 exist in map tables but have no confirmed mission identity. */
+enum GameMap {
+    GAME_MAP_TRAINING_VILLAGE = 0,
+    GAME_MAP_TRAINING_TEST = 1,
+    GAME_MAP_THIEVES_VILLAGE = 2,
+    GAME_MAP_BANDIT_VILLAGE = 3,
+    GAME_MAP_GOHDA_CASTLE = 4,
+    GAME_MAP_KEI_RESCUE = 5,
+    GAME_MAP_SHADOW_PURSUIT = 6,
+    GAME_MAP_TODA_WAR_CAMP = 8,
+    GAME_MAP_DEMON_MOUNTAIN = 9,
+    GAME_MAP_KUBON_ISLAND = 10,
+    GAME_MAP_ISLAND_FORT = 11,
+    GAME_MAP_LABOR_SHORTAGE = 12,
+    GAME_MAP_SECRET_HARBOR = 13,
+    GAME_MAP_QUARANTINE_VILLAGE = 14,
+    GAME_MAP_TEMPLE_OF_DREAMS = 15,
+    GAME_MAP_CHERRY_TREE_HILL = 16,
+    GAME_MAP_NINJA_VILLAGE_RAID = 17,
+    GAME_MAP_BAMBOO_FOREST = 18,
+    GAME_MAP_KANSEN_CAVERNS = 19,
+    GAME_MAP_SEA_BATTLE = 21,
+    GAME_MAP_FIRE_DEMON = 22,
+    GAME_MAP_FINAL_DAWN = 23, /* Shared final area in all three campaigns. */
+    GAME_MAP_COUNT = 24
+};
+
 /* GAME stores 3 - the saved option; TRIAL selects NORMAL directly. Zero has
  * separate code paths/table entries but no choice in the ordinary menu. */
 enum GameplayDifficulty {

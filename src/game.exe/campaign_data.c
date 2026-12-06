@@ -8,17 +8,17 @@
 SequenceRecord SequenceRecords[259] = {
     /* Rikimaru. */
     {SEQUENCE_EVENT, 201, 1, 0, {0, 0, 0, 0}}, /* 000 */
-    {SEQUENCE_REACH, 0, 2, 0, {27, -9, 21, 0}}, /* 001 */
+    {SEQUENCE_REACH, GAME_MAP_TRAINING_VILLAGE, 2, 0, {27, -9, 21, 0}}, /* 001 */
     {SEQUENCE_EVENT, 2021, 3, 0, {0, 0, 0, 0}}, /* 002 */
     {SEQUENCE_EVENT, 2022, 4, 0, {0, 0, 0, 0}}, /* 003 */
-    {SEQUENCE_REACH, 1, 5, 7, {40, 9, 18, 3}}, /* 004 */
+    {SEQUENCE_REACH, GAME_MAP_TRAINING_TEST, 5, 7, {40, 9, 18, 3}}, /* 004 */
     {SEQUENCE_EVENT, 301, 6, 0, {0, 0, 0, 0}}, /* 005 */
     {SEQUENCE_RESULTS, 0, 8, 0, {0, 0, 0, 0}}, /* 006 */
     {SEQUENCE_EVENT, 500, 0, 0, {0, 0, 0, 0}}, /* 007 */
     {SEQUENCE_EVENT, 302, 9, 0, {0, 0, 0, 0}}, /* 008 */
-    {SEQUENCE_REACH, 2, 10, 0, {-40, -14, 103, 3}}, /* 009 */
+    {SEQUENCE_REACH, GAME_MAP_THIEVES_VILLAGE, 10, 0, {-40, -14, 103, 3}}, /* 009 */
     {SEQUENCE_EVENT, 4, 11, 0, {0, 0, 0, 0}}, /* 010 */
-    {SEQUENCE_DEFEAT, 2, 12, 14, {ACTOR_KIND_GARAN, 0, 0, 0}}, /* 011 */
+    {SEQUENCE_DEFEAT, GAME_MAP_THIEVES_VILLAGE, 12, 14, {ACTOR_KIND_GARAN, 0, 0, 0}}, /* 011 */
     {SEQUENCE_EVENT, 5, 13, 0, {0, 0, 0, 0}}, /* 012 */
     {SEQUENCE_RESULTS, 0, 15, 0, {0, 0, 0, 0}}, /* 013 */
     {SEQUENCE_EVENT, 6, 0, 0, {0, 0, 0, 0}}, /* 014 */
@@ -27,17 +27,17 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 8, 18, 0, {0, 0, 0, 0}}, /* 017 */
     {SEQUENCE_EVENT, 9, 19, 0, {0, 0, 0, 0}}, /* 018 */
     {SEQUENCE_EVENT, 901, 20, 0, {0, 0, 0, 0}}, /* 019 */
-    {SEQUENCE_REACH, 4, 21, 0, {17, -27, -7, 1}}, /* 020 */
+    {SEQUENCE_REACH, GAME_MAP_GOHDA_CASTLE, 21, 0, {17, -27, -7, 1}}, /* 020 */
     {SEQUENCE_EVENT, 10, 22, 0, {0, 0, 0, 0}}, /* 021 */
-    {SEQUENCE_WEAKEN, 4, 23, 25, {ACTOR_KIND_MOTOHIDE, 0, 0, 0}}, /* 022 */
+    {SEQUENCE_WEAKEN, GAME_MAP_GOHDA_CASTLE, 23, 25, {ACTOR_KIND_MOTOHIDE, 0, 0, 0}}, /* 022 */
     {SEQUENCE_EVENT, 11, 24, 0, {0, 0, 0, 0}}, /* 023 */
     {SEQUENCE_RESULTS, 0, 26, 0, {0, 0, 0, 0}}, /* 024 */
     {SEQUENCE_EVENT, 12, 0, 0, {0, 0, 0, 0}}, /* 025 */
     {SEQUENCE_EVENT, 16, 27, 0, {0, 0, 0, 0}}, /* 026 */
     {SEQUENCE_EVENT, 17, 28, 0, {0, 0, 0, 0}}, /* 027 */
-    {SEQUENCE_REACH, 8, 29, 0, {16, -10, 14, 2}}, /* 028 */
+    {SEQUENCE_REACH, GAME_MAP_TODA_WAR_CAMP, 29, 0, {16, -10, 14, 2}}, /* 028 */
     {SEQUENCE_EVENT, 18, 30, 0, {0, 0, 0, 0}}, /* 029 */
-    {SEQUENCE_WEAKEN, 8, 31, 32, {247, 0, 0, 0}}, /* 030 */
+    {SEQUENCE_WEAKEN, GAME_MAP_TODA_WAR_CAMP, 31, 32, {247, 0, 0, 0}}, /* 030 */
     {SEQUENCE_EVENT, 19, 33, 0, {0, 0, 0, 0}}, /* 031 */
     {SEQUENCE_EVENT, 20, 0, 0, {0, 0, 0, 0}}, /* 032 */
     {SEQUENCE_EVENT, 21, 34, 0, {0, 0, 0, 0}}, /* 033 */
@@ -46,47 +46,47 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_INTRODUCTION, 3, 37, 0, {0, 0, 0, 0}}, /* 036 */
     {SEQUENCE_EVENT, 22, 38, 0, {0, 0, 0, 0}}, /* 037 */
     {SEQUENCE_EVENT, 23, 39, 0, {0, 0, 0, 0}}, /* 038 */
-    {SEQUENCE_REACH, 9, 40, 0, {40, -50, 50, 4}}, /* 039 */
+    {SEQUENCE_REACH, GAME_MAP_DEMON_MOUNTAIN, 40, 0, {40, -50, 50, 4}}, /* 039 */
     {SEQUENCE_EVENT, 24, 41, 0, {0, 0, 0, 0}}, /* 040 */
-    {SEQUENCE_DEFEAT, 9, 42, 44, {ACTOR_KIND_KAMADOMA, 0, 0, 0}}, /* 041 */
+    {SEQUENCE_DEFEAT, GAME_MAP_DEMON_MOUNTAIN, 42, 44, {ACTOR_KIND_KAMADOMA, 0, 0, 0}}, /* 041 */
     {SEQUENCE_EVENT, 25, 43, 0, {0, 0, 0, 0}}, /* 042 */
     {SEQUENCE_RESULTS, 0, 45, 0, {0, 0, 0, 0}}, /* 043 */
     {SEQUENCE_EVENT, 26, 0, 0, {0, 0, 0, 0}}, /* 044 */
     {SEQUENCE_EVENT, 27, 46, 0, {0, 0, 0, 0}}, /* 045 */
     {SEQUENCE_EVENT, 28, 47, 0, {0, 0, 0, 0}}, /* 046 */
-    {SEQUENCE_REACH, 13, 48, 0, {39, 1, -39, 2}}, /* 047 */
+    {SEQUENCE_REACH, GAME_MAP_SECRET_HARBOR, 48, 0, {39, 1, -39, 2}}, /* 047 */
     {SEQUENCE_EVENT, 29, 49, 0, {0, 0, 0, 0}}, /* 048 */
-    {SEQUENCE_DEFEAT, 13, 50, 52, {227, 0, 0, 0}}, /* 049 */
+    {SEQUENCE_DEFEAT, GAME_MAP_SECRET_HARBOR, 50, 52, {227, 0, 0, 0}}, /* 049 */
     {SEQUENCE_EVENT, 30, 51, 0, {0, 0, 0, 0}}, /* 050 */
     {SEQUENCE_RESULTS, 0, 53, 0, {0, 0, 0, 0}}, /* 051 */
     {SEQUENCE_EVENT, 31, 0, 0, {0, 0, 0, 0}}, /* 052 */
     {SEQUENCE_EVENT, 32, 54, 0, {0, 0, 0, 0}}, /* 053 */
     {SEQUENCE_EVENT, 33, 55, 0, {0, 0, 0, 0}}, /* 054 */
     {SEQUENCE_EVENT, 34, 56, 0, {0, 0, 0, 0}}, /* 055 */
-    {SEQUENCE_REACH, 15, 57, 0, {7, -1, -20, 2}}, /* 056 */
+    {SEQUENCE_REACH, GAME_MAP_TEMPLE_OF_DREAMS, 57, 0, {7, -1, -20, 2}}, /* 056 */
     {SEQUENCE_EVENT, 35, 58, 0, {0, 0, 0, 0}}, /* 057 */
-    {SEQUENCE_DEFEAT, 15, 59, 61, {ACTOR_KIND_YUKI, 0, 0, 0}}, /* 058 */
+    {SEQUENCE_DEFEAT, GAME_MAP_TEMPLE_OF_DREAMS, 59, 61, {ACTOR_KIND_YUKI, 0, 0, 0}}, /* 058 */
     {SEQUENCE_EVENT, 36, 60, 0, {0, 0, 0, 0}}, /* 059 */
     {SEQUENCE_RESULTS, 0, 62, 0, {0, 0, 0, 0}}, /* 060 */
     {SEQUENCE_EVENT, 37, 0, 0, {0, 0, 0, 0}}, /* 061 */
     {SEQUENCE_EVENT, 38, 63, 0, {0, 0, 0, 0}}, /* 062 */
     {SEQUENCE_EVENT, 3801, 64, 0, {0, 0, 0, 0}}, /* 063 */
-    {SEQUENCE_ELIMINATE_ALL, 17, 65, 0, {0, 0, 0, 0}}, /* 064 */
+    {SEQUENCE_ELIMINATE_ALL, GAME_MAP_NINJA_VILLAGE_RAID, 65, 0, {0, 0, 0, 0}}, /* 064 */
     {SEQUENCE_EVENT, 39, 66, 0, {0, 0, 0, 0}}, /* 065 */
-    {SEQUENCE_WEAKEN, 17, 67, 69, {248, 0, 0, 0}}, /* 066 */
+    {SEQUENCE_WEAKEN, GAME_MAP_NINJA_VILLAGE_RAID, 67, 69, {248, 0, 0, 0}}, /* 066 */
     {SEQUENCE_EVENT, 41, 68, 0, {0, 0, 0, 0}}, /* 067 */
     {SEQUENCE_RESULTS, 0, 70, 0, {0, 0, 0, 0}}, /* 068 */
     {SEQUENCE_EVENT, 42, 0, 0, {0, 0, 0, 0}}, /* 069 */
     {SEQUENCE_EVENT, 43, 71, 0, {0, 0, 0, 0}}, /* 070 */
     {SEQUENCE_EVENT, 44, 256, 0, {0, 0, 0, 0}}, /* 071 */
-    {SEQUENCE_REACH, 18, 73, 0, {5, -5, 1, 2}}, /* 072 */
+    {SEQUENCE_REACH, GAME_MAP_BAMBOO_FOREST, 73, 0, {5, -5, 1, 2}}, /* 072 */
     {SEQUENCE_EVENT, 45, 74, 0, {0, 0, 0, 0}}, /* 073 */
-    {SEQUENCE_DEFEAT, 18, 75, 77, {ACTOR_KIND_BYAKKO, 0, 0, 0}}, /* 074 */
+    {SEQUENCE_DEFEAT, GAME_MAP_BAMBOO_FOREST, 75, 77, {ACTOR_KIND_BYAKKO, 0, 0, 0}}, /* 074 */
     {SEQUENCE_EVENT, 46, 76, 0, {0, 0, 0, 0}}, /* 075 */
     {SEQUENCE_RESULTS, 0, 78, 0, {0, 0, 0, 0}}, /* 076 */
     {SEQUENCE_EVENT, 47, 0, 0, {0, 0, 0, 0}}, /* 077 */
     {SEQUENCE_EVENT, 48, 79, 0, {0, 0, 0, 0}}, /* 078 */
-    {SEQUENCE_REACH, 19, 80, 0, {63, -14, 26, 3}}, /* 079 */
+    {SEQUENCE_REACH, GAME_MAP_KANSEN_CAVERNS, 80, 0, {63, -14, 26, 3}}, /* 079 */
     {SEQUENCE_EVENT, 50, 81, 0, {0, 0, 0, 0}}, /* 080 */
     {SEQUENCE_EVENT, 51, 82, 0, {0, 0, 0, 0}}, /* 081 */
     {SEQUENCE_RESULTS, 0, 83, 0, {0, 0, 0, 0}}, /* 082 */
@@ -94,86 +94,86 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 52, 85, 0, {0, 0, 0, 0}}, /* 084 */
     {SEQUENCE_MOVIE, 5, 86, 0, {0, 0, 0, 0}}, /* 085 */
     {SEQUENCE_EVENT, 53, 87, 0, {0, 0, 0, 0}}, /* 086 */
-    {SEQUENCE_REACH, 21, 88, 0, {-83, -6, 18, 4}}, /* 087 */
+    {SEQUENCE_REACH, GAME_MAP_SEA_BATTLE, 88, 0, {-83, -6, 18, 4}}, /* 087 */
     {SEQUENCE_EVENT, 54, 89, 0, {0, 0, 0, 0}}, /* 088 */
-    {SEQUENCE_DEFEAT, 21, 90, 91, {ACTOR_KIND_SUZAKU, 0, 0, 0}}, /* 089 */
+    {SEQUENCE_DEFEAT, GAME_MAP_SEA_BATTLE, 90, 91, {ACTOR_KIND_SUZAKU, 0, 0, 0}}, /* 089 */
     {SEQUENCE_EVENT, 55, 92, 0, {0, 0, 0, 0}}, /* 090 */
     {SEQUENCE_EVENT, 56, 0, 0, {0, 0, 0, 0}}, /* 091 */
-    {SEQUENCE_REACH, 23, 93, 0, {40, -10, -47, 12}}, /* 092 */
+    {SEQUENCE_REACH, GAME_MAP_FINAL_DAWN, 93, 0, {40, -10, -47, 12}}, /* 092 */
     {SEQUENCE_EVENT, 57, 94, 0, {0, 0, 0, 0}}, /* 093 */
-    {SEQUENCE_WEAKEN, 23, 95, 100, {245, 0, 0, 0}}, /* 094 */
+    {SEQUENCE_WEAKEN, GAME_MAP_FINAL_DAWN, 95, 100, {245, 0, 0, 0}}, /* 094 */
     {SEQUENCE_EVENT, 5701, 96, 0, {0, 0, 0, 0}}, /* 095 */
-    {SEQUENCE_DEFEAT, 23, 97, 100, {ACTOR_KIND_KAGAMI, 0, 0, 0}}, /* 096 */
+    {SEQUENCE_DEFEAT, GAME_MAP_FINAL_DAWN, 97, 100, {ACTOR_KIND_KAGAMI, 0, 0, 0}}, /* 096 */
     {SEQUENCE_MOVIE, 6, 98, 0, {0, 0, 0, 0}}, /* 097 */
     {SEQUENCE_RESULTS, 0, 99, 0, {0, 0, 0, 0}}, /* 098 */
     {SEQUENCE_MOVIE, 8, 253, 0, {0, 0, 0, 0}}, /* 099 */
     {SEQUENCE_EVENT, 58, 0, 0, {0, 0, 0, 0}}, /* 100 */
     /* Ayame. */
     {SEQUENCE_EVENT, 2011, 102, 0, {0, 0, 0, 0}}, /* 101 */
-    {SEQUENCE_REACH, 0, 103, 0, {27, -9, 21, 0}}, /* 102 */
+    {SEQUENCE_REACH, GAME_MAP_TRAINING_VILLAGE, 103, 0, {27, -9, 21, 0}}, /* 102 */
     {SEQUENCE_EVENT, 2031, 104, 0, {0, 0, 0, 0}}, /* 103 */
     {SEQUENCE_EVENT, 2032, 105, 0, {0, 0, 0, 0}}, /* 104 */
-    {SEQUENCE_REACH, 1, 106, 108, {40, 9, 18, 3}}, /* 105 */
+    {SEQUENCE_REACH, GAME_MAP_TRAINING_TEST, 106, 108, {40, 9, 18, 3}}, /* 105 */
     {SEQUENCE_EVENT, 59, 107, 0, {0, 0, 0, 0}}, /* 106 */
     {SEQUENCE_RESULTS, 0, 109, 0, {0, 0, 0, 0}}, /* 107 */
     {SEQUENCE_EVENT, 501, 0, 0, {0, 0, 0, 0}}, /* 108 */
     {SEQUENCE_EVENT, 5901, 110, 0, {0, 0, 0, 0}}, /* 109 */
-    {SEQUENCE_REACH, 3, 111, 0, {58, -11, 91, 7}}, /* 110 */
+    {SEQUENCE_REACH, GAME_MAP_BANDIT_VILLAGE, 111, 0, {58, -11, 91, 7}}, /* 110 */
     {SEQUENCE_EVENT, 60, 112, 0, {0, 0, 0, 0}}, /* 111 */
-    {SEQUENCE_DEFEAT, 3, 113, 115, {ACTOR_KIND_BORON, 0, 0, 0}}, /* 112 */
+    {SEQUENCE_DEFEAT, GAME_MAP_BANDIT_VILLAGE, 113, 115, {ACTOR_KIND_BORON, 0, 0, 0}}, /* 112 */
     {SEQUENCE_EVENT, 61, 114, 0, {0, 0, 0, 0}}, /* 113 */
     {SEQUENCE_RESULTS, 0, 116, 0, {0, 0, 0, 0}}, /* 114 */
     {SEQUENCE_EVENT, 62, 0, 0, {0, 0, 0, 0}}, /* 115 */
     {SEQUENCE_INTRODUCTION, 2, 117, 0, {0, 0, 0, 0}}, /* 116 */
     {SEQUENCE_EVENT, 801, 118, 0, {0, 0, 0, 0}}, /* 117 */
     {SEQUENCE_EVENT, 9, 119, 0, {0, 0, 0, 0}}, /* 118 */
-    {SEQUENCE_REACH, 5, 120, 0, {-20, -6, -21, 1}}, /* 119 */
+    {SEQUENCE_REACH, GAME_MAP_KEI_RESCUE, 120, 0, {-20, -6, -21, 1}}, /* 119 */
     {SEQUENCE_EVENT, 63, 121, 0, {0, 0, 0, 0}}, /* 120 */
-    {SEQUENCE_WEAKEN, 5, 122, 124, {ACTOR_KIND_GENBU, 0, 0, 0}}, /* 121 */
+    {SEQUENCE_WEAKEN, GAME_MAP_KEI_RESCUE, 122, 124, {ACTOR_KIND_GENBU, 0, 0, 0}}, /* 121 */
     {SEQUENCE_EVENT, 64, 123, 0, {0, 0, 0, 0}}, /* 122 */
     {SEQUENCE_RESULTS, 0, 125, 0, {0, 0, 0, 0}}, /* 123 */
     {SEQUENCE_EVENT, 66, 0, 0, {0, 0, 0, 0}}, /* 124 */
     {SEQUENCE_EVENT, 65, 126, 0, {0, 0, 0, 0}}, /* 125 */
     {SEQUENCE_EVENT, 71, 127, 0, {0, 0, 0, 0}}, /* 126 */
     {SEQUENCE_EVENT, 72, 128, 0, {0, 0, 0, 0}}, /* 127 */
-    {SEQUENCE_REACH_UNSEEN, 8, 129, 0, {-1, 0, -73, 1}}, /* 128 */
+    {SEQUENCE_REACH_UNSEEN, GAME_MAP_TODA_WAR_CAMP, 129, 0, {-1, 0, -73, 1}}, /* 128 */
     {SEQUENCE_EVENT, 73, 130, 0, {0, 0, 0, 0}}, /* 129 */
     {SEQUENCE_MOVIE, 1, 255, 0, {0, 0, 0, 0}}, /* 130 */
     {SEQUENCE_INTRODUCTION, 3, 132, 0, {0, 0, 0, 0}}, /* 131 */
     {SEQUENCE_EVENT, 74, 133, 0, {0, 0, 0, 0}}, /* 132 */
     {SEQUENCE_EVENT, 75, 134, 0, {0, 0, 0, 0}}, /* 133 */
-    {SEQUENCE_REACH, 10, 135, 0, {53, -4, -42, 5}}, /* 134 */
+    {SEQUENCE_REACH, GAME_MAP_KUBON_ISLAND, 135, 0, {53, -4, -42, 5}}, /* 134 */
     {SEQUENCE_RESULTS, 0, 136, 0, {0, 0, 0, 0}}, /* 135 */
     {SEQUENCE_EVENT, 76, 137, 0, {0, 0, 0, 0}}, /* 136 */
-    {SEQUENCE_REACH, 11, 138, 0, {26, -24, 158, 6}}, /* 137 */
+    {SEQUENCE_REACH, GAME_MAP_ISLAND_FORT, 138, 0, {26, -24, 158, 6}}, /* 137 */
     {SEQUENCE_EVENT, 77, 139, 0, {0, 0, 0, 0}}, /* 138 */
-    {SEQUENCE_DEFEAT, 11, 140, 142, {ACTOR_KIND_TAHAI, 0, 0, 0}}, /* 139 */
+    {SEQUENCE_DEFEAT, GAME_MAP_ISLAND_FORT, 140, 142, {ACTOR_KIND_TAHAI, 0, 0, 0}}, /* 139 */
     {SEQUENCE_EVENT, 78, 141, 0, {0, 0, 0, 0}}, /* 140 */
     {SEQUENCE_RESULTS, 0, 143, 0, {0, 0, 0, 0}}, /* 141 */
     {SEQUENCE_EVENT, 79, 0, 0, {0, 0, 0, 0}}, /* 142 */
     {SEQUENCE_EVENT, 80, 144, 0, {0, 0, 0, 0}}, /* 143 */
-    {SEQUENCE_REACH, 14, 145, 0, {29, 0, -38, 5}}, /* 144 */
+    {SEQUENCE_REACH, GAME_MAP_QUARANTINE_VILLAGE, 145, 0, {29, 0, -38, 5}}, /* 144 */
     {SEQUENCE_EVENT, 82, 146, 0, {0, 0, 0, 0}}, /* 145 */
     {SEQUENCE_EVENT, 83, 252, 0, {0, 0, 0, 0}}, /* 146 */
-    {SEQUENCE_DEFEAT, 14, 148, 150, {234, 235, 236, 0}}, /* 147 */
+    {SEQUENCE_DEFEAT, GAME_MAP_QUARANTINE_VILLAGE, 148, 150, {234, 235, 236, 0}}, /* 147 */
     {SEQUENCE_EVENT, 85, 149, 0, {0, 0, 0, 0}}, /* 148 */
     {SEQUENCE_RESULTS, 0, 151, 0, {0, 0, 0, 0}}, /* 149 */
     {SEQUENCE_EVENT, 86, 0, 0, {0, 0, 0, 0}}, /* 150 */
     {SEQUENCE_EVENT, 87, 153, 0, {0, 0, 0, 0}}, /* 151 */
     {SEQUENCE_EVENT, 88, 153, 0, {0, 0, 0, 0}}, /* 152 */
     {SEQUENCE_EVENT, 90, 154, 0, {0, 0, 0, 0}}, /* 153 */
-    {SEQUENCE_REACH, 16, 155, 0, {28, -10, 25, 4}}, /* 154 */
+    {SEQUENCE_REACH, GAME_MAP_CHERRY_TREE_HILL, 155, 0, {28, -10, 25, 4}}, /* 154 */
     {SEQUENCE_EVENT, 91, 156, 0, {0, 0, 0, 0}}, /* 155 */
     {SEQUENCE_EVENT, 4401, 257, 0, {0, 0, 0, 0}}, /* 156 */
     {SEQUENCE_EVENT, 4444, 158, 0, {0, 0, 0, 0}}, /* 157 */
-    {SEQUENCE_REACH, 18, 159, 0, {5, -5, 1, 2}}, /* 158 */
+    {SEQUENCE_REACH, GAME_MAP_BAMBOO_FOREST, 159, 0, {5, -5, 1, 2}}, /* 158 */
     {SEQUENCE_EVENT, 45, 160, 0, {0, 0, 0, 0}}, /* 159 */
-    {SEQUENCE_DEFEAT, 18, 161, 163, {ACTOR_KIND_TIGER, 0, 0, 0}}, /* 160 */
+    {SEQUENCE_DEFEAT, GAME_MAP_BAMBOO_FOREST, 161, 163, {ACTOR_KIND_TIGER, 0, 0, 0}}, /* 160 */
     {SEQUENCE_EVENT, 92, 162, 0, {0, 0, 0, 0}}, /* 161 */
     {SEQUENCE_RESULTS, 0, 164, 0, {0, 0, 0, 0}}, /* 162 */
     {SEQUENCE_EVENT, 93, 0, 0, {0, 0, 0, 0}}, /* 163 */
     {SEQUENCE_EVENT, 48, 165, 0, {0, 0, 0, 0}}, /* 164 */
-    {SEQUENCE_REACH, 19, 166, 0, {63, -14, 26, 3}}, /* 165 */
+    {SEQUENCE_REACH, GAME_MAP_KANSEN_CAVERNS, 166, 0, {63, -14, 26, 3}}, /* 165 */
     {SEQUENCE_EVENT, 94, 167, 0, {0, 0, 0, 0}}, /* 166 */
     {SEQUENCE_EVENT, 51, 168, 0, {0, 0, 0, 0}}, /* 167 */
     {SEQUENCE_MOVIE, 4, 169, 0, {0, 0, 0, 0}}, /* 168 */
@@ -181,13 +181,13 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_INTRODUCTION, 8, 171, 0, {0, 0, 0, 0}}, /* 170 */
     {SEQUENCE_MOVIE, 5, 172, 0, {0, 0, 0, 0}}, /* 171 */
     {SEQUENCE_EVENT, 95, 173, 0, {0, 0, 0, 0}}, /* 172 */
-    {SEQUENCE_REACH, 22, 174, 0, {0, -4, -16, 3}}, /* 173 */
+    {SEQUENCE_REACH, GAME_MAP_FIRE_DEMON, 174, 0, {0, -4, -16, 3}}, /* 173 */
     {SEQUENCE_EVENT, 96, 175, 0, {0, 0, 0, 0}}, /* 174 */
-    {SEQUENCE_DEFEAT, 22, 176, 177, {250, 0, 0, 0}}, /* 175 */
+    {SEQUENCE_DEFEAT, GAME_MAP_FIRE_DEMON, 176, 177, {250, 0, 0, 0}}, /* 175 */
     {SEQUENCE_EVENT, 97, 178, 0, {0, 0, 0, 0}}, /* 176 */
     {SEQUENCE_EVENT, 98, 0, 0, {0, 0, 0, 0}}, /* 177 */
     {SEQUENCE_EVENT, 99, 179, 0, {0, 0, 0, 0}}, /* 178 */
-    {SEQUENCE_DEFEAT, 23, 180, 184, {249, 0, 0, 0}}, /* 179 */
+    {SEQUENCE_DEFEAT, GAME_MAP_FINAL_DAWN, 180, 184, {249, 0, 0, 0}}, /* 179 */
     {SEQUENCE_EVENT, 100, 181, 0, {0, 0, 0, 0}}, /* 180 */
     {SEQUENCE_MOVIE, 7, 182, 0, {0, 0, 0, 0}}, /* 181 */
     {SEQUENCE_RESULTS, 0, 183, 0, {0, 0, 0, 0}}, /* 182 */
@@ -198,47 +198,47 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_EVENT, 102, 187, 0, {0, 0, 0, 0}}, /* 186 */
     {SEQUENCE_EVENT, 103, 188, 0, {0, 0, 0, 0}}, /* 187 */
     {SEQUENCE_EVENT, 104, 189, 0, {0, 0, 0, 0}}, /* 188 */
-    {SEQUENCE_REACH, 6, 190, 0, {12, -50, 57, 10}}, /* 189 */
+    {SEQUENCE_REACH, GAME_MAP_SHADOW_PURSUIT, 190, 0, {12, -50, 57, 10}}, /* 189 */
     {SEQUENCE_EVENT, 105, 191, 0, {0, 0, 0, 0}}, /* 190 */
-    {SEQUENCE_DEFEAT, 6, 192, 194, {ACTOR_KIND_MOTOSEI, 0, 0, 0}}, /* 191 */
+    {SEQUENCE_DEFEAT, GAME_MAP_SHADOW_PURSUIT, 192, 194, {ACTOR_KIND_MOTOSEI, 0, 0, 0}}, /* 191 */
     {SEQUENCE_EVENT, 106, 193, 0, {0, 0, 0, 0}}, /* 192 */
     {SEQUENCE_RESULTS, 0, 195, 0, {0, 0, 0, 0}}, /* 193 */
     {SEQUENCE_EVENT, 107, 0, 0, {0, 0, 0, 0}}, /* 194 */
     {SEQUENCE_EVENT, 108, 196, 0, {0, 0, 0, 0}}, /* 195 */
     {SEQUENCE_EVENT, 109, 197, 0, {0, 0, 0, 0}}, /* 196 */
     {SEQUENCE_EVENT, 111, 198, 0, {0, 0, 0, 0}}, /* 197 */
-    {SEQUENCE_REACH, 8, 199, 0, {16, -10, 14, 2}}, /* 198 */
+    {SEQUENCE_REACH, GAME_MAP_TODA_WAR_CAMP, 199, 0, {16, -10, 14, 2}}, /* 198 */
     {SEQUENCE_EVENT, 112, 200, 0, {0, 0, 0, 0}}, /* 199 */
-    {SEQUENCE_DEFEAT, 8, 201, 202, {ACTOR_KIND_TODA, 0, 0, 0}}, /* 200 */
+    {SEQUENCE_DEFEAT, GAME_MAP_TODA_WAR_CAMP, 201, 202, {ACTOR_KIND_TODA, 0, 0, 0}}, /* 200 */
     {SEQUENCE_EVENT, 113, 203, 0, {0, 0, 0, 0}}, /* 201 */
     {SEQUENCE_EVENT, 114, 0, 0, {0, 0, 0, 0}}, /* 202 */
-    {SEQUENCE_WEAKEN, 8, 204, 206, {ACTOR_KIND_KAGAMI, 0, 0, 0}}, /* 203 */
+    {SEQUENCE_WEAKEN, GAME_MAP_TODA_WAR_CAMP, 204, 206, {ACTOR_KIND_KAGAMI, 0, 0, 0}}, /* 203 */
     {SEQUENCE_MOVIE, 1, 205, 0, {0, 0, 0, 0}}, /* 204 */
     {SEQUENCE_MOVIE, 2, 207, 0, {0, 0, 0, 0}}, /* 205 */
     {SEQUENCE_EVENT, 115, 0, 0, {0, 0, 0, 0}}, /* 206 */
     {SEQUENCE_RESULTS, 0, 208, 0, {0, 0, 0, 0}}, /* 207 */
     {SEQUENCE_INTRODUCTION, 10, 209, 0, {0, 0, 0, 0}}, /* 208 */
     {SEQUENCE_EVENT, 116, 210, 0, {0, 0, 0, 0}}, /* 209 */
-    {SEQUENCE_ELIMINATE_UNSEEN, 12, 211, 212, {8, 0, 0, 0}}, /* 210 */
+    {SEQUENCE_ELIMINATE_UNSEEN, GAME_MAP_LABOR_SHORTAGE, 211, 212, {8, 0, 0, 0}}, /* 210 */
     {SEQUENCE_RESULTS, 0, 213, 0, {0, 0, 0, 0}}, /* 211 */
     {SEQUENCE_EVENT, 117, 0, 0, {0, 0, 0, 0}}, /* 212 */
     {SEQUENCE_EVENT, 118, 214, 0, {0, 0, 0, 0}}, /* 213 */
-    {SEQUENCE_ELIMINATE_ALL, 13, 215, 0, {0, 0, 0, 0}}, /* 214 */
+    {SEQUENCE_ELIMINATE_ALL, GAME_MAP_SECRET_HARBOR, 215, 0, {0, 0, 0, 0}}, /* 214 */
     {SEQUENCE_EVENT, 119, 216, 0, {0, 0, 0, 0}}, /* 215 */
-    {SEQUENCE_DEFEAT, 13, 217, 219, {ACTOR_KIND_URANO, 0, 0, 0}}, /* 216 */
+    {SEQUENCE_DEFEAT, GAME_MAP_SECRET_HARBOR, 217, 219, {ACTOR_KIND_URANO, 0, 0, 0}}, /* 216 */
     {SEQUENCE_EVENT, 120, 218, 0, {0, 0, 0, 0}}, /* 217 */
     {SEQUENCE_RESULTS, 0, 220, 0, {0, 0, 0, 0}}, /* 218 */
     {SEQUENCE_EVENT, 121, 0, 0, {0, 0, 0, 0}}, /* 219 */
     {SEQUENCE_EVENT, 122, 221, 0, {0, 0, 0, 0}}, /* 220 */
     {SEQUENCE_EVENT, 123, 222, 0, {0, 0, 0, 0}}, /* 221 */
-    {SEQUENCE_ELIMINATE_ALL, 14, 223, 225, {0, 0, 0, 0}}, /* 222 */
+    {SEQUENCE_ELIMINATE_ALL, GAME_MAP_QUARANTINE_VILLAGE, 223, 225, {0, 0, 0, 0}}, /* 222 */
     {SEQUENCE_EVENT, 125, 224, 0, {0, 0, 0, 0}}, /* 223 */
     {SEQUENCE_RESULTS, 0, 226, 0, {0, 0, 0, 0}}, /* 224 */
     {SEQUENCE_EVENT, 124, 0, 0, {0, 0, 0, 0}}, /* 225 */
     {SEQUENCE_EVENT, 126, 227, 0, {0, 0, 0, 0}}, /* 226 */
-    {SEQUENCE_REACH, 17, 228, 0, {27, -9, 22, 2}}, /* 227 */
+    {SEQUENCE_REACH, GAME_MAP_NINJA_VILLAGE_RAID, 228, 0, {27, -9, 22, 2}}, /* 227 */
     {SEQUENCE_EVENT, 127, 229, 0, {0, 0, 0, 0}}, /* 228 */
-    {SEQUENCE_DEFEAT, 17, 230, 233, {ACTOR_KIND_SHIUNSAI, 0, 0, 0}}, /* 229 */
+    {SEQUENCE_DEFEAT, GAME_MAP_NINJA_VILLAGE_RAID, 230, 233, {ACTOR_KIND_SHIUNSAI, 0, 0, 0}}, /* 229 */
     {SEQUENCE_EVENT, 129, 231, 0, {0, 0, 0, 0}}, /* 230 */
     {SEQUENCE_EVENT, 131, 232, 0, {0, 0, 0, 0}}, /* 231 */
     {SEQUENCE_EVENT, 132, 234, 0, {0, 0, 0, 0}}, /* 232 */
@@ -252,9 +252,9 @@ SequenceRecord SequenceRecords[259] = {
     {SEQUENCE_INTRODUCTION, 11, 241, 0, {0, 0, 0, 0}}, /* 240 */
     {SEQUENCE_MOVIE, 5, 242, 0, {0, 0, 0, 0}}, /* 241 */
     {SEQUENCE_EVENT, 138, 243, 0, {0, 0, 0, 0}}, /* 242 */
-    {SEQUENCE_ELIMINATE_ALL, 23, 244, 0, {0, 0, 0, 0}}, /* 243 */
+    {SEQUENCE_ELIMINATE_ALL, GAME_MAP_FINAL_DAWN, 244, 0, {0, 0, 0, 0}}, /* 243 */
     {SEQUENCE_EVENT, 139, 245, 0, {0, 0, 0, 0}}, /* 244 */
-    {SEQUENCE_DEFEAT, 23, 246, 251, {239, 0, 0, 0}}, /* 245 */
+    {SEQUENCE_DEFEAT, GAME_MAP_FINAL_DAWN, 246, 251, {239, 0, 0, 0}}, /* 245 */
     {SEQUENCE_EVENT, 141, 247, 0, {0, 0, 0, 0}}, /* 246 */
     {SEQUENCE_EVENT, 142, 248, 0, {0, 0, 0, 0}}, /* 247 */
     {SEQUENCE_MOVIE, 9, 249, 0, {0, 0, 0, 0}}, /* 248 */

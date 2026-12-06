@@ -3,6 +3,7 @@
 
 #include "model.h"
 #include "map_object.h"
+#include "mission_state.h"
 
 #define MAP_MEMORY_BASE ((unsigned char *)0x800dd000)
 #define MAP_MEMORY_SIZE 0x64000

@@ -1,5 +1,51 @@
 # Provenance
 
+## Campaign map identities (2026-12-06)
+
+Starting at 4b19caf, original GAME.EXE tables SequenceRecords at 0x80084b2c,
+MissionSequenceStarts at 0x80085b5c and MissionTitles at 0x80085be4 establish the
+map resources used by each character/mission selection. Following successful
+next links through the first results record includes appended rows 252/255/256/
+257; it is not a linear scan. The 56 gameplay-phase records use 22 distinct maps.
+Event, introduction, movie and results resources remain separate domains.
+
+The original o:\cdimage\menu\image\TITLE_E.TXT is 3,982 bytes, SHA-256
+1c3b109735e71f2c23478b0a4f0c8a076663f12b6e5c1dac2600d6eded2de9ff.
+Its English character/selection ordering and descriptions agree with the Japanese
+MissionMenuBriefings. English entries 18/19 duplicate the pursuit/caverns titles
+for Ayame, whereas RecordStageOrder reuses Japanese atlas indices 8/9. Therefore
+English title IDs must not be assigned directly from the Japanese atlas table.
+LoadMenuStageNames parses this file but has no recovered caller; these strings
+provide authored naming evidence, not proof that the active Japanese menu uses
+that loader. No original debug-symbol names are claimed.
+
+The two training maps share one menu mission. Their original GAME title images
+separate 忍びの里 (ninja village) and 試練を越えよ (overcome the trial), agreeing
+with the English description's village practice followed by Shiunsai's final
+test. Under o:\cdimage\game\image\title, both 0.tim and 1.tim are 38,464-byte
+320x240 four-bit TIMs. Their SHA-256 hashes are respectively
+b0a4d633e47446ea5ef12f50ee79e6f4d128d47374b6b3a3322e57bee922fe1c and
+3eae2840844645ea436e9de7a2b59b79cbd1e4f162337a1375295e4447cd3439.
+
+GameMap now names the training village/test, thieves/bandit villages, Gohda
+Castle, Kei rescue, shadow pursuit, Toda camp, demon mountain, Kubon Island,
+island fort, Labor Shortage, secret harbor, quarantine village, temple, cherry
+hill, ninja-village raid, bamboo forest, Kansen Caverns, sea battle, Fire Demon
+and Final Dawn maps. The final map is shared across all three campaigns; the
+name follows Tatsumaru's mission without claiming an unproved ship/deck layout.
+Rows 7 and 20 exist in map tables but lack a confirmed mission identity. Their
+absence from gameplay sequence records does not prove they are globally unused.
+
+Names replace only map resources in sequence and title records; title-image IDs,
+links and all phase parameters retain their original values. Render settings,
+texture-animation and actor-cast rows identify the same domain and share its
+24-row count. The five 255/255 title entries remain ordinary scanned values.
+Four data-only units retain 7,634 bytes, with no new source, function or storage
+coverage. No sibling identities are imported. Ignored decoded artwork, static
+table metadata and logs are .build/campaign-map-labels-20261206/. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. No game runtime checks were run.
+
 ## Trial map identities and preset gates (2026-12-06)
 
 Starting at be42e99, the original TrialMenuMapNames strings establish twelve
