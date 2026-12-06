@@ -4,6 +4,7 @@
 #include "executable.h"
 #include "item.h"
 #include "memory.h"
+#include "menu.h"
 #include "model_draw.h"
 #include "save_state.h"
 #include "screen_effect.h"
@@ -15,12 +16,27 @@ int sprintf(char *destination, const char *format, ...);
 int abs(int value);
 int rand(void);
 
-static inline GameSaveState *TrialSaveState(void)
-{
-    return SaveState;
-}
+/* Remember consumed event totals in their original four-halfword order. */
+typedef struct TrialTimeEvents {
+    short detections, innocents, combat_kills, stealth_kills;
+} TrialTimeEvents;
 
-/* The result starts at one and becomes zero on success or leaving the retry
+enum {
+    TRIAL_RESET_HOLD_COUNT = 60,
+    TRIAL_OBJECTIVE_RADIUS = 1800,
+    TRIAL_OBJECTIVE_LEVEL_SCALE = 1000,
+    TRIAL_FALL_FAILURE_Y = 9000,
+    TRIAL_FAILURE_DELAY = 100,
+    TRIAL_DETECTED_DELAY = 180,
+    TRIAL_TIMEOUT_DELAY = 130,
+    TRIAL_PROTECTION_INTRO_TICKS = 200,
+    TRIAL_COMPLETION_NARRATION_TICKS = 170,
+    TRIAL_FAILURE_SHADE = 48,
+    TRIAL_SCREEN_FADE_STEP = 8,
+    TRIAL_SCREEN_BLACK = 255
+};
+
+/* Menu play retries unless the run succeeds or the player leaves its failure
  * prompt. Resource acquisition and teardown belong to this same function. */
 short RunTrialMission(void)
 {
@@ -31,10 +47,10 @@ short RunTrialMission(void)
         TRIAL_MISSION_FADE_OUT,
         TRIAL_MISSION_FINISHED
     };
-    short previous_events[4];
+    TrialTimeEvents previous_events;
     PadButtonMap *saved_mapping;
     int buttons, previous_buttons, pressed;
-    short paused, result = 1, show_hud, quit = 0;
+    short paused, result = TRIAL_MISSION_RETRY, show_hud, quit = 0;
     short reset_ticks, alarm;
     short countdown, fade;
     short phase;
@@ -46,7 +62,7 @@ short RunTrialMission(void)
 
     fade = 0;
     phase = TRIAL_MISSION_ACTIVE;
-    countdown = 200;
+    countdown = TRIAL_PROTECTION_INTRO_TICKS;
     dying = 0;
     reset_ticks = 0;
     alarm = 0;
@@ -111,7 +127,7 @@ short RunTrialMission(void)
     paused = 0;
     RefreshActorItemSelection(PlayerActor);
     UpdateActorActivation();
-    memset(previous_events, 0, sizeof(previous_events));
+    memset(&previous_events, 0, sizeof(previous_events));
     memset(TrialMissionStats, 0, sizeof(*TrialMissionStats));
     buttons = 0;
     SaveState->equipment_flags |= 0x80;
@@ -127,7 +143,7 @@ short RunTrialMission(void)
         previous_buttons = buttons;
         buttons = ReadPadPorts();
         pressed = (previous_buttons ^ buttons) & buttons;
-        if (phase && !TerrainEffectsDisabled && !quit)
+        if (phase != TRIAL_MISSION_ACTIVE && !TerrainEffectsDisabled && !quit)
             TerrainEffectsDisabled = 1;
         UpdateCamera();
         UpdateAndDrawActors();
@@ -137,11 +153,13 @@ short RunTrialMission(void)
         if (show_hud)
             DrawTrialMissionHud();
         else {
+            /* DrawTrialMissionTimer draws the notice again. Keep both calls
+             * here; the failure prompt can draw it a third time below. */
             DrawTrialTimeNotice();
             DrawTrialMissionTimer();
         }
-        if (!phase) {
-            if ((pressed & 8) &&
+        if (phase == TRIAL_MISSION_ACTIVE) {
+            if ((pressed & PAD_START) &&
                 ((TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) != TRIAL_OBJECTIVE_PROTECT ||
                  TrialProtectionPhase != TRIAL_PROTECT_INTRO)) {
                 paused = 1;
@@ -159,15 +177,15 @@ short RunTrialMission(void)
                     previous_buttons = buttons;
                     buttons = ReadPadPorts();
                     pressed = (previous_buttons ^ buttons) & buttons;
-                    if (buttons == 9) {
-                        if (++reset_ticks >= 60) {
+                    if (buttons == (PAD_SELECT | PAD_START)) {
+                        if (++reset_ticks >= TRIAL_RESET_HOLD_COUNT) {
                             StopXaTrack();
                             LaunchExecutable(MenuExecutablePath, 0);
                         }
                     } else
                         reset_ticks = 0;
-                    if ((pressed & 8) || pressed == 0x4000) {
-                        if (pressed == 0x4000) {
+                    if ((pressed & PAD_START) || pressed == MENU_BUTTON_CANCEL) {
+                        if (pressed == MENU_BUTTON_CANCEL) {
                             quit = 1;
                             PlaySoundEffect(4, 127);
                         } else {
@@ -181,8 +199,8 @@ short RunTrialMission(void)
             }
         }
         PresentFrame(2);
-        if (buttons == 9) {
-            if (++reset_ticks >= 60) {
+        if (buttons == (PAD_SELECT | PAD_START)) {
+            if (++reset_ticks >= TRIAL_RESET_HOLD_COUNT) {
                 StopXaTrack();
                 LaunchExecutable(MenuExecutablePath, 0);
             }
@@ -190,29 +208,30 @@ short RunTrialMission(void)
             reset_ticks = 0;
         UpdateActorActivation();
         ComputeActorCollisions();
-        if (!phase) {
+        if (phase == TRIAL_MISSION_ACTIVE) {
             CountTrialRemainingEnemies(0);
-            /* Only the first changed counter is consumed on each frame. */
-            if (previous_events[1] < TrialSaveState()->mission_statistics.innocents) {
-                GameTick += 30 * TRIAL_TICKS_PER_SECOND;
-                previous_events[1] = TrialSaveState()->mission_statistics.innocents;
+            /* Consume only the first changed category, in this priority order.
+             * Multiple new events in one category still apply one adjustment. */
+            if (previous_events.innocents < SaveState->mission_statistics.innocents) {
+                GameTick += TRIAL_TIME_INNOCENT_PENALTY;
+                previous_events.innocents = SaveState->mission_statistics.innocents;
                 ShowTrialTimeNotice(TRIAL_NOTICE_INNOCENT_KILLED);
-            } else if (previous_events[2] < TrialSaveState()->mission_statistics.combat_kills) {
-                GameTick -= 5 * TRIAL_TICKS_PER_SECOND;
-                previous_events[2] = TrialSaveState()->mission_statistics.combat_kills;
+            } else if (previous_events.combat_kills < SaveState->mission_statistics.combat_kills) {
+                GameTick -= TRIAL_TIME_COMBAT_BONUS;
+                previous_events.combat_kills = SaveState->mission_statistics.combat_kills;
                 ShowTrialTimeNotice(TRIAL_NOTICE_COMBAT_KILL);
-            } else if (previous_events[3] < TrialSaveState()->mission_statistics.stealth_kills) {
-                GameTick -= 15 * TRIAL_TICKS_PER_SECOND;
-                previous_events[3] = TrialSaveState()->mission_statistics.stealth_kills;
+            } else if (previous_events.stealth_kills < SaveState->mission_statistics.stealth_kills) {
+                GameTick -= TRIAL_TIME_STEALTH_BONUS;
+                previous_events.stealth_kills = SaveState->mission_statistics.stealth_kills;
                 ShowTrialTimeNotice(TRIAL_NOTICE_STEALTH_KILL);
-            } else if (previous_events[0] < TrialSaveState()->mission_statistics.detections) {
+            } else if (previous_events.detections < SaveState->mission_statistics.detections) {
                 if (TrialMissionFlags & TRIAL_MISSION_REQUIRE_STEALTH) {
                     actor = PlayerSpotter;
                     PlayerActor->thinking.functions[0] = IgnoreActorInput;
                     for (i = 1; i < ActorCount; i++)
                         Actors[i]->flags &= ~ACTOR_AI_ENABLED;
                     phase = TRIAL_MISSION_FAILURE;
-                    countdown = 180;
+                    countdown = TRIAL_DETECTED_DELAY;
                     fade = 0;
                     actor->rotation->vy += GetDirection(
                         PlayerActor->position->vx - actor->position->vx,
@@ -224,8 +243,8 @@ short RunTrialMission(void)
                     PlaySoundEffect(106, 127);
                     continue;
                 }
-                GameTick += 10 * TRIAL_TICKS_PER_SECOND;
-                previous_events[0] = TrialSaveState()->mission_statistics.detections;
+                GameTick += TRIAL_TIME_DETECTION_PENALTY;
+                previous_events.detections = SaveState->mission_statistics.detections;
                 ShowTrialTimeNotice(TRIAL_NOTICE_DETECTED);
             }
             if (GameTick < 0) {
@@ -235,9 +254,10 @@ short RunTrialMission(void)
                 TrialElapsedTicks = GameTick;
             player = PlayerActor;
             if (player->health != 0) {
-                if (GameTick > 108000 ||
+                /* The global ceiling is strict; a configured limit is inclusive. */
+                if (GameTick > TRIAL_MISSION_MAX_TICKS ||
                     (TrialMissionHeaderData.time_limit_seconds != 0 &&
-                     GameTick >= TrialMissionHeaderData.time_limit_seconds * 30))
+                     GameTick >= TrialMissionHeaderData.time_limit_seconds * TRIAL_TICKS_PER_SECOND))
                     goto time_expired;
             } else {
                 if (dying)
@@ -246,7 +266,7 @@ short RunTrialMission(void)
                     phase = TRIAL_MISSION_FAILURE;
                     StopXaTrack();
                     fade = 0;
-                    countdown = 100;
+                    countdown = TRIAL_FAILURE_DELAY;
                 }
                 dying = 1;
             }
@@ -257,7 +277,7 @@ time_expired:
                 phase = TRIAL_MISSION_FAILURE;
                 StopTrialActorThinking();
                 fade = 0;
-                countdown = 130;
+                countdown = TRIAL_TIMEOUT_DELAY;
             }
 check_quit:
             if (quit &&
@@ -270,12 +290,12 @@ check_quit:
                     TrialElapsedTicks--;
                 phase = TRIAL_MISSION_FAILURE;
                 fade = 0;
-                countdown = 100;
+                countdown = TRIAL_FAILURE_DELAY;
             }
-            if (!phase && (!(PlayerActor->flags & ACTOR_AIRBORNE) ||
+            if (phase == TRIAL_MISSION_ACTIVE && (!(PlayerActor->flags & ACTOR_AIRBORNE) ||
                            PlayerActor->state == ACTOR_STATE_LEDGE))
                 goto objectives;
-            if (phase)
+            if (phase != TRIAL_MISSION_ACTIVE)
                 CountTrialRemainingEnemies(1);
             continue;
 objectives:
@@ -285,9 +305,10 @@ objectives:
                     PlayerActor->state == ACTOR_STATE_HURT)
                     break;
                 actor = Actors[1];
-                if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
-                    abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&
-                    actor->position->vy / 1000 == PlayerActor->position->vy / 1000) {
+                if (abs(actor->position->vx - PlayerActor->position->vx) < TRIAL_OBJECTIVE_RADIUS &&
+                    abs(actor->position->vz - PlayerActor->position->vz) < TRIAL_OBJECTIVE_RADIUS &&
+                    actor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE ==
+                        PlayerActor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE) {
                     phase = TRIAL_MISSION_SUCCESS_DELAY;
                     countdown = 200;
                     PlayerActor->thinking.functions[0] = IgnoreActorInput;
@@ -327,7 +348,7 @@ objectives:
                 break;
             case TRIAL_OBJECTIVE_ESCORT:
                 actor = Actors[1];
-                if (actor->position->vy > 9000 || actor->health == 0) {
+                if (actor->position->vy > TRIAL_FALL_FAILURE_Y || actor->health == 0) {
                     if (!dying) {
                         PlayerActor->thinking.functions[0] = IgnoreActorInput;
                         for (i = 1; i < ActorCount; i++)
@@ -338,12 +359,13 @@ objectives:
                         phase = TRIAL_MISSION_FAILURE;
                         StopXaTrack();
                         fade = 0;
-                        countdown = 100;
+                        countdown = TRIAL_FAILURE_DELAY;
                     }
                     dying = 1;
-                } else if (abs(actor->position->vx - Actors[2]->position->vx) < 1800 &&
-                           abs(actor->position->vz - Actors[2]->position->vz) < 1800 &&
-                           actor->position->vy / 1000 == Actors[2]->position->vy / 1000 &&
+                } else if (abs(actor->position->vx - Actors[2]->position->vx) < TRIAL_OBJECTIVE_RADIUS &&
+                           abs(actor->position->vz - Actors[2]->position->vz) < TRIAL_OBJECTIVE_RADIUS &&
+                           actor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE ==
+                               Actors[2]->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE &&
                            actor->position->vy <= 0 && !dying) {
                     phase = TRIAL_MISSION_SUCCESS_DELAY;
                     countdown = 200;
@@ -369,7 +391,7 @@ objectives:
             case TRIAL_OBJECTIVE_PROTECT:
                 actor = Actors[1];
                 if (TrialProtectionPhase > TRIAL_PROTECT_INTRO &&
-                    (actor->position->vy > 9000 || actor->health == 0)) {
+                    (actor->position->vy > TRIAL_FALL_FAILURE_Y || actor->health == 0)) {
                     if (!dying) {
                         PlayerActor->thinking.functions[0] = IgnoreActorInput;
                         for (i = 1; i < ActorCount; i++)
@@ -385,7 +407,7 @@ objectives:
                     dying = 1;
                 }
                 if (TrialProtectionPhase == TRIAL_PROTECT_INTRO) {
-                    if (countdown == 200) {
+                    if (countdown == TRIAL_PROTECTION_INTRO_TICKS) {
                         PlayerActor->thinking.functions[0] = IgnoreActorInput;
                         for (i = 3; i < ActorCount; i++)
                             Actors[i]->flags &= ~ACTOR_AI_ENABLED;
@@ -406,9 +428,10 @@ objectives:
                     TrialElapsedTicks = GameTick = 0;
                     Actors[2]->flags &= ~ACTOR_SUSPENDED;
                 } else if (TrialProtectionPhase == TRIAL_PROTECT_WAIT_PLAYER) {
-                    if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
-                        abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&
-                        actor->position->vy / 1000 == PlayerActor->position->vy / 1000 &&
+                    if (abs(actor->position->vx - PlayerActor->position->vx) < TRIAL_OBJECTIVE_RADIUS &&
+                        abs(actor->position->vz - PlayerActor->position->vz) < TRIAL_OBJECTIVE_RADIUS &&
+                        actor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE ==
+                            PlayerActor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE &&
                         !dying) {
                         TrialProtectionPhase = TRIAL_PROTECT_FACE_PLAYER;
                         if (actor->thinking.patrol.wait == 0)
@@ -419,9 +442,10 @@ objectives:
                 } else if (TrialProtectionPhase == TRIAL_PROTECT_FACE_PLAYER) {
                     if (abs(actor->thinking.target_angle) < 301 && GameTick % 60 == 0)
                         TrialProtectionPhase = TRIAL_PROTECT_WAIT_DESTINATION;
-                } else if (abs(actor->position->vx - Actors[2]->position->vx) < 1800 &&
-                           abs(actor->position->vz - Actors[2]->position->vz) < 1800 &&
-                           actor->position->vy / 1000 == Actors[2]->position->vy / 1000 &&
+                } else if (abs(actor->position->vx - Actors[2]->position->vx) < TRIAL_OBJECTIVE_RADIUS &&
+                           abs(actor->position->vz - Actors[2]->position->vz) < TRIAL_OBJECTIVE_RADIUS &&
+                           actor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE ==
+                               Actors[2]->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE &&
                            actor->position->vy <= 0 && !dying) {
                     phase = TRIAL_MISSION_SUCCESS_DELAY;
                     countdown = 230;
@@ -446,10 +470,11 @@ objectives:
                 break;
             case TRIAL_OBJECTIVE_ESPIONAGE:
                 actor = Actors[1];
-                if (abs(actor->position->vx - PlayerActor->position->vx) < 1800 &&
-                    abs(actor->position->vz - PlayerActor->position->vz) < 1800 &&
-                    actor->position->vy / 1000 == PlayerActor->position->vy / 1000 &&
-                    !dying && TrialItemCarriers[0] == PlayerActor) {
+                if (abs(actor->position->vx - PlayerActor->position->vx) < TRIAL_OBJECTIVE_RADIUS &&
+                    abs(actor->position->vz - PlayerActor->position->vz) < TRIAL_OBJECTIVE_RADIUS &&
+                    actor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE ==
+                        PlayerActor->position->vy / TRIAL_OBJECTIVE_LEVEL_SCALE &&
+                    !dying && TrialItemCarriers[TRIAL_CARRIER_DOCUMENT] == PlayerActor) {
                     phase = TRIAL_MISSION_SUCCESS_DELAY;
                     PlayerActor->thinking.functions[0] = IgnoreActorInput;
                     countdown = 335;
@@ -471,9 +496,11 @@ objectives:
                 }
                 break;
             case TRIAL_OBJECTIVE_RECOVER:
-                if (TrialItemCarriers[1] == PlayerActor &&
-                    TrialItemCarriers[2] == TrialItemCarriers[1] &&
-                    TrialItemCarriers[3] == TrialItemCarriers[2] && !dying) {
+                if (TrialItemCarriers[TRIAL_CARRIER_SCROLL_1] == PlayerActor &&
+                    TrialItemCarriers[TRIAL_CARRIER_SCROLL_2] ==
+                        TrialItemCarriers[TRIAL_CARRIER_SCROLL_1] &&
+                    TrialItemCarriers[TRIAL_CARRIER_SCROLL_3] ==
+                        TrialItemCarriers[TRIAL_CARRIER_SCROLL_2] && !dying) {
                     phase = TRIAL_MISSION_SUCCESS_DELAY;
                     countdown = 230;
                     CameraMode = CAMERA_FREEZE;
@@ -483,14 +510,15 @@ objectives:
                 }
                 break;
             }
-            if (!phase && !dying && (GameTick & 3) == 0 && XaPlaybackState == XA_STOPPED)
+            if (phase == TRIAL_MISSION_ACTIVE && !dying &&
+                (GameTick & 3) == 0 && XaPlaybackState == XA_STOPPED)
                 PlayXaTrack(TrialThemeMusic[CurrentMap]);
         } else if (phase == TRIAL_MISSION_SUCCESS_DELAY) {
             if (PlayerActor->state == ACTOR_STATE_ATTACK)
                 continue;
             switch (TrialMissionFlags & TRIAL_MISSION_OBJECTIVE_MASK) {
             case TRIAL_OBJECTIVE_ASSASSINATE:
-                if (countdown == 170) {
+                if (countdown == TRIAL_COMPLETION_NARRATION_TICKS) {
                     StopXaTrack();
                     if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
@@ -499,7 +527,7 @@ objectives:
                 }
                 break;
             case TRIAL_OBJECTIVE_ELIMINATE_ALL:
-                if (countdown == 170) {
+                if (countdown == TRIAL_COMPLETION_NARRATION_TICKS) {
                     StopXaTrack();
                     if ((unsigned int)((unsigned short)TrialMissionHeaderData.map - 10) >= 2) {
                         LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
@@ -508,7 +536,7 @@ objectives:
                 }
                 break;
             case TRIAL_OBJECTIVE_RECOVER:
-                if (countdown == 170) {
+                if (countdown == TRIAL_COMPLETION_NARRATION_TICKS) {
                     StopXaTrack();
                     LoadXaArchive(TrialNarrationPath, TrialNarrationTracks);
                     PlayXaTrack(SaveState->selected_character + TRIAL_NARRATION_RECOVER_COMPLETE);
@@ -520,7 +548,7 @@ objectives:
                 phase = TRIAL_MISSION_FADE_OUT;
                 fade = 0;
             }
-            result = 0;
+            result = TRIAL_MISSION_SHOW_RESULTS;
         } else if (phase == TRIAL_MISSION_FAILURE) {
             if (PlayerActor->state == ACTOR_STATE_ATTACK)
                 continue;
@@ -529,8 +557,10 @@ objectives:
                 SoundEffectNote -= rand() % 4;
                 PlaySoundEffect(106, 127);
                 SoundEffectNote = SOUND_DEFAULT_NOTE;
-            } else if (countdown == 130 && TrialMissionHeaderData.time_limit_seconds != 0 &&
-                       TrialElapsedTicks >= TrialMissionHeaderData.time_limit_seconds * 30)
+            } else if (countdown == TRIAL_TIMEOUT_DELAY &&
+                       TrialMissionHeaderData.time_limit_seconds != 0 &&
+                       TrialElapsedTicks >=
+                           TrialMissionHeaderData.time_limit_seconds * TRIAL_TICKS_PER_SECOND)
                 PlayXaTrack(7);
             PadButtonMapping = GamePadButtonMapping;
             show_hud = 0;
@@ -538,20 +568,20 @@ objectives:
                 if (--countdown <= 0) {
                     fade += 2;
                     countdown = 0;
-                    if (fade >= 48)
-                        fade = 48;
+                    if (fade >= TRIAL_FAILURE_SHADE)
+                        fade = TRIAL_FAILURE_SHADE;
                     DrawPatternedScreenBlend(fade, 0, 2, 1);
-                    if (fade == 48)
+                    if (fade == TRIAL_FAILURE_SHADE)
                         DrawTrialFailurePrompt();
-                    if (pressed == 0x2000) {
+                    if (pressed == MENU_BUTTON_CONFIRM) {
                         phase = TRIAL_MISSION_FADE_OUT;
-                        fade = 48;
+                        fade = TRIAL_FAILURE_SHADE;
                         PlaySoundEffect(2, 127);
-                    } else if (pressed == 8) {
+                    } else if (pressed == PAD_START) {
                         phase = TRIAL_MISSION_FADE_OUT;
-                        fade = 48;
-                        result = 0;
-                        TrialSaveState()->mission_statistics.outcome = TRIAL_MISSION_RECORD_DISABLED;
+                        fade = TRIAL_FAILURE_SHADE;
+                        result = TRIAL_MISSION_SHOW_RESULTS;
+                        SaveState->mission_statistics.outcome = TRIAL_MISSION_RECORD_DISABLED;
                         PlaySoundEffect(3, 127);
                     }
                 }
@@ -564,9 +594,9 @@ objectives:
                 fade = 0;
             }
         } else if (phase == TRIAL_MISSION_FADE_OUT) {
-            fade += 8;
-            if (fade >= 255) {
-                fade = 255;
+            fade += TRIAL_SCREEN_FADE_STEP;
+            if (fade >= TRIAL_SCREEN_BLACK) {
+                fade = TRIAL_SCREEN_BLACK;
                 phase = TRIAL_MISSION_FINISHED;
             }
             DrawPatternedScreenBlend(fade, 0, 2, 1);
@@ -576,7 +606,7 @@ objectives:
     }
     PresentFrame(0);
     PresentFrame(0);
-    TrialSaveState()->mission_statistics.elapsed_time = TrialElapsedTicks;
+    SaveState->mission_statistics.elapsed_time = TrialElapsedTicks;
     StopXaTrack();
     SetPadVibration(0, 0, 0, 0);
     InitTerrain(-1);

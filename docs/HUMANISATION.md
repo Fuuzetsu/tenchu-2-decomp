@@ -643,6 +643,15 @@ the review scope, not completed humanisation.
   Two simpler outline-cursor forms fail the instruction comparison, so the
   existing promoted-row form is retained. No storage or new functions are added.
 
+- TRIAL mission and HUD: fifteen functions in eleven sources retain 13,236 text
+  bytes. Named event-history fields replace four stack indices, and direct typed
+  save accesses remove the trivial accessor while preserving the complete
+  mission body. Return modes distinguish retry from results, including failed
+  runs with record insertion disabled. Timing/atlas constants and objective
+  carrier slots are named. Event priority, multiple-event collapse, strict versus
+  inclusive timeouts, inherited inputs/state and repeated notice draws remain.
+  A row-multiplication candidate changes instructions; the original shift stays.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -670,6 +679,7 @@ the review scope, not completed humanisation.
 | Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Three trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
 | Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, three trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
 | Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |
+| Resident TRIAL mission/actor helpers, HUD, timer/notices/failure prompt and pause image | 15 C functions in 11 sources; 13,236 matching text bytes | Earlier actor/HUD/interface reviews overlap. Mission path capacity and wider storage remain; session/pickup changes are interface naming only. |
 
 This table records completed read-throughs within the stated scopes. Other
 reviewed increments above remain valid without claiming complete parent modules.
@@ -695,8 +705,9 @@ The per-function notes and source hashes are recorded in
 `.build/engine-utilities-humanisation-20261205/function-review.json`,
 `.build/audio-interfaces-humanisation-20261205/function-review.json`,
 `.build/actor-combat-ai-humanisation-20261206/function-review.json`,
-`.build/campaign-flow-humanisation-20261206/function-review.json` and
-`.build/mission-module-humanisation-20261206/function-review.json`; source
+`.build/campaign-flow-humanisation-20261206/function-review.json`,
+`.build/mission-module-humanisation-20261206/function-review.json` and
+`.build/trial-mission-hud-humanisation-20261206/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt

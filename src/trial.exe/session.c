@@ -4,7 +4,8 @@
 #include "save_state.h"
 
 /* Menu resources and executable-resident state survive different overlay loads.
- * Only a successful selected mission returns through the record/menu path. */
+ * Success and leaving the failure prompt return through the record/menu path;
+ * the latter marks the run ineligible for a best-record update. */
 void RunTrialSession(void)
 {
     enum {
@@ -52,7 +53,7 @@ void RunTrialSession(void)
             break;
         case SESSION_PLAY:
             LoadTrialMapTheme(TrialMissionHeaderData.map, 0);
-            if (RunTrialMission() == 0) {
+            if (RunTrialMission() == TRIAL_MISSION_SHOW_RESULTS) {
                 state = SESSION_MENU;
                 UpdateTrialMissionRecord();
                 LoadTrialMenu();

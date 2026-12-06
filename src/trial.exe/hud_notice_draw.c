@@ -5,10 +5,11 @@ void DrawTrialTimeNotice(void)
 {
     if (TrialTimeNoticeTicks > 0) {
         TrialTimeNoticeTicks--;
-        if (TrialTimeNoticeTicks >= 120)
+        if (TrialTimeNoticeTicks >= TRIAL_NOTICE_ZOOM_END)
             TrialTimeNoticeSprite.scalex = TrialTimeNoticeSprite.scaley =
-                ((unsigned short)TrialTimeNoticeTicks - 120) * 1024 + 4096;
-        else if (TrialTimeNoticeTicks < 64)
+                ((unsigned short)TrialTimeNoticeTicks - TRIAL_NOTICE_ZOOM_END) * 1024 +
+                SPRITE_UNIT_SCALE;
+        else if (TrialTimeNoticeTicks < TRIAL_NOTICE_FADE_START)
             TrialTimeNoticeSprite.r = TrialTimeNoticeSprite.g = TrialTimeNoticeSprite.b =
                 (unsigned char)TrialTimeNoticeTicks * 2;
         DrawSprite(&TrialTimeNoticeSprite, 1);

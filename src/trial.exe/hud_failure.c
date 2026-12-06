@@ -2,8 +2,9 @@
 
 void ResetTrialFailurePrompt(short unused)
 {
-    TrialFailureIntroSprite.r = TrialFailureIntroSprite.g = TrialFailureIntroSprite.b = 128;
-    TrialFailurePromptTicks = 180;
+    TrialFailureIntroSprite.r = TrialFailureIntroSprite.g =
+        TrialFailureIntroSprite.b = TEXTURE_NEUTRAL_COLOR;
+    TrialFailurePromptTicks = TRIAL_FAILURE_PROMPT_DURATION;
     TrialTimeNoticeTicks = 0;
 }
 
@@ -18,13 +19,13 @@ void DrawTrialFailurePrompt(void)
      * choice's 32-tick fade-in. Decrement before selecting the phase. */
     if (TrialFailurePromptTicks > 0) {
         TrialFailurePromptTicks--;
-        if (TrialFailurePromptTicks < 32) {
+        if (TrialFailurePromptTicks < TRIAL_FAILURE_PROMPT_FADE_TICKS) {
             TrialFailureChoiceSprite.r = TrialFailureChoiceSprite.g = TrialFailureChoiceSprite.b =
-                (32 - (unsigned char)TrialFailurePromptTicks) * 4;
+                (TRIAL_FAILURE_PROMPT_FADE_TICKS - (unsigned char)TrialFailurePromptTicks) * 4;
             DrawSprite(&TrialFailureChoiceSprite, 1);
-        } else if (TrialFailurePromptTicks < 64) {
+        } else if (TrialFailurePromptTicks < TRIAL_FAILURE_PROMPT_FADE_TICKS * 2) {
             TrialFailureIntroSprite.r = TrialFailureIntroSprite.g = TrialFailureIntroSprite.b =
-                ((unsigned char)TrialFailurePromptTicks - 32) * 4;
+                ((unsigned char)TrialFailurePromptTicks - TRIAL_FAILURE_PROMPT_FADE_TICKS) * 4;
             DrawSprite(&TrialFailureIntroSprite, 1);
         } else
             DrawSprite(&TrialFailureIntroSprite, 1);
@@ -43,7 +44,7 @@ void DrawTrialFailurePrompt(void)
     DrawSprite(&TrialPromptActionSprite, 1);
     x += TrialPromptActionSprite.w + 4;
     TrialPromptLabelSprite.x = x + (TrialPromptLabelSprite.w >> 1);
-    TrialPromptLabelSprite.v = label_v + 16;
+    TrialPromptLabelSprite.v = label_v + TRIAL_PROMPT_ROW_HEIGHT;
     DrawSprite(&TrialPromptLabelSprite, 1);
     x += TrialPromptLabelSprite.w;
     TrialPromptActionSprite.x = x + (TrialPromptActionSprite.w >> 1);

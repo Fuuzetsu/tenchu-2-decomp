@@ -39,7 +39,7 @@ void InitTrialMissionHud(void)
     archive = RelocatePointerBundle(data);
     InitEffectSprite(&TrialClockSprite,
                      LoadTimImage((unsigned long *)archive->entries[0]), 0);
-    TrialClockSprite.h /= 12;
+    TrialClockSprite.h /= TRIAL_CLOCK_GLYPH_COUNT;
     TrialClockSprite.my = SpriteVerticalCenter(TrialClockSprite.h);
     InitEffectSprite(&TrialEnemyCountSprites[0],
                      LoadTimImage((unsigned long *)archive->entries[1]), 0);
@@ -53,7 +53,7 @@ void InitTrialMissionHud(void)
                      LoadTimImage((unsigned long *)archive->entries[4]), 5);
     TrialTimeNoticeTemplate.x = 0;
     TrialTimeNoticeTemplate.y = -72;
-    TrialTimeNoticeTemplate.h /= 8;
+    TrialTimeNoticeTemplate.h /= TRIAL_NOTICE_ROW_COUNT;
     TrialTimeNoticeTemplate.my = SpriteVerticalCenter(TrialTimeNoticeTemplate.h);
     TrialTimeNoticeSprite = TrialTimeNoticeTemplate;
     InitEffectSprite(&TrialTimeLimitSprite,
@@ -62,12 +62,12 @@ void InitTrialMissionHud(void)
     TrialTimeLimitSprite.y = -98;
     InitEffectSprite(&TrialPromptLabelSprite,
                      LoadTimImage((unsigned long *)archive->entries[6]), 0);
-    TrialPromptLabelSprite.h /= 5;
+    TrialPromptLabelSprite.h /= TRIAL_PROMPT_LABEL_ROWS;
     TrialPromptLabelSprite.my = SpriteVerticalCenter(TrialPromptLabelSprite.h);
     InitEffectSprite(&TrialPromptActionSprite,
                      LoadTimImage((unsigned long *)archive->entries[7]), 0);
-    TrialPromptActionSprite.h = 16;
-    TrialPromptActionSprite.my = 8;
+    TrialPromptActionSprite.h = TRIAL_PROMPT_ROW_HEIGHT;
+    TrialPromptActionSprite.my = TRIAL_PROMPT_ROW_HEIGHT / 2;
     InitEffectSprite(&TrialPromptSprite,
                      LoadTimImage((unsigned long *)archive->entries[8]), 0);
     InitEffectSprite(&TrialFailureChoiceSprite,

@@ -10,7 +10,19 @@
 #define TrialMissionStats (&SaveState->mission_statistics)
 
 enum {
-    TRIAL_TICKS_PER_SECOND = 30
+    TRIAL_TICKS_PER_SECOND = 30,
+    TRIAL_MISSION_MAX_TICKS = 60 * 60 * TRIAL_TICKS_PER_SECOND,
+    TRIAL_TIME_INNOCENT_PENALTY = 30 * TRIAL_TICKS_PER_SECOND,
+    TRIAL_TIME_COMBAT_BONUS = 5 * TRIAL_TICKS_PER_SECOND,
+    TRIAL_TIME_STEALTH_BONUS = 15 * TRIAL_TICKS_PER_SECOND,
+    TRIAL_TIME_DETECTION_PENALTY = 10 * TRIAL_TICKS_PER_SECOND
+};
+
+/* Menu play repeats on RETRY. RESULTS also includes leaving a failed run,
+ * whose statistics outcome disables record insertion. Editor play ignores it. */
+enum TrialMissionReturn {
+    TRIAL_MISSION_SHOW_RESULTS,
+    TRIAL_MISSION_RETRY
 };
 
 /* The editor playtest skips the menu's retry prompt. */

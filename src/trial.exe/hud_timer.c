@@ -11,8 +11,8 @@ void DrawTrialMissionTimer(void)
         ticks = TrialMissionHeaderData.time_limit_seconds * TRIAL_TICKS_PER_SECOND - TrialDisplayedTicks;
         if (ticks < 0)
             ticks = 0;
-    } else if (ticks > TRIAL_TICKS_PER_SECOND * 60 * 60 - 1)
-        ticks = TRIAL_TICKS_PER_SECOND * 60 * 60 - 1;
+    } else if (ticks > TRIAL_MISSION_MAX_TICKS - 1)
+        ticks = TRIAL_MISSION_MAX_TICKS - 1;
     DrawTrialClock(-36, -100, ticks);
     if (TrialMissionFlags & TRIAL_MISSION_REQUIRE_STEALTH)
         DrawSprite(&TrialObjectiveSprite, 1);

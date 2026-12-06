@@ -70,16 +70,16 @@ void ControlItemPickup(ItemSlot *slot)
                                 ACTOR_ACTION_UNDERWATER_PICKUP : ACTOR_ACTION_PICKUP_ITEM, 1);
                         switch (slot->item) {
                         case TRIAL_ITEM_DOCUMENT:
-                            TrialItemCarriers[0] = CurrentActor;
+                            TrialItemCarriers[TRIAL_CARRIER_DOCUMENT] = CurrentActor;
                             break;
                         case TRIAL_ITEM_SCROLL_1:
-                            TrialItemCarriers[1] = CurrentActor;
+                            TrialItemCarriers[TRIAL_CARRIER_SCROLL_1] = CurrentActor;
                             break;
                         case TRIAL_ITEM_SCROLL_2:
-                            TrialItemCarriers[2] = CurrentActor;
+                            TrialItemCarriers[TRIAL_CARRIER_SCROLL_2] = CurrentActor;
                             break;
                         case TRIAL_ITEM_SCROLL_3:
-                            TrialItemCarriers[3] = CurrentActor;
+                            TrialItemCarriers[TRIAL_CARRIER_SCROLL_3] = CurrentActor;
                             break;
                         default:
                             CurrentActor->inventory[slot->item]++;

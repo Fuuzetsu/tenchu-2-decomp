@@ -1,3 +1,3 @@
 #include "trial_hud.h"
 
-GsSPRITE TrialEnemyCountSprites[2];
+GsSPRITE TrialEnemyCountSprites[TRIAL_ENEMY_ICON_COUNT];

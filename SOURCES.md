@@ -1,5 +1,73 @@
 # Provenance
 
+## TRIAL mission loop, event history and HUD (2026-12-06)
+
+Starting at f724389, this read-through covers fifteen resident TRIAL functions
+in eleven C sources: RunTrialMission, three mission-actor helpers, HUD setup/
+drawing/numbers, clock/timer/notices, the failure prompt and pause-image drawing.
+All 13,236 text bytes remain exact. Prior actor/HUD/interface reviews overlap;
+this adds no functions, storage or SDK recovery.
+
+RunTrialMission now uses a named TrialTimeEvents record in the original eight-byte
+stack interval: detections, innocents, combat kills and stealth kills remain
+four signed halfwords in that order. Its full memset and signed comparisons are
+unchanged. The consumed-counter priority remains innocent, combat, stealth,
+detection; only one category is handled per frame, and a jump of several events
+still applies one adjustment before copying the new total. The trivial
+TrialSaveState inline accessor is removed. Direct SaveState member accesses
+retain the original 80010000 base and 0x7e6..0x7e9 byte-load offsets, all 7,720
+instruction bytes, the 136-byte frame and the 28-byte objective switch table.
+This is a source simplification, not a replacement statistics allocation.
+
+The time adjustments name +30/-5/-15/+10 seconds at thirty ticks per second.
+The global one-hour ceiling remains a strict comparison, while configured
+limits remain inclusive. Negative adjusted time clears both clocks; dying still
+freezes the published elapsed value on the other path. Named reset/failure/voice
+thresholds retain their separate polling/countdown roles. Pausing switches to
+the default control map and restores the saved mapping; reset increments can
+occur in the pause loop and outer loop. No new initialization, input filtering,
+timeout check, AI stop, camera update or audio selection is introduced.
+
+Objective radius/level/fall limits keep strict axis comparisons, signed integer
+division and existing health/state/airborne exceptions. Document and three scroll
+carrier slots agree with TrialCarrierItemKinds and the pickup switch, preserving
+their model order rather than editor placement order. Success and failure
+countdowns still pause while the player is in ATTACK, and protection retains
+its narration/approach/facing/destination phases and tick reset. Timer thresholds,
+the attack/death gates, callback assignment ranges, alert RNG short-circuiting,
+record outcome and resource teardown are unchanged.
+
+TRIAL_MISSION_SHOW_RESULTS and TRIAL_MISSION_RETRY distinguish the menu loop's
+return protocol. SHOW_RESULTS covers success and leaving the failure prompt;
+the latter writes TRIAL_MISSION_RECORD_DISABLED before returning. RunTrialSession's
+old comment incorrectly said only success used that path and is corrected.
+Editor play still ignores this result. Session and item-pickup changes receive
+interface naming only, not additional full-function review credit.
+
+HUD constants describe the twelve clock glyphs, punctuation/spacing, two enemy
+icons grouped in fives, eight notice rows, separate countdown row group, zoom/
+fade timing and failure-prompt phases. The clock keeps signed arithmetic and
+only suppresses its first zero. Timer values are reread after the time-limit
+label; the displayed maximum remains one tick below the mission ceiling.
+The notice still advances per draw: hiding the ordinary HUD draws it directly
+and through DrawTrialMissionTimer; DrawTrialFailurePrompt can invoke the timer
+again. Preserve that two/three-step countdown, decrement-before-phase ordering,
+scale retention during fading, byte UV/color wrapping, health division and the
+existing-entry health-bar lifetime. Pause-image expansion still treats only a
+zero palette value as transparent and uploads each nonzero pixel separately.
+
+A notice-row multiplication candidate retained 140 bytes but introduced signed
+promotion and merged its branch-local stores; it is rejected. The original
+shift remains, now using the named row shift. Ignored evidence at
+.build/trial-mission-hud-humanisation-20261206/ includes that comparison, the
+exact direct-accessor candidate, final targeted spans, source hashes and required
+logs. No new sibling code/knowledge is imported. Wider storage and the three
+explicit trial source-form debts remain open.
+
+All fifteen targeted functions and all thirteen complete images compare
+exactly. The 51 build-tool tests and Ruff lint/format for 302 Python files pass;
+no game runtime checks were run.
+
 ## Mission equipment, training and scenario humanisation (2026-12-06)
 
 Starting at 2380eb8, all seven C functions in game/datamng.bin are read through,

@@ -2,6 +2,18 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The TRIAL mission/HUD pass reviews fifteen functions in eleven sources,
+retaining 13,236 text bytes. A named four-halfword event history replaces raw
+indices, and direct typed save-state access removes the trivial inline wrapper
+without changing RunTrialMission's 7,720 bytes. Return modes, time adjustments,
+objective carriers and HUD atlas/timing constants are clearer. Counter priority,
+timeout boundaries, failure-result handling and repeated notice draws remain.
+Evidence is .build/trial-mission-hud-humanisation-20261206/. No functions or
+storage are added; continue wider source/ownership review and the three trial
+source-form debts.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue with shared cleanup/file storage boundaries.
+
 The seven game/datamng.bin equipment, description, training and scenario/arrow
 functions are reviewed across all 8,968 matching text bytes. Selection feedback,
 carry/stock/history limits, default-map button commands, training captions and

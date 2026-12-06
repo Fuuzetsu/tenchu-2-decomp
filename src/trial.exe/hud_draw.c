@@ -15,9 +15,9 @@ void DrawTrialMissionHud(void)
         HudPlayerFill.g = 224;
         HudPlayerFill.b = 224;
     } else {
-        HudPlayerFill.r = 128;
-        HudPlayerFill.g = 128;
-        HudPlayerFill.b = 128;
+        HudPlayerFill.r = TEXTURE_NEUTRAL_COLOR;
+        HudPlayerFill.g = TEXTURE_NEUTRAL_COLOR;
+        HudPlayerFill.b = TEXTURE_NEUTRAL_COLOR;
     }
     if (PlayerActor->flags & ACTOR_POISONED) {
         HudPlayerFill.r = 0;
@@ -80,16 +80,16 @@ void DrawTrialMissionHud(void)
         sprite->r = 255;
         sprite->x = -40;
         sprite->y = 88;
-        sprite->scalex = sprite->scaley = 4096;
-        count = TrialRemainingEnemies - (short)(TrialRemainingEnemies % 5);
-        if (count >= 5) {
+        sprite->scalex = sprite->scaley = SPRITE_UNIT_SCALE;
+        count = TrialRemainingEnemies - (short)(TrialRemainingEnemies % TRIAL_ENEMY_ICON_GROUP);
+        if (count >= TRIAL_ENEMY_ICON_GROUP) {
             DrawHudNumber(count, sprite->x + 10, sprite->y + 8, 1);
             DrawSprite(sprite, 1);
             sprite->x += 18;
         }
         sprite->r = 127;
-        sprite->scalex = sprite->scaley = 4096;
-        for (count = 0; count < (short)(TrialRemainingEnemies % 5); count++) {
+        sprite->scalex = sprite->scaley = SPRITE_UNIT_SCALE;
+        for (count = 0; count < (short)(TrialRemainingEnemies % TRIAL_ENEMY_ICON_GROUP); count++) {
             DrawSprite(sprite, 1);
             sprite->x += 12;
         }
@@ -105,9 +105,9 @@ void DrawTrialMissionHud(void)
                 HudEnemyFill.g = 32;
                 HudEnemyFill.b = 32;
             } else {
-                HudEnemyFill.r = 128;
-                HudEnemyFill.g = 128;
-                HudEnemyFill.b = 128;
+                HudEnemyFill.r = TEXTURE_NEUTRAL_COLOR;
+                HudEnemyFill.g = TEXTURE_NEUTRAL_COLOR;
+                HudEnemyFill.b = TEXTURE_NEUTRAL_COLOR;
             }
             if (HudTrackedActors[count]->flags & ACTOR_POISONED) {
                 HudEnemyFill.r = 32;
