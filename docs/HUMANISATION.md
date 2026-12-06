@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,294 distinct game C files and six distinct assembly
+The manifest currently owns 1,296 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -609,6 +609,15 @@ the review scope, not completed humanisation.
   T2's unreachable zero-timer bark is preserved despite T1's different timer-30
   voice. Trial tactics/item choice stay empty. Earlier combat-interface work
   overlaps; no storage or additional matching-function credit is claimed.
+
+- File-read name and retained menu records: five repeated 80-byte payload
+  intervals gain one shared buffer definition. Capacity is inferred from the
+  complete repeated layouts; the unchecked copy still happens before the busy
+  check. A separate retained TRIAL notice layout agrees with live sprite-13
+  positioning, and an unused default card title gains its own string owner.
+  The keyboard's fourteen entries remain distinct. These add 461 file bytes
+  and two sources, no functions; the intervening unidentified byte sequence and
+  card artwork remain separate.
 
 ## Function review coverage
 

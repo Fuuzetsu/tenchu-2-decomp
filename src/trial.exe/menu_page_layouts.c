@@ -45,3 +45,10 @@ TrialMenuImageLayout TrialMenuKeyboardLayout[14] = {
     {MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP, 64, 140, 70, 3, 2, 1, 128, 128, 128, 0, {0, 0}},
     {MENU_IMAGE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0}},
 };
+
+/* Retained notice panel. The live dialog paths use sprite 13 at (0, -25)
+ * and priority 1 directly, adding their own scale; no layout reader is known. */
+TrialMenuImageLayout TrialMenuRetainedNoticeLayout[2] = {
+    {MENU_IMAGE_SPRITE, 13, 0, -25, 1, 1, 0, 128, 128, 128, 0, {0, 0}},
+    {MENU_IMAGE_END, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {0, 0}},
+};

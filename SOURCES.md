@@ -1,5 +1,47 @@
 # Provenance
 
+## File-read names and retained TRIAL menu records (2026-12-06)
+
+Starting at 07b232c, one shared source defines the 80-byte FileReadName buffer
+in all five executables: GAME 80081404, TRIAL 80077130, MENU 8012f4f8, SAVE
+801b1434 and boot 8002e7e0. Each is a complete zero-filled payload interval
+ending at the next independently addressed data object. The repeated layout
+supports an 80-byte capacity reconstruction; the unbounded strcpy in BeginFileRead
+does not itself prove a bound. It still copies before rejecting an already-busy
+read, and no recovered reader is added. The public declaration records the
+capacity without changing this behavior. These five owners add 400 file bytes.
+
+Read-only ../tenchu-decomp/src/main.exe/cd_open.c and AfsOpenVolume.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 contain 80-byte local path buffers. They
+provide style/context only, not proof of this T2 global's capacity. No sibling
+implementation or SDK source is imported. The T2 payload layouts and matching
+BeginFileRead consumers remain the evidence for the owner.
+
+The 32 bytes following TrialMenuKeyboardLayout are a separate retained two-entry
+notice layout at 8007a600: sprite 13, position (0, -25), priority 1, neutral RGB,
+then a full terminator. The live confirmation/format/card-notice code independently
+uses that sprite, position and priority, but draws directly and supplies its own
+scale. No recovered caller uses the retained table, and no new call is added.
+menu_page_layouts.c now owns 560 bytes instead of 528, without extending the
+keyboard's fourteen-entry declaration or treating its terminator as removable.
+
+A separate 29-byte string at 8007a64c reads Ｔｅｎｃｈｕ２　虎の巻データ, including
+its terminator. menu_retained_card_title.c owns this unused default card title.
+CopyTrialMissionCardTitle still copies the editable mission title. The intervening
+42-byte sequence at 8007a620 also occurs beside the menu font data in MENU, SAVE
+and TRIAL; its role is unresolved and it is not named as an item/glyph catalog.
+That sequence, surrounding alignment bytes and the following card-icon artwork
+remain separate. An aligned absolute-pointer scan finds no pointers to the three
+retained starts; this is supporting evidence, not a complete absence-of-reference
+proof.
+
+Evidence is .build/retained-menu-file-storage-20261206/, recording original spans,
+linked definitions and required logs. This adds 461 initialized/file-backed zero
+bytes, two distinct C sources (1,296 total) and no functions. Wider ownership and
+all three trial source-form debts remain open. Seven definitions link at their
+original addresses, and all thirteen images compare exactly. The 51 build-tool
+tests and Ruff lint/format for 302 Python files pass. No game runtime checks run.
+
 ## Combat AI callback humanisation (2026-12-06)
 
 Starting at f1d7478, this pass reads the ten campaign combat/tactic callbacks and

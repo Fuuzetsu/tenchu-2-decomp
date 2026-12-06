@@ -46,6 +46,9 @@ typedef struct TrialMenuImageLayout {
 } TrialMenuImageLayout;
 extern TrialMenuImageLayout TrialMenuSaveListLayout[13], TrialMenuSettingsLayout[6];
 extern TrialMenuImageLayout TrialMenuKeyboardLayout[14];
+/* Retained definitions with no recovered caller; live notices draw directly. */
+extern TrialMenuImageLayout TrialMenuRetainedNoticeLayout[2];
+extern char TrialMenuRetainedCardTitle[];
 
 /* TrialMissionSettingsData aliases the 128-byte slice at mission offset 0x200. */
 extern TrialMenuMissionSettings TrialMissionSettingsData, TrialMenuWorkingSettings;

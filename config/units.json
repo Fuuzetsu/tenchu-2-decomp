@@ -6707,6 +6707,14 @@
         "size": 16,
         "symbol": "VectorDifference"
       }
+    },
+    {
+      "source": "src/game.exe/file_read_name.c",
+      "functions": [],
+      "data": {
+        "start": "0x6fc04",
+        "size": 80
+      }
     }
   ],
   "game/event.bin": [
@@ -11812,7 +11820,7 @@
       "functions": [],
       "data": {
         "start": "0x68bf0",
-        "size": 528
+        "size": 560
       }
     },
     {
@@ -14869,6 +14877,22 @@
         "address": "0x800c1c90",
         "size": 1904,
         "symbol": "TrialMenuImages"
+      }
+    },
+    {
+      "source": "src/game.exe/file_read_name.c",
+      "functions": [],
+      "data": {
+        "start": "0x65930",
+        "size": 80
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_retained_card_title.c",
+      "functions": [],
+      "data": {
+        "start": "0x68e4c",
+        "size": 29
       }
     }
   ],
@@ -18227,6 +18251,14 @@
         "size": 1344,
         "symbol": "MenuImages"
       }
+    },
+    {
+      "source": "src/game.exe/file_read_name.c",
+      "functions": [],
+      "data": {
+        "start": "0x2fcf8",
+        "size": 80
+      }
     }
   ],
   "save.exe": [
@@ -19447,6 +19479,14 @@
         "size": 1344,
         "symbol": "MenuImages"
       }
+    },
+    {
+      "source": "src/game.exe/file_read_name.c",
+      "functions": [],
+      "data": {
+        "start": "0x23c34",
+        "size": 80
+      }
     }
   ],
   "slps_030.40": [
@@ -20147,6 +20187,14 @@
       "sdata": {
         "start": "0x24b88",
         "size": 4
+      }
+    },
+    {
+      "source": "src/game.exe/file_read_name.c",
+      "functions": [],
+      "data": {
+        "start": "0x1cfe0",
+        "size": 80
       }
     }
   ],

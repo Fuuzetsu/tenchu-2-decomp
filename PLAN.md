@@ -2,6 +2,17 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The five file-read name buffers now share an 80-byte owner, inferred from their
+repeated complete intervals. BeginFileRead's unchecked copy and copy-before-busy
+ordering stay intact. TRIAL also owns a retained two-record notice layout and
+unused default card title. This adds 461 file bytes and two C sources, bringing
+the review scope to 1,296. The intervening 42-byte table has no established role
+and remains separate from these owners and the card-icon artwork. Evidence is
+.build/retained-menu-file-storage-20261206/. Wider ownership and the three trial
+source forms remain open; continue source and storage review.
+All thirteen images compare exactly; 51 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
 The combat AI pass reviews twenty C instances in twelve sources, retaining
 25,844 text bytes across GAME and trial/datamng.bin. Six catalog-backed actor
 IDs, counter/wait/turn constants, melee recoil input, burning-target phases,
@@ -87,7 +98,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,294 distinct game C sources, six assembly sources and their shared headers
+all 1,296 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

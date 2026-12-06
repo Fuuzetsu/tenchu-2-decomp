@@ -26,6 +26,7 @@ typedef struct VolumeFile {
 
 enum {
     FILE_SECTOR_BYTES = 2048,
+    FILE_READ_NAME_BYTES = 80,
     VOLUME_CACHE_PAGES = 8,
     VOLUME_PAGE_INDEX_BITS = 7,
     VOLUME_PAGE_ENTRIES = 1 << VOLUME_PAGE_INDEX_BITS,
@@ -90,7 +91,7 @@ extern char OverlayLoadAddress[];
 extern int FileReadSectorCount;
 extern int FileReadRemainingSectors;
 extern int TotalReadSectors;
-extern char FileReadName[];
+extern char FileReadName[FILE_READ_NAME_BYTES];
 
 void InitFileSystem(short directory);
 void *LoadFile(char *name);
