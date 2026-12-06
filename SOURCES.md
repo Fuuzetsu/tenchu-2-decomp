@@ -1,5 +1,25 @@
 # Provenance
 
+## Typed campaign patrol action storage (2026-12-06)
+
+Starting at aa70479, ActorWaypoint exposes its action through a two-byte union:
+packed keeps the low halfword of the 32-bit ActorRoutePoint.action, and turn is
+the low byte compared by GetActorPatrolInput. This replaces both pointer-punned
+halfword stores in CreateActorPatrol while retaining the high byte without
+assigning it an unsupported meaning. The appended home point uses the existing
+ACTOR_PATROL_END wait sentinel. The 12-byte waypoint layout, action offset eight,
+wait offset ten, allocation size and signed wait behavior are unchanged.
+
+GAME's relative-turn waypoints remain separate from TRIAL's full signed
+halfword direction indices and ping-pong route policy. No route normalization,
+invalid-value filter, extra initialization or change to the zero-count path is
+introduced. Original byte/halfword loads and stores are retained. Both directly
+affected functions retain 1,548 text bytes; this overlaps the earlier patrol
+review and adds no functions, sources or storage. No sibling knowledge is
+imported. Ignored unit metadata and logs are .build/patrol-action-field-20261206/.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
 ## Texture effect timing and rectangle-copy review (2026-12-06)
 
 Starting at 36922d3, TextureAnimationEffect now names its frame_count, next_frame,

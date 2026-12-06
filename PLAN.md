@@ -2,6 +2,13 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Campaign patrol actions now use a typed halfword/low-byte union instead of raw
+pointer casts. The high byte remains uninterpreted; TRIAL's direction-index
+layout stays separate. Both changed functions retain 1,548 text bytes, with no
+storage or count changes. Evidence is .build/patrol-action-field-20261206/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue controller input/history source review.
+
 Texture animation now distinguishes its next frame, countdown and reload delay;
 scrolling names its startup phases and shared delay semantics. Original extra
 handoff ticks, byte wrap, unchecked frame counts and first-move coordinates

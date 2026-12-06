@@ -77,17 +77,17 @@ short GetActorPatrolInput(Actor *actor)
         patrol->index++;
         if (patrol->points[index].wait)
         {
-            if (patrol->points[index].turn == ACTOR_PATROL_TURN_LEFT)
+            if (patrol->points[index].action.turn == ACTOR_PATROL_TURN_LEFT)
             {
                 CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 input = PAD_LEFT;
             }
-            else if (patrol->points[index].turn == ACTOR_PATROL_TURN_RIGHT)
+            else if (patrol->points[index].action.turn == ACTOR_PATROL_TURN_RIGHT)
             {
                 CurrentActorThinking->input_ticks = 1024 / CurrentActor->turn + 1;
                 input = PAD_RIGHT;
             }
-            else if (patrol->points[index].turn == ACTOR_PATROL_TURN_AROUND)
+            else if (patrol->points[index].action.turn == ACTOR_PATROL_TURN_AROUND)
             {
                 CurrentActorThinking->input_ticks = 2048 / CurrentActor->turn + 1;
                 input = PAD_RIGHT;

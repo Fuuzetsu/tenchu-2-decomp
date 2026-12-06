@@ -580,7 +580,12 @@ typedef short (*ActorThinkingFunction)(void);
 
 typedef struct ActorWaypoint {
     int x, z;
-    unsigned char turn, unknown09;
+    /* Routes narrow their action to a halfword; patrol input reads its low byte.
+     * The high byte is retained without an established gameplay meaning. */
+    union {
+        unsigned short packed;
+        unsigned char turn;
+    } action;
     short wait;
 } ActorWaypoint;
 

@@ -15,13 +15,13 @@ ActorWaypoint *CreateActorPatrol(Actor *actor, ActorPlacement *placement)
     for (i = 0; i < route->count; i++) {
         points[i].x = route->points[i].x;
         points[i].z = route->points[i].z;
-        *(unsigned short *)&points[i].turn = route->points[i].action;
+        points[i].action.packed = route->points[i].action;
         points[i].wait = route->points[i].wait;
     }
     points[i].x = actor->home.vx;
     points[i].z = actor->home.vz;
-    *(unsigned short *)&points[i].turn = 0;
-    points[i].wait = -1;
+    points[i].action.packed = 0;
+    points[i].wait = ACTOR_PATROL_END;
     actor->thinking.patrol.wait = 0;
     actor->thinking.patrol.index = 0;
     actor->thinking.patrol.points = points;

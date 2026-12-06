@@ -12,6 +12,11 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Campaign patrol actions: a typed packed-halfword/turn-byte union replaces raw
+  stores while preserving the unread high byte and 12-byte waypoint layout.
+  Home-point termination uses the existing wait sentinel. Two functions retain
+  1,548 text bytes; TRIAL's distinct direction policy and prior coverage remain.
+
 - Texture timing: frame count, next frame, countdown and reload delay names
   distinguish displayed frames from queued updates. Scrolling's startup phases,
   extra handoff increment and byte wrap remain. Ordinary rectangle/dimension
