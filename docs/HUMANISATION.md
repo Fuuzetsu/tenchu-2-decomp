@@ -5,12 +5,20 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,307 distinct game C files and six distinct assembly
+The manifest currently owns 1,308 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Trial object tables: twelve-entry model-pointer and definition arrays own both
+  complete 48-byte intervals before the map layout. Themes 2/3 actually fill all
+  twelve entries; all shipped list/definition/model counts agree, including the
+  records selected through CAB loading. One source adds 96 external BSS bytes.
+  Unchecked counts, stale tail entries and pre-sentinel definition reads remain.
+  No functions or initialized bytes are added; other terrain array bounds remain
+  separate.
 
 - Pack lifetime and primitive submission: the detach sentinel is distinct from
   null/free, and header/reserve constants expose the existing pack format and
@@ -323,7 +331,8 @@ the review scope, not completed humanisation.
   bounds, shared flame contacts and campaign sprites. The fourth primary sprite
   remains initialized but unselected; fading and pulse sprites now have role
   names. Loading, drawing, contacts, actions, remnants and cleanup are reviewed;
-  the trial model-table capacity and broader terrain/editor catalog remain open.
+  the trial object-model table is now owned above; broader terrain/editor
+  catalog and other source-table capacities remain separate.
 
 - Mission sound and XA: sixteen programs and their tone field now have named
   encoding constants. Signed panning, retrigger filtering and advancement after

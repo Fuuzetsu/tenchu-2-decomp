@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+TRIAL's parallel object-model and definition tables now own 96 external BSS
+bytes in one C source (1,308 total). Themes 2/3 each load twelve four-byte entries
+into both complete 48-byte intervals, leaving no presumed spare slot. The actual
+CAB records agree with the volume copies and model archives across all twelve
+themes. Unchecked counts, stale tail entries and pre-sentinel definition reads
+remain. Linked boundaries and all thirteen complete images are exact;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Evidence is
+.build/trial-object-storage-20261206/. Continue the remaining table boundaries
+and two explicit trial source-form debts.
+
 File-pack loading now names its detach sentinel, count-word offset and unsigned
 heap reserve. Game primitive submission names its blend-enable bit separately
 from the quad helpers' boolean interface. Twenty-one instances receive explicit

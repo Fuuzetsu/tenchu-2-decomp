@@ -1,5 +1,40 @@
 # Provenance
 
+## Trial object-model and definition storage (2026-12-06)
+
+Starting at 25d17a9, TrialMapObjectModels and TrialObjectDefinitions gain typed
+twelve-entry definitions in src/trial.exe/map_object_storage.c. They occupy the
+complete adjacent intervals 800bcc50..800bcc80 and 800bcc80..800bccb0. The next
+independently addressed object, TrialMapLayout, already has its own C definition.
+Model pointers and TrialObjectDefinition records each occupy four bytes.
+
+This resolves the earlier conservative capacity question with actual full-span
+use, rather than treating a shipped maximum alone as a declaration. The original
+LoadTrialMapTheme loops write twelve elements into both tables for themes 2 and
+3. Their stgobj02/03.UIT files each contain a four-byte header plus 48 record bytes;
+stage02/03.LST and objmdl02/03.arc each report twelve objects. The twelve writes
+reach the next established symbol exactly, so neither declaration absorbs an
+unvisited slot or presumed padding.
+
+Static reading used the existing Japanese disc at .build/disc/source.bin through
+tools/disc.py. TRIAL.EXE agrees with config/images.json. The loader reads its
+list/definitions through o:\cdimage\trial\cab\edit\mapNN.cab, then frees that
+pack before reading o:\cdimage\TRIAL\STAGE\stageNN\objmdlNN.arc. CAB entry
+payloads were checked against the volume copies, including stgobjNN.UIT, and
+all twelve themes' list/definition/model counts agree. Only metadata/hashes are
+recorded in ignored .build/trial-object-storage-20261206/archive-extents.json;
+no game assets are added to source.
+
+Both linked symbols and the 96-byte owner extent are checked against the original
+addresses. This adds 96 external BSS bytes and one distinct C file (1,308 total),
+with no new functions or initialized file bytes. List/archive counts and cleanup
+remain unchecked, smaller themes leave stale tail entries, and the terrain
+builder's pre-sentinel definition reads can still reach the adjacent map layout.
+The separate terrain-source-model and other unresolved array bounds are unchanged.
+No sibling implementation or knowledge is imported. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No game runtime checks were run.
+
 ## File-pack lifetime and game primitive submission (2026-12-06)
 
 Starting at 4e70c7c, LoadFilePack names FILE_PACK_DETACH, its four-byte count-word

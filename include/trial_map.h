@@ -219,7 +219,7 @@ typedef struct TrialCollisionMapStorage {
 } TrialCollisionMapStorage;
 
 extern TrialMapCell TrialMapLayout[TRIAL_MAP_ROWS][TRIAL_MAP_COLUMNS];
-extern TrialObjectDefinition TrialObjectDefinitions[];
+extern TrialObjectDefinition TrialObjectDefinitions[TRIAL_OBJECT_MODEL_CAPACITY];
 /* Rotation-indexed X/Z offsets: collision units and world units, respectively. */
 extern short TrialTrapProbeOffsets[4][2], TrialTrapActionOffsets[4][2];
 extern unsigned short TrialFootprintNeighborTests[], TrialFootprintNeighborMasks[];

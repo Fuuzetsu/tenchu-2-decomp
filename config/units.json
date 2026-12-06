@@ -14117,6 +14117,15 @@
       }
     },
     {
+      "source": "src/trial.exe/map_object_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcc50",
+        "size": 96,
+        "symbol": "TrialMapObjectModels"
+      }
+    },
+    {
       "source": "src/trial.exe/map_layout_storage.c",
       "functions": [],
       "bss": {

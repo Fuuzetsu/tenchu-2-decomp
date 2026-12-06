@@ -107,8 +107,9 @@ typedef struct MapObjectRow {
 } MapObjectRow;
 
 extern ModelInstance **MapObjectModels;
-/* Trial keeps its model pointers in a static table rather than an allocated list. */
-extern ModelInstance *TrialMapObjectModels[];
+/* Themes 2/3 fill all twelve slots up to the adjacent object definitions. */
+enum { TRIAL_OBJECT_MODEL_CAPACITY = 12 };
+extern ModelInstance *TrialMapObjectModels[TRIAL_OBJECT_MODEL_CAPACITY];
 extern short MapObjectModelCount;
 extern short MapStaticObjectCount, MapDynamicObjectCount, MapObjectActionCount;
 extern MapObjectBounds *MapObjectDimensions;
