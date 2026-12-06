@@ -67,7 +67,7 @@ void UpdateMapObjectContacts(void)
                     }
                     break;
                 case MAP_OBJECT_ITEM_CONTAINER:
-                case 13:
+                case MAP_OBJECT_BREAKABLE_CONTAINER:
                 case MAP_OBJECT_RANDOM_ITEM_CONTAINER:
                     if ((ActorCollisions[contact].offset.flags & COLLISION_WEAPON) &&
                         !(ActorCollisions[contact].offset.flags & 0x3f)) {

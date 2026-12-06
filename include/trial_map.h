@@ -23,7 +23,8 @@ enum {
     TRIAL_MAP_OBJECT_LIMIT = 63,
     TRIAL_MAP_NO_PLACEMENT = 255,
     TRIAL_MAP_PLACEMENT_COUNT = 20,
-    TRIAL_MAP_ROUTE_CAPACITY = 160
+    TRIAL_MAP_ROUTE_CAPACITY = 160,
+    TRIAL_MAP_ACTION_LIMIT = 125
 };
 
 /* Editor placement categories from the LST groups and their shipped labels.
@@ -141,27 +142,60 @@ typedef struct TrialMapPlacement {
     unsigned char route[TRIAL_MAP_ROUTE_CAPACITY]; /* Movement or facing/wait commands. */
 } TrialMapPlacement;
 
-/* High-nibble object tags converted by InitTrialMapObjects into actions. */
+/* High-nibble tags select special dynamic objects and their terrain actions. */
 enum TrialObjectActionKind {
     TRIAL_OBJECT_ACTION_MASK = 0xf000,
     TRIAL_OBJECT_SINKING_FLOOR = 0x1000,
     TRIAL_OBJECT_BREAKING_FLOOR = 0x2000,
+    TRIAL_OBJECT_ALARM = 0x3000,
     TRIAL_OBJECT_EXPLOSIVE = 0x9000
 };
 
-/* Low-nibble object shapes cover these portions of a 4-by-4 cell grid. */
+/* Bits 4..7 select a rendering/interaction variant when the action
+ * above does not handle the object. Flame names describe the drawn effect,
+ * not an assumed identity of its supporting model. */
+enum TrialObjectVariant {
+    TRIAL_OBJECT_VARIANT_MASK = 0xf0,
+    TRIAL_OBJECT_HIGH_FLAME = 0x10,        /* 2150 units above the origin. */
+    TRIAL_OBJECT_LARGE_FLAME = 0x20,       /* 900 units up; scale 4096. */
+    TRIAL_OBJECT_DIRECTIONAL_FLAME = 0x30, /* 500 up/forward; directional light. */
+    TRIAL_OBJECT_LIGHT = 0x40,             /* Static model with terrain lighting. */
+    TRIAL_OBJECT_CONTAINER = 0x50,
+    TRIAL_OBJECT_CUTTABLE = 0x60,
+    TRIAL_OBJECT_FLAME = 0x70              /* 1150 units up; scale 1024. */
+};
+
+/* The low nibble is a footprint except for the container variant, which uses
+ * the same bits as a subtype. Patrol eligibility still tests it for any object. */
+enum { TRIAL_OBJECT_DETAIL_MASK = 15 };
+
+/* Shapes cover these portions of a 4-by-4 cell grid. FULL omits the ground
+ * below the object; NONE creates no object-top collision plane. */
 enum TrialObjectFootprintKind {
+    TRIAL_FOOTPRINT_NONE = 0,
     TRIAL_FOOTPRINT_CENTER = 1,
     TRIAL_FOOTPRINT_STRIP = 2,
+    TRIAL_FOOTPRINT_FULL = 3,
     TRIAL_FOOTPRINT_HALF = 4
 };
+
+/* These select the campaign container IDs, but trial never drops their items.
+ * Every other subtype selects the plain breakable-container ID. */
+enum TrialObjectContainerKind {
+    TRIAL_CONTAINER_RANDOM_ITEM = 1,
+    TRIAL_CONTAINER_ITEM = 2
+};
+
+enum { TRIAL_OBJECT_LIGHT_DIRECTIONAL = 0x8000 };
 
 typedef struct TrialObjectDefinition {
     short flags;
     union {
         unsigned short packed; /* Editor brush copies both bytes together. */
         struct {
-            unsigned char height, unknown3;
+            unsigned char height; /* 100 world units, or 10 collision units. */
+            /* Whole height levels for the palette and selection cursor. */
+            unsigned char editor_height;
         } bytes;
     } heights;
 } TrialObjectDefinition;

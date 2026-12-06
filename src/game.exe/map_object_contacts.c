@@ -158,7 +158,7 @@ void UpdateMapObjectContacts(void)
                     break;
                 /* Other breakable layout IDs share the blade response. */
                 case 12:
-                case 13:
+                case MAP_OBJECT_BREAKABLE_CONTAINER:
                 case 16:
                     if ((ActorCollisions[contact].offset.flags & COLLISION_WEAPON) &&
                         !(ActorCollisions[contact].offset.flags & 0x3f)) {

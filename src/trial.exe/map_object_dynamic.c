@@ -2,6 +2,7 @@
 #include "camera.h"
 #include "map_model.h"
 #include "model_draw.h"
+#include "trial_map.h"
 
 int abs(int value);
 
@@ -78,13 +79,13 @@ void DrawDynamicMapObjects(int distance)
                 if (object->kind == MAP_OBJECT_FLAME) {
                     flame_position = *(VECTOR *)object->part.coord.coord.t;
                     /* Trial stores the placement/flame variant in the campaign cell field. */
-                    if (object->cell == 0x10)
+                    if (object->cell == TRIAL_OBJECT_HIGH_FLAME)
                         flame_position.vy = object->position.vy - 2150;
-                    else if (object->cell == 0x20)
+                    else if (object->cell == TRIAL_OBJECT_LARGE_FLAME)
                         flame_position.vy = object->position.vy - 900;
-                    else if (object->cell == 0x70)
+                    else if (object->cell == TRIAL_OBJECT_FLAME)
                         flame_position.vy = object->position.vy - 1150;
-                    else if (object->cell == 0x30) {
+                    else if (object->cell == TRIAL_OBJECT_DIRECTIONAL_FLAME) {
                         flame_position.vy = object->position.vy - 500;
                         if (object->yaw == 0)
                             flame_position.vz -= 500;

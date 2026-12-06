@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+TRIAL object definitions now name the action/variant/detail fields, flame and
+lighting variants, full-cell footprint, container subtypes and editor height.
+Thirteen reviewed functions retain 20,972 text bytes; the shared plain container
+ID also names its no-loot GAME handler. Whole-word versus masked comparisons,
+pre-sentinel definition reads, action-cap priority and unchecked footprint kinds
+remain. No source/storage/function count changes. Evidence is
+.build/trial-object-flags-humanisation-20261206/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+Continue source-form clarity, remaining ownership and the three trial debts.
+
 The XA sample workspace now uses the documented PsyQ transfer-buffer type,
 matching the complete 4,096-byte interval before LoadedImage in GAME/TRIAL/MENU.
 The game signal meter explicitly samples the left CD channel, retaining all

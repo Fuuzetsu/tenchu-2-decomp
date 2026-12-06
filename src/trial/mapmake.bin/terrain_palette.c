@@ -114,6 +114,7 @@ void DrawTrialEditorTerrainPalette(void)
     SdkBuildEulerMatrix(&preview.parts[0].rotation, &matrix);
     TransMatrix(&matrix, (VECTOR *)preview.parts[0].coord.coord.t);
     if (brush->action & TRIAL_TERRAIN_OBJECT_BRUSH) {
+        /* The packed high byte is editor_height, in whole terrain levels. */
         if ((short)(TrialObjectDefinitions[TrialTerrainGroups[brush->terrain_group].tiles[0]]
                 .heights.packed >> 8) < 5)
             ScaleMatrix(&matrix, &TrialEditorLowObjectPreviewScale);

@@ -2,6 +2,7 @@
 #include "effect.h"
 #include "map_object.h"
 #include "model_draw.h"
+#include "trial_map.h"
 
 void *memset(void *destination, int value, unsigned int size);
 
@@ -16,9 +17,9 @@ void DrawMapObjectFlame(VECTOR *position, int kind, int scale, short *phase)
     part.coord.coord.t[0] = position->vx;
     part.coord.coord.t[1] = position->vy;
     part.coord.coord.t[2] = position->vz;
-    if (kind == 0x20)
+    if (kind == TRIAL_OBJECT_LARGE_FLAME)
         scale = 4096;
-    else if (kind == 0x30)
+    else if (kind == TRIAL_OBJECT_DIRECTIONAL_FLAME)
         scale = 2048;
     UpdateModelPart(&part);
     depth = ProjectModelPoint(&part.coord, (long *)&sprite.x);

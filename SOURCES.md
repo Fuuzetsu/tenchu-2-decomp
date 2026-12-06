@@ -1,5 +1,46 @@
 # Provenance
 
+## Trial object-definition fields and consumers (2026-12-06)
+
+Starting at 2661cd6, include/trial_map.h names the three independently consumed
+fields in TrialObjectDefinition.flags. InitTrialMapObjects converts action tags
+1000/2000/3000/9000 into sinking floor, breaking floor, alarm and explosive
+handlers. The variant nibble selects four flame placements, static terrain
+lighting, containers or cuttable objects. DrawDynamicMapObjects and
+DrawMapObjectFlame establish the flame heights, lateral offset and scale; the
+names describe those operations rather than guessing the supporting prop's
+identity. ShadeTrialTerrainModel confirms the separate directional-light bit.
+
+The low nibble is a footprint for ordinary objects and a subtype for containers.
+The initializer maps subtypes 1/2/other to dynamic IDs 15/11/13. Both GAME and
+TRIAL contact handlers confirm that ID 13 breaks without dropping an item;
+TRIAL also omits the campaign loot for IDs 11 and 15. The shared name does not
+claim a particular barrel, pot or other model identity. Patrol still rejects
+any nonzero detail nibble without first excluding containers.
+
+The footprint's full-cell value suppresses the lower ground while leaving the
+object-top plane. CountTrialTerrainNodes retains its different full-flags-word
+comparison against three. BuildTrialTerrainNodes still reads the definition
+before testing the no-object sentinel in both ordinary/raised-ground branches.
+Unknown nonzero footprint kinds retain the original unwritten mask. The 125
+count limit, object-first filling and switch-count priority remain unchanged.
+
+The definition's previously unnamed fourth byte is editor_height: the packed
+high byte adds whole height levels to the selected-cell cursor and selects the
+palette's preview scale. GetTrialEditorHeightIndex also consumes the packed
+pair. Packed loads/shifts/copies remain as compiled; no speculative byte-load
+rewrite, input clamp or change to the separate 100-world-unit low byte is made.
+
+Thirteen functions in thirteen sources retain 20,972 text bytes and 132 jump-
+table bytes. This deepens existing map/editor reviews without adding functions,
+source files or storage. No sibling implementation or name is imported; T1's
+trial mission_editor.h was searched read-only and uses a different terrain
+format, at revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8.
+Ignored .build/trial-object-flags-humanisation-20261206/ records source hashes,
+targeted comparisons and required logs. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## XA signal-meter workspace and transfer type (2026-12-06)
 
 Starting at 24610a6, XaDecodedSamples gains a shared typed definition in

@@ -83,6 +83,7 @@ void DrawTrialEditorScene(void)
                 SetModelColors(MODEL_COLOR_OBJECTS, 0);
                 SetModelColors(MODEL_COLOR_WORLD, 0);
                 ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE;
+                /* The packed high byte is the object's editor_height. */
                 if (cell->object != TRIAL_MAP_NO_OBJECT)
                     height = ground_height + (TrialObjectDefinitions[cell->object].heights.packed >> 8);
                 /* The last placement model is the spinning cursor marker. */

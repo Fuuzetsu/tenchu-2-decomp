@@ -3,13 +3,13 @@
 void ApplyTrialObjectFootprint(TerrainNode *nodes, int count, int row, int column,
                                short model)
 {
-    short kind = TrialObjectDefinitions[model].flags & 15;
+    short kind = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_DETAIL_MASK;
     TerrainNode *ground;
     int i, height, x, z;
     short rotation;
     short mask; /* Other nonzero kinds retain the original unwritten mask. */
 
-    if (kind == 0 || kind == 3)
+    if (kind == TRIAL_FOOTPRINT_NONE || kind == TRIAL_FOOTPRINT_FULL)
         return;
     ground = 0;
     i = 0;

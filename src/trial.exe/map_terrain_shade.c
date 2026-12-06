@@ -17,7 +17,7 @@ void ShadeTrialTerrainModel(int row, int column, int x, int y, int z,
     vertices = model->header->parts[0].vertices;
 
     for (; i < model->header->face_count; i++) {
-        directional = (short)packed_rotation & 0x8000;
+        directional = (short)packed_rotation & TRIAL_OBJECT_LIGHT_DIRECTIONAL;
         face = &faces[i];
         for (j = 0; j < 4; j++) {
             if (face->vertex_offset[j] == -1)

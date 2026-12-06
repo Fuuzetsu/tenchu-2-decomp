@@ -43,27 +43,29 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
     MapDynamicObjectCount = 0;
     MapStaticObjectCount = 0;
     MapObjectActionCount = 1;
-    for (row = 0; row < 32; row++) {
-        for (column = 0; column < 32; column++) {
+    for (row = 0; row < TRIAL_MAP_ROWS; row++) {
+        for (column = 0; column < TRIAL_MAP_COLUMNS; column++) {
             model = TrialMapLayout[row][column].object;
-            if (model != 63) {
-                group = TrialObjectDefinitions[model].flags & 0xf000;
-                if (group == 0x1000 && MapObjectActionCount < 125) {
+            if (model != TRIAL_MAP_NO_OBJECT) {
+                group = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_ACTION_MASK;
+                if (group == TRIAL_OBJECT_SINKING_FLOOR && MapObjectActionCount < TRIAL_MAP_ACTION_LIMIT) {
                     MapObjectActionCount++;
                     MapDynamicObjectCount++;
-                } else if (group == 0x2000 && MapObjectActionCount < 125) {
+                } else if (group == TRIAL_OBJECT_BREAKING_FLOOR &&
+                           MapObjectActionCount < TRIAL_MAP_ACTION_LIMIT) {
                     MapObjectActionCount++;
                     MapDynamicObjectCount++;
-                } else if (group == 0x3000 && MapObjectActionCount < 125) {
+                } else if (group == TRIAL_OBJECT_ALARM && MapObjectActionCount < TRIAL_MAP_ACTION_LIMIT) {
                     MapObjectActionCount++;
                     MapDynamicObjectCount++;
                 } else {
-                    if (group == 0x9000)
+                    if (group == TRIAL_OBJECT_EXPLOSIVE)
                         MapDynamicObjectCount++;
                     else {
-                        group = TrialObjectDefinitions[model].flags & 0xf0;
-                        if (group == 0x10 || group == 0x20 || group == 0x30 ||
-                            group == 0x70 || group == 0x60 || group == 0x50)
+                        group = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_VARIANT_MASK;
+                        if (group == TRIAL_OBJECT_HIGH_FLAME || group == TRIAL_OBJECT_LARGE_FLAME ||
+                            group == TRIAL_OBJECT_DIRECTIONAL_FLAME || group == TRIAL_OBJECT_FLAME ||
+                            group == TRIAL_OBJECT_CUTTABLE || group == TRIAL_OBJECT_CONTAINER)
                             MapDynamicObjectCount++;
                         else
                             MapStaticObjectCount++;
@@ -75,7 +77,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                 group == TRIAL_TERRAIN_SMOKE_TRAP) {
                 if (!IsTrialTrapCovered(nodes, count, row, column))
                     targets_count++;
-            } else if (group == TRIAL_TERRAIN_TRAP_SWITCH && MapObjectActionCount < 125) {
+            } else if (group == TRIAL_TERRAIN_TRAP_SWITCH && MapObjectActionCount < TRIAL_MAP_ACTION_LIMIT) {
                 MapObjectActionCount++;
                 switches++;
             }
@@ -98,12 +100,12 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
 
     /* Counting includes switches in grid order; filling gives object actions
      * priority. Keep both passes, including their different cap behavior. */
-    for (row = 0; row < 32; row++) {
-        for (column = 0; column < 32; column++) {
+    for (row = 0; row < TRIAL_MAP_ROWS; row++) {
+        for (column = 0; column < TRIAL_MAP_COLUMNS; column++) {
             model = TrialMapLayout[row][column].object;
-            if (model != 63) {
-                group = TrialObjectDefinitions[model].flags & 0xf000;
-                if (group == 0x1000 && action_index < MapObjectActionCount) {
+            if (model != TRIAL_MAP_NO_OBJECT) {
+                group = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_ACTION_MASK;
+                if (group == TRIAL_OBJECT_SINKING_FLOOR && action_index < MapObjectActionCount) {
                     group = MAP_ACTION_SINKING_FLOOR;
 
                     MapObjectActions[action_index].kind = group;
@@ -120,7 +122,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     SetObjectPart(&MapDynamicObjects[dynamic_index]);
                     dynamic_index++;
                     action_index++;
-                } else if (group == 0x2000 && action_index < MapObjectActionCount) {
+                } else if (group == TRIAL_OBJECT_BREAKING_FLOOR && action_index < MapObjectActionCount) {
                     group = MAP_ACTION_BREAKING_FLOOR;
 
                     MapObjectActions[action_index].kind = group;
@@ -137,7 +139,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     SetObjectPart(&MapDynamicObjects[dynamic_index]);
                     dynamic_index++;
                     action_index++;
-                } else if (group == 0x3000 && action_index < MapObjectActionCount) {
+                } else if (group == TRIAL_OBJECT_ALARM && action_index < MapObjectActionCount) {
                     MapObjectActions[action_index].kind = MAP_ACTION_ALARM;
                     MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_ALARM;
                     MapDynamicObjects[dynamic_index].model = model;
@@ -151,7 +153,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     SetObjectPart(&MapDynamicObjects[dynamic_index]);
                     dynamic_index++;
                     action_index++;
-                } else if (group == 0x9000) {
+                } else if (group == TRIAL_OBJECT_EXPLOSIVE) {
                     MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_EXPLOSIVE;
                     MapDynamicObjects[dynamic_index].model = model;
                     MapDynamicObjects[dynamic_index].position.vy =
@@ -163,9 +165,9 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                     SetObjectPart(&MapDynamicObjects[dynamic_index]);
                     dynamic_index++;
                 } else {
-                    group = TrialObjectDefinitions[model].flags & 0xf0;
-                    if (group == 0x10 || group == 0x20 ||
-                        group == 0x30 || group == 0x70) {
+                    group = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_VARIANT_MASK;
+                    if (group == TRIAL_OBJECT_HIGH_FLAME || group == TRIAL_OBJECT_LARGE_FLAME ||
+                        group == TRIAL_OBJECT_DIRECTIONAL_FLAME || group == TRIAL_OBJECT_FLAME) {
                         MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_FLAME;
                         MapDynamicObjects[dynamic_index].cell = group;
                         MapDynamicObjects[dynamic_index].model = model;
@@ -180,13 +182,13 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                         ApplyTrialObjectFootprint(nodes, count, row, column, model);
                         group = MapDynamicObjects[dynamic_index].position.vy -
                                  TrialObjectDefinitions[model].heights.bytes.height * 100;
-                        if (MapDynamicObjects[dynamic_index].cell == 0x30)
+                        if (MapDynamicObjects[dynamic_index].cell == TRIAL_OBJECT_DIRECTIONAL_FLAME)
                             ShadeTrialObjectTerrain(row, column, group,
-                                MapDynamicObjects[dynamic_index].yaw | 0x8000);
+                                MapDynamicObjects[dynamic_index].yaw | TRIAL_OBJECT_LIGHT_DIRECTIONAL);
                         else
                             ShadeTrialObjectTerrain(row, column, group, 0);
                         dynamic_index++;
-                    } else if (group == 0x60) {
+                    } else if (group == TRIAL_OBJECT_CUTTABLE) {
                         MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_CUTTABLE;
                         MapDynamicObjects[dynamic_index].model = model;
                         MapDynamicObjects[dynamic_index].position.vy =
@@ -198,14 +200,14 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                             (TrialMapLayout[row][column].object_rotation << 10) & 0xff0;
                         SetObjectPart(&MapDynamicObjects[dynamic_index]);
                         dynamic_index++;
-                    } else if (group == 0x50) {
-                        group = TrialObjectDefinitions[model].flags & 15;
-                        if (group == 1)
+                    } else if (group == TRIAL_OBJECT_CONTAINER) {
+                        group = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_DETAIL_MASK;
+                        if (group == TRIAL_CONTAINER_RANDOM_ITEM)
                             MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_RANDOM_ITEM_CONTAINER;
-                        else if (group == 2)
+                        else if (group == TRIAL_CONTAINER_ITEM)
                             MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_ITEM_CONTAINER;
                         else
-                            MapDynamicObjects[dynamic_index].kind = 13;
+                            MapDynamicObjects[dynamic_index].kind = MAP_OBJECT_BREAKABLE_CONTAINER;
                         MapDynamicObjects[dynamic_index].cell =
                             TrialObjectDefinitions[model].heights.bytes.height * 100;
                         MapDynamicObjects[dynamic_index].model = model;
@@ -227,7 +229,7 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
                         MapStaticObjects[static_index].yaw =
                             (TrialMapLayout[row][column].object_rotation << 10) & 0xff0;
                         ApplyTrialObjectFootprint(nodes, count, row, column, model);
-                        if (group == 0x40)
+                        if (group == TRIAL_OBJECT_LIGHT)
                             ShadeTrialObjectTerrain(row, column,
                                 MapStaticObjects[static_index].position.vy -
                                 TrialObjectDefinitions[model].heights.bytes.height * 100, 0);
@@ -246,8 +248,8 @@ void InitTrialMapObjects(TerrainNode *nodes, int count)
     }
 
     offsets = TrialTrapActionOffsets;
-    for (row = 0; row < 32; row++) {
-        for (column = 0; column < 32; column++) {
+    for (row = 0; row < TRIAL_MAP_ROWS; row++) {
+        for (column = 0; column < TRIAL_MAP_COLUMNS; column++) {
             group = TrialMapLayout[row][column].action & TRIAL_TERRAIN_TRAP_MASK;
             if (group == TRIAL_TERRAIN_TRAP_SWITCH &&
                 targets_count > 0 && action_index < MapObjectActionCount) {

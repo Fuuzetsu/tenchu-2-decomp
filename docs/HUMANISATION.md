@@ -12,6 +12,15 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial object definitions: action, variant and detail fields now connect setup,
+  collision terrain, patrol eligibility and rendering. The four flame variants
+  describe their verified height/scale/lighting behavior; container ID 13 names
+  the shared no-loot breakable handler. The formerly unnamed editor height byte
+  is tied to cursor placement and palette scaling. Thirteen functions retain
+  20,972 text bytes and 132 jump-table bytes. The estimator's full-word check,
+  emitter's pre-sentinel definition read, action cap priority and unwritten masks
+  for unknown footprint kinds remain. This adds no functions or storage.
+
 - Effect classification and dispatch: `Effect.kind` replaces the misleading
   `priority` name. The thirteen constructor categories and fifteen handler-table
   indices now have names. Pool reclamation skips kinds below POINT in insertion

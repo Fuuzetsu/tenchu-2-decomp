@@ -23,7 +23,7 @@ short CanTrialPatrolStep(short direction, short column, short row)
     if ((to->action & TRIAL_TERRAIN_TRAP_MASK) == TRIAL_TERRAIN_TRAP_SWITCH)
         return 0;
     if (to->object != TRIAL_MAP_NO_OBJECT) {
-        if ((TrialObjectDefinitions[to->object].flags & 15) ||
+        if ((TrialObjectDefinitions[to->object].flags & TRIAL_OBJECT_DETAIL_MASK) ||
             (TrialObjectDefinitions[to->object].flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_EXPLOSIVE)
             return 0;
     }

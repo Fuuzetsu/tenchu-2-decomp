@@ -6,18 +6,21 @@ int CountTrialTerrainNodes(void)
     int row, column, count = 0;
     short flags;
 
-    for (row = 0; row < 32; row++) {
-        for (column = 0; column < 32; column++) {
-            if (cell->action & 0x30)
+    for (row = 0; row < TRIAL_MAP_ROWS; row++) {
+        for (column = 0; column < TRIAL_MAP_COLUMNS; column++) {
+            if (cell->action & (TRIAL_TERRAIN_OVER_WATER | TRIAL_TERRAIN_CAVE))
                 count += 3;
-            else if (cell->action & 0x88)
+            else if (cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_WHIRLPOOL))
                 count += 2;
             else
                 count++;
-            if (cell->object != 63) {
+            if (cell->object != TRIAL_MAP_NO_OBJECT) {
                 flags = TrialObjectDefinitions[cell->object].flags;
-                if (((flags & 15) && flags != 3) ||
-                    (flags & 0xf000) == 0x1000 || (flags & 0xf000) == 0x2000)
+                /* Retail compares the entire flags word with FULL here,
+                 * unlike the masked footprint used when emitting nodes. */
+                if (((flags & TRIAL_OBJECT_DETAIL_MASK) && flags != TRIAL_FOOTPRINT_FULL) ||
+                    (flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_SINKING_FLOOR ||
+                    (flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_BREAKING_FLOOR)
                     count++;
             }
             cell++;

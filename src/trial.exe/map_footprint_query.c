@@ -11,9 +11,9 @@ short GetTrialObjectFootprint(int row, int column, short height)
 
     if (base < 0 && base < height)
         return 0;
-    if (model == 63)
+    if (model == TRIAL_MAP_NO_OBJECT)
         return mask;
-    kind = TrialObjectDefinitions[model].flags & 15;
+    kind = TrialObjectDefinitions[model].flags & TRIAL_OBJECT_DETAIL_MASK;
     rotation = TrialMapLayout[row][column].object_rotation;
     if (kind == TRIAL_FOOTPRINT_CENTER) {
         mask = ~0x0660;
