@@ -27,15 +27,15 @@ short SetupActorThinking(ActorThinking *thinking, short code)
         }
         switch (CurrentMap)
         {
-        case 2:
-        case 3:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 16:
-        case 18:
-        case 19:
+        case GAME_MAP_THIEVES_VILLAGE:
+        case GAME_MAP_BANDIT_VILLAGE:
+        case GAME_MAP_DEMON_MOUNTAIN:
+        case GAME_MAP_KUBON_ISLAND:
+        case GAME_MAP_ISLAND_FORT:
+        case GAME_MAP_LABOR_SHORTAGE:
+        case GAME_MAP_CHERRY_TREE_HILL:
+        case GAME_MAP_BAMBOO_FOREST:
+        case GAME_MAP_KANSEN_CAVERNS:
             if (GameDifficulty == GAME_DIFFICULTY_EASY &&
                 (mode & ACTOR_THINK_IDLE_MASK) == ACTOR_THINK_LOOK_AROUND && (rand() & 1))
                 thinking->functions[ACTOR_AWARENESS_IDLE] = ThinkActorSleep;

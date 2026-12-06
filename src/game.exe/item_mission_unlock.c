@@ -17,7 +17,7 @@ void PlaceMissionItemUnlocks(void)
             PlaceItemUnlock(&position, item);
         }
     }
-    if (CurrentMap == 13 && character == 2) {
+    if (CurrentMap == GAME_MAP_SECRET_HARBOR && character == 2) {
         item = MissionItemPlacements[5].item;
         if (SaveState->stock[2][item] == 255) {
             position.vx = (MissionItemPlacements[5].x - 127) * 1000 + 500;

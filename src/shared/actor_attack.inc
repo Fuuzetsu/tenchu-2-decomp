@@ -143,7 +143,11 @@ void ControlCurrentActorAttack(void)
 #else
                     switch (CurrentMap)
                     {
-                    case 4: case 5: case 6: case 17: case 21:
+                    case GAME_MAP_GOHDA_CASTLE:
+                    case GAME_MAP_KEI_RESCUE:
+                    case GAME_MAP_SHADOW_PURSUIT:
+                    case GAME_MAP_NINJA_VILLAGE_RAID:
+                    case GAME_MAP_SEA_BATTLE:
                         if ((CurrentActor->kind & 0xf0) == 0x40 && rand() % 5 == 0)
                         {
                             FireActorFireArrow(CurrentActor, &direction);

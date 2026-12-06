@@ -39,7 +39,8 @@ void DrawMap(void)
         DrawModelInstance(MapBackdrop);
     }
     if (MapAlternateLayout &&
-        (ResidentMap == 5 || ResidentMap == 6 || CurrentSequence == 126))
+        (ResidentMap == GAME_MAP_KEI_RESCUE || ResidentMap == GAME_MAP_SHADOW_PURSUIT ||
+         CurrentSequence == 126))
         ModelDrawMode = MODEL_DRAW_TERRAIN_OPAQUE | MODEL_DRAW_SKIP_OBJECT_CHECKS;
     else if (MapSettings[ResidentMap].flags & MAP_SKY)
         ModelDrawMode = MODEL_DRAW_TERRAIN_BLEND | MODEL_DRAW_SKIP_OBJECT_CHECKS;
@@ -62,8 +63,9 @@ void DrawMap(void)
     }
     if ((short)vertical == MapPresentCells && (MapSettings[ResidentMap].flags & MAP_KEEP_CELLS))
         MapAllCellsLoaded = 1;
-    if (ResidentMap != 0 && ResidentMap != 2 && ResidentMap != 9 &&
-        ResidentMap != 14 && ResidentMap != 16 && ResidentMap != 18) {
+    if (ResidentMap != GAME_MAP_TRAINING_VILLAGE && ResidentMap != GAME_MAP_THIEVES_VILLAGE &&
+        ResidentMap != GAME_MAP_DEMON_MOUNTAIN && ResidentMap != GAME_MAP_QUARANTINE_VILLAGE &&
+        ResidentMap != GAME_MAP_CHERRY_TREE_HILL && ResidentMap != GAME_MAP_BAMBOO_FOREST) {
         /* Refresh the animated shades after terrain drawing, before props. */
         depth = (unsigned char)SavedModelColorTables[MODEL_COLOR_OBJECTS][MAP_FLICKER_BASE_COLOR];
         horizontal = (unsigned char)SavedModelColorTables[MODEL_COLOR_OBJECTS][MAP_FLICKER_FULL_COLOR] - depth;

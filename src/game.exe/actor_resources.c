@@ -21,7 +21,7 @@ void LoadActorResources(void)
     FilePack *saved_pack = PackedFiles;
     short image_dx, image_dy, clut_dx, clut_dy;
 
-    if (CurrentMap == 12)
+    if (CurrentMap == GAME_MAP_LABOR_SHORTAGE)
     {
         for (definition = ActorDefinitions; definition->kind != ACTOR_KIND_VILLAGE_GIRL; definition++)
             ;

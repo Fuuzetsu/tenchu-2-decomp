@@ -41,7 +41,7 @@ void PrepareMissionArea(void)
         } while (i == CAMPAIGN_MISSION_SLOTS);
         while ((SequenceRecords[sequence].kind & SEQUENCE_KIND_MASK) != SEQUENCE_MISSION_PHASE)
             sequence++;
-        if (sequence == CurrentSequence || CurrentMap == 1) {
+        if (sequence == CurrentSequence || CurrentMap == GAME_MAP_TRAINING_TEST) {
             memset(MissionStats, 0, sizeof(*MissionStats));
             SaveState->equipment_flags = 0x80;
             SaveState->carried_inventory[ITEM_GRAPPLE] = 0;

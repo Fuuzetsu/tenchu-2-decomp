@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Campaign map consumers: verified identities replace map literals in gameplay,
+  weather, streaming, rendering and exploration/item tables. Signed ranges,
+  coordinate triggers and RNG order remain. Thirty-eight GAME units retain
+  86,000 text, 948 switch-data and 660 initialized bytes; shared TRIAL branches
+  are unchanged. This deepens existing reviews without adding coverage.
+
 - Campaign map identities: mission links and original briefings/title assets
   establish 22 map names across sequence, title, rendering and actor-cast tables.
   Rows 7/20 remain unnamed; event/menu/title-image indices retain their distinct

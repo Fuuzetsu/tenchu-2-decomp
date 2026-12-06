@@ -13,29 +13,31 @@ int rand(void);
 /* Layout and model archive selection use the same policy independently. */
 #define AppendObjectFile(path, map, normal, second, event, second_event) \
     if (MapAlternateLayout) { \
-        if (map == 0) { \
+        if (map == GAME_MAP_TRAINING_VILLAGE) { \
             if (CurrentSequence == 17 || CurrentSequence == 117) \
                 strcat(path, second_event); \
             else \
                 strcat(path, event); \
-        } else if (map == 5) { \
+        } else if (map == GAME_MAP_KEI_RESCUE) { \
             if (CurrentSequence == 120) \
                 strcat(path, event); \
             else \
                 strcat(path, normal); \
-        } else if (map == 11 || map == 13 || map == 8 || map == 4 || \
-                   map == 2 || map == 15 || map == 18 || map == 17) \
+        } else if (map == GAME_MAP_ISLAND_FORT || map == GAME_MAP_SECRET_HARBOR || \
+                   map == GAME_MAP_TODA_WAR_CAMP || map == GAME_MAP_GOHDA_CASTLE || \
+                   map == GAME_MAP_THIEVES_VILLAGE || map == GAME_MAP_TEMPLE_OF_DREAMS || \
+                   map == GAME_MAP_BAMBOO_FOREST || map == GAME_MAP_NINJA_VILLAGE_RAID) \
             strcat(path, event); \
         else \
             strcat(path, normal); \
-    } else if (map == 23) { \
+    } else if (map == GAME_MAP_FINAL_DAWN) { \
         if (CurrentSequence == 92 || CurrentSequence == 94 || CurrentSequence == 96) \
             strcat(path, second); \
         else if (CurrentSequence == 243 || CurrentSequence == 245) \
             strcat(path, event); \
         else \
             strcat(path, normal); \
-    } else if (map == 8) { \
+    } else if (map == GAME_MAP_TODA_WAR_CAMP) { \
         if (CurrentSequence == 28 || CurrentSequence == 30) \
             strcat(path, second); \
         else if (CurrentSequence == 128) \
@@ -124,7 +126,7 @@ void InitMapObjects(short map)
             MapStaticObjects[i].phase = (layout[row].rotation & 0xff00) >> 4;
         x = (unsigned int)(MapStaticObjects[i].position.vx / 1000 - MapOriginX) >> 4;
         z = (unsigned int)(MapStaticObjects[i].position.vz / 1000 - MapOriginZ) >> 4;
-        if (map == 4)
+        if (map == GAME_MAP_GOHDA_CASTLE)
             y = (MapOriginY - MapStaticObjects[i].position.vy / 1000) / 6;
         else
             y = (unsigned int)(MapOriginY - MapStaticObjects[i].position.vy / 1000) >> 4;
@@ -169,7 +171,7 @@ void InitMapObjects(short map)
         MapDynamicObjects[i].part.rotation.vy = MapDynamicObjects[i].yaw;
         x = (unsigned int)(((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vx / 1000 - MapOriginX) >> 4;
         z = (unsigned int)(((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vz / 1000 - MapOriginZ) >> 4;
-        if (map == 4)
+        if (map == GAME_MAP_GOHDA_CASTLE)
             y = (MapOriginY - ((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vy / 1000) / 6;
         else
             y = (unsigned int)(MapOriginY - ((VECTOR *)MapDynamicObjects[i].part.coord.coord.t)->vy / 1000) >> 4;

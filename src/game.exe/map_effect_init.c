@@ -25,44 +25,44 @@ void InitMapEffects(short map)
     TextureScrollEffect *scroll;
 
     switch (map) {
-    case 15:
+    case GAME_MAP_TEMPLE_OF_DREAMS:
         if (CurrentResource != 16) {
             InitSnow(0);
             break;
         }
-    case 5:
-    case 6:
+    case GAME_MAP_KEI_RESCUE:
+    case GAME_MAP_SHADOW_PURSUIT:
         InitRain(0);
         break;
-    case 8:
+    case GAME_MAP_TODA_WAR_CAMP:
         InitRain(1);
         break;
-    case 0:
-    case 17:
+    case GAME_MAP_TRAINING_VILLAGE:
+    case GAME_MAP_NINJA_VILLAGE_RAID:
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 0, 960, -4);
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 64, 976, -8);
         break;
-    case 16:
+    case GAME_MAP_CHERRY_TREE_HILL:
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 0, 960, -4);
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 64, 976, -4);
         break;
-    case 9:
+    case GAME_MAP_DEMON_MOUNTAIN:
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 0, 960, -4);
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 64, 976, -12);
         break;
-    case 19:
+    case GAME_MAP_KANSEN_CAVERNS:
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 0, 960, -4);
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 64, 976, -12);
         break;
-    case 18:
+    case GAME_MAP_BAMBOO_FOREST:
         scroll = CreateTextureScrollEffect();
         ConfigureMapWaterLayer(scroll, 0, 960, -1);
         scroll = CreateTextureScrollEffect();

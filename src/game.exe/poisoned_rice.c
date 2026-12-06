@@ -157,7 +157,8 @@ void ControlPoisonedRice(ItemSlot *slot)
                                 ACTOR_ACTION_UNDERWATER_STROKE) < 3 ?
                             ACTOR_ACTION_UNDERWATER_PICKUP : ACTOR_ACTION_PICKUP_ITEM, 1);
                     if (CurrentActor != object->owner) {
-                        CurrentActor->flags |= CurrentMap == 12 ? ACTOR_BURNING : ACTOR_POISONED;
+                        CurrentActor->flags |= CurrentMap == GAME_MAP_LABOR_SHORTAGE ?
+                            ACTOR_BURNING : ACTOR_POISONED;
                     } else {
                         CurrentActor->inventory[slot->item]++;
                         NotifyItemPickup(slot->item);

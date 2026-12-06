@@ -39,7 +39,7 @@ void ControlCurrentActorNormal(void)
             CurrentActionSpeed = -1;
         }
 #if !TRIAL_ACTOR_CONTROLS
-        if (!StoryState && CurrentMap == 8 &&
+        if (!StoryState && CurrentMap == GAME_MAP_TODA_WAR_CAMP &&
             CurrentActorPosition->vx / 1000 == 34 &&
             CurrentActorPosition->vz / 1000 == 23 &&
             CurrentActorPosition->vy / 1000 == -15 && CurrentActorMotion->loop == 5)
@@ -125,7 +125,7 @@ void ControlCurrentActorNormal(void)
     {
         material = CurrentActor->terrain.material & TERRAIN_CLASS_MASK;
 #if !TRIAL_ACTOR_CONTROLS
-        if (CurrentMap == 6 || CurrentMap == 8)
+        if (CurrentMap == GAME_MAP_SHADOW_PURSUIT || CurrentMap == GAME_MAP_TODA_WAR_CAMP)
         {
             if (!(rand() & 3))
                 material = TERRAIN_WATER;

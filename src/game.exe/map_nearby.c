@@ -27,7 +27,7 @@ void MarkNearbyMapModels(VECTOR *position)
         nearest_z = z;
     }
     z = nearest_z;
-    if (ResidentMap == 4)
+    if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
         y = (MapOriginY - position->vy / 1000) / 6;
     else
         y = (unsigned int)(MapOriginY - position->vy / 1000) >> 4;

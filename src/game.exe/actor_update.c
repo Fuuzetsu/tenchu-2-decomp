@@ -24,10 +24,10 @@ void UpdateActor(Actor *actor)
     {
         switch (CurrentMap)
         {
-        case 0:
-        case 9:
-        case 16:
-        case 18:
+        case GAME_MAP_TRAINING_VILLAGE:
+        case GAME_MAP_DEMON_MOUNTAIN:
+        case GAME_MAP_CHERRY_TREE_HILL:
+        case GAME_MAP_BAMBOO_FOREST:
             break;
         default:
             if (CurrentActorMotion->action != ACTOR_ACTION_JUMP_LONG &&

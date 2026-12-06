@@ -31,31 +31,31 @@ MissionItemPlacement MissionItemPlacements[24] = {
 };
 
 /* One row per map, with Rikimaru, Ayame and Tatsumaru columns. A value of
- * 127 skips the primary placement. Map 13 / Tatsumaru also checks record 5
+ * 127 skips the primary placement. Secret harbor / Tatsumaru also checks record 5
  * independently, after the primary placement's callbacks. */
-unsigned char MissionItemIndices[24][3] = {
-    {127, 127, 127}, /* 00 */
-    {127, 127, 127}, /* 01 */
-    {0, 1, 127},     /* 02 */
-    {0, 1, 127},     /* 03 */
-    {9, 7, 2},       /* 04 */
-    {9, 7, 2},       /* 05 */
-    {9, 7, 2},       /* 06 */
-    {9, 7, 2},       /* 07 */
-    {6, 16, 20},     /* 08 */
-    {12, 127, 127},  /* 09 */
-    {127, 4, 127},   /* 10 */
-    {127, 13, 127},  /* 11 */
-    {127, 127, 14},  /* 12 */
-    {3, 127, 17},    /* 13 */
-    {127, 10, 8},    /* 14 */
-    {15, 127, 127},  /* 15 */
-    {127, 127, 127}, /* 16 */
-    {21, 127, 11},   /* 17 */
-    {127, 22, 127},  /* 18 */
-    {18, 19, 127},   /* 19 */
-    {9, 7, 2},       /* 20 */
-    {127, 127, 127}, /* 21 */
-    {127, 127, 127}, /* 22 */
-    {127, 127, 23}   /* 23 */
+unsigned char MissionItemIndices[GAME_MAP_COUNT][3] = {
+    {127, 127, 127}, /* GAME_MAP_TRAINING_VILLAGE */
+    {127, 127, 127}, /* GAME_MAP_TRAINING_TEST */
+    {0, 1, 127},     /* GAME_MAP_THIEVES_VILLAGE */
+    {0, 1, 127},     /* GAME_MAP_BANDIT_VILLAGE */
+    {9, 7, 2},       /* GAME_MAP_GOHDA_CASTLE */
+    {9, 7, 2},       /* GAME_MAP_KEI_RESCUE */
+    {9, 7, 2},       /* GAME_MAP_SHADOW_PURSUIT */
+    {9, 7, 2},       /* map 07; identity unresolved */
+    {6, 16, 20},     /* GAME_MAP_TODA_WAR_CAMP */
+    {12, 127, 127},  /* GAME_MAP_DEMON_MOUNTAIN */
+    {127, 4, 127},   /* GAME_MAP_KUBON_ISLAND */
+    {127, 13, 127},  /* GAME_MAP_ISLAND_FORT */
+    {127, 127, 14},  /* GAME_MAP_LABOR_SHORTAGE */
+    {3, 127, 17},    /* GAME_MAP_SECRET_HARBOR */
+    {127, 10, 8},    /* GAME_MAP_QUARANTINE_VILLAGE */
+    {15, 127, 127},  /* GAME_MAP_TEMPLE_OF_DREAMS */
+    {127, 127, 127}, /* GAME_MAP_CHERRY_TREE_HILL */
+    {21, 127, 11},   /* GAME_MAP_NINJA_VILLAGE_RAID */
+    {127, 22, 127},  /* GAME_MAP_BAMBOO_FOREST */
+    {18, 19, 127},   /* GAME_MAP_KANSEN_CAVERNS */
+    {9, 7, 2},       /* map 20; identity unresolved */
+    {127, 127, 127}, /* GAME_MAP_SEA_BATTLE */
+    {127, 127, 127}, /* GAME_MAP_FIRE_DEMON */
+    {127, 127, 23}   /* GAME_MAP_FINAL_DAWN */
 };

@@ -8,16 +8,16 @@ void UpdateMapEffects(short map)
     VECTOR wind, position;
 
     switch (map) {
-    case 4:
+    case GAME_MAP_GOHDA_CASTLE:
         if (!PlayerActor)
             return;
         if (!(rand() & 63))
             SpawnAmbientImpact();
         break;
-    case 10:
+    case GAME_MAP_KUBON_ISLAND:
         DrawPatternedScreenBlend(96, 0, 1, 4);
         break;
-    case 9:
+    case GAME_MAP_DEMON_MOUNTAIN:
         DrawPatternedScreenBlend(64, 0, 1, 4);
         if (!PlayerActor)
             return;
@@ -32,18 +32,18 @@ void UpdateMapEffects(short map)
             SpawnWindDebris(&position, &wind, 1);
         }
         break;
-    case 5:
-    case 6:
+    case GAME_MAP_KEI_RESCUE:
+    case GAME_MAP_SHADOW_PURSUIT:
     case 7:
-    case 8:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
+    case GAME_MAP_TODA_WAR_CAMP:
+    case GAME_MAP_ISLAND_FORT:
+    case GAME_MAP_LABOR_SHORTAGE:
+    case GAME_MAP_SECRET_HARBOR:
+    case GAME_MAP_QUARANTINE_VILLAGE:
+    case GAME_MAP_TEMPLE_OF_DREAMS:
         /* These entries use only the common ambient-water step below. */
         break;
-    case 16:
+    case GAME_MAP_CHERRY_TREE_HILL:
         if (!PlayerActor)
             return;
         if (!(rand() & 255)) {

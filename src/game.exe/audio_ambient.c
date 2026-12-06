@@ -38,7 +38,7 @@ void UpdateAmbientSound(void)
     } else if (rand() % AMBIENT_VARIANT_CHANCE == 0) {
         NextSoundVoice = (AmbientVariantVoice = 1 - AmbientVariantVoice) +
             AMBIENT_VARIANT_FIRST_VOICE;
-        if (CurrentMap == 21 || CurrentMap == 23) {
+        if (CurrentMap == GAME_MAP_SEA_BATTLE || CurrentMap == GAME_MAP_FINAL_DAWN) {
             if (rand() % AMBIENT_RARE_VARIANT_CHANCE == 0) {
                 sound = AMBIENT_RARE_VARIANT_SOUND;
                 goto play_variant;

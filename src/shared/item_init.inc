@@ -54,7 +54,7 @@ void InitMissionItems(void)
     vfree(data);
 
 #if !TRIAL_ITEM_RESOURCES
-    if (CurrentMap != 0) {
+    if (CurrentMap != GAME_MAP_TRAINING_VILLAGE) {
         sprintf(path, MissionMapImageFormat, MissionMapImageDirectory, CurrentMap);
         data = LoadFile(path);
         LoadTimImage(data);

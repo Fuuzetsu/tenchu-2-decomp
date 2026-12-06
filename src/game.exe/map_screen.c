@@ -12,7 +12,7 @@ short IsMapCellOnScreen(short x, short y, short z)
 
     *limit_x = MapScreenLimitX;
     *limit_y = MapScreenLimitY;
-    if (ResidentMap == 4) {
+    if (ResidentMap == GAME_MAP_GOHDA_CASTLE) {
         *inner_y = 1500;
         *outer_y = 3000;
     } else {

@@ -69,7 +69,7 @@ short RunMission(void)
             outcome = MISSION_RESULT_ABANDONED;
             goto cleanup;
         }
-        if (CurrentMap > 1) {
+        if (CurrentMap > GAME_MAP_TRAINING_TEST) {
             for (i = 0; i < 9;)
                 ShowMissionLoading(i++);
         }
@@ -78,9 +78,10 @@ short RunMission(void)
     if (CurrentCharacter == ACTOR_KIND_RIKIMARU && CurrentSequence > 93)
         ActorDefinitions[ACTOR_KIND_RIKIMARU].weapon = 0x1000;
     if (CurrentCharacter == ACTOR_KIND_TATSUMARU) {
-        if (CurrentMap >= 14)
+        /* These are numeric ranges, not a list of valid campaign selections. */
+        if (CurrentMap >= GAME_MAP_QUARANTINE_VILLAGE)
             ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruLateModel;
-        else if (CurrentMap > 11)
+        else if (CurrentMap > GAME_MAP_ISLAND_FORT)
             ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name = TatsumaruMapTwelveModel;
     }
     if (SaveState->equipment_flags & SAVED_EQUIPMENT_ARMOR) {
@@ -94,7 +95,7 @@ short RunMission(void)
             break;
         case ACTOR_KIND_TATSUMARU:
             ActorDefinitions[ACTOR_KIND_TATSUMARU].model_name =
-                (unsigned int)((unsigned short)CurrentMap - 12) < 2 ?
+                (unsigned int)((unsigned short)CurrentMap - GAME_MAP_LABOR_SHORTAGE) < 2 ?
                 TatsumaruArmoredMapTwelveModel : TatsumaruArmoredModel;
             break;
         }
@@ -106,7 +107,7 @@ short RunMission(void)
     LoadMissionMap(CurrentMap);
     LoadXaArchive(MissionMusicPath, MissionMusicTracks);
     UpdateMissionScenario(0);
-    if (CurrentMap == 12) {
+    if (CurrentMap == GAME_MAP_LABOR_SHORTAGE) {
         StealthEvent *events = TatsumaruMapTwelveStealthEvents;
         for (i = 6; i >= 0; i--)
             StealthEventTables[2][i] = events;
@@ -395,7 +396,8 @@ short RunMission(void)
                     PlayXaTrack(9);
                     break;
                 }
-            } else if (GameTick % MISSION_MUSIC_CHECK_TICKS == 0 && CurrentMap != 0 &&
+            } else if (GameTick % MISSION_MUSIC_CHECK_TICKS == 0 &&
+                       CurrentMap != GAME_MAP_TRAINING_VILLAGE &&
                        MissionMusicRadar != ActorRadarValue) {
                 MissionMusicRadar = ActorRadarValue;
                 if (ActorRadarValue == ACTOR_RADAR_COMBAT)

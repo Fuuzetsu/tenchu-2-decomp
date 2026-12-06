@@ -17,7 +17,7 @@ int DrawMissionMap(Actor *actor)
     CVECTOR *colors = ItemMarkerColors;
     int x, y, i, j, marker;
 
-    if (CurrentMap == 0)
+    if (CurrentMap == GAME_MAP_TRAINING_VILLAGE)
         return 0;
     i = MissionMapLastDrawTick;
     MissionMapLastDrawTick = GameTick;

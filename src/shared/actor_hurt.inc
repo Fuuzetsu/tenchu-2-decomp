@@ -172,7 +172,7 @@ void ControlCurrentActorHurt(void)
         }
         if (
 #if !TRIAL_ACTOR_CONTROLS
-            CurrentMap != 12 &&
+            CurrentMap != GAME_MAP_LABOR_SHORTAGE &&
 #endif
             (short)(CurrentActorMotion->count % 5) == 0 && rand() % 5 == 0)
         {

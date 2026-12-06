@@ -41,7 +41,7 @@ int CacheMapModel(int bytes, short x, short y, short z)
             (MapOriginX + (x << 4) + 8) * 1000;
         ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz =
             (MapOriginZ + (z << 4) + 8) * 1000;
-        if (ResidentMap == 4)
+        if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
             ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
                 (MapOriginY - y * 6 - 3) * 1000;
         else
@@ -69,7 +69,7 @@ int CacheMapModel(int bytes, short x, short y, short z)
                             (MapOriginX + (x << 4) + 8) * 1000;
                         ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz =
                             (MapOriginZ + (z << 4) + 8) * 1000;
-                        if (ResidentMap == 4)
+                        if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
                             ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
                                 (MapOriginY - y * 6 - 3) * 1000;
                         else

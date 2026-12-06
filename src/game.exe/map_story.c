@@ -75,9 +75,9 @@ void LoadStoryMap(short map)
             MapBackground->root.coord.coord.t[1] = 300;
             MapBackground->root.coord.coord.t[0] = 0;
             MapBackground->root.coord.coord.t[2] = 0;
-            if (map == 17)
+            if (map == GAME_MAP_NINJA_VILLAGE_RAID)
                 MapBackground->parts[0].rotation.vy = 0x680;
-            else if (map == 16)
+            else if (map == GAME_MAP_CHERRY_TREE_HILL)
                 MapBackground->parts[0].rotation.vy = -0x580;
             MapBackground->root.coord.flg = 0;
             UpdateModelPart(&MapBackground->parts[0]);
@@ -87,9 +87,9 @@ void LoadStoryMap(short map)
             MapSecondBackground->root.coord.coord.t[0] = 0;
             MapSecondBackground->root.coord.coord.t[1] = 0;
             MapSecondBackground->root.coord.coord.t[2] = 0;
-            if (map == 21 || map == 23)
+            if (map == GAME_MAP_SEA_BATTLE || map == GAME_MAP_FINAL_DAWN)
                 MapSecondBackground->parts[0].rotation.vy = 0x680;
-            else if (map == 16)
+            else if (map == GAME_MAP_CHERRY_TREE_HILL)
                 MapSecondBackground->parts[0].rotation.vy = -0x580;
             MapSecondBackground->root.coord.flg = 0;
             UpdateModelPart(&MapSecondBackground->parts[0]);
@@ -152,7 +152,7 @@ void LoadStoryMap(short map)
     start_z = (unsigned int)((short)(StoryScript->bounds.min_z / 1000) - MapOriginZ) >> 4;
     end_x = (((short)(StoryScript->bounds.max_x / 1000) - MapOriginX) >> 4) + 1;
     end_z = (((short)(StoryScript->bounds.max_z / 1000) - MapOriginZ) >> 4) + 1;
-    if (map == 4) {
+    if (map == GAME_MAP_GOHDA_CASTLE) {
         start_y = (MapOriginY - (short)(StoryScript->bounds.max_y / 1000)) / 6 - 1;
         end_y = (MapOriginY - (short)(StoryScript->bounds.min_y / 1000)) / 6 + 2;
     } else {
@@ -219,7 +219,7 @@ void LoadStoryMap(short map)
             start_z = (unsigned int)((short)(region->min_z / 1000) - MapOriginZ) >> 4;
             end_x = (unsigned int)((short)(region->max_x / 1000) - MapOriginX) >> 4;
             end_z = (unsigned int)((short)(region->max_z / 1000) - MapOriginZ) >> 4;
-            if (map == 4) {
+            if (map == GAME_MAP_GOHDA_CASTLE) {
                 start_y = (MapOriginY - (short)(region->max_y / 1000)) / 6 - 1;
                 end_y = (MapOriginY - (short)(region->min_y / 1000)) / 6 + 2;
             } else {

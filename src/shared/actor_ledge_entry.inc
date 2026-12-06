@@ -202,7 +202,7 @@ short ControlCurrentActorLedge(void)
     PlayActorVoice(CurrentActor, ACTOR_SOUND_LEDGE);
     RumbleActor(CurrentActor, 2, 1);
 #if !TRIAL_LEDGE_ENTRY
-    if (StoryState == 0 && CurrentMap == 23 && CurrentActorPosition->vx / 1000 == 0 &&
+    if (StoryState == 0 && CurrentMap == GAME_MAP_FINAL_DAWN && CurrentActorPosition->vx / 1000 == 0 &&
         CurrentActorPosition->vz / 1000 == -112)
     {
         StoryState = 1;

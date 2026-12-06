@@ -3,12 +3,12 @@
 void UpdateMissionScenario(short updating)
 {
     switch (CurrentMap) {
-    case 0:
+    case GAME_MAP_TRAINING_VILLAGE:
         UpdateMissionTraining(updating);
         break;
-    case 6:
-    case 21:
-    case 23:
+    case GAME_MAP_SHADOW_PURSUIT:
+    case GAME_MAP_SEA_BATTLE:
+    case GAME_MAP_FINAL_DAWN:
         SpawnMissionArrow(updating);
         break;
     }

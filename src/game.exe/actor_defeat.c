@@ -10,7 +10,7 @@ void RecordActorDefeat(Actor *victim, Actor *killer)
     case ACTOR_KIND_GROUP_CIVILIAN:
         if (killer != PlayerActor)
             return;
-        if (killer->kind == ACTOR_KIND_TATSUMARU && CurrentMap >= 12)
+        if (killer->kind == ACTOR_KIND_TATSUMARU && CurrentMap >= GAME_MAP_LABOR_SHORTAGE)
             MissionStats->combat_kills++;
         else
             MissionStats->innocents++;

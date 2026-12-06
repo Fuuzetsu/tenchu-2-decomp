@@ -122,7 +122,7 @@ void ControlCurrentActorDamage(void)
             SpawnActorBurn(CurrentActor, (120 << 16) | 10);
             knockdown = 1;
 #if !TRIAL_ACTOR_CONTROLS
-            if (CurrentMap == 19 && CurrentActorPosition->vx / 1000 == -24 &&
+            if (CurrentMap == GAME_MAP_KANSEN_CAVERNS && CurrentActorPosition->vx / 1000 == -24 &&
                 CurrentActorPosition->vz / 1000 == -29)
             {
                 if (!StoryState)
@@ -354,7 +354,7 @@ void ControlCurrentActorDamage(void)
         if (CurrentActor->kind == ACTOR_KIND_KIKU)
             damage *= 3;
 #else
-        else if (attacker != PlayerActor && CurrentMap < 2)
+        else if (attacker != PlayerActor && CurrentMap < GAME_MAP_THIEVES_VILLAGE)
             damage /= 2;
 #endif
         point.vx = (point.vx + ActorCollisions[CurrentActor->hit_collision].position.vx) / 2;
@@ -529,7 +529,7 @@ void ControlCurrentActorDamage(void)
         PlayXaTrack(CurrentActor->kind * 2 + 14);
     }
 #if !TRIAL_ACTOR_CONTROLS
-    if (CurrentMap == 12)
+    if (CurrentMap == GAME_MAP_LABOR_SHORTAGE)
         blood_part = -1;
 #endif
     if (blood_part != -1)

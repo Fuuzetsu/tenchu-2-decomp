@@ -29,11 +29,11 @@ short SelectMissionEquipment(void)
     short shown, remaining, cancelled = 0, last_description = EQUIPMENT_DESCRIPTION_NONE;
     unsigned int buttons, previous;
 
-    if ((unsigned short)CurrentMap < 2) {
+    if ((unsigned short)CurrentMap < GAME_MAP_THIEVES_VILLAGE) {
         /* This also clears the nine retained bytes after the carried counts. */
         memset(SaveState->carried_inventory, 0, SAVED_CARRIED_INVENTORY_CLEAR_BYTES);
         SaveState->carried_inventory[ITEM_GRAPPLE] = 1;
-        if (CurrentMap == 1) {
+        if (CurrentMap == GAME_MAP_TRAINING_TEST) {
             SaveState->carried_inventory[ITEM_HEALING_POTION] = 1;
             SaveState->carried_inventory[ITEM_SHURIKEN] = 5;
         }

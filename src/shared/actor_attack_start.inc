@@ -50,7 +50,7 @@ void StartCurrentActorAttack(void)
 #if !TRIAL_ACTOR_CONTROLS
             if (CurrentActor->kind == ACTOR_KIND_TATSUMARU)
             {
-                if (CurrentMap == 12)
+                if (CurrentMap == GAME_MAP_LABOR_SHORTAGE)
                 {
                     if (style == STEALTH_FALLING)
                         break;

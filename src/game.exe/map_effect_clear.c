@@ -1,14 +1,15 @@
 #include "weather.h"
+#include "mission_state.h"
 
 void ClearMapEffects(short map)
 {
     switch (map) {
-    case 0:
-    case 5:
-    case 6:
+    case GAME_MAP_TRAINING_VILLAGE:
+    case GAME_MAP_KEI_RESCUE:
+    case GAME_MAP_SHADOW_PURSUIT:
     case 7:
-    case 8:
-    case 15:
+    case GAME_MAP_TODA_WAR_CAMP:
+    case GAME_MAP_TEMPLE_OF_DREAMS:
         ClearWeather();
         break;
     }

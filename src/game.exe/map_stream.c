@@ -62,12 +62,12 @@ void UpdateMapStreaming(short reset)
     if (!(MapSettings[ResidentMap].flags & MAP_KEEP_CELLS) &&
         (abs(PlayerActor->position->vx - center_x) >= 16000 ||
          abs(PlayerActor->position->vz - center_z) >= 16000 ||
-         (ResidentMap == 4 && MapCachedViewMinY != MapViewMinY))) {
+         (ResidentMap == GAME_MAP_GOHDA_CASTLE && MapCachedViewMinY != MapViewMinY))) {
         MapCacheCenterX = x;
         MapCacheCenterZ = z;
         for (x = 0; x < MapCellsX; x++) {
             for (z = 0; z < MapCellsZ; z++) {
-                if (ResidentMap != 4) {
+                if (ResidentMap != GAME_MAP_GOHDA_CASTLE) {
                     if (z < MapCacheCenterZ - 2 || z >= MapCacheCenterZ + 3 ||
                         x < MapCacheCenterX - 2 || x >= MapCacheCenterX + 3) {
                         for (y = 0; y < MapCellsY; y++) {
@@ -99,8 +99,9 @@ void UpdateMapStreaming(short reset)
     } else if (!MissionStats->outcome) {
         for (MapStreamX = MapViewMinX; MapStreamX <= MapViewMaxX; MapStreamX++) {
             for (MapStreamZ = MapViewMinZ; MapStreamZ <= MapViewMaxZ; MapStreamZ++) {
-                /* The pinned compiler retains the retail map-four cursor underflow. */
-                for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
+                /* The pinned compiler retains the retail Gohda Castle cursor underflow. */
+                for (MapStreamY = ResidentMap == GAME_MAP_GOHDA_CASTLE && MapViewMinY > 0 ?
+                                  MapViewMinY - 1 : MapViewMinY;
                      MapStreamY <= MapViewMaxY; MapStreamY++) {
                     cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
                     if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT)) {
@@ -122,7 +123,8 @@ void UpdateMapStreaming(short reset)
         end_z = end_z + 3 < MapCellsZ ? end_z + 3 : MapCellsZ;
         for (MapStreamX = x; MapStreamX < end_x; MapStreamX++) {
             for (MapStreamZ = z; MapStreamZ < end_z; MapStreamZ++) {
-                for (MapStreamY = ResidentMap == 4 && MapViewMinY > 0 ? MapViewMinY - 1 : MapViewMinY;
+                for (MapStreamY = ResidentMap == GAME_MAP_GOHDA_CASTLE && MapViewMinY > 0 ?
+                                  MapViewMinY - 1 : MapViewMinY;
                      MapStreamY <= MapViewMaxY; MapStreamY++) {
                     cell = MapStreamY + (MapStreamX * MapPlaneSize + MapStreamZ * MapCellsY);
                     if (!(MapCellSlots[cell] & MAP_CELL_ABSENT_BIT) && (MapCellSlots[cell] & MAP_CELL_NOT_RESIDENT)) {

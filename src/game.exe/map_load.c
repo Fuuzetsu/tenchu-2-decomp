@@ -54,9 +54,9 @@ void LoadMissionMap(short map)
         MapBackground->root.coord.coord.t[1] = 300;
         MapBackground->root.coord.coord.t[0] = 0;
         MapBackground->root.coord.coord.t[2] = 0;
-        if (map == 17)
+        if (map == GAME_MAP_NINJA_VILLAGE_RAID)
             MapBackground->parts[0].rotation.vy = 0x680;
-        else if (map == 16)
+        else if (map == GAME_MAP_CHERRY_TREE_HILL)
             MapBackground->parts[0].rotation.vy = -0x580;
         MapBackground->root.coord.flg = 0;
         UpdateModelPart(&MapBackground->parts[0]);
@@ -66,9 +66,9 @@ void LoadMissionMap(short map)
         MapSecondBackground->root.coord.coord.t[0] = 0;
         MapSecondBackground->root.coord.coord.t[1] = 0;
         MapSecondBackground->root.coord.coord.t[2] = 0;
-        if (map == 21 || map == 23)
+        if (map == GAME_MAP_SEA_BATTLE || map == GAME_MAP_FINAL_DAWN)
             MapSecondBackground->parts[0].rotation.vy = 0x680;
-        else if (map == 16)
+        else if (map == GAME_MAP_CHERRY_TREE_HILL)
             MapSecondBackground->parts[0].rotation.vy = -0x580;
         MapSecondBackground->root.coord.flg = 0;
         UpdateModelPart(&MapSecondBackground->parts[0]);
@@ -104,7 +104,7 @@ void LoadMissionMap(short map)
     }
     end_x = (unsigned int)((short)(PlayerActor->position->vx / 1000) - MapOriginX) >> 4;
     end_z = (unsigned int)((short)(PlayerActor->position->vz / 1000) - MapOriginZ) >> 4;
-    if (map == 4)
+    if (map == GAME_MAP_GOHDA_CASTLE)
         end_y = (MapOriginY - (short)(PlayerActor->position->vy / 1000)) / 6;
     else
         end_y = (unsigned int)(MapOriginY - (short)(PlayerActor->position->vy / 1000)) >> 4;

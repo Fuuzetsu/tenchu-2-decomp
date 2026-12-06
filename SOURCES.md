@@ -1,5 +1,41 @@
 # Provenance
 
+## Campaign map consumers (2026-12-06)
+
+Starting at aaeb8e3, the established GameMap identities replace map-number
+comparisons in mission setup, equipment selection, damage/death/item/attack
+controls, AI, water avoidance, scenery effects, ambience, map streaming and
+rendering. The names also identify map-indexed item/exploration rows and bounds.
+The 24 item placement records and 31 exploration layer records retain their
+independent sizes; neither is relabeled as a map-count array.
+
+Gohda Castle's six-cell vertical spacing, view-layer selection and streaming
+cursor behavior remain exactly as written. Training village/test selection,
+Labor Shortage's blood/stealth/poisoned-rice exceptions, map-specific water steps,
+fire arrows and RNG order remain. Hidden triggers in Toda camp, Labor Shortage,
+bamboo forest, Kansen Caverns and the shared final area retain their coordinates,
+StoryState checks, effects and ordering. Named maps do not replace event resource
+or sequence IDs, including the temple's CurrentResource == 16 weather exception.
+
+Comparisons retain their signedness and numeric ranges: the training damage
+condition still admits negative map values, equipment selection still casts to
+unsigned short, and Tatsumaru's model/scoring thresholds still accept out-of-range
+values. His armored model test retains the unsigned subtraction and two-value
+range. Model/stealth resource names containing MapTwelve remain pending a separate
+identity review. No trial-theme meaning is assigned from campaign map values.
+All changed shared-code branches are excluded by their TRIAL selectors.
+
+Thirty-eight affected GAME units contain 38 function instances, including
+unchanged functions in the same units, and retain 86,000 text, 948 switch-data,
+656 data and four sdata bytes. Eleven TRIAL instances of the shared sources
+retain 29,820 text and 648 switch-data bytes with the changed branches excluded;
+they receive no additional review credit. Earlier reviews overlap, and no
+functions, sources or storage are added. No sibling identities are imported.
+Ignored source/unit metadata and logs are
+.build/campaign-map-consumers-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Campaign map identities (2026-12-06)
 
 Starting at 4b19caf, original GAME.EXE tables SequenceRecords at 0x80084b2c,

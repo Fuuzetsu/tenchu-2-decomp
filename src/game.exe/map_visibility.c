@@ -34,14 +34,14 @@ void UpdateMapVisibility(void)
     if (MapAlternateLayout == 0) {
         max_x = (CameraActor->position->vx / 1000 - MapOriginX) >> 4;
         max_z = (CameraActor->position->vz / 1000 - MapOriginZ) >> 4;
-        if (ResidentMap == 4)
+        if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
             max_y = (MapOriginY - CameraActor->position->vy / 1000) / 6;
         else
             max_y = (MapOriginY - CameraActor->position->vy / 1000) >> 4;
     } else {
         max_x = (CameraReferenceView.vrx / 1000 - MapOriginX) >> 4;
         max_z = (CameraReferenceView.vrz / 1000 - MapOriginZ) >> 4;
-        if (ResidentMap == 4)
+        if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
             max_y = (MapOriginY - CameraReferenceView.vry / 1000) / 6;
         else
             max_y = (MapOriginY - CameraReferenceView.vry / 1000) >> 4;
@@ -58,10 +58,10 @@ void UpdateMapVisibility(void)
     MapViewMaxX = max_x;
     MapViewMaxZ = max_z;
     MapViewMinZ = min_z;
-    if (ResidentMap != 4) {
+    if (ResidentMap != GAME_MAP_GOHDA_CASTLE) {
         min_y = max_y - 1;
         max_y++;
-        if (ResidentMap == 9 && max_y < 4)
+        if (ResidentMap == GAME_MAP_DEMON_MOUNTAIN && max_y < 4)
             min_y = 0;
         limit = ModelDepthLimit * 16 + 11400;
     } else {
@@ -88,7 +88,7 @@ void UpdateMapVisibility(void)
     }
     MapViewMinY = min_y;
     MapViewMaxY = max_y;
-    if (ResidentMap == 4)
+    if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
         MapViewMaxY++;
     if (MapViewMinY < 0)
         MapViewMinY = 0;

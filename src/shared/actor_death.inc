@@ -13,7 +13,7 @@ static inline void TryCorpseBloodPool(void)
         return;
     if (CurrentAction <= ACTOR_ACTION_DEATH_NORMAL)
         return;
-    if (CurrentMap != 12 && CurrentMap != 0)
+    if (CurrentMap != GAME_MAP_LABOR_SHORTAGE && CurrentMap != GAME_MAP_TRAINING_VILLAGE)
         SpawnCorpseBloodPool(CurrentActor);
 }
 
@@ -262,7 +262,7 @@ void ControlCurrentActorDeath(void)
         break;
     default:
 #if !TRIAL_ACTOR_CONTROLS
-        if (CurrentMap != 12)
+        if (CurrentMap != GAME_MAP_LABOR_SHORTAGE)
         {
 #endif
             if (CurrentActorMotion->count == 1)
@@ -283,7 +283,8 @@ void ControlCurrentActorDeath(void)
                 }
             }
 #if !TRIAL_ACTOR_CONTROLS
-            if (CurrentMap != 0 && (short)(CurrentActorMotion->count % 5) == 0 && rand() % 5 == 0)
+            if (CurrentMap != GAME_MAP_TRAINING_VILLAGE &&
+                (short)(CurrentActorMotion->count % 5) == 0 && rand() % 5 == 0)
             {
                 VECTOR *blood = GetModelWorldPoint(&CurrentActor->model->parts[0].coord, 0);
 

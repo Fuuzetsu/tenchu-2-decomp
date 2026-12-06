@@ -248,7 +248,7 @@ void ControlCurrentActorItem(void)
         if (CurrentActorMotion->count == CurrentActorMotion->motion->time / 2 && CurrentActor->active_item == ITEM_POISONED_RICE)
         {
             ThrowActorPoisonedRice(CurrentActor);
-            if (StoryState == 0 && CurrentMap == 18 &&
+            if (StoryState == 0 && CurrentMap == GAME_MAP_BAMBOO_FOREST &&
                 CurrentActorPosition->vx / 1000 == 31 && CurrentActorPosition->vz / 1000 == -54)
             {
                 StoryState = 1;

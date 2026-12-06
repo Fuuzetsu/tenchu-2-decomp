@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Campaign gameplay and map-engine callers now use the verified map identities.
+Training rules, Labor Shortage behavior, weather, Gohda Castle streaming and
+hidden coordinate triggers retain their original conditions. Thirty-eight GAME
+units retain 86,000 text, 948 switch-data and 660 initialized bytes; eleven TRIAL
+instances of shared sources exclude the changed branches. Evidence is
+.build/campaign-map-consumers-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No new
+coverage or storage. Continue the visibility scratchpad source review.
+
 Campaign map tables now name the 22 identities established by mission links,
 Japanese briefings and original title assets. Maps 7/20 remain unresolved; event
 resources, menu indices and title-image IDs stay separate. Four data-only units

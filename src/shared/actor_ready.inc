@@ -212,7 +212,7 @@ void ControlCurrentActorReady(void)
         if ((CurrentInput & PAD_SPECIAL) && PlayerActor->target->motion.action == ACTOR_ACTION_DEATH_DRAGGED)
             return;
 #if !TRIAL_ACTOR_CONTROLS
-        if (!StoryState && CurrentMap == 12 &&
+        if (!StoryState && CurrentMap == GAME_MAP_LABOR_SHORTAGE &&
             CurrentActorPosition->vx / 1000 == -16 &&
             CurrentActorPosition->vz / 1000 == 78)
         {
@@ -238,7 +238,7 @@ void ControlCurrentActorReady(void)
     {
         code = CurrentActor->terrain.material & TERRAIN_CLASS_MASK;
 #if !TRIAL_ACTOR_CONTROLS
-        if (CurrentMap == 6 || CurrentMap == 8)
+        if (CurrentMap == GAME_MAP_SHADOW_PURSUIT || CurrentMap == GAME_MAP_TODA_WAR_CAMP)
         {
             if (!(rand() & 3))
                 code = TERRAIN_WATER;
