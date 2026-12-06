@@ -110,7 +110,7 @@ short RunTrialMission(void)
         scroll->step_x = 0;
         scroll->step_y = -6;
         scroll->unknown14 = 0;
-        scroll->interval = 0;
+        scroll->delay = 0;
         scroll->unknown15 = 0;
     }
     ShowMissionLoading(8);

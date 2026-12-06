@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Texture animation now distinguishes its next frame, countdown and reload delay;
+scrolling names its startup phases and shared delay semantics. Original extra
+handoff ticks, byte wrap, unchecked frame counts and first-move coordinates
+remain. Typed rectangle/dimension copies change instructions, so the original
+word copy stays explicit. Nine instances retain 12,200 text and 108 switch-data
+bytes. Evidence is .build/texture-scroll-copy-20261206/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. Counts and storage are unchanged. Continue engine source interpretation
+and the two trial source-form debts.
+
 Menu prompt artwork now grounds names for every used button/label combination.
 The shared renderer names nibble fields, atlas counts and spacing; callers name
 release, preload and omitted prompts. Thirty-one affected units retain 58,456

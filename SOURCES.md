@@ -1,5 +1,40 @@
 # Provenance
 
+## Texture effect timing and rectangle-copy review (2026-12-06)
+
+Starting at 36922d3, TextureAnimationEffect now names its frame_count, next_frame,
+ticks_left and per-frame delay. The dispatcher advances next_frame immediately
+when queuing a move, so this is the next frame to emit while the displayed frame
+is held. Post-decrement of an unsigned byte tests its old value; reloading delay
+therefore holds each frame for delay + 1 calls. The eight-entry capacity is shared
+with the texture/palette setup. Frame count and indices remain unchecked.
+
+Texture scrolling names the same reload delay and its copy/wait/start phases.
+Its byte timer is initially a phase counter, then a countdown. The initializer
+copies target to backing buffer at zero, does nothing at one, and switches the
+handler at two or above. Its initial draw call and unconditional final increment
+remain: handoff reloads delay and increments it, with wrap at 255. Rectangle
+coordinates are not normalized before the first move. Signed remainders, split
+submission order and unrecognized bytes 0x14/0x15 remain unchanged. Copy X/width
+values use VRAM halfwords, while Y/height count rows.
+
+A normal RECT copy followed by target-coordinate replacement emits 268 instead
+of 248 bytes: the compiler retains a full unaligned two-word copy before the
+halfword overwrites. A dimensions-only memcpy emits 264 bytes and also uses
+unaligned copy sequences. Neither explains retail's single aligned width/height
+word load/store, so the explicit word copy remains with a comment. Read-only
+T1 src/main.exe/EFFECT.C (UpdateTexScroll/SetupTexScroll) and effect.h at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provide contrasting context only: their
+subpixel accumulator and packed layout differ; no T1 fields are imported.
+
+Six edited C sources have equal tokens after field/constant expansion. Nine
+affected function instances retain 12,200 text plus 108 switch-data bytes;
+previous effect and mission reviews overlap, with no new source/storage credit.
+Ignored candidates, instruction listings, metadata and logs are
+.build/texture-scroll-copy-20261206/. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks were run.
+
 ## Packed menu button prompts (2026-12-06)
 
 Starting at 1180ad9, static inspection of the original menu/image/button.tim and

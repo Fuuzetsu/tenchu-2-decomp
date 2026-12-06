@@ -3,18 +3,31 @@
 
 #include "effect.h"
 
+enum { TEXTURE_ANIMATION_FRAME_CAPACITY = 8 };
+
+enum TextureScrollStartup {
+    TEXTURE_SCROLL_COPY = 0,
+    TEXTURE_SCROLL_WAIT = 1,
+    TEXTURE_SCROLL_START = 2
+};
+
+/* Copy X/width values are VRAM halfwords; Y/height values count rows.
+ * A zero countdown emits a frame, then reloads its delay: delay + 1 calls per
+ * frame. next_frame already advances while the displayed frame is held. */
 typedef struct TextureAnimationEffect {
-    short source_x[8], source_y[8];
+    short source_x[TEXTURE_ANIMATION_FRAME_CAPACITY];
+    short source_y[TEXTURE_ANIMATION_FRAME_CAPACITY];
     short width, height, target_x, target_y;
-    unsigned char interval[8];
-    unsigned char count, unknown31, timer, frame;
+    unsigned char delay[TEXTURE_ANIMATION_FRAME_CAPACITY];
+    unsigned char frame_count, unknown31, ticks_left, next_frame;
 } TextureAnimationEffect;
 
 typedef struct TextureScrollEffect {
-    RECT rectangle;
+    RECT rectangle; /* Current source window; buffer is its wrap origin. */
     short target_x, target_y, buffer_x, buffer_y;
     short step_x, step_y;
-    unsigned char unknown14, unknown15, interval, timer;
+    /* timer first counts startup phases, then counts down between moves. */
+    unsigned char unknown14, unknown15, delay, timer;
 } TextureScrollEffect;
 
 void DrawEmptyEffect(Effect *effect);

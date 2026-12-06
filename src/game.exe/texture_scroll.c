@@ -13,7 +13,7 @@ void DrawTextureScrollEffect(Effect *effect)
 
     unsigned char previous = scroll->timer--;
     if (previous == 0) {
-        scroll->timer = scroll->interval;
+        scroll->timer = scroll->delay;
         top_left = top_right = bottom_left = bottom_right = scroll->rectangle;
         difference = scroll->buffer_x - scroll->rectangle.x;
         if (difference < 0) {

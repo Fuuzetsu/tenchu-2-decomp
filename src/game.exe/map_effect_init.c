@@ -16,7 +16,7 @@ static inline void ConfigureMapWaterLayer(TextureScrollEffect *scroll,
     scroll->step_x = 0;
     scroll->step_y = speed;
     scroll->unknown14 = 0;
-    scroll->interval = 0;
+    scroll->delay = 0;
     scroll->unknown15 = 0;
 }
 

@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Texture timing: frame count, next frame, countdown and reload delay names
+  distinguish displayed frames from queued updates. Scrolling's startup phases,
+  extra handoff increment and byte wrap remain. Ordinary rectangle/dimension
+  copies change instructions, so the packed word copy remains explicit. Nine
+  instances retain 12,200 text and 108 switch-data bytes, without new coverage.
+
 - Menu button prompts: original artwork identifies packed icon/label codes,
   distinct from controller input masks. Names connect all callers to the shared
   renderer's nibble fields, frame counts and spacing. Release/preload/omission,
