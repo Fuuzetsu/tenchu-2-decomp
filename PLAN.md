@@ -2,6 +2,14 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Projectile controllers now name their impact, body-hit, weapon-clash, grapple,
+caltrop and shared blast cues from their call sites. Seventeen affected units
+retain 16,504 text bytes; three unchanged launcher instances receive no new
+review credit. Evidence is .build/projectile-sound-cues-20261206/. All thirteen
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. Counts and storage are unchanged. Continue motion/attack record
+field naming; the two trial source-form debts remain open.
+
 Actor taunt/exertion cues and stealth-event fields now have shared names.
 Victim voices, attacker voice-bank cues and absolute attacker sounds remain
 separate domains; absolute 12..15 are not mislabeled as actor voices. Blood part,

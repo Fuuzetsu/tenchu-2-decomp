@@ -49,7 +49,7 @@ void ControlKunai(ItemSlot *slot)
     }
     if (!object->state && speed) {
         SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
-        PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
+        PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_IMPACT);
         if (object->owner == PlayerActor)
             SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION, (VECTOR *)object->part.coord.coord.t);
         if (object->trail) {
@@ -74,7 +74,7 @@ void ControlKunai(ItemSlot *slot)
             flags = ActorCollisions[collision].offset.flags;
             if (flags & COLLISION_BODY) {
                 if (ActorCollisions[collision].owner != object->owner) {
-                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_BODY_HIT);
                     SetModelPartCollision(&object->part, 0);
                     if (object->trail)
                         UpdateWeaponTrail(object->trail, 0);
@@ -91,7 +91,7 @@ void ControlKunai(ItemSlot *slot)
                     if (object->owner == PlayerActor)
                         SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION,
                             (VECTOR *)object->part.coord.coord.t);
-                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 31);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_WEAPON_CLASH);
                 }
                 SetModelPartCollision(&object->part, 0);
                 if (object->trail)
@@ -105,7 +105,7 @@ void ControlKunai(ItemSlot *slot)
                     if (object->owner == PlayerActor)
                         SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION,
                             (VECTOR *)object->part.coord.coord.t);
-                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_IMPACT);
                 }
                 object->state = 0;
             }

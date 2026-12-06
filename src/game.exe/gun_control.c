@@ -13,7 +13,7 @@ void ControlGun(ItemSlot *slot)
             NextModelCollision(0, 0);
             while ((result = (short)NextModelCollision(&object->part, -1)) >= 0) {
                 if (ActorCollisions[result].offset.flags & COLLISION_BODY)
-                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_BODY_HIT);
             }
         } else {
             if (object->state) {
@@ -24,7 +24,7 @@ void ControlGun(ItemSlot *slot)
             }
             setVector(&direction, -object->velocity.vx, object->velocity.vy, -object->velocity.vz);
             SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
-            PlayActorSound((VECTOR *)object->part.coord.coord.t, 59);
+            PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_GUN_IMPACT);
             SetActorAlertPosition(ACTOR_ALERT_HALF_DURATION, (VECTOR *)object->part.coord.coord.t);
         }
         SetModelPartCollision(&object->part, 0);

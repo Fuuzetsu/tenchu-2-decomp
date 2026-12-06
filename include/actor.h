@@ -542,7 +542,14 @@ enum ActorSoundCue {
     ACTOR_SOUND_INVISIBILITY = 36,
     ACTOR_SOUND_TELEPORT = 37,
     ACTOR_SOUND_BLOW_ITEM = 38,
-    ACTOR_SOUND_RESTORATIVE = 54
+    ACTOR_SOUND_PROJECTILE_IMPACT = 48,
+    ACTOR_SOUND_GRAPPLE_ATTACH = 49,
+    ACTOR_SOUND_PROJECTILE_BODY_HIT = 50,
+    /* Explosions and the first fire-breath burst share this cue. */
+    ACTOR_SOUND_BLAST = 51,
+    ACTOR_SOUND_CALTROP_LAND = 53,
+    ACTOR_SOUND_RESTORATIVE = 54,
+    ACTOR_SOUND_GUN_IMPACT = 59
 };
 
 typedef struct AttackDefinition {

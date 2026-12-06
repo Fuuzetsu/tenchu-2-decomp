@@ -56,7 +56,7 @@ void ControlGrapple(ItemSlot *slot)
                 setVector((VECTOR *)object->part.coord.coord.t, ItemAimPosition.vx, ItemAimPosition.vy, ItemAimPosition.vz);
                 object->state = 0;
                 SpawnImpactParticles((VECTOR *)object->part.coord.coord.t, &direction);
-                PlayActorSound((VECTOR *)object->part.coord.coord.t, 49);
+                PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_GRAPPLE_ATTACH);
                 GrappleTicks = GRAPPLE_ATTACH_WAIT;
             }
             SetEffectTransform((VECTOR *)object->part.coord.coord.t, 0);

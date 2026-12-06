@@ -73,7 +73,7 @@ void ControlSpearTrap(ItemSlot *slot)
         NextModelCollision(0, 0);
         while ((collision = NextModelCollision(&object->part, -1)) >= 0) {
             if (ActorCollisions[collision].offset.flags & COLLISION_BODY) {
-                PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
+                PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_BODY_HIT);
                 SetModelPartCollision(&object->part, 0);
             }
         }

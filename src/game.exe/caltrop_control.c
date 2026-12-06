@@ -16,7 +16,7 @@ void ControlCaltrops(ItemSlot *slot)
             return;
         }
         if (result) {
-            PlayActorSound((VECTOR *)object->part.coord.coord.t, 53);
+            PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_CALTROP_LAND);
             ActorCollisions[object->part.rotation.pad].owner = 0;
             object->owner = 0;
             object->ticks = 1;

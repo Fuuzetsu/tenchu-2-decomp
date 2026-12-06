@@ -15,7 +15,7 @@ void ControlArrow(ItemSlot *slot)
         return;
     }
     if (result || !object->state) {
-        PlayActorSound((VECTOR *)object->part.coord.coord.t, 48);
+        PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_IMPACT);
         ActorCollisions[object->part.rotation.pad].offset.flags &=
             ~(COLLISION_WEAPON | COLLISION_PAIRED_IMPACT);
         SetModelPartCollision(&object->part, 0);
@@ -54,7 +54,7 @@ void ControlArrow(ItemSlot *slot)
         while ((collision = (short)NextModelCollision(&object->part, -1)) >= 0) {
             flags = ActorCollisions[collision].offset.flags;
             if (flags & COLLISION_BODY) {
-                PlayActorSound((VECTOR *)object->part.coord.coord.t, 50);
+                PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_PROJECTILE_BODY_HIT);
                 object->part.coord.super = &ActorCollisions[collision].part->coord;
                 TransposeMatrix(&object->part.coord.super->workm, &inverse);
                 up.vy = object->part.coord.coord.t[1];
@@ -80,7 +80,7 @@ void ControlArrow(ItemSlot *slot)
                     setVector(&along, object->part.coord.coord.t[0],
                         object->part.coord.coord.t[1], object->part.coord.coord.t[2]);
                     SpawnImpactParticles(&along, &object->velocity);
-                    PlayActorSound((VECTOR *)object->part.coord.coord.t, 31);
+                    PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_WEAPON_CLASH);
                 }
                 SetModelPartCollision(&object->part, 0);
                 RemoveItem(slot);

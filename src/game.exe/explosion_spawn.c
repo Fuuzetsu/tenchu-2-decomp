@@ -143,5 +143,5 @@ void SpawnExplosion(VECTOR *position, int kind)
         sprites->motion = DrawEmberSpriteEffect;
     }
     if (kind != EXPLOSION_SMALL_SILENT)
-        PlayActorSound(position, 51);
+        PlayActorSound(position, ACTOR_SOUND_BLAST);
 }

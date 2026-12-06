@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Projectile sound roles: named impact/body-hit/clash, grapple, caltrop and
+  blast cues reflect their callers while retaining filters, repeats, alerts,
+  timing and cleanup order. Seventeen affected units retain 16,504 bytes; three
+  unedited launcher instances receive no new review credit. No source/storage
+  coverage is added.
+
 - Voice and stealth-event fields: taunt/exertion cues, blood part/turn fields
   and control masks have names. Attacker absolute cues remain distinct from
   equal-numbered actor voices; the dispatch threshold is explicit. Eight

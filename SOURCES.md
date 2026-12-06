@@ -1,5 +1,26 @@
 # Provenance
 
+## Projectile and blast sound call roles (2026-12-06)
+
+Starting at 2636f2c, arrow, shuriken and kunai controllers share named world-impact
+and body-hit cues; gun and spear-trap body contacts share the latter. Their
+weapon contacts use the existing clash name. Other names identify grapple
+attachment, caltrop landing, gun impact and the blast shared by explosions and
+the first fire-breath burst. These names describe verified call contexts, not
+an inferred recording or sample title. Cue 52 has different smoke/fire-arrow/
+resurrection uses and is not assigned a narrower speculative meaning.
+
+Collision and owner filtering, repeated per-contact calls, scalar return tests,
+trail cleanup, alert timing, silent explosion handling and removal ordering
+remain. Seventeen affected units retain 16,504 bytes and contain twenty function
+instances; the two spear launchers and fire-breath initializer are unchanged
+and receive no additional review credit. Expanded source tokens are identical.
+Earlier projectile/effect reviews overlap; no functions, C sources or storage
+are added. No sibling knowledge is imported. Ignored evidence is
+.build/projectile-sound-cues-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Actor voice cues and stealth-event parameter fields (2026-12-06)
 
 Starting at 22e7bdc, actor-relative cue 11 names the alternate exertion selected

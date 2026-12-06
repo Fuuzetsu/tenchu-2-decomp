@@ -70,6 +70,6 @@ void ControlFireBreath(ItemSlot *slot)
         SpawnFireBlast(object->owner, &position);
 
         if (phase == 0)
-            PlayActorSound((VECTOR *)object->part.coord.coord.t, 51);
+            PlayActorSound((VECTOR *)object->part.coord.coord.t, ACTOR_SOUND_BLAST);
     }
 }
