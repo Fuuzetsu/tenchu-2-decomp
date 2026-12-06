@@ -329,19 +329,79 @@ class ExternalStorageTest(unittest.TestCase):
             "source": "other.c",
             "bss": {"address": "0x80011804", "size": 16, "symbol": "Other"},
         }
-        with self.assertRaisesRegex(ValueError, "overlapping external"):
+        with self.assertRaisesRegex(ValueError, "overlapping BSS"):
             owned_spans([self.unit, other], self.spec)
         with self.assertRaisesRegex(ValueError, "claim functions"):
             owned_spans([dict(self.unit, functions=["not_code"])], self.spec)
 
-    def link_storage(self, assembly, size=12, fallback=False):
+    def test_file_zero_overlap_needs_an_exact_annotation(self):
+        span = dict(self.unit["bss"], address="0x800117f0", size=32, file_zero_size=16)
+        unit = dict(self.unit, bss=span)
+        self.assertEqual(owned_spans([unit], self.spec), [])
+        self.assertEqual(owned_bss([unit], self.spec), [(0, 0x800117F0, 32)])
+        coverage = source_coverage([unit])
+        self.assertEqual(coverage["c_bss_bytes"], 32)
+        self.assertEqual(coverage["c_data_bytes"], 0)
+        self.assertEqual(coverage["c_units"], 0)
+        for annotation in (None, True, "16", -1, 0, 15, 17, 32):
+            with (
+                self.subTest(annotation=annotation),
+                self.assertRaisesRegex(ValueError, "file-zero BSS overlap"),
+            ):
+                owned_spans(
+                    [dict(unit, bss=dict(span, file_zero_size=annotation))], self.spec
+                )
+        for annotation in (0, 1):
+            with self.assertRaisesRegex(ValueError, "file-zero BSS overlap"):
+                owned_spans(
+                    [
+                        dict(
+                            self.unit,
+                            bss=dict(self.unit["bss"], file_zero_size=annotation),
+                        )
+                    ],
+                    self.spec,
+                )
+
+    def test_file_zero_storage_cannot_cover_or_precede_source_sections(self):
+        unit = dict(
+            self.unit,
+            bss=dict(
+                self.unit["bss"], address="0x80011700", size=16, file_zero_size=16
+            ),
+        )
+        for start, size in ((0x1F00, 4), (0x1EFC, 8), (0x1F80, 4)):
+            other = {"source": "other.c", "data": {"start": hex(start), "size": size}}
+            with (
+                self.subTest(start=start, size=size),
+                self.assertRaisesRegex(
+                    ValueError, "source span overlaps the file-backed BSS tail"
+                ),
+            ):
+                owned_spans([unit, other], self.spec)
+        other = {"source": "other.c", "data": {"start": "0x1efc", "size": 4}}
+        self.assertEqual(
+            owned_spans([unit, other], self.spec), [(1, ".data", 0x1EFC, 4)]
+        )
+
+    def link_storage(
+        self,
+        assembly,
+        size=12,
+        fallback=False,
+        *,
+        file_tail=b"",
+        address=0x80010020,
+        file_zero_size=None,
+        extra_units=(),
+    ):
         """Exercise GNU ld/objcopy on synthetic tool input, never game code."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "storage.s"
             source.write_text(assembly)
             original = root / "original.bin"
-            original.write_bytes(b"synthetic-input!")
+            original.write_bytes(b"synthetic-input!" + file_tail)
             spec = {
                 "path": str(original),
                 "load": "0x80010000",
@@ -354,10 +414,17 @@ class ExternalStorageTest(unittest.TestCase):
                 "source": str(source),
                 "kind": "asm",
                 "functions": [],
-                "bss": {"address": "0x80010020", "size": size, "symbol": "Workspace"},
+                "bss": {"address": hex(address), "size": size, "symbol": "Workspace"},
             }
+            if file_zero_size is not None:
+                unit["bss"]["file_zero_size"] = file_zero_size
+            units = [unit]
+            for index, (assembly, span) in enumerate(extra_units):
+                source = root / f"other{index}.s"
+                source.write_text(assembly)
+                units.append({"source": str(source), "kind": "asm", "bss": span})
             (root / "config").mkdir()
-            (root / "config/units.json").write_text(json.dumps({"synthetic": [unit]}))
+            (root / "config/units.json").write_text(json.dumps({"synthetic": units}))
             if fallback:
                 (root / "config/synthetic.symbols.ld").write_text(
                     "PROVIDE(Workspace = 0x80010020);\n"
@@ -384,11 +451,86 @@ class ExternalStorageTest(unittest.TestCase):
                     (root / ".build/synthetic/image.bin").read_bytes(),
                     original.read_bytes(),
                 )
+                output = quiet_run(
+                    ["mipsel-unknown-linux-gnu-nm", "-P", ".build/synthetic/image.elf"],
+                    text=True,
+                ).stdout
+                symbols = {
+                    fields[0]: (fields[1], int(fields[2], 16) & 0xFFFFFFFF)
+                    for line in output.splitlines()
+                    if len(fields := line.split()) >= 3
+                }
+                for unit in units:
+                    span = unit["bss"]
+                    self.assertEqual(
+                        symbols[span["symbol"]], ("B", int(span["address"], 0))
+                    )
             finally:
                 os.chdir(previous)
 
     def test_common_storage_links_without_extending_the_image(self):
         self.link_storage(".comm Workspace,12,4\n")
+
+    def test_storage_within_and_across_file_tail_links_as_bss(self):
+        self.link_storage(
+            ".comm Workspace,12,4\n",
+            file_tail=bytes(64),
+            file_zero_size=12,
+        )
+        self.link_storage(
+            ".comm Workspace,32,4\n",
+            32,
+            file_tail=bytes(32),
+            file_zero_size=16,
+        )
+        # Assembler section/COMMON alignment can exceed the original
+        # word-aligned address, as in boot/TRIAL's directory arrays.
+        for assembly in (
+            ".comm Workspace,32,16\n",
+            ".bss\n.balign 16\n.globl Workspace\nWorkspace: .space 32\n",
+        ):
+            self.link_storage(
+                assembly,
+                32,
+                file_tail=bytes(32),
+                address=0x80010018,
+                file_zero_size=24,
+            )
+
+    def test_file_tail_supports_separate_storage_objects_and_gaps(self):
+        self.link_storage(
+            ".comm Workspace,12,4\n",
+            file_tail=bytes(48),
+            file_zero_size=12,
+            extra_units=(
+                (
+                    ".comm Other,32,4\n",
+                    {
+                        "address": "0x80010030",
+                        "size": 32,
+                        "symbol": "Other",
+                        "file_zero_size": 16,
+                    },
+                ),
+                (
+                    ".comm External,16,4\n",
+                    {"address": "0x80010050", "size": 16, "symbol": "External"},
+                ),
+            ),
+        )
+
+    def test_nonzero_tail_cannot_be_used_for_file_backed_bss(self):
+        for tail in (b"\x01" + bytes(31), bytes(31) + b"\x01"):
+            with (
+                self.subTest(tail=tail),
+                self.assertRaisesRegex(ValueError, "tail contains nonzero"),
+            ):
+                self.link_storage(
+                    ".comm Workspace,12,4\n",
+                    file_tail=tail,
+                    address=0x80010010,
+                    file_zero_size=12,
+                )
 
     def test_link_rejects_initializer_and_wrong_extent(self):
         for assembly, size, diagnostic in (
@@ -409,6 +551,20 @@ class ExternalStorageTest(unittest.TestCase):
             with self.subTest(assembly=assembly):
                 with self.assertRaisesRegex(ValueError, "source-owned BSS symbol"):
                     self.link_storage(assembly, fallback=True)
+
+    def test_file_tail_does_not_relax_storage_definition_checks(self):
+        with self.assertRaisesRegex(ValueError, "source-owned BSS symbol"):
+            self.link_storage(
+                ".comm Other,12,4\n",
+                fallback=True,
+                file_tail=bytes(32),
+                file_zero_size=12,
+            )
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.link_storage(
+                ".comm Workspace,16,4\n", file_tail=bytes(32), file_zero_size=12
+            )
+        self.assertIn(b"wrong BSS size", error.exception.stderr)
 
 
 if __name__ == "__main__":

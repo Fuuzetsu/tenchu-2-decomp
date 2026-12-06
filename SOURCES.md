@@ -1,5 +1,59 @@
 # Provenance
 
+## Shared callback/directory storage and file-tail ownership (2026-12-06)
+
+Starting at b0e5872, CleanupCallbacks and VolumeDirectories gain shared ordinary
+C definitions in all five executables. Their complete repeated intervals end at
+independently addressed neighbors: callback storage spans 64 bytes before the
+directory table in GAME/TRIAL/MENU, before LoadedImage in SAVE, and before
+PadPorts in boot. Each directory table spans 2,048 bytes before VolumeCache.
+The resulting sixteen-pointer and 256-record capacities are layout inferences,
+not original debug-symbol information or bounds proven by the readers.
+
+RegisterCleanupCallback retains its unchecked signed-short append, duplicate
+test and random reseed. FindDiscFile still copies directory_count records from
+the first volume sector without checking the destination capacity; its header,
+cache and directory/file search behavior are unchanged. Reading one sector
+does not establish the allocated array capacity. The existing eight-byte
+VolumeDirectory and four-byte callback-pointer layouts agree with the complete
+source-owned extents. No reader bound, initialization or new function is added.
+
+All five directory arrays cross their original executable's payload end. Three
+callback arrays are wholly within the zero-filled file tail; SAVE and boot's
+are beyond it. Their ten reservations cover 10,560 logical BSS bytes, comprising
+5,112 existing file-zero bytes and 5,448 bytes beyond the payloads. These are
+reported as storage, with no additional initialized-file-byte credit. Two new
+sources bring the distinct game C scope to 1,301.
+
+The manifest's file_zero_size explicitly records each overlap. Metadata checks
+require its exact extent, the reviewed startup-clear bounds and disjoint owners;
+initialized source sections must all precede the first overlapping reservation.
+After verifying the original input hash, the builder also requires the entire
+remaining file tail to be zero. An explicit GNU linker OVERLAY preserves that
+raw tail alongside NOBITS/COMMON storage at the same VMA. Normal section-overlap
+checking remains enabled, and each source symbol, address and extent is checked.
+The full output-file comparison still covers every original byte. There is no
+split C array, linker-only replacement for a source definition, or file extension.
+Existing initialized-zero owners remain unchanged.
+
+Read-only T1 context: ../tenchu-decomp/src/main.exe/filesystem.h and
+../tenchu-decomp/src/main.exe/AfsOpenVolume.c at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1's different archive/header/handle
+layout does not establish these T2 capacities; no sibling code is imported.
+Ignored evidence at .build/shared-directory-storage-20261206/ records original
+intervals/zero tails, linked storage symbols, the successful explicit-overlay
+probe and the rejected ordinary overlapping-NOLOAD probe. Synthetic build-tool
+tests cover file-tail extents/gaps, source-overlap/nonzero rejection and genuine
+source BSS ownership; they do not execute game code.
+
+The first full comparison exposed the assembler's sixteen-byte BSS alignment
+at boot's eight-byte-offset address. The overlay now uses the same explicit
+SUBALIGN placement as other source-owned BSS; synthetic tests cover both BSS
+and COMMON input alignment. All ten symbols link as B at their reviewed
+addresses, all thirteen complete images compare exactly, and 57 build-tool
+tests plus Ruff lint/format for 302 Python files pass. No game runtime checks
+were run.
+
 ## TRIAL mission loop, event history and HUD (2026-12-06)
 
 Starting at f724389, this read-through covers fifteen resident TRIAL functions

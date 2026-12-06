@@ -2,6 +2,17 @@
 
 ## Continuing humanisation (2026-12-06)
 
+The five cleanup-callback and volume-directory arrays now have ordinary C
+definitions, using inferred capacities of sixteen pointers and 256 records.
+The builder explicitly preserves original zero-file tails where these arrays
+cross the payload boundary. The ten owners add 10,560 logical BSS bytes:
+5,112 overlap original file zeros and 5,448 lie beyond the payloads. No initialized
+file bytes or functions are credited. Two new sources bring the review scope to
+1,301 game C files. Evidence is .build/shared-directory-storage-20261206/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue with map cache/streaming source clarity and
+the three explicit trial source-form debts.
+
 The TRIAL mission/HUD pass reviews fifteen functions in eleven sources,
 retaining 13,236 text bytes. A named four-halfword event history replaces raw
 indices, and direct typed save-state access removes the trivial inline wrapper
@@ -144,7 +155,7 @@ does not establish the erased predicate; using the existing completed/locked
 record distinction is a reconstruction, not a recovered original condition.
 Do not claim this source shape is fully humanised, or hide it behind a helper.
 The separate source-recovery review is tracked in docs/HUMANISATION.md, covering
-all 1,299 distinct game C sources, six assembly sources and their shared headers
+all 1,301 distinct game C sources, six assembly sources and their shared headers
 and implementations. Continue gameplay/engine humanisation, then the remaining
 trial, standalone and data-ownership work. Keep exact matching throughout.
 

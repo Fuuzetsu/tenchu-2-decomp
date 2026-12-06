@@ -214,10 +214,10 @@ def compile_fixture(
 
 
 def owned_bss(units, spec):
-    """Validate external zero storage against the original startup clear range.
+    """Validate uninitialized storage against the original startup clear range.
 
-    File-backed zero spans retain ordinary data ownership. These reservations
-    start beyond the complete payload, so NOLOAD cannot hide any original bytes.
+    Overlap with the file's zero-filled tail requires an exact annotation. The
+    builder preserves those bytes independently of the source's BSS reservation.
     """
     spans = []
     for index, unit in enumerate(units):
@@ -237,17 +237,25 @@ def owned_bss(units, spec):
             or address % 4
             or type(size) is not int
             or size <= 0
-            or address < max(first, payload_end)
+            or address < max(first, int(spec["load"], 0))
             or address + size > last
             or not isinstance(symbol, str)
             or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", symbol)
         ):
-            raise ValueError(f"invalid external BSS span: {unit['source']}")
+            raise ValueError(f"invalid BSS span: {unit['source']}")
+        overlap = min(size, max(0, payload_end - address))
+        file_zero_size = span.get("file_zero_size", 0)
+        if (
+            type(file_zero_size) is not int
+            or file_zero_size != overlap
+            or ("file_zero_size" in span and file_zero_size <= 0)
+        ):
+            raise ValueError(f"invalid file-zero BSS overlap: {unit['source']}")
         spans.append((index, address, size))
     spans.sort(key=lambda span: span[1])
     for previous, current in zip(spans, spans[1:]):
         if current[1] < previous[1] + previous[2]:
-            raise ValueError("overlapping external BSS spans")
+            raise ValueError("overlapping BSS spans")
     return spans
 
 
@@ -313,7 +321,15 @@ def owned_spans(units, spec):
                 f"overlapping source span: {units[index]['source']} {section}"
             )
         cursor = start + size
-    owned_bss(units, spec)
+    file_bss = [
+        address
+        for index, address, _ in owned_bss(units, spec)
+        if "file_zero_size" in units[index]["bss"]
+    ]
+    if file_bss:
+        base = int(spec["load"], 0) - spec["header_size"]
+        if any(base + start + size > file_bss[0] for _, _, start, size in spans):
+            raise ValueError("source span overlaps the file-backed BSS tail")
     return spans
 
 
@@ -328,9 +344,17 @@ def build(target, spec):
     )
     spans = owned_spans(units, spec)
     bss_spans = owned_bss(units, spec)
+    base = int(spec.get("load", "0"), 0) - spec["header_size"]
+    file_bss = [
+        (index, address, size)
+        for index, address, size in bss_spans
+        if "file_zero_size" in units[index]["bss"]
+    ]
+    image_size = file_bss[0][1] - base if file_bss else len(data)
+    if any(data[image_size:]):
+        raise ValueError("file-backed BSS tail contains nonzero bytes")
     work = Path(".build") / target
     work.mkdir(parents=True, exist_ok=True)
-    base = int(spec.get("load", "0"), 0) - spec["header_size"]
     raw_lines = [".set noreorder"]
     inputs = [work / "raw.o"]
     sections, assertions = [], []
@@ -339,7 +363,7 @@ def build(target, spec):
     def raw(start, size):
         nonlocal raw_count
         if not size:
-            return
+            return []
         section = f".raw{raw_count}"
         raw_lines.extend(
             [
@@ -347,8 +371,8 @@ def build(target, spec):
                 f'.incbin "{original}", {start}, {size}',
             ]
         )
-        sections.append(f'    "{inputs[0]}"({section})')
         raw_count += 1
+        return [f'    "{inputs[0]}"({section})']
 
     for index, unit in enumerate(units):
         if source_kind(unit) == "asm":
@@ -363,7 +387,7 @@ def build(target, spec):
         inputs.append(obj)
     for index, section, start, size in spans:
         unit, obj = units[index], inputs[index + 1]
-        raw(cursor, start - cursor)
+        sections.extend(raw(cursor, start - cursor))
         label = f"__unit{index}_{section[1:]}"
         sections.extend(
             [
@@ -379,20 +403,50 @@ def build(target, spec):
             ]
         )
         cursor = start + size
-    raw(cursor, len(data) - cursor)
-    reservations = []
+    sections.extend(raw(cursor, image_size - cursor))
+    reservations, file_storage = [], []
     for index, address, size in bss_spans:
         unit, obj = units[index], inputs[index + 1]
         require_bss_symbol(obj, unit["bss"]["symbol"])
-        name = f".unit{index}_bss"
-        reservations.append(
-            f'  {name} {address:#x} (NOLOAD) : SUBALIGN(1) {{ "{obj}"(.bss .sbss COMMON) }}'
-        )
+        label = f"__unit{index}_bss"
+        storage = [
+            f"    {label}_start = .;",
+            f'    "{obj}"(.bss .sbss COMMON)',
+            f"    {label}_end = .;",
+        ]
+        if "file_zero_size" in unit["bss"]:
+            file_storage.append(f"    . = {address - base - image_size:#x};")
+            file_storage.extend(storage)
+        else:
+            reservations.extend(
+                [
+                    f"  .unit{index}_bss {address:#x} (NOLOAD) : SUBALIGN(1) {{",
+                    *storage,
+                    "  }",
+                ]
+            )
         assertions.extend(
             [
-                f'ASSERT(SIZEOF({name}) == {size}, "{unit["source"]}: wrong BSS size")',
+                f'ASSERT({label}_start == {address:#x}, "{unit["source"]}: shifted BSS start")',
+                f'ASSERT({label}_end - {label}_start == {size}, "{unit["source"]}: wrong BSS size")',
                 f'ASSERT({unit["bss"]["symbol"]} == {address:#x}, "{unit["source"]}: shifted BSS symbol")',
             ]
+        )
+    if file_storage:
+        # These two views share a VMA intentionally: original file zeros and
+        # ordinary uninitialized C storage, which may extend beyond the file.
+        reservations[:0] = [
+            f"  OVERLAY {base + image_size:#x} : AT({base + image_size:#x}) SUBALIGN(1) {{",
+            "    .file_bss_zeroes {",
+            *raw(image_size, len(data) - image_size),
+            "    }",
+            "    .file_bss_storage {",
+            *file_storage,
+            "    }",
+            "  }",
+        ]
+        assertions.append(
+            f'ASSERT(SIZEOF(.file_bss_zeroes) == {len(data) - image_size}, "wrong file-zero tail size")'
         )
     assembly = work / "raw.s"
     assembly.write_text("\n".join(raw_lines) + "\n")
@@ -412,7 +466,7 @@ def build(target, spec):
         + "\n  .unexpected : { *(.text .data .rodata .sdata .sbss .bss COMMON) }\n"
         + "  .rel.dyn : { *(.rel.dyn) }\n"
         + "  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .mdebug* .comment .note* .gnu.attributes) }\n}\n"
-        + f'ASSERT(SIZEOF(.image) == {len(data)}, "wrong image size")\n'
+        + f'ASSERT(SIZEOF(.image) == {image_size}, "wrong image size")\n'
         + 'ASSERT(SIZEOF(.unexpected) == 0, "unowned source data/BSS; declare ownership before linking")\n'
         + 'ASSERT(SIZEOF(.rel.dyn) == 0, "unresolved dynamic relocations")\n'
         + "\n".join(assertions)

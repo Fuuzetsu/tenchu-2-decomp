@@ -27,6 +27,9 @@ typedef struct VolumeFile {
 enum {
     FILE_SECTOR_BYTES = 2048,
     FILE_READ_NAME_BYTES = 80,
+    /* Complete 2 KiB interval before VolumeCache in all five executables.
+     * The archive's directory_count remains unchecked. */
+    VOLUME_DIRECTORY_CAPACITY = 256,
     VOLUME_CACHE_PAGES = 8,
     VOLUME_PAGE_INDEX_BITS = 7,
     VOLUME_PAGE_ENTRIES = 1 << VOLUME_PAGE_INDEX_BITS,
@@ -48,7 +51,7 @@ typedef struct VolumeHeader {
 
 extern int VolumeFileCount;
 extern int VolumeDirectoryCount;
-extern VolumeDirectory VolumeDirectories[];
+extern VolumeDirectory VolumeDirectories[VOLUME_DIRECTORY_CAPACITY];
 extern unsigned char VolumeCache[VOLUME_CACHE_PAGES][FILE_SECTOR_BYTES];
 extern int VolumeCacheSectors[VOLUME_CACHE_PAGES];
 extern short VolumeCacheLRU[VOLUME_CACHE_PAGES];

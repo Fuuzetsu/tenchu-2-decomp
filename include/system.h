@@ -3,8 +3,11 @@
 
 typedef void (*CleanupCallback)(void);
 
+/* Inferred from the repeated 64-byte intervals; registration is unchecked. */
+enum { CLEANUP_CALLBACK_CAPACITY = 16 };
+
 extern short CleanupCallbackCount;
-extern CleanupCallback CleanupCallbacks[];
+extern CleanupCallback CleanupCallbacks[CLEANUP_CALLBACK_CAPACITY];
 extern unsigned int BootRandomSeed;
 extern char DefaultErrorTitle[];
 

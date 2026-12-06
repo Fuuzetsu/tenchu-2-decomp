@@ -5,7 +5,7 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,299 distinct game C files and six distinct assembly
+The manifest currently owns 1,301 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -652,6 +652,15 @@ the review scope, not completed humanisation.
   inclusive timeouts, inherited inputs/state and repeated notice draws remain.
   A row-multiplication candidate changes instructions; the original shift stays.
 
+- Shared callback/directory storage: five sixteen-pointer callback arrays and
+  five 256-record directory arrays now use two ordinary uninitialized C owners.
+  Capacities are inferred from the repeated complete intervals ending at
+  independently addressed neighbors; registration and archive copies remain
+  unchecked. The 10,560-byte logical storage includes 5,112 original file-zero
+  bytes and 5,448 bytes beyond the files. Explicit linker overlap ownership
+  preserves the complete file tails without splitting the C arrays or adding
+  initialized-byte/function credit. Other storage boundaries remain open.
+
 ## Function review coverage
 
 | Scope | Reviewed functions | Remaining work in this scope |
@@ -666,7 +675,7 @@ the review scope, not completed humanisation.
 | Item initialization/update/motion, projectiles, explosives, status effects, pickups and recovery | 127 GAME/TRIAL C instances in 68 distinct sources; 57,192 matching text bytes | Unknown contact kinds and wider ownership remain; prior pool/HUD reviews overlap. Actor-damage/map/story caller naming does not claim a full review of those controllers. |
 | Event/story engine, three movie modules and resident GAME movie sequence | 73 C instances in 42 distinct sources; 30,096 matching text bytes | Other unexplained storage remains; animation pointers and eight portrait slots are now owned with the original seven-slot draw limit; glyph artwork and Sony implementations stay preserved. |
 | Model/motion helpers, scalar geometry and handwritten rendering | 109 C instances in 29 distinct sources, 26,660 text bytes; separately, 20 handwritten instances in six sources, 24,900 bytes | Existing unidentified stack storage and broader data ownership remain explicit. Earlier motion/render interface reviews overlap; changed map/item callers are not additional complete reviews. |
-| Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup-table capacities, other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
+| Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup storage is now owned with the layout-inferred capacities above. Other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
 | Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |
 | Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
 | Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Global actor-array/error-buffer capacities and unused stack intervals remain explicit; other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |

@@ -6715,6 +6715,26 @@
         "start": "0x6fc04",
         "size": 80
       }
+    },
+    {
+      "source": "src/game.exe/cleanup_callbacks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8008ec50",
+        "size": 64,
+        "symbol": "CleanupCallbacks",
+        "file_zero_size": 64
+      }
+    },
+    {
+      "source": "src/game.exe/volume_directories.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8008ec90",
+        "size": 2048,
+        "symbol": "VolumeDirectories",
+        "file_zero_size": 880
+      }
     }
   ],
   "game/event.bin": [
@@ -14902,6 +14922,26 @@
         "start": "0x68e4c",
         "size": 29
       }
+    },
+    {
+      "source": "src/game.exe/cleanup_callbacks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800843c8",
+        "size": 64,
+        "symbol": "CleanupCallbacks",
+        "file_zero_size": 64
+      }
+    },
+    {
+      "source": "src/game.exe/volume_directories.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80084408",
+        "size": 2048,
+        "symbol": "VolumeDirectories",
+        "file_zero_size": 1016
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -18283,6 +18323,26 @@
         "start": "0x2fcf8",
         "size": 80
       }
+    },
+    {
+      "source": "src/game.exe/cleanup_callbacks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80139610",
+        "size": 64,
+        "symbol": "CleanupCallbacks",
+        "file_zero_size": 64
+      }
+    },
+    {
+      "source": "src/game.exe/volume_directories.c",
+      "functions": [],
+      "bss": {
+        "address": "0x80139650",
+        "size": 2048,
+        "symbol": "VolumeDirectories",
+        "file_zero_size": 432
+      }
     }
   ],
   "save.exe": [
@@ -19511,6 +19571,25 @@
         "start": "0x23c34",
         "size": 80
       }
+    },
+    {
+      "source": "src/game.exe/cleanup_callbacks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801be290",
+        "size": 64,
+        "symbol": "CleanupCallbacks"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_directories.c",
+      "functions": [],
+      "bss": {
+        "address": "0x801b9a38",
+        "size": 2048,
+        "symbol": "VolumeDirectories",
+        "file_zero_size": 1480
+      }
     }
   ],
   "slps_030.40": [
@@ -20219,6 +20298,25 @@
       "data": {
         "start": "0x1cfe0",
         "size": 80
+      }
+    },
+    {
+      "source": "src/game.exe/cleanup_callbacks.c",
+      "functions": [],
+      "bss": {
+        "address": "0x8003ac60",
+        "size": 64,
+        "symbol": "CleanupCallbacks"
+      }
+    },
+    {
+      "source": "src/game.exe/volume_directories.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800363a8",
+        "size": 2048,
+        "symbol": "VolumeDirectories",
+        "file_zero_size": 1112
       }
     }
   ],
