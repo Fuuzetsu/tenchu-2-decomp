@@ -89,9 +89,10 @@ typedef struct CameraPose {
 } CameraPose;
 
 typedef struct CameraSmoothing {
-    /* Maximum step is remaining distance >> shift; speed then accelerates. */
-    short shift, acceleration, speed;
-    SVECTOR previous;
+    /* Maximum step is remaining distance >> distance_shift. */
+    short distance_shift, acceleration, speed;
+    /* Previous requested displacement, narrowed to signed 16-bit axes. */
+    SVECTOR previous_delta;
 } CameraSmoothing;
 
 extern enum CameraView CameraMode;

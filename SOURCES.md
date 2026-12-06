@@ -1,5 +1,37 @@
 # Provenance
 
+## Camera vector views and wall-probe interpretation (2026-12-06)
+
+Starting at a6c6e67, CameraEyeVector and CameraLookVector replace the two
+preprocessor view casts in camera_smoothing.c. Each accepts a GsRVIEW2 pointer;
+the eye and reference triples remain twelve bytes apart. SmoothCameraVector
+reads/writes only XYZ, so neither helper introduces a VECTOR pad access or
+changes the view layout. A standalone GAME candidate matches all 1,188 bytes
+before adoption; complete GAME/TRIAL builds verify both instances afterwards.
+CameraSmoothing.distance_shift and previous_delta clarify the shift applied to
+full remaining distance and the prior requested displacement narrowed to signed
+halfwords. The fourteen-byte layout, acceleration/speed transport, stationary
+history retention and live look-then-eye updates remain unchanged.
+
+PushCameraFromWalls names its negative-Z, negative-X, positive-Z and positive-X
+mask bits, 200-unit step and twelve-step traversal request. The original local
+push table shows that masks 0/5/10/15 produce no cardinal displacement. The
+existing signed modulo-five test therefore gates the diagonal fallback for
+neither/opposing obstacles on both axes. It is preserved as written rather than
+replaced with a different predicate. Diagonal rays still use the same per-axis
+step, independent 600/1,000 corner margin, fixed origin, reset-before-each-query
+terrain cache, short mask and eight-query order. TraverseTerrainRay's own cached
+node and one-step retreat behavior are unchanged.
+
+Evidence is the original matched T2 source and instructions; no sibling
+implementation, struct or new storage is imported. Six changed function
+instances retain 4,704 bytes. Their four units retain 5,312 text bytes including
+the two untouched 304-byte pitch functions, plus 128 bytes of local push-table
+initializers. Metadata, candidate and logs are
+.build/camera-vector-views-20261206/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+Function/source/storage counts are unchanged. No game runtime checks were run.
+
 ## Campaign phase identities at engine exceptions (2026-12-06)
 
 Starting at cadd0ee, twenty-five named CampaignSequence values replace numbered

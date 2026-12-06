@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Camera vector views and wall probes: typed helpers replace eye/look macros;
+  smoothing fields name the distance shift and narrowed prior displacement.
+  World-axis probe bits explain the diagonal fallback after zero cardinal push.
+  Six changed instances retain 4,704 bytes; their units and push tables retain
+  5,312 text/128 rodata bytes without new coverage or storage.
+
 - Campaign phase exceptions: 25 identities connect original next links with
   camera, terrain/layout, audio, actor and scoring branches. Resource IDs and
   the broad signed >93 boundary remain separate. Fifteen changed instances

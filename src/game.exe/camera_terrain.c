@@ -26,9 +26,23 @@ int GetActorTerrainPitch(Actor *actor)
     return angle;
 }
 
+/* Signs refer to world X/Z, independent of the actor's yaw. */
+enum CameraWallSide {
+    CAMERA_WALL_NEG_Z = 1,
+    CAMERA_WALL_NEG_X = 2,
+    CAMERA_WALL_POS_Z = 4,
+    CAMERA_WALL_POS_X = 8,
+    CAMERA_WALL_MASK_COUNT = 16
+};
+
+enum {
+    CAMERA_WALL_PROBE_STEP = 200,
+    CAMERA_WALL_PROBE_COUNT = 12
+};
+
 void PushCameraFromWalls(VECTOR *position, int margin)
 {
-    short push[16][2] = {
+    short push[CAMERA_WALL_MASK_COUNT][2] = {
         {0, 0}, {0, 1}, {1, 0}, {1, 1},
         {0, -1}, {0, 0}, {1, -1}, {1, 0},
         {-1, 0}, {-1, 1}, {0, 0}, {0, 1},
@@ -41,67 +55,69 @@ void PushCameraFromWalls(VECTOR *position, int margin)
     mask = 0;
     direction.vx = direction.vy = direction.vz = 0;
     origin = *position;
-    direction.vz = -200;
+    direction.vz = -CAMERA_WALL_PROBE_STEP;
     TerrainCurrentNode = 0;
-    hit = TraverseTerrainRay(&origin, &direction, 12);
-    if (hit && position->vz <= hit->vz + margin + 200)
-        mask |= 1;
+    hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
+    if (hit && position->vz <= hit->vz + margin + CAMERA_WALL_PROBE_STEP)
+        mask |= CAMERA_WALL_NEG_Z;
 
-    direction.vx = -200;
+    direction.vx = -CAMERA_WALL_PROBE_STEP;
     direction.vz = 0;
     TerrainCurrentNode = 0;
-    hit = TraverseTerrainRay(&origin, &direction, 12);
-    if (hit && position->vx <= hit->vx + margin + 200)
-        mask |= 2;
+    hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
+    if (hit && position->vx <= hit->vx + margin + CAMERA_WALL_PROBE_STEP)
+        mask |= CAMERA_WALL_NEG_X;
 
     direction.vx = 0;
-    direction.vz = 200;
+    direction.vz = CAMERA_WALL_PROBE_STEP;
     TerrainCurrentNode = 0;
-    hit = TraverseTerrainRay(&origin, &direction, 12);
-    if (hit && hit->vz - margin - 200 <= position->vz)
-        mask |= 4;
+    hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
+    if (hit && hit->vz - margin - CAMERA_WALL_PROBE_STEP <= position->vz)
+        mask |= CAMERA_WALL_POS_Z;
 
-    direction.vx = 200;
+    direction.vx = CAMERA_WALL_PROBE_STEP;
     direction.vz = 0;
     TerrainCurrentNode = 0;
-    hit = TraverseTerrainRay(&origin, &direction, 12);
-    if (hit && hit->vx - margin - 200 <= position->vx)
-        mask |= 8;
+    hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
+    if (hit && hit->vx - margin - CAMERA_WALL_PROBE_STEP <= position->vx)
+        mask |= CAMERA_WALL_POS_X;
 
+    /* Masks 0/5/10/15 have no cardinal push: neither side or both opposite
+     * sides on each axis. Only those masks receive the diagonal probes. */
     if ((short)(mask % 5) == 0) {
         /* Corner clearance is independent of the cardinal probe margin. */
         x = 600;
         if (margin > 500)
             x = 1000;
-        direction.vx = direction.vz = -200;
+        direction.vx = direction.vz = -CAMERA_WALL_PROBE_STEP;
         TerrainCurrentNode = 0;
-        hit = TraverseTerrainRay(&origin, &direction, 12);
+        hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
         if (hit && (position->vz <= hit->vz + x ||
                     position->vx <= hit->vx + x))
-            mask |= 3;
+            mask |= CAMERA_WALL_NEG_Z | CAMERA_WALL_NEG_X;
 
-        direction.vx = -200;
-        direction.vz = 200;
+        direction.vx = -CAMERA_WALL_PROBE_STEP;
+        direction.vz = CAMERA_WALL_PROBE_STEP;
         TerrainCurrentNode = 0;
-        hit = TraverseTerrainRay(&origin, &direction, 12);
+        hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
         if (hit && (position->vx <= hit->vx + x ||
                     hit->vz - x <= position->vz))
-            mask |= 6;
+            mask |= CAMERA_WALL_NEG_X | CAMERA_WALL_POS_Z;
 
-        direction.vx = 200;
-        direction.vz = -200;
+        direction.vx = CAMERA_WALL_PROBE_STEP;
+        direction.vz = -CAMERA_WALL_PROBE_STEP;
         TerrainCurrentNode = 0;
-        hit = TraverseTerrainRay(&origin, &direction, 12);
+        hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
         if (hit && (position->vz <= hit->vz + x ||
                     hit->vx - x <= position->vx))
-            mask |= 9;
+            mask |= CAMERA_WALL_NEG_Z | CAMERA_WALL_POS_X;
 
-        direction.vx = direction.vz = 200;
+        direction.vx = direction.vz = CAMERA_WALL_PROBE_STEP;
         TerrainCurrentNode = 0;
-        hit = TraverseTerrainRay(&origin, &direction, 12);
+        hit = TraverseTerrainRay(&origin, &direction, CAMERA_WALL_PROBE_COUNT);
         if (hit && (hit->vz - x <= position->vz ||
                     hit->vx - x <= position->vx))
-            mask |= 12;
+            mask |= CAMERA_WALL_POS_Z | CAMERA_WALL_POS_X;
     }
     x = push[mask][0];
     z = push[mask][1];

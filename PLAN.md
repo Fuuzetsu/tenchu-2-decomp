@@ -2,6 +2,15 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Camera eye/look casts are now typed inline view helpers. Smoothing names its
+distance shift and prior narrowed displacement; wall avoidance names world-axis
+mask bits, step/count and its zero-cardinal-push diagonal fallback. Six changed
+GAME/TRIAL instances retain 4,704 text bytes; the unchanged pitch functions and
+64-byte push tables remain in their existing units. Evidence is
+.build/camera-vector-views-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Counts and
+storage are unchanged. Continue actor input predicate/source-form review.
+
 Twenty-five campaign phase IDs now connect original sequence links with camera,
 terrain/layout, audio, actor and result exceptions. Their character/mission,
 objective and target come from original records and successful next links;
