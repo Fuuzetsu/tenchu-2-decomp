@@ -1,5 +1,55 @@
 # Provenance
 
+## Map visibility exits and collision-node construction (2026-12-06)
+
+Starting at 07e4bbe, IsMapCellOnScreen and IsTrialTerrainOnScreen share a typed
+projection helper in include/map_visibility.h. The coordinate predicate is a
+pure expression with explicit screen/limit arguments. Every early return now
+appears in its caller, replacing the nested statement macros. Keeping three
+separate checks per projected triple retains the original screen-limit reloads
+and all 3,956/3,700 instruction bytes. A combined OR expression caches the X
+limit across the triple and changes registers despite equal sizes; an ordinary
+boolean-returning projection helper adds 84 bytes to each body. Neither is used.
+
+All 36 scratchpad points, unwritten pads, short-coordinate arithmetic, ordered
+projection batches, ignored GTE depth/flags and early exits remain. GAME keeps
+its map-four vertical extents; TRIAL keeps writing its otherwise unused extent
+words. No loop, bounds clamp or library implementation is introduced.
+
+BuildTrialTerrainNodes uses a typed bounds helper and explicitly sets coverage,
+advances the node and increments the count at each completed layer. Its 1,832
+bytes remain exact. Short X/chunk-origin wrapping, layer order, full-shape ground
+suppression and pre-sentinel object-definition reads remain unchanged. This
+removes both local-capturing construction macros without adding a helper symbol.
+
+Three existing functions retain 9,488 text bytes with no new source-function or
+storage credit. A shared header is added; the game C-file count stays 1,306.
+Ignored .build/map-visibility-helpers-20261206/ records hypotheses, comparisons
+and source hashes. No sibling source is imported. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No game runtime checks were run.
+
+## Shared preset-row style remains nonmatching (2026-12-06)
+
+The edit-list review tested a shared row-style helper whose completion predicate
+has a real purpose in ordinary rows: drawing their completion marker. The
+highlighted title suppresses that marker while keeping its color. This is a
+broader source hypothesis than hiding the existing identical-color arms.
+It emits 5,068 of the required 5,072 bytes: the loop reuses the preceding S0 font
+base, omits its own S2 load and swaps the color/base registers. The rest of the
+instruction sequence agrees after accounting for that one-word displacement.
+Compiler dumps reproduce the ordinary object exactly and show that the selected
+record condition still survives CSE2. Passing a byte color and explicit marker
+flag instead emits 5,064 bytes and changes other locals' allocation. Neither
+candidate is adopted or credited as completed humanisation.
+
+T1 src/trial.exe/DrawTrialMissionList.c was read only at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8; its five-entry reveal/label arrangement
+supplies comparison context, not proof of a shared T2 helper. Ignored
+.build/edit-list-row-style-20261206/evidence.json records both rejected forms,
+source hashes and the first compiler trace. The original three source-form
+debts remain open; no compiler profile or runtime behavior is changed.
+
 ## Object-loading, invisibility and screen-blend inputs (2026-12-06)
 
 Starting at fa3fd1c, DrawScreenBlend replaces its capturing statement macro with

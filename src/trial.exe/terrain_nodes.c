@@ -1,15 +1,12 @@
 #include "trial_map.h"
 
-#define SET_NODE_BOUNDS() \
-    node->x1 = x; \
-    node->z1 = z - 200; \
-    node->x2 = x + 200; \
-    node->z2 = z
-
-#define FINISH_NODE() \
-    node->coverage_mask = TERRAIN_COVERAGE_FULL; \
-    node++; \
-    node_count++
+static inline void SetTrialTerrainNodeBounds(TerrainNode *node, short x, int z)
+{
+    node->x1 = x;
+    node->z1 = z - 200;
+    node->x2 = x + 200;
+    node->z2 = z;
+}
 
 /* Emit each eight-by-eight chunk in row order. Layer order is consumed by
  * collision-map publication; the caller separately estimates the capacity. */
@@ -49,28 +46,34 @@ int BuildTrialTerrainNodes(TerrainNode *node, short column, short row)
                     node->y = -((cell->heights >> 8) * 100);
                     node->material = (short)TERRAIN_SLOPE_X;
                 }
-                SET_NODE_BOUNDS();
-                FINISH_NODE();
+                SetTrialTerrainNodeBounds(node, x, z);
+                node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                node++;
+                node_count++;
             } else if (cell->action & (TRIAL_TERRAIN_WATER | TRIAL_TERRAIN_WHIRLPOOL |
                                        TRIAL_TERRAIN_UNDERGROUND)) {
                 if (cell->action != TRIAL_TERRAIN_UNDERGROUND) {
                     node->dy = 0;
                     node->y = 0;
-                    SET_NODE_BOUNDS();
+                    SetTrialTerrainNodeBounds(node, x, z);
                     node->material = TERRAIN_WATER;
-                    FINISH_NODE();
+                    node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                    node++;
+                    node_count++;
                 } else if (cell->object != TRIAL_MAP_NO_OBJECT &&
                     ((TrialObjectDefinitions[cell->object].flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_SINKING_FLOOR ||
                      (TrialObjectDefinitions[cell->object].flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_BREAKING_FLOOR)) {
                     node->dy = 0;
                     node->y = 0;
-                    SET_NODE_BOUNDS();
+                    SetTrialTerrainNodeBounds(node, x, z);
                     node->material = TERRAIN_EFFECT;
-                    FINISH_NODE();
+                    node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                    node++;
+                    node_count++;
                 }
                 node->dy = 0;
                 node->y = (cell->heights & 255) * 100;
-                SET_NODE_BOUNDS();
+                SetTrialTerrainNodeBounds(node, x, z);
                 /* These are exact action values, not independent flag tests. */
                 if (cell->action == TRIAL_TERRAIN_WATER)
                     node->material = TERRAIN_SUBMERGED;
@@ -80,7 +83,9 @@ int BuildTrialTerrainNodes(TerrainNode *node, short column, short row)
                     node->y = 1500;
                     node->material = TERRAIN_EFFECT;
                 }
-                FINISH_NODE();
+                node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                node++;
+                node_count++;
             } else if (cell->action & (TRIAL_TERRAIN_OVER_WATER | TRIAL_TERRAIN_CAVE)) {
                 /* Shape 3 suppresses the ground even when its top exceeds 600. */
                 object_shape = TRIAL_FOOTPRINT_NONE;
@@ -96,47 +101,59 @@ int BuildTrialTerrainNodes(TerrainNode *node, short column, short row)
                         if (object_height <= 600) {
                             node->dy = 0;
                             node->y = -object_height;
-                            SET_NODE_BOUNDS();
+                            SetTrialTerrainNodeBounds(node, x, z);
                             node->material = TERRAIN_GROUND;
-                            FINISH_NODE();
+                            node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                            node++;
+                            node_count++;
                         }
                     }
                 }
                 if (-((cell->heights >> 8) * 100) >= -599 && object_shape != TRIAL_FOOTPRINT_FULL) {
                     node->dy = 0;
                     node->y = -((cell->heights >> 8) * 100);
-                    SET_NODE_BOUNDS();
+                    SetTrialTerrainNodeBounds(node, x, z);
                     node->material = TERRAIN_GROUND;
-                    FINISH_NODE();
+                    node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                    node++;
+                    node_count++;
                 }
                 node->dy = 0;
                 node->y = 0;
-                SET_NODE_BOUNDS();
+                SetTrialTerrainNodeBounds(node, x, z);
                 node->material = TERRAIN_BLOCKER;
-                FINISH_NODE();
+                node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                node++;
+                node_count++;
                 node->dy = 0;
                 node->y = (cell->heights & 255) * 100;
-                SET_NODE_BOUNDS();
+                SetTrialTerrainNodeBounds(node, x, z);
                 if (cell->action == TRIAL_TERRAIN_OVER_WATER)
                     node->material = TERRAIN_SUBMERGED;
                 else
                     node->material = TERRAIN_GROUND;
-                FINISH_NODE();
+                node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                node++;
+                node_count++;
             } else if (cell->action & TRIAL_TERRAIN_PIT) {
                 if (cell->object != TRIAL_MAP_NO_OBJECT &&
                     ((TrialObjectDefinitions[cell->object].flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_SINKING_FLOOR ||
                      (TrialObjectDefinitions[cell->object].flags & TRIAL_OBJECT_ACTION_MASK) == TRIAL_OBJECT_BREAKING_FLOOR)) {
                     node->dy = 0;
                     node->y = 0;
-                    SET_NODE_BOUNDS();
+                    SetTrialTerrainNodeBounds(node, x, z);
                     node->material = TERRAIN_EFFECT;
-                    FINISH_NODE();
+                    node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                    node++;
+                    node_count++;
                 }
                 node->dy = 0;
                 node->y = 3000;
-                SET_NODE_BOUNDS();
+                SetTrialTerrainNodeBounds(node, x, z);
                 node->material = TERRAIN_EFFECT;
-                FINISH_NODE();
+                node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                node++;
+                node_count++;
             } else if ((short)(cell->heights >> 8) < 6) {
                 object_shape = TRIAL_FOOTPRINT_NONE;
                 object_variant = TrialObjectDefinitions[cell->object].flags & TRIAL_OBJECT_VARIANT_MASK;
@@ -149,24 +166,25 @@ int BuildTrialTerrainNodes(TerrainNode *node, short column, short row)
                         if (object_height <= 600) {
                             node->dy = 0;
                             node->y = -object_height;
-                            SET_NODE_BOUNDS();
+                            SetTrialTerrainNodeBounds(node, x, z);
                             node->material = TERRAIN_GROUND;
-                            FINISH_NODE();
+                            node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                            node++;
+                            node_count++;
                         }
                     }
                 }
                 if (object_shape != TRIAL_FOOTPRINT_FULL) {
                     node->dy = 0;
                     node->y = -((cell->heights >> 8) * 100);
-                    SET_NODE_BOUNDS();
+                    SetTrialTerrainNodeBounds(node, x, z);
                     node->material = TERRAIN_GROUND;
-                    FINISH_NODE();
+                    node->coverage_mask = TERRAIN_COVERAGE_FULL;
+                    node++;
+                    node_count++;
                 }
             }
         }
     }
     return node_count;
 }
-
-#undef SET_NODE_BOUNDS
-#undef FINISH_NODE

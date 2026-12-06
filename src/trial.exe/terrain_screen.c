@@ -1,20 +1,6 @@
-#include "gte_projection.h"
+#include "map_visibility.h"
 #include "map_model.h"
 #include "trial_map.h"
-
-int abs(int value);
-
-#define TestTerrainPoint(index) \
-    if (abs(screen[index * 2]) <= *limit_x && \
-        abs(screen[index * 2 + 1]) <= *limit_y) \
-        return 1
-
-#define TestTerrainTriple(index) \
-    ProjectThreeVerticesGte(&points[index], &points[index + 1], &points[index + 2]); \
-    StoreGteScreenTriple(screen); \
-    TestTerrainPoint(0); \
-    TestTerrainPoint(1); \
-    TestTerrainPoint(2)
 
 short IsTrialTerrainOnScreen(short x, short y, short z)
 {
@@ -69,20 +55,89 @@ short IsTrialTerrainOnScreen(short x, short y, short z)
     setVector(&points[35], x + 8000, y + 8000, z + 8000);
 
     /* Only projected XY is tested; depth and GTE flags are ignored here. */
-    TestTerrainTriple(0);
-    TestTerrainTriple(3);
-    TestTerrainTriple(6);
-    TestTerrainTriple(9);
-    TestTerrainTriple(12);
-    TestTerrainTriple(15);
-    TestTerrainTriple(18);
-    TestTerrainTriple(21);
-    TestTerrainTriple(24);
-    TestTerrainTriple(27);
-    TestTerrainTriple(30);
-    TestTerrainTriple(33);
+    ProjectMapScreenTriple(&points[0], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[3], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[6], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[9], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[12], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[15], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[18], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[21], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[24], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[27], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[30], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
+    ProjectMapScreenTriple(&points[33], screen);
+    if (MapScreenPointWithinLimits(&screen[0], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[2], limit_x, limit_y))
+        return 1;
+    if (MapScreenPointWithinLimits(&screen[4], limit_x, limit_y))
+        return 1;
     return 0;
 }
-
-#undef TestTerrainPoint
-#undef TestTerrainTriple

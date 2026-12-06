@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Map visibility and collision construction: projected-point checks expose all
+  caller returns and share a typed projection helper plus a pure predicate. Three
+  separate checks retain the original limit reloads. TRIAL node bounds are typed;
+  coverage, pointer advance and count updates are explicit at each layer. Three
+  functions retain 9,488 text bytes. Scratch writes, ignored GTE flags/depth,
+  coordinate wrapping and collision-layer quirks remain. No new functions or
+  storage are credited.
+
 - Drawing/helper inputs: GAME/TRIAL screen-blend packets and invisibility's
   relative corners use ordinary typed helpers. Caller-owned joint-position
   temporaries retain the original copies; live owner reads, removal fallthrough,
@@ -764,8 +772,12 @@ The per-function notes and source hashes are recorded in
 `.build/audio-interfaces-humanisation-20261205/function-review.json`,
 `.build/actor-combat-ai-humanisation-20261206/function-review.json`,
 `.build/campaign-flow-humanisation-20261206/function-review.json`,
-`.build/mission-module-humanisation-20261206/function-review.json` and
-`.build/trial-mission-hud-humanisation-20261206/function-review.json`; source
+`.build/mission-module-humanisation-20261206/function-review.json`,
+`.build/trial-mission-hud-humanisation-20261206/function-review.json`,
+`.build/trial-object-flags-humanisation-20261206/function-review.json`,
+`.build/map-effect-helpers-20261206/function-review.json`,
+`.build/object-draw-helpers-20261206/function-review.json` and
+`.build/map-visibility-helpers-20261206/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
 ## Known source-recovery debt
@@ -777,6 +789,11 @@ and provenance remain tracked even though generated evidence is ignored.
   direct source form or a justified original distinction while retaining all
   5,072 bytes. Do not hide the redundant branch in a macro or helper and count
   that as resolution.
+  A shared style helper with real completion-marker behavior for ordinary rows
+  emits 5,068 bytes: the loop shares an earlier font base instead of loading its
+  original independent base. A byte-color/marker-flag form emits 5,064 bytes and
+  changes allocation more broadly. Both remain rejected; see
+  .build/edit-list-row-style-20261206/evidence.json.
 - `src/trial/menulay.bin/progress_save.c`: review the local volatile views used
   to order the input-repeat reset and page-initialization handoff. Their ordering
   is established; whether the qualifiers represent the source remains open.

@@ -2,6 +2,16 @@
 
 ## Continuing humanisation (2026-12-06)
 
+Map visibility now shares a typed projection helper and coordinate predicate,
+with every early return visible in its caller. TRIAL collision-node construction
+uses typed bounds and explicit node completion. Three functions retain 9,488
+text bytes. Evidence is .build/map-visibility-helpers-20261206/. A shared preset-
+row style comes within four bytes but still removes a font-base load, so the
+edit-list source-form debt stays open; evidence is
+.build/edit-list-row-style-20261206/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. Continue
+remaining source/storage review and the three explicit trial debts.
+
 Screen blending and invisibility now use typed helpers with explicit inputs;
 joint-position lookup keeps its original caller-owned temporary. The object
 filename policy retains its macro with map/path passed explicitly, because an
