@@ -17,6 +17,24 @@ import struct
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def game_text_ranges(region):
+    """Keep authored code after CRT/SDK objects in explicit disjoint ranges."""
+    start = int(region["text_start"], 0)
+    ranges = [(start, int(region["sdk_start"], 0))]
+    ranges += [
+        (int(span["start"], 0), int(span["end"], 0))
+        for span in region.get("extra_game_ranges", [])
+    ]
+    ranges.sort()
+    end = int(region["text_end"], 0) if "text_end" in region else ranges[-1][1]
+    for index, (low, high) in enumerate(ranges):
+        if low % 4 or high % 4 or not start <= low < high <= end:
+            raise ValueError("invalid game text range")
+        if index and low < ranges[index - 1][1]:
+            raise ValueError("overlapping game text ranges")
+    return ranges
+
+
 def tsv_rows(path):
     rows = []
     for line in path.read_text().splitlines():
@@ -116,9 +134,8 @@ def branch_targets(data, address):
 
 
 def build_report(image, spec, region, sources, reviewed):
-    start, end, sdk = (
-        int(region[name], 0) for name in ("text_start", "text_end", "sdk_start")
-    )
+    start, end = (int(region[name], 0) for name in ("text_start", "text_end"))
+    game_ranges = game_text_ranges(region)
     base = int(spec["load"], 0) - spec["header_size"]
     functions, gaps, internal = reconcile(sources, reviewed, start, end)
     by_address = {int(row["address"], 0): row for row in functions}
@@ -134,7 +151,9 @@ def build_report(image, spec, region, sources, reviewed):
                 pointers[target].append(hex(base + offset))
     for address, row in by_address.items():
         limit = address + row["size"]
-        row["scope"] = "game" if address < sdk else "sdk"
+        row["scope"] = (
+            "game" if any(low <= address < high for low, high in game_ranges) else "sdk"
+        )
         row["incoming_calls"] = calls.get(address, [])
         row["data_pointer_words"] = pointers.get(address, [])
         row["branches_into_window"] = [

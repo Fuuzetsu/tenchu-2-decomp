@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from build import ROOT, owned_spans
-from inventory import tsv_rows
+from inventory import game_text_ranges, tsv_rows
 
 REFERENCES = {
     "game.exe": "game",
@@ -51,8 +51,10 @@ def measures(code, matched, functions, matched_functions, units, complete_units)
 
 
 def image_report(target, spec, region, manifest, reviewed):
-    start, end = int(region["text_start"], 0), int(region["sdk_start"], 0)
-    rows = sorted(row for row in reviewed if start <= row[0] < end)
+    ranges = game_text_ranges(region)
+    rows = sorted(
+        row for row in reviewed if any(low <= row[0] < high for low, high in ranges)
+    )
     named = {name: (address, size) for address, size, name in rows}
     if len(named) != len(rows):
         raise ValueError(f"{target}: duplicate function names")
@@ -113,18 +115,26 @@ def image_report(target, spec, region, manifest, reviewed):
             }
         )
 
-    cursor = start
-    for address, size, name in rows:
-        if size <= 0 or address < cursor or address + size > end:
-            raise ValueError(f"{target}: overlapping/invalid reviewed span {name}")
-        if address > cursor:
-            add(cursor, address - cursor, f"unclassified_{cursor:08x}", function=False)
-        owner = owners.get(name)
-        assembly += int(owner is not None and owner.get("kind", "c") == "asm")
-        add(address, size, name, owner)
-        cursor = address + size
-    if cursor < end:
-        add(cursor, end - cursor, f"unclassified_{cursor:08x}", function=False)
+    for start, end in ranges:
+        cursor = start
+        for address, size, name in rows:
+            if not start <= address < end:
+                continue
+            if size <= 0 or address < cursor or address + size > end:
+                raise ValueError(f"{target}: overlapping/invalid reviewed span {name}")
+            if address > cursor:
+                add(
+                    cursor,
+                    address - cursor,
+                    f"unclassified_{cursor:08x}",
+                    function=False,
+                )
+            owner = owners.get(name)
+            assembly += int(owner is not None and owner.get("kind", "c") == "asm")
+            add(address, size, name, owner)
+            cursor = address + size
+        if cursor < end:
+            add(cursor, end - cursor, f"unclassified_{cursor:08x}", function=False)
     return units, counts, assembly
 
 

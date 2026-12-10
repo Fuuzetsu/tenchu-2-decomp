@@ -2,12 +2,17 @@
 
 ## Continuing source-form review (2026-12-11)
 
-Inventory correction to handle next: TRIAL's initialization body at 0x8005967c
-lies after the startup entry and calls RunTrialSession at 0x80059748. Earlier
-notes identified it, but the current region stops game coverage at 0x800595f8.
-Recover this authored body before further humanisation and audit the analogous
-startup boundaries. The 1,500 matching count describes the prior inventory,
-not proof that all game code was included.
+TRIAL's authored main at 0x8005967c now matches all 244 code bytes, its 20-byte
+menu path and its eight-byte VRAM rectangle. This corrects an inventory omission:
+the body follows CRT startup, outside the previous contiguous game-code range.
+Reporting now supports explicit disjoint game ranges, excluding the intervening
+CRT. Static inspection of all five executable startup transfers resolves each
+to a matching game main; no SDK implementation is added. Current coverage is
+1,501 matching game C instances (TRIAL 524), twenty handwritten instances and
+1,321 distinct game C files. Evidence is .build/trial-startup-20261211/. All
+thirteen images compare exactly; 61 build-tool tests and Ruff lint/format for
+302 Python files pass. Continue remaining code/data boundaries and the two
+explicit trial source-form debts; inventory coverage alone is not completion.
 
 MENU and SAVE now share TRIAL's complete eleven-entry label table and its
 31-byte long-literal/53-byte short-literal spans. Pointer order, the pooled copy
@@ -15,7 +20,7 @@ literal and repeated none entry agree; no menu caller is added. Two image
 instances recover 256 initialized bytes without new functions or distinct C
 files. Evidence is .build/retained-common-labels-20261211/. All thirteen images
 compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
-pass. Address TRIAL startup next.
+pass. The TRIAL startup omission identified at this checkpoint is resolved above.
 
 MENU, SAVE and boot now use the complete shared four-table controller mapping
 owner. All five 240-byte original tables are identical; previously those three

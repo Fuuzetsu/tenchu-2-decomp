@@ -20,7 +20,7 @@ emulator checks are not an additional requirement.
 
 ## Progress
 
-As of 2026-12-06: **1,500 matching game C function instances**, **0 nonmatching
+As of 2026-12-11: **1,501 matching game C function instances**, **0 nonmatching
 game drafts**, and **20 reviewed handwritten game assembly functions**, across thirteen
 images. Shared functions count separately in each image. Another 36 existing
 matching SDK instances are tracked separately and excluded from these counts.
@@ -28,7 +28,7 @@ matching SDK instances are tracked separately and excluded from these counts.
 | Image | Matching game C functions | Remaining drafts |
 | --- | ---: | ---: |
 | GAME.EXE | 514 | 0 |
-| TRIAL.EXE | 523 | 0 |
+| TRIAL.EXE | 524 | 0 |
 | MENU.EXE | 133 | 0 |
 | SAVE.EXE | 79 | 0 |
 | SLPS_030.40 (boot) | 53 | 0 |
@@ -41,7 +41,7 @@ matching SDK instances are tracked separately and excluded from these counts.
 | menu/movie.bin | 11 | 0 |
 | open/movie.bin | 11 | 0 |
 
-The editor-list color split is now expressed through shared row preparation.
+TRIAL's main after CRT startup is now recovered and included in the inventory.
 Two explicit source-form debts remain: progress-save entry ordering and the
 trial radar's discarded read. Wider source and storage review continues; see
 [the humanisation review](docs/HUMANISATION.md).

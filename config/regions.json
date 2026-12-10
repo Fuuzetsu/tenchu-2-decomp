@@ -7,9 +7,16 @@
   },
   "trial.exe": {
     "text_start": "0x800146c0",
-    "text_end": "0x800595f8",
+    "text_end": "0x80059770",
     "sdk_start": "0x800595f8",
-    "evidence": "Existing PLAN.md bounded trial census and reference/trial-functions.tsv: 529 reviewed entries from the allocator through DrawMenuButtonPrompts, before preserved SDK startup. This records the existing census for disc-free reporting; whole-image/data ownership remains unfinished."
+    "evidence": "Contiguous resident game code ends at 0x800595f8. Authored main is a separate range after CRT startup; the explicit extra range prevents the entry address from being treated as the final game-code boundary.",
+    "extra_game_ranges": [
+      {
+        "start": "0x8005967c",
+        "end": "0x80059770",
+        "evidence": "CRT startup jumps to authored main at 0x8005967c; its __main call, game subsystem initialization, RunTrialSession and menu executable handoff match 244 C bytes. CRT 0x800595f8..0x8005967c remains excluded; BIOS stubs begin at 0x80059770."
+      }
+    ]
   },
   "game/event.bin": {
     "text_start": "0x800d1150",

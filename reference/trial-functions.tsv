@@ -606,3 +606,6 @@
 8002ec28	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 # Existing shared draft omitted from earlier trial reference counts.
 80015bc4	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.
+
+# Authored initialization after CRT startup; separate from the primary game range.
+8005967c	244	main	Exact readable C in src/trial.exe/main.c, with 8-byte RECT initializer and 20-byte menu path; startup jump 8005966c and compiler __main call establish the entry. CRT and BIOS stubs remain excluded.

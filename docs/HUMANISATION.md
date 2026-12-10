@@ -1,21 +1,28 @@
 # Humanisation review
 
-All 1,500 currently inventoried game C instances have byte-matching source.
+All 1,501 currently inventoried game C instances have byte-matching source.
 The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The current region inventory misses TRIAL's authored initialization body at
-0x8005967c, after its startup entry. Recovering that body and correcting the
-boundary takes priority over further humanisation; the count above reflects
-the prior bounded inventory.
+TRIAL's authored main after CRT startup is now recovered and included through
+an explicit disjoint game range. All five executable startup transfers resolve
+to matching game main functions. This closes that specific inventory omission;
+remaining code/data boundaries still need evidence-based review.
 
-The manifest currently owns 1,320 distinct game C files and six distinct assembly
+The manifest currently owns 1,321 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- TRIAL startup: the authored main initializes the game subsystems, clears the
+  left 960 columns of VRAM, runs the trial session and hands off to MENU.EXE.
+  It owns 244 code bytes, the separate twenty-byte menu path and eight-byte
+  rectangle previously left outside source ownership. The CRT's jump and all
+  five executable startup transfers were inspected statically. Reporting keeps
+  the intervening CRT excluded and now counts this additional game function.
 
 - Retained standalone labels: MENU and SAVE now share TRIAL's eleven-entry
   label table and pooled long/short Shift-JIS strings. The copy label aliases

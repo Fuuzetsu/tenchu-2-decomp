@@ -15122,6 +15122,22 @@
         "size": 16,
         "symbol": "TrialEditorAuxiliaryVector1"
       }
+    },
+    {
+      "source": "src/trial.exe/main.c",
+      "start": "0x47e7c",
+      "size": 244,
+      "functions": [
+        "main"
+      ],
+      "rodata": {
+        "start": "0x1f5c",
+        "size": 20
+      },
+      "sdata": {
+        "start": "0x72994",
+        "size": 8
+      }
     }
   ],
   "trial/datamng.bin": [

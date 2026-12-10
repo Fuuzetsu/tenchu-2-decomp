@@ -1,5 +1,38 @@
 # Provenance
 
+## TRIAL main and disjoint game-code inventory (2026-12-11)
+
+Starting at 35cb4ba, static inspection of TRIAL's startup jump at 0x8005966c
+identifies the authored main at 0x8005967c..0x80059770. Earlier notes had recorded
+the body, but the contiguous game region ended at the CRT entry 0x800595f8 and
+omitted it from the final matching inventory. The SDK __main stub at 0x80059674
+and BIOS stubs beginning at 0x80059770 remain preserved dependencies.
+
+src/trial.exe/main.c recovers subsystem initialization, the trial session call
+and the menu executable handoff. Its 244 code bytes, eight-byte RECT at
+0x80084194 and separate twenty-byte menu path at 0x8001375c match with the pinned
+default compiler. The rectangle leaves VRAM columns 960..1023 intact; the shared
+graphics initializer loads the debug font at (960, 256). The path remains a
+separate literal from the existing MenuExecutablePath. The original function
+has no explicit returned-value assignment after LaunchExecutable.
+
+config/regions.json now records the main as an extra game range. Inventory and
+progress tools preserve the CRT interval as excluded code, while gaps inside
+either game range remain visible. Four build-tool tests cover the disjoint
+classification, unmatched gaps and invalid/crossing ranges. Static J/JAL review
+of all five executable startup sequences resolves each transfer to its matching
+main source: boot 0x80016038, GAME 0x80066244, MENU 0x8010f87c, SAVE 0x8019401c
+and TRIAL 0x8005967c. This audit does not claim that all other boundaries are
+settled.
+
+The addition raises game C function instances to 1,501, TRIAL to 524 and distinct
+game C files to 1,321. Twenty handwritten game instances and 36 existing SDK C
+instances remain separate. Ignored .build/trial-startup-20261211/ retains the
+section comparisons, startup-transfer metadata, progress report and gate logs.
+No sibling code or knowledge is imported and no game runtime checks are run.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
 ## Retained standalone common labels (2026-12-11)
 
 Starting at 4a010ab, MENU's table at 0x801301b8 and SAVE's table at 0x801b1d08

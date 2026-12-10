@@ -9,11 +9,47 @@ from inventory import (
     branch_targets,
     build_report,
     direct_calls,
+    game_text_ranges,
     reconcile,
 )
 
 
 class InventoryTest(unittest.TestCase):
+    def test_authored_entry_after_crt_has_its_own_game_scope(self):
+        base = 0x80010000
+        region = {
+            "text_start": hex(base),
+            "text_end": hex(base + 32),
+            "sdk_start": hex(base + 8),
+            "extra_game_ranges": [{"start": hex(base + 16), "end": hex(base + 24)}],
+        }
+        reviewed = [
+            (base, 8, "Engine"),
+            (base + 8, 8, "Crt"),
+            (base + 16, 8, "main"),
+            (base + 24, 8, "Library"),
+        ]
+        report = build_report(
+            bytes(32),
+            {"load": hex(base), "header_size": 0, "sha256": "fixture"},
+            region,
+            {},
+            reviewed,
+        )
+        self.assertEqual(
+            [(row["name"], row["scope"]) for row in report["functions"]],
+            [("Engine", "game"), ("Crt", "sdk"), ("main", "game"), ("Library", "sdk")],
+        )
+
+    def test_extra_game_ranges_reject_overlap_and_outside_text(self):
+        region = {"text_start": "0x1000", "sdk_start": "0x1020", "text_end": "0x1040"}
+        for extra in [
+            {"start": "0x1010", "end": "0x1030"},
+            {"start": "0x1030", "end": "0x1050"},
+        ]:
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                game_text_ranges({**region, "extra_game_ranges": [extra]})
+
     def test_reviewed_wrapper_splits_automatic_merged_span(self):
         sources = {
             "spim": [(0x1000, 64, "merged")],

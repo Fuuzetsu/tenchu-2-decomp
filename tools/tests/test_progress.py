@@ -67,6 +67,40 @@ class ProgressTest(unittest.TestCase):
                 [(0x1000, 12, "A"), (0x1008, 8, "B")],
             )
 
+    def test_game_entry_after_crt_counts_without_counting_the_crt_gap(self):
+        region = {
+            **self.region,
+            "text_end": "0x1040",
+            "extra_game_ranges": [{"start": "0x1030", "end": "0x103c"}],
+        }
+        manifest = [
+            {
+                "source": "src/engine.c",
+                "start": "0x0",
+                "size": 8,
+                "functions": ["Engine"],
+            },
+            {"source": "src/main.c", "start": "0x30", "size": 8, "functions": ["main"]},
+        ]
+        reviewed = [(0x1000, 8, "Engine"), (0x1020, 16, "Crt"), (0x1030, 8, "main")]
+        units, counts, assembly = image_report(
+            "image", self.spec, region, manifest, reviewed
+        )
+        self.assertEqual(counts, [44, 16, 2, 2, 4, 2])
+        self.assertEqual(assembly, 0)
+        self.assertFalse(any("Crt" in unit["name"] for unit in units))
+        self.assertEqual(units[2]["metadata"]["source_path"], "src/main.c")
+        self.assertFalse(units[3]["functions"])
+
+    def test_extra_game_function_cannot_cross_back_into_library_storage(self):
+        region = {
+            **self.region,
+            "text_end": "0x1040",
+            "extra_game_ranges": [{"start": "0x1030", "end": "0x1038"}],
+        }
+        with self.assertRaisesRegex(ValueError, "invalid reviewed span"):
+            image_report("image", self.spec, region, [], [(0x1030, 12, "main")])
+
     def test_repository_report_totals_equal_the_sum_of_units_and_categories(self):
         report, _ = generate()
         self.assertEqual(report["version"], 2)
