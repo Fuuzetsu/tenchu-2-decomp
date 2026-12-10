@@ -46,6 +46,20 @@ original declaration's extent remain unknown. No recovered direct reference or
 aligned pointer into the sequences was found. The two following zero bytes stay
 separate. This is not evidence for a glyph or item mapping.
 
+The final module census leaves the following file bytes outside source owners.
+The zero gaps are between independently bounded objects; no original declaration
+is inferred merely to absorb them. The five other interobject bytes are detailed
+below. These preserved bytes receive no recovered-source credit.
+
+| Module | Preserved bytes | Classification |
+| --- | ---: | --- |
+| `game/datamng.bin` | 31 | Zero gaps |
+| `game/event.bin` | 426 | 356 glyph bytes, three interobject bytes, 67 zero-gap bytes |
+| `trial/datamng.bin` | 29 | Two interobject bytes and 27 zero-gap bytes |
+| `trial/mapmake.bin` | 89 | Zero gaps |
+| `trial/menulay.bin` | 433 | 416 icon bytes and 17 zero-gap bytes |
+| Each of the three movie modules | 7,002 | 6,982 library/diagnostic/table bytes and 20 zero-gap bytes |
+
 ## Unexplained interobject storage
 
 Keep these distinctions visible rather than extending nearby declarations:
@@ -79,4 +93,9 @@ Static scan metadata and the current uncovered-span census are kept locally in
 `.build/retained-menu-byte-table-20261211/`. The later paired ordering-page
 ownership is recorded in `.build/ordering-page-storage-20261211/`; the opaque
 editor interval is recorded in `.build/editor-unidentified-storage-20261211/`.
+The final census in `.build/final-review-census-20261211/unowned-spans.json`
+contains no newly uncovered intervals: relative to the earlier boundary census,
+the paired ordering-page owners remove 320 BSS bytes and the editor owner removes
+356 file bytes. Executable library tails and the earlier bounded reference-scan
+limitations remain as described above.
 No game runtime verification is used.

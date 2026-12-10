@@ -12,8 +12,8 @@ boot and loadable modules. Sony PsyQ/SDK/CRT implementations are preserved
 dependencies, excluded from the completion target. There are no known T2 debug
 symbols: similarities to T1 inform recovery but require verification against T2.
 
-**This is not finished.** All currently inventoried game C functions match;
-humanisation and complete code/data ownership are still in progress. Original
+**This is not finished.** All currently inventoried game C functions match and
+have source-review coverage; two explicit humanisation exceptions remain. Original
 behavior, arithmetic order, ABI and gameplay glitches are preserved. Completion
 is readable matching source; runtime playthroughs and
 emulator checks are not an additional requirement.
@@ -43,15 +43,17 @@ matching SDK instances are tracked separately and excluded from these counts.
 
 TRIAL's main after CRT startup is now recovered and included in the inventory.
 Two explicit source-form debts remain: progress-save entry ordering and the
-trial radar's discarded read. Wider source and storage review continues; see
+trial radar's discarded read. The final review census covers all 1,501 C
+instances, with those two forms still open; see
 [the humanisation review](docs/HUMANISATION.md) and
 [code/data boundaries](docs/BOUNDARIES.md).
 
-These are reviewed, provisional code inventories. Complete data ownership,
-boundary auditing and humanisation remain unfinished, even where all currently
-identified functions match. Preserved original bytes and nonmatching drafts do
-not count as recovered C. Each full build retains uncovered spans from the user's
-original files, so an exact rebuilt image alone does not mean complete recovery.
+These are reconstructed code inventories, without T2 debug symbols. Unknown
+original types and storage purposes remain explicit, and the boundary ledger
+classifies the preserved library, asset and interobject spans. Preserved original
+bytes and nonmatching drafts do not count as recovered C. Each full build retains
+uncovered spans from the user's original files, so an exact rebuilt image alone
+does not mean complete recovery.
 Where original frames contain unaccessed local storage, explicit unused arrays
 preserve the measured layout, following Tenchu 1. Comments identify the intervals
 and leave their original types and purposes unknown.

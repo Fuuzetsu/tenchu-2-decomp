@@ -1,5 +1,49 @@
 # Provenance
 
+## Final source-review and boundary reconciliation (2026-12-11)
+
+Starting at 19330f2, the current manifest contains 1,501 game C function instances
+in 1,135 function-bearing image units, using 744 distinct C files. Another 579
+distinct C files own data/storage, for 1,323 total. The twenty handwritten
+instances use six distinct assembly files and 24,900 text bytes. The existing
+36 matching SDK C instances are counted separately and remain out of scope.
+
+The review-index reconciliation starts with 1,309 instances covered by recorded
+per-function notes. Another 129 fall within the explicitly stated camera,
+collision, activation, inventory/HUD, pool, map-streaming, object and terrain
+reviews. Those scopes are selected explicitly; neither changed-caller hashes nor
+a bare source-file mention automatically count as a full review. The remaining
+63 instances receive a fresh read-through of the current source and shared item
+HUD implementation. These three categories are disjoint and total 1,501; they
+do not represent newly matched or newly humanised functions.
+
+The final read-through covers actor inventory, map texture/free/screen helpers,
+item HUD/held/unlock/mission-map helpers, health reset, loading/VRAM clear, trap
+selection/surface/coverage and object shading, trial mission reset/placement/
+checksum, trial main, the shared equipment initializer and retained no-op or
+zero-return entries. Their existing edge behavior, unchecked operations and
+unknown identities remain explicit. Checksum ranges, trap units and mission-item
+encoding were subsequently clarified in the three preceding verified commits.
+There is no remaining unread-function queue. The two previously documented
+progress-save/radar source forms are still unfinished, pending the user's
+exception decision; review-index inclusion does not accept them as complete.
+
+The fresh uncovered-span census finds no new intervals. Relative to
+.build/remaining-boundaries-20261211/, ordering-page ownership removes 320
+external BSS bytes and the opaque editor owner removes 356 file bytes. The module
+remainder is library code/data/diagnostics, glyph/icon assets, zero gaps and five
+explicit interobject bytes. The executable classifications and bounded
+reference-scan limitations are unchanged. docs/BOUNDARIES.md records exact module
+totals without awarding source credit for preserved bytes or inventing original
+object types.
+
+Ignored .build/final-review-census-20261211/ retains the per-unit notes, scoped
+earlier-review mapping, current source hashes, reconciled index, summary and
+uncovered-span metadata. No sibling code or knowledge is imported in this pass.
+This documentation-only increment adds no ownership. The latest implementation
+checkpoint remains 19330f2: thirteen exact images, 61 build-tool tests and Ruff
+lint/format for 302 Python files. No game runtime checks or release work.
+
 ## Mission item-unlock placement encoding (2026-12-11)
 
 Starting at f7325c9, src/game.exe/item_mission_unlock.c uses named constants for

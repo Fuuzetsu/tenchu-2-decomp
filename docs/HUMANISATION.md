@@ -2,21 +2,37 @@
 
 All 1,501 currently inventoried game C instances have byte-matching source.
 The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
-outside this review. A matching count does not certify readability or complete
-ownership of the original images.
+outside this review. The source-review census now covers all those C instances,
+with the two explicit source-form debts below still open. Matching coverage and
+review coverage remain distinct from accepting those forms as finished.
 
 TRIAL's authored main after CRT startup is now recovered and included through
 an explicit disjoint game range. All five executable startup transfers resolve
 to matching game main functions. This closes that specific inventory omission;
-remaining code/data boundaries still need evidence-based review.
+the boundary ledger records preserved libraries, assets and unexplained gaps.
 
 The manifest currently owns 1,323 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
-alongside their C callers. Data-only C files are included. These counts describe
-the review scope, not completed humanisation.
+alongside their C callers. Of the C files, 744 contain owned functions and 579
+are data/storage-only. These counts describe the scope; the two source-form
+debts are not counted as finished humanisation.
 
 The [boundary review](BOUNDARIES.md) separates preserved libraries and artwork
 from the remaining unexplained interobject storage.
+
+The final reconciliation records all 1,135 function-bearing image units. Its
+starting partition was 1,309 function instances with per-function notes, 129
+covered by explicitly scoped subsystem reviews, and 63 receiving a fresh
+read-through. Shared-source instances are counted separately by image. Missing
+standalone notes were not treated as proof of unfinished source, and changed
+callers outside a review's stated scope were not automatically counted.
+The final read-through covers small item/map/HUD helpers, trap queries, mission
+reset/placement/checksum routines, the new trial main, the shared equipment
+initializer and retained empty/zero-return entries. Their complete empty bodies
+are intentional; no unsupported semantic names or parameters are invented.
+Current hashes and the per-unit index are in
+`.build/final-review-census-20261211/`. This reconciliation adds no functions or
+storage and does not close either source-form debt.
 
 ## Reviewed increments
 
@@ -1371,14 +1387,12 @@ The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order
 does not provide an alternative byte match.
 
-## Review order
+## Remaining review
 
-1. Shared gameplay and engine source: actors, combat/AI, physics, camera,
-   collision, maps, rendering, effects, resources and mission flow.
-2. Trial gameplay/editor code and the progress-save/radar source forms above.
-3. Standalone menu, save, boot, event and movie code, including shared helpers.
-4. Initialized game data and remaining code/data ownership boundaries across
-   all thirteen images.
+The two source forms above remain open pending the user's decision on retaining
+them as documented exceptions. There is no separate unread-function queue after
+the final reconciliation. Unknown original names/types and preserved interobject
+gaps remain documented limitations rather than invented recovery.
 
 Review names, types, constants, arithmetic and control flow against the original
 instructions, callers and data. The existing attack-setup one-shot block has

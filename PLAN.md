@@ -1,5 +1,38 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Current remaining work (2026-12-11)
+
+All 1,501 inventoried game C instances match, across all thirteen images.
+The reconciled source review covers all 1,135 function-bearing image units
+(744 distinct C files), with twenty reviewed handwritten instances separate.
+Another 579 distinct C files own game data/storage, for 1,323 game C files total.
+The existing 36 SDK C instances remain excluded. There is no unread-function
+queue or newly identified unmatched game body.
+
+Two matching source forms remain explicitly unfinished:
+
+1. UpdateTrialProgressSave uses local volatile views to preserve the input-reset
+   and initialization-flag ordering.
+2. Trial UpdateCurrentActorInput uses a self-assignment to retain the discarded
+   radar read in the original registers.
+
+The user's decision on accepting these two documented exceptions is pending.
+Do not infer acceptance from silence, mark the goal complete or repeat previously
+rejected candidates as new work. The independent review/ownership pass is now
+complete; accepting the two forms as finished depends on that decision.
+Unknown original field meanings, unaccessed stack objects and unreferenced
+storage retain explicit, bounded descriptions; they do not create
+an SDK queue or justify invented names/types.
+
+The final reconciliation combines 1,309 instances with earlier per-function
+notes, 129 in explicitly scoped subsystem reviews and 63 in a fresh read-through.
+These are disjoint review-record categories, not newly recovered functions.
+The read-through led to checksum, trap-unit and item-placement cleanup above the
+previous source baseline. Evidence is .build/final-review-census-20261211/;
+docs/HUMANISATION.md and docs/BOUNDARIES.md record the limits. The latest source
+checkpoint is 19330f2: thirteen exact images, 61 build-tool tests and successful
+Ruff lint/format for 302 Python files. No runtime checks or release work.
+
 ## Continuing source-form review (2026-12-11)
 
 Mission item unlocks now distinguish the absent-placement marker from the
