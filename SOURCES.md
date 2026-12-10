@@ -1,5 +1,33 @@
 # Provenance
 
+## Retained standalone common labels (2026-12-11)
+
+Starting at 4a010ab, MENU's table at 0x801301b8 and SAVE's table at 0x801b1d08
+have the same eleven labels and pointer order as TrialMenuCommonLabels at
+0x8007a8d8. The two none entries share a literal. The copy entry addresses the
+already owned card-message literal at 0x80139410 / 0x801b9950, exactly as TRIAL
+shares its corresponding literal. These addresses and all eleven decoded
+Shift-JIS strings establish the retained table, rather than only a nearby
+collection of unreferenced strings.
+
+Both images now compile the existing src/trial.exe/menu_common_labels.c owner.
+MENU owns 44 data bytes at 0x801301b8, 31 rodata bytes at 0x801004d0 and 53 sdata
+bytes at 0x80139418; SAVE owns the corresponding 0x801b1d08, 0x8018e44c and
+0x801b9958 spans. The short labels include 刻限 (time limit), not 極限.
+Separately preserved alignment bytes are not absorbed. Added linker aliases
+bind TrialMenuCommonLabels and TrialMenuCopyLabel to the original host addresses.
+No recovered MENU/SAVE source consumer uses this table, and no call is added.
+
+This adds 256 initialized file bytes, two image-local data units and no new
+functions, BSS or distinct C sources (1,320 game C files remain). The unrelated
+42-byte sequence remains separate: its copies are at MENU 0x80130790, SAVE
+0x801b1a30 and TRIAL 0x8007a620. It must not be confused with these pointer tables.
+Ignored .build/retained-common-labels-20261211/ records normalized label/pointer
+comparisons, exact section hashes, linked definitions and required checks.
+No sibling knowledge is imported and no game runtime checks are run. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass.
+
 ## Retained standalone controller mappings (2026-12-11)
 
 Starting at 8db0968, static comparison identifies the complete four-map data

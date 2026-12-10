@@ -5,12 +5,23 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
+The current region inventory misses TRIAL's authored initialization body at
+0x8005967c, after its startup entry. Recovering that body and correcting the
+boundary takes priority over further humanisation; the count above reflects
+the prior bounded inventory.
+
 The manifest currently owns 1,320 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Retained standalone labels: MENU and SAVE now share TRIAL's eleven-entry
+  label table and pooled long/short Shift-JIS strings. The copy label aliases
+  the card-message catalog, and both none entries share one literal. Two image
+  instances add 256 initialized bytes without new functions or distinct C
+  sources. No new menu behavior or caller is introduced.
 
 - Retained controller mappings: MENU, SAVE and boot share GAME/TRIAL's complete
   four-table definition. All five original 240-byte tables agree exactly; three

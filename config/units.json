@@ -18566,6 +18566,22 @@
         "size": 4096,
         "symbol": "XaDecodedSamples"
       }
+    },
+    {
+      "source": "src/trial.exe/menu_common_labels.c",
+      "functions": [],
+      "data": {
+        "start": "0x309b8",
+        "size": 44
+      },
+      "rodata": {
+        "start": "0xcd0",
+        "size": 31
+      },
+      "sdata": {
+        "start": "0x39c18",
+        "size": 53
+      }
     }
   ],
   "save.exe": [
@@ -19821,6 +19837,22 @@
         "address": "0x801eaf70",
         "size": 32,
         "symbol": "MenuCardFileName"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_common_labels.c",
+      "functions": [],
+      "data": {
+        "start": "0x24508",
+        "size": 44
+      },
+      "rodata": {
+        "start": "0xc4c",
+        "size": 31
+      },
+      "sdata": {
+        "start": "0x2c158",
+        "size": 53
       }
     }
   ],

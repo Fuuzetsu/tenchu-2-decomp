@@ -4,7 +4,9 @@
 extern char TrialMenuCopyLabel[];
 
 /* Shift-JIS labels in their retained order. The old confirmation and stealth
- * table bindings point at entries 6 and 9. Unused action/caption entries stay. */
+ * table bindings point at entries 6 and 9. Unused action/caption entries stay.
+ * MENU and SAVE also retain this table and its literals, without recovered
+ * callers of the table in either host. */
 char *TrialMenuCommonLabels[TRIAL_MENU_LABEL_COUNT] = {
     "\x82\xc8\x82\xb5", /* なし */
     "\x95\xd2\x8f\x57", /* 編集 */

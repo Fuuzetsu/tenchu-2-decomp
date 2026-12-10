@@ -511,3 +511,7 @@ PROVIDE(GamePadButtonMapping = 0x8012f548);
 PROVIDE(GamePadButtonMapping1 = 0x8012f584);
 PROVIDE(GamePadButtonMapping2 = 0x8012f5c0);
 PROVIDE(GamePadButtonMapping3 = 0x8012f5fc);
+
+/* Retained trial labels and their shared card-message literal. */
+PROVIDE(TrialMenuCommonLabels = 0x801301b8);
+PROVIDE(TrialMenuCopyLabel = 0x80139410);
