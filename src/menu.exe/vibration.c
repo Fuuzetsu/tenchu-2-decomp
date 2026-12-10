@@ -29,10 +29,10 @@ void RunVibrationMenu(void)
             if (previous != MenuSelection) {
                 if (MenuSelection == 0)
                     SetPadVibration(0, 1, 200, 5);
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             }
             if (MenuFade != 0) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 if (SaveState->vibration_disabled == 0)
                     SetPadVibration(0, 1, 255, 10);
                 goto fade;

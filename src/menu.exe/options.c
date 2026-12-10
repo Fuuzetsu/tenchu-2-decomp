@@ -70,7 +70,7 @@ void RunOptionsMenu(void)
                 if (index != MenuSelection)
                     PlaySoundEffect(64, 127);
                 if (MenuFade != 0) {
-                    PlaySoundEffect(2, 127);
+                    PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                     goto fade;
                 }
             } else {

@@ -36,7 +36,7 @@ int UpdateTrialCardFormat(int copy_destination)
     SetFormatTextColor(0, 0, 0);
     if (TrialMenuFormatPhase == TRIAL_FORMAT_ASK) {
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_DIALOG_DECLINE;
             TrialMenuConfirmationChoice = MENU_CARD_NO;
             MenuCardFlags[MenuCardLastPort] &=
@@ -45,19 +45,19 @@ int UpdateTrialCardFormat(int copy_destination)
             TrialMenuFormatPhase = TRIAL_FORMAT_UNFORMATTED_NOTICE;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialMenuConfirmationChoice != MENU_CARD_YES) {
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 result = TRIAL_DIALOG_DECLINE;
                 MenuCardFlags[MenuCardLastPort] &=
                     ~(MENU_CARD_CHECK_AGAIN | MENU_CARD_ACCEPT_PENDING);
                 MenuCardFlags[MenuCardPort] |= MENU_CARD_IGNORE_UNFORMATTED;
                 TrialMenuFormatPhase = TRIAL_FORMAT_UNFORMATTED_NOTICE;
             } else {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialMenuFormatPhase = TRIAL_FORMAT_CONFIRM;
             }
             TrialMenuConfirmationChoice = MENU_CARD_NO;
         } else if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuConfirmationChoice ^= 1;
         }
         SetFormatTextColor(0, 0, 0);
@@ -100,7 +100,7 @@ int UpdateTrialCardFormat(int copy_destination)
                                  0, -20, -1);
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialMenuConfirmationChoice = MENU_CARD_NO;
             TrialMenuFormatPhase = TRIAL_FORMAT_UNFORMATTED_NOTICE;
             result = TRIAL_DIALOG_ACCEPT;
@@ -110,7 +110,7 @@ int UpdateTrialCardFormat(int copy_destination)
                                  0, -20, -1);
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialMenuConfirmationChoice = MENU_CARD_NO;
             TrialMenuFormatPhase = TRIAL_FORMAT_UNFORMATTED_NOTICE;
             result = TRIAL_DIALOG_ACCEPT;
@@ -124,7 +124,7 @@ int UpdateTrialCardFormat(int copy_destination)
                                       messages[TRIAL_CARD_MESSAGE_UNFORMATTED]);
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialMenuFormatPhase = TRIAL_FORMAT_ASK;
         }
     }

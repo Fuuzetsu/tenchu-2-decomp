@@ -12,7 +12,7 @@ void CheckTrialPresetEditUnlockCode(void)
             TrialMenuPresetEditUnlockProgress++;
             if (TrialMenuPresetEditUnlockSequence[TrialMenuPresetEditUnlockProgress] == -1) {
                 TrialMenuPresetEditingEnabled = SaveState->trial_preset_editing_enabled = 1;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialMenuPresetEditUnlockProgress = 0;
             }
         } else

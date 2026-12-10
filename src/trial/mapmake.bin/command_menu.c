@@ -17,20 +17,20 @@ short UpdateTrialEditorCommands(void)
         TrialEditorCommandLabelIndices[0] = 0;
     if (TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM) {
         result = TrialEditorCommandSelection + 1;
-        PlaySoundEffect(2, 127);
+        PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_CANCEL ||
                TrialEditorRawPressedInput == MENU_BUTTON_SELECT) {
         result = TRIAL_EDITOR_COMMAND_CANCEL;
-        PlaySoundEffect(3, 127);
+        PlaySoundEffect(MENU_SOUND_CANCEL, 127);
     }
     if (TrialEditorRawPressedInput == PAD_UP) {
         TrialEditorCommandSelection = TrialEditorCommandSelection == 0 ?
             5 : TrialEditorCommandSelection - 1;
-        PlaySoundEffect(4, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     } else if (TrialEditorRawPressedInput == PAD_DOWN) {
         TrialEditorCommandSelection = TrialEditorCommandSelection == 5 ?
             0 : TrialEditorCommandSelection + 1;
-        PlaySoundEffect(4, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     }
 
     /* Terrain and actor editing use alternative labels for the first command. */

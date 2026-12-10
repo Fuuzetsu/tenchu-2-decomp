@@ -68,7 +68,7 @@ void RunVolumeMenu(void)
                     previous = -1;
                 } else if (MenuInput == MENU_BUTTON_START) {
                     if (MenuSelection == MENU_VOLUME_MUSIC_SAMPLE) {
-                        PlaySoundEffect(2, 127);
+                        PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                         SetXaVolume(0);
                         StopXaTrack();
                         preview_track = MenuVolumeMusicTracks[value];
@@ -79,9 +79,9 @@ void RunVolumeMenu(void)
                 }
             }
             if (previous != MenuSelection)
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             if (MenuFade != 0) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 goto fade;
             }
         } else {

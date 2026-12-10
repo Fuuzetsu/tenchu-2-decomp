@@ -91,12 +91,12 @@ wait_for_card:
             MenuCardFlags[0] = MENU_CARD_CHECK_AGAIN;
         old_selection = TrialMenuSaveListSelection;
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialMenuSwitchPending = 1;
             result = TRIAL_MENU_RETURN_CALLER;
             MenuCardSkipNextScan = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             if (count > 0) {
                 if (MenuCardBlocksUsed[TrialMenuSaveListIndex - TRIAL_LIST_CARD_1] < MENU_CARD_USABLE_BLOCKS) {
                     if (TrialMenuSaveListSelection) {
@@ -143,7 +143,7 @@ wait_for_card:
                 if (!(TrialMenuPressedInput & MENU_BUTTON_L1))
                     goto clamp_selection;
             }
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             TrialMenuSaveListSelection = 0;
             TrialMenuSaveListFirst = 0;
             TrialMenuSaveListIndex =
@@ -172,7 +172,7 @@ clamp_selection:
         if (TrialMenuSaveListFirst < 0)
             TrialMenuSaveListFirst = 0;
         if ((TrialMenuPressedInput & PAD_DIRECTIONS) && TrialMenuSaveListSelection != old_selection)
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
         if (TrialMenuSaveListFirst > 0)
             TrialMenuSaveListLayout[0].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
         if (count - TrialMenuSaveListFirst > TRIAL_SAVE_LIST_ROWS)

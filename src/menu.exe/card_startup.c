@@ -114,7 +114,7 @@ int PollStartupMemoryCard(void)
         }
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             StartupCardMissingRetries++;
         }
         break;
@@ -142,7 +142,7 @@ int PollStartupMemoryCard(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             return 1;
         }
         break;
@@ -155,7 +155,7 @@ int PollStartupMemoryCard(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             return 1;
         }
         break;
@@ -188,7 +188,7 @@ int PollStartupMemoryCard(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             return 1;
         }
@@ -198,7 +198,7 @@ int PollStartupMemoryCard(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             StartupCardState = STARTUP_CARD_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             return 1;
         }

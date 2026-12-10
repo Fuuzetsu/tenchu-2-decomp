@@ -19,7 +19,7 @@ void ShowTrialEditorHelp(void)
         } else
             TrialEditorResetTicks = 0;
         if (pressed & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             break;
         }
         DrawBackground(TrialEditorHelpBackground, 1);

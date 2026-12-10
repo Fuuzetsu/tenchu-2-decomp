@@ -84,16 +84,16 @@ int UpdateTrialMissionEditList(void)
         old_selection = TrialMenuEditListSelection;
         CheckTrialMenuUnlockCodes();
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialMenuSwitchPending = 1;
             result = TRIAL_MENU_TITLE;
             MenuCardSkipNextScan = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialMenuEditListIndex == TRIAL_LIST_PRESETS &&
                 TrialMenuMissionLists[TRIAL_LIST_PRESETS][TrialMenuEditListSelection].records[0].time_ticks < 0)
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             else if (count > 0) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialMenuSelectedSettings = &TrialMenuMissionLists
                     [TrialMenuEditListIndex][TrialMenuEditListSelection];
                 TrialMenuWorkingSettings = *TrialMenuSelectedSettings;
@@ -115,7 +115,7 @@ int UpdateTrialMissionEditList(void)
                         [TrialMenuEditListIndex - TRIAL_LIST_CARD_1][TrialMenuEditListSelection];
                 }
             } else if (TrialMenuEditListIndex == TRIAL_LIST_WORKING) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 ResetTrialMissionData();
                 ResetTrialMenuSettings(&TrialMenuWorkingSettings);
                 TrialMenuSelectedSettings = 0;
@@ -126,7 +126,7 @@ int UpdateTrialMissionEditList(void)
                 result = TRIAL_MENU_MISSION_SETTINGS;
                 TrialMenuSettingsChanged = 0;
             } else
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
         } else if (TrialMenuPressedInput & PAD_DOWN)
             TrialMenuEditListSelection++;
         else if (TrialMenuPressedInput & PAD_UP)
@@ -139,7 +139,7 @@ int UpdateTrialMissionEditList(void)
             TrialMenuEditListFirst -= TRIAL_MISSION_LIST_ROWS;
         } else if (TrialMenuPressedInput & MENU_BUTTON_R1) {
             TrialMenuCopyDestinationPort = -1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             TrialMenuEditListSelection = 0;
             TrialMenuEditListFirst = 0;
             TrialMenuEditListIndex = (TrialMenuEditListIndex + 1) % TRIAL_LIST_COUNT;
@@ -152,7 +152,7 @@ int UpdateTrialMissionEditList(void)
             }
         } else if (TrialMenuPressedInput & MENU_BUTTON_L1) {
             TrialMenuCopyDestinationPort = -1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             TrialMenuEditListSelection = 0;
             TrialMenuEditListFirst = 0;
             TrialMenuEditListIndex = (TrialMenuEditListIndex + 3) % TRIAL_LIST_COUNT;
@@ -181,7 +181,7 @@ int UpdateTrialMissionEditList(void)
             TrialMenuEditListFirst = 0;
         if ((TrialMenuPressedInput & PAD_DIRECTIONS) &&
             TrialMenuEditListSelection != old_selection)
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
         if (TrialMenuEditListFirst > 0)
             TrialMenuEditListLayout[0].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
         if (count - TrialMenuEditListFirst > TRIAL_MISSION_LIST_ROWS)

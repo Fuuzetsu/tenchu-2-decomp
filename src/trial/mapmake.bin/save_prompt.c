@@ -45,13 +45,13 @@ short ConfirmTrialEditorSave(void)
                 TrialEditorResetTicks = 0;
             if (pressed == PAD_UP && choice != 0) {
                 choice = 0;
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             } else if (pressed == PAD_DOWN && choice == 0) {
                 choice = 1;
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             } else if (pressed == MENU_BUTTON_CONFIRM) {
                 phase = HIDE_PROMPT;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             }
         } else if (phase == HIDE_PROMPT) {
             fade += 16;

@@ -89,7 +89,7 @@ int UpdateMenuCardSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             return 1;
         }
@@ -117,10 +117,10 @@ int UpdateMenuCardSave(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             MenuCardSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!MenuCardSaveChoice) {
@@ -128,11 +128,11 @@ int UpdateMenuCardSave(void)
                 MenuCardPort = 0;
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardFlags[0] |= MENU_CARD_ACCEPT_PENDING;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 MenuCardSaveChoice = MENU_CARD_NO;
             } else {
                 MenuCardSaveState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 MenuCardSaveChoice = MENU_CARD_NO;
                 return 1;
             }
@@ -215,22 +215,22 @@ int UpdateMenuCardSave(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             MenuCardSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!MenuCardSaveChoice) {
                 MenuCardSaveState = MENU_CARD_SAVE_OVERWRITE;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 MenuCardSaveChoice = MENU_CARD_NO;
                 MenuCardPort = 0;
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardFlags[0] |= MENU_CARD_ACCEPT_PENDING;
             } else {
                 MenuCardSaveState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 MenuCardSaveChoice = MENU_CARD_NO;
                 return 1;
             }
@@ -298,7 +298,7 @@ int UpdateMenuCardSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             return 1;
         }
@@ -308,7 +308,7 @@ int UpdateMenuCardSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             return 1;
         }
         break;
@@ -337,19 +337,19 @@ int UpdateMenuCardSave(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             MenuCardSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!MenuCardSaveChoice) {
                 MenuCardSaveState = MENU_CARD_SAVE_FORMAT_FRAME1;
                 MenuCardSaveChoice = MENU_CARD_NO;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             } else {
                 MenuCardSaveState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 MenuCardSaveChoice = MENU_CARD_NO;
                 return 1;
             }
@@ -386,7 +386,7 @@ int UpdateMenuCardSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_CREATE_FRAME1;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             MenuCardPort = 0;
             MenuCardOperation = MENU_CARD_OP_ACCEPT;
@@ -398,7 +398,7 @@ int UpdateMenuCardSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             return 1;
         }
@@ -409,7 +409,7 @@ int UpdateMenuCardSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             MenuCardSaveState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             return 1;
         }
         break;

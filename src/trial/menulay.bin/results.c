@@ -13,11 +13,11 @@ int UpdateTrialResults(void)
 
     if (!TrialMenuResultsInputDisabled) {
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_MENU_RESULTS_SAVE;
             TrialMenuInitializePage = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_START) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             result = TRIAL_MENU_REPLAY;
         }
     }

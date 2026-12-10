@@ -95,7 +95,7 @@ int UpdateTrialFileTransfer(unsigned short *state)
     } else if (phase == TRIAL_TRANSFER_READ_FAILED) {
         DrawTrialCardReadFailure(MenuCardLastPort);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             phase = 0;
             MenuCardFlags[MenuCardLastPort] |= MENU_CARD_CHECK_AGAIN;
         }
@@ -142,7 +142,7 @@ int UpdateTrialFileTransfer(unsigned short *state)
     } else if (phase == TRIAL_TRANSFER_WRITE_COMPLETE) {
         DrawTrialCardWriteComplete(MenuCardLastPort);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             if (TrialMenuFileSaveMode == TRIAL_FILE_SAVE_OVERWRITE) {
                 UpdateTrialMissionCache(TRIAL_CACHE_PUBLISH, -1, -1);
                 phase = 0;
@@ -158,7 +158,7 @@ int UpdateTrialFileTransfer(unsigned short *state)
     } else if (phase == TRIAL_TRANSFER_WRITE_FAILED) {
         DrawTrialCardWriteFailure(MenuCardLastPort);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             phase = 0;
             MenuCardFlags[MenuCardLastPort] |= MENU_CARD_CHECK_AGAIN;
         }
@@ -198,7 +198,7 @@ int UpdateTrialFileTransfer(unsigned short *state)
     } else if (phase == TRIAL_TRANSFER_FULL) {
         DrawTrialCardFull(MenuCardLastPort);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialMenuCopyDestinationPort = -1;
             phase = 0;
         }

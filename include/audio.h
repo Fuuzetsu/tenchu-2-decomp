@@ -64,6 +64,18 @@ enum {
     SOUND_BANK_MENU_CHARACTER = 255
 };
 
+/* Feedback cue indices used by menu/editor callers. The caller still selects
+ * the sound bank; these names do not identify samples in other banks.
+ * Both cursor cues serve selections/settings; keep each caller's choice. */
+enum MenuSoundCue {
+    MENU_SOUND_CONFIRM = 2,
+    MENU_SOUND_CANCEL = 3,
+    MENU_SOUND_CURSOR = 4,
+    MENU_SOUND_CURSOR_ALT = 5,
+    MENU_SOUND_REJECT = 6,
+    MENU_SOUND_EDIT = 7
+};
+
 /* PsyQ serial-input attributes used by the game's XA mixer. */
 #define SS_SERIAL_A 0
 #define SS_MIX 0

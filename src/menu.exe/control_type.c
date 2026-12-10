@@ -30,12 +30,12 @@ void RunControlTypeMenu(void)
                 SaveState->control_type = MenuSelection;
             }
             if (previous != MenuSelection) {
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
                 for (i = 0; i < 9; i++)
                     ControlTypeImageLayout[i + 1].frame = MenuControlButtonFrames[MenuSelection][i];
             }
             if (MenuFade != 0) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 goto fade;
             }
         } else {

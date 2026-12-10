@@ -24,9 +24,9 @@ void RunDifficultyMenu(void)
             } else if (MenuInput == MENU_BUTTON_CANCEL)
                 MenuFade = -8;
             if (previous != MenuSelection)
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             if (MenuFade != 0) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 goto fade;
             }
         } else {

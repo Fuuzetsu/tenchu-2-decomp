@@ -43,7 +43,7 @@ void EditTrialPatrol(TrialMapCell *cell)
             TrialEditorCursor[0] = column;
             TrialEditorCursor[1] = row;
             UpdateTrialEditorView();
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_SQUARE) {
         /* Count zero intentionally reads the byte before the route array. */
@@ -51,11 +51,11 @@ void EditTrialPatrol(TrialMapCell *cell)
         if (placement->route[placement->route_count - 1] >> TRIAL_PATROL_STATIONARY_SHIFT) {
             if (wait == 1) {
                 placement->route_count--;
-                PlaySoundEffect(7, 127);
+                PlaySoundEffect(MENU_SOUND_EDIT, 127);
             } else if (wait != 0) {
                 placement->route[placement->route_count - 1] = (placement->route[placement->route_count - 1] & ~TRIAL_PATROL_WAIT_MASK) |
                     (((wait - 1) & TRIAL_PATROL_WAIT_MAX) << TRIAL_PATROL_WAIT_SHIFT);
-                PlaySoundEffect(7, 127);
+                PlaySoundEffect(MENU_SOUND_EDIT, 127);
             }
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_TRIANGLE) {
@@ -72,13 +72,13 @@ void EditTrialPatrol(TrialMapCell *cell)
                     (placement->route[placement->route_count] & ~TRIAL_PATROL_WAIT_MASK) | (1 << TRIAL_PATROL_WAIT_SHIFT);
                 placement->route[placement->route_count] |= TRIAL_PATROL_STATIONARY_MASK;
                 placement->route_count++;
-                PlaySoundEffect(7, 127);
+                PlaySoundEffect(MENU_SOUND_EDIT, 127);
             } else
-                PlaySoundEffect(6, 127);
+                PlaySoundEffect(MENU_SOUND_REJECT, 127);
         } else if (wait != TRIAL_PATROL_WAIT_MAX) {
             placement->route[placement->route_count - 1] = (placement->route[placement->route_count - 1] & ~TRIAL_PATROL_WAIT_MASK) |
                 (((wait + 1) & TRIAL_PATROL_WAIT_MAX) << TRIAL_PATROL_WAIT_SHIFT);
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         }
     } else if (placement->route_count < TRIAL_MAP_ROUTE_CAPACITY) {
         /* Turn first; only a repeated facing attempts a terrain-checked step. */
@@ -123,12 +123,12 @@ move:
                 placement->route[placement->route_count] &= ~TRIAL_PATROL_WAIT_MASK;
                 placement->route[placement->route_count] &= ~TRIAL_PATROL_STATIONARY_MASK;
                 placement->route_count++;
-                PlaySoundEffect(7, 127);
+                PlaySoundEffect(MENU_SOUND_EDIT, 127);
             } else
                 TrialEditorSkipCursor = 1;
         }
     } else if (TrialEditorPressedInput & PAD_DIRECTIONS) {
-        PlaySoundEffect(6, 127);
+        PlaySoundEffect(MENU_SOUND_REJECT, 127);
         TrialEditorSkipCursor = 1;
     }
 }

@@ -14,13 +14,13 @@ int UpdateTrialFileActionMenu(void)
 
     if (!TrialMenuFileActionInputDisabled) {
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_FILE_ACTION_CANCEL;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialMenuFileActionSelection == 3)
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             else
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             switch (TrialMenuFileActionSelection) {
             case 0: result = TRIAL_FILE_ACTION_EDIT; break;
             case 1: result = TRIAL_FILE_ACTION_DELETE; break;
@@ -29,10 +29,10 @@ int UpdateTrialFileActionMenu(void)
             }
             TrialMenuFileActionSelection = 0;
         } else if (TrialMenuPressedInput & PAD_UP) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuFileActionSelection = (TrialMenuFileActionSelection + 3) % 4;
         } else if (TrialMenuPressedInput & PAD_DOWN) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuFileActionSelection = (TrialMenuFileActionSelection + 1) % 4;
         }
     }

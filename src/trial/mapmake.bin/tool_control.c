@@ -28,7 +28,7 @@ int ControlTrialEditorTools(TrialMapCell *cell)
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_START) {
         if (TrialEditorMode != TRIAL_EDITOR_PATROLS) {
             TrialEditorMode ^= 1;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             if (TrialEditorMode == TRIAL_EDITOR_ACTORS)
                 ValidateTrialPatrols();
         }

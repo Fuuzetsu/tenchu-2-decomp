@@ -152,19 +152,19 @@ int UpdateTrialProgressSave(void)
         DrawProgressSaveChoices(-10, 5);
         if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
             TrialProgressSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialProgressSaveChoice = MENU_CARD_NO;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialProgressSaveChoice) {
                 TrialProgressSavePhase = TRIAL_PROGRESS_INSERT_CARD;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             } else {
                 TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
@@ -176,22 +176,22 @@ int UpdateTrialProgressSave(void)
         DrawProgressSaveChoices(-18, -1);
         if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
             TrialProgressSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialProgressSaveChoice = MENU_CARD_NO;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (!TrialProgressSaveChoice) {
                 TrialProgressSavePhase = TRIAL_PROGRESS_CREATE_WAIT_FIRST;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
                 MenuCardPort = 0;
                 MenuCardFlags[0] |= MENU_CARD_ACCEPT_PENDING;
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
             } else {
                 TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
@@ -253,16 +253,16 @@ int UpdateTrialProgressSave(void)
         DrawProgressSaveChoices(-18, -1);
         if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
             TrialProgressSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialProgressSaveChoice = MENU_CARD_NO;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (!TrialProgressSaveChoice) {
                 TrialProgressSavePhase = TRIAL_PROGRESS_WRITE;
                 TrialProgressSaveChoice = MENU_CARD_NO;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialProgressSaveBuffer = valloc(MENU_SAVE_BLOCK_BYTES);
                 InitTrialProgressSaveHeader((MenuCardFileHeader *)TrialProgressSaveBuffer,
                                            TrialProgressSaveTitle);
@@ -299,7 +299,7 @@ int UpdateTrialProgressSave(void)
                 MenuCardFlags[MenuCardPort] |= MENU_CARD_WRITE_PENDING;
             } else {
                 TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
@@ -323,7 +323,7 @@ int UpdateTrialProgressSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
         }
         break;
@@ -332,7 +332,7 @@ int UpdateTrialProgressSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         }
         break;
     case TRIAL_PROGRESS_UNFORMATTED:
@@ -340,7 +340,7 @@ int UpdateTrialProgressSave(void)
         DrawCenteredTrialMenuText(TrialMenuCardMessages[TRIAL_CARD_MESSAGE_UNFORMATTED_DETAIL], 0, -10, -1);
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_FORMAT;
         }
         break;
@@ -349,19 +349,19 @@ int UpdateTrialProgressSave(void)
         DrawProgressSaveChoices(-18, -1);
         if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
             TrialProgressSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialProgressSaveChoice = MENU_CARD_NO;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialProgressSaveChoice) {
                 TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             } else {
                 TrialProgressSavePhase = TRIAL_PROGRESS_FORMAT_WAIT_FIRST;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
@@ -393,7 +393,7 @@ int UpdateTrialProgressSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CREATE_WAIT_FIRST;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardPort = 0;
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             MenuCardOperation = MENU_CARD_OP_ACCEPT;
@@ -405,7 +405,7 @@ int UpdateTrialProgressSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
         }
         break;
@@ -415,7 +415,7 @@ int UpdateTrialProgressSave(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_CONFIRM_ABANDON;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialProgressSaveChoice = MENU_CARD_NO;
         }
         break;
@@ -424,19 +424,19 @@ int UpdateTrialProgressSave(void)
         DrawProgressSaveChoices(-18, -1);
         if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
             TrialProgressSaveChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
             TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialProgressSaveChoice = MENU_CARD_NO;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialProgressSaveChoice) {
                 TrialProgressSavePhase = TRIAL_PROGRESS_INSERT_CARD;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             } else {
                 TrialProgressSavePhase = TRIAL_PROGRESS_WAIT_EXIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 TrialProgressSaveChoice = MENU_CARD_NO;
             }
         }
@@ -452,7 +452,7 @@ int UpdateTrialProgressSave(void)
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             TrialProgressSavePhase = TRIAL_PROGRESS_INIT;
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         }
         break;
     case TRIAL_PROGRESS_WAIT_EXIT:

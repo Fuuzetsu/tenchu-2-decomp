@@ -7,6 +7,13 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Menu/editor feedback now names six cue roles at 239 call sites in 41 source
+units. Original cue choices, playback timing and selected banks remain unchanged;
+the units retain 74,176 text, 956 rodata and 21 sdata bytes. Evidence is
+.build/menu-feedback-cues-20261210/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No function,
+source or storage coverage is added. Continue campaign map coordinate review.
+
 The terrain chunk builder now uses a typed vertex/face scratchpad view and
 individually retains all 4,536 text and sixteen sdata bytes. Four opaque-field
 cases now document observed writes/copies and the lack of interpreted readers.

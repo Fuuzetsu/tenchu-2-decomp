@@ -24,7 +24,7 @@ void CheckTrialPresetUnlockCode(void)
                     }
                 }
                 TrialMenuMissionCounts[TRIAL_LIST_PRESETS] = count;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 TrialMenuPresetUnlockProgress = 0;
             }
         } else

@@ -15,13 +15,13 @@ void EditTrialActors(TrialMapCell *cell)
 
     if (TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM) {
         if (cell->placement != TRIAL_MAP_NO_PLACEMENT) {
-            PlaySoundEffect(6, 127);
+            PlaySoundEffect(MENU_SOUND_REJECT, 127);
         } else if ((cell->action & TRIAL_TERRAIN_PLACEMENT_SURFACES) && (cell->heights >> 8) != 6 &&
                    (cell->action & TRIAL_TERRAIN_TRAP_MASK) != TRIAL_TERRAIN_TRAP_SWITCH &&
                    cell->object == TRIAL_MAP_NO_OBJECT) {
             kind = TrialEditorActorChoices[TrialEditorActorChoiceIndex].kind & 0xf0;
             if ((kind == 0 || kind == 0x10) && (cell->action & TRIAL_TERRAIN_UNDERGROUND)) {
-                PlaySoundEffect(6, 127);
+                PlaySoundEffect(MENU_SOUND_REJECT, 127);
             } else {
                 kind = TrialEditorActorChoices[TrialEditorActorChoiceIndex].kind & 0xf0;
                 if (kind == 0 || kind == 0x10 || kind == 0xf0 || kind == 0xe0 ||
@@ -38,7 +38,7 @@ void EditTrialActors(TrialMapCell *cell)
                         placement->row = TrialEditorCursor[1];
                         placement->route[0] =
                             PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
-                        PlaySoundEffect(7, 127);
+                        PlaySoundEffect(MENU_SOUND_EDIT, 127);
                         goto repeat;
                     }
                 }
@@ -57,13 +57,13 @@ void EditTrialActors(TrialMapCell *cell)
                     placement->route[0] =
                         PackTrialPatrolCommand(0, 2, 0) | TRIAL_PATROL_STATIONARY;
                     TrialPlacementCount++;
-                    PlaySoundEffect(7, 127);
+                    PlaySoundEffect(MENU_SOUND_EDIT, 127);
                 } else {
-                    PlaySoundEffect(6, 127);
+                    PlaySoundEffect(MENU_SOUND_REJECT, 127);
                 }
             }
         } else {
-            PlaySoundEffect(6, 127);
+            PlaySoundEffect(MENU_SOUND_REJECT, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_CANCEL) {
         unsigned char placed_kind;
@@ -98,7 +98,7 @@ void EditTrialActors(TrialMapCell *cell)
                 TrialEditorMissionData.placements[cell->placement].kind = TRIAL_PLACEMENT_UNUSED;
                 cell->placement = TRIAL_MAP_NO_PLACEMENT;
                 TrialPlacementCount--;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             }
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_TRIANGLE) {
@@ -110,7 +110,7 @@ void EditTrialActors(TrialMapCell *cell)
             command.bits.wait = 0;
             command.bits.stationary = 1;
             placement->route[0] = command.packed;
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_SQUARE) {
         if (cell->placement != TRIAL_MAP_NO_PLACEMENT) {
@@ -120,7 +120,7 @@ void EditTrialActors(TrialMapCell *cell)
             command.bits.wait = 0;
             command.bits.stationary = 1;
             placement->route[0] = command.packed;
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_R1) {
         if (cell->placement != TRIAL_MAP_NO_PLACEMENT && cell->placement != 0 &&
@@ -157,7 +157,7 @@ void EditTrialActors(TrialMapCell *cell)
             TrialEditorActorChoiceIndex = TrialEditorActorChoiceCount - 1;
         if (TrialEditorActorChoiceColumn > 0)
             TrialEditorActorChoiceColumn--;
-        PlaySoundEffect(4, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_R2 ||
                ((TrialEditorHeldInput & TRIAL_EDITOR_PALETTE_BUTTONS) == MENU_BUTTON_R2 &&
                 TrialEditorChoiceRepeatTicks >= TRIAL_EDITOR_REPEAT_TICKS && !(GameTick & 1))) {
@@ -167,7 +167,7 @@ void EditTrialActors(TrialMapCell *cell)
             TrialEditorActorChoiceIndex++;
         if (TrialEditorActorChoiceColumn < TRIAL_EDITOR_PALETTE_COLUMNS - 1)
             TrialEditorActorChoiceColumn++;
-        PlaySoundEffect(4, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     }
 repeat:
     if ((TrialEditorHeldInput & TRIAL_EDITOR_PALETTE_BUTTONS) == MENU_BUTTON_L2 ||

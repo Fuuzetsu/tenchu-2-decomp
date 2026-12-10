@@ -37,22 +37,22 @@ int UpdateTrialDeleteMenu(void)
     SetDeleteTextColor(0, 0, 0);
     if (TrialMenuDeletePhase == TRIAL_DELETE_ASK) {
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_DIALOG_DECLINE;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialMenuDeleteSelection) {
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 result = TRIAL_DIALOG_DECLINE;
             } else {
                 TrialMenuDeletePhase = TRIAL_DELETE_CONFIRM;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             }
             TrialMenuDeleteSelection = MENU_CARD_YES;
         } else if (TrialMenuPressedInput & PAD_UP) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuDeleteSelection = MENU_CARD_YES;
         } else if (TrialMenuPressedInput & PAD_DOWN) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuDeleteSelection = MENU_CARD_NO;
         }
         SetDeleteTextColor(0, 0, 0);
@@ -94,7 +94,7 @@ int UpdateTrialDeleteMenu(void)
                                  0, -20, -1);
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             result = TRIAL_DIALOG_ACCEPT;
             TrialMenuDeletePhase = TRIAL_DELETE_ASK;
             TrialMenuDeleteSelection = MENU_CARD_YES;
@@ -104,7 +104,7 @@ int UpdateTrialDeleteMenu(void)
                                  0, -20, -1);
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             result = TRIAL_DIALOG_DECLINE;
             TrialMenuDeletePhase = TRIAL_DELETE_ASK;
             TrialMenuDeleteSelection = MENU_CARD_YES;

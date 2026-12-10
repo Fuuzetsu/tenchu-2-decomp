@@ -44,13 +44,13 @@ int UpdateTrialMissionSettings(void)
         if (TrialMenuSettingsChanged && TrialMenuSettingRow == TRIAL_SETTING_MAP)
             TrialMenuSettingRow = TRIAL_SETTING_OBJECTIVE;
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_MENU_EDIT_LIST;
             if (TrialMenuEntryMode == TRIAL_MENU_MISSION_SETTINGS)
                 result = TRIAL_MENU_CANCEL_SETTINGS;
         } else if ((TrialMenuPressedInput & MENU_BUTTON_CONFIRM)
                    && TrialMenuSettingRow < TRIAL_SETTING_MAP) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             switch (TrialMenuSettingRow) {
             case TRIAL_SETTING_TITLE:
                 FillTrialMenuSpaces(TrialMenuName, TRIAL_MENU_NAME_BYTES);
@@ -82,7 +82,7 @@ int UpdateTrialMissionSettings(void)
             TrialMenuSettingsTextPending = 1;
             result = TRIAL_MENU_NAME_ENTRY;
         } else if (TrialMenuPressedInput & MENU_BUTTON_START) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             result = TRIAL_MENU_EDIT_SELECTED_MISSION;
         } else if (TrialMenuPressedInput & PAD_UP) {
             TrialMenuSettingRow--;
@@ -91,7 +91,7 @@ int UpdateTrialMissionSettings(void)
             else {
                 if (TrialMenuSettingsChanged && TrialMenuSettingRow == TRIAL_SETTING_MAP)
                     TrialMenuSettingRow = TRIAL_SETTING_PASSWORD;
-                PlaySoundEffect(5, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             }
         } else if (TrialMenuPressedInput & PAD_DOWN) {
             TrialMenuSettingRow++;
@@ -100,12 +100,12 @@ int UpdateTrialMissionSettings(void)
             else {
                 if (TrialMenuSettingsChanged && TrialMenuSettingRow == TRIAL_SETTING_MAP)
                     TrialMenuSettingRow = TRIAL_SETTING_OBJECTIVE;
-                PlaySoundEffect(5, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             }
         } else if ((TrialMenuPressedInput & (PAD_LEFT | PAD_RIGHT | MENU_BUTTON_CONFIRM))
                    && (TrialMenuSettingRow >= TRIAL_SETTING_OBJECTIVE
                        || (TrialMenuSettingRow == TRIAL_SETTING_MAP && available_maps > 1))) {
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             /* The original narrows the option index before its jump table. */
             switch ((short)(TrialMenuSettingRow - TRIAL_SETTING_MAP)) {
             case 0: /* Map. */

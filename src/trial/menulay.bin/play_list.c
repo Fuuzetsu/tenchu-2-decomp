@@ -61,12 +61,12 @@ int UpdateTrialMissionPlayList(void)
         old_selection = TrialMenuPlayListSelection;
         CheckTrialMenuUnlockCodes();
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             TrialMenuSwitchPending = 1;
             result = TRIAL_MENU_TITLE;
             MenuCardSkipNextScan = 1;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             if (count > 0) {
                 int list = TrialMenuPlayListIndex;
                 int selection = TrialMenuPlayListSelection;
@@ -112,7 +112,7 @@ int UpdateTrialMissionPlayList(void)
             TrialMenuPlayListSelection -= TRIAL_MISSION_LIST_ROWS;
             TrialMenuPlayListFirst -= TRIAL_MISSION_LIST_ROWS;
         } else if (TrialMenuPressedInput & MENU_BUTTON_R1) {
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             TrialMenuPlayListSelection = 0;
             TrialMenuPlayListFirst = 0;
             TrialMenuPlayListIndex = TrialMenuPlayListIndex % 3 + 1;
@@ -122,7 +122,7 @@ int UpdateTrialMissionPlayList(void)
                 MenuCardSkipNextScan = 1;
             }
         } else if (TrialMenuPressedInput & MENU_BUTTON_L1) {
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             TrialMenuPlayListSelection = 0;
             TrialMenuPlayListFirst = 0;
             TrialMenuPlayListIndex = (TrialMenuPlayListIndex + 1) % 3 + 1;
@@ -149,7 +149,7 @@ int UpdateTrialMissionPlayList(void)
             TrialMenuPlayListFirst = 0;
         if ((TrialMenuPressedInput & PAD_DIRECTIONS) &&
             TrialMenuPlayListSelection != old_selection)
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
         if (TrialMenuPlayListFirst > 0)
             TrialMenuPlayListLayout[0].flags = MENU_IMAGE_SPRITE | MENU_IMAGE_VERTICAL_STRIP;
         if (count - TrialMenuPlayListFirst > TRIAL_MISSION_LIST_ROWS)

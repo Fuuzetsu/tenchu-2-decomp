@@ -35,7 +35,7 @@ int UpdateTrialNameEntry(void)
     previous_selection = TrialMenuKeyboardSelection;
     previous_kanji_index = TrialMenuKanjiIndexSelection;
     if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-        PlaySoundEffect(3, 127);
+        PlaySoundEffect(MENU_SOUND_CANCEL, 127);
         if (TrialMenuKeyboardCategory != TRIAL_KEYBOARD_KANJI) {
             if (TrialMenuTextCursor > 0) {
                 /* Deletion shifts the whole 64-byte workspace, even when the
@@ -53,7 +53,7 @@ int UpdateTrialNameEntry(void)
             TrialMenuKeyboardSelection = TrialMenuKanjiIndexSelection;
         }
     } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-        PlaySoundEffect(2, 127);
+        PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         if (TrialMenuKeyboardCategory != TRIAL_KEYBOARD_KANJI_INDEX) {
             if (TrialMenuKeyboardCategory == TRIAL_KEYBOARD_KANJI) {
                 code = GetTrialMenuFontCode(TrialMenuKeyboardSelection);
@@ -84,7 +84,7 @@ int UpdateTrialNameEntry(void)
                 SelectTrialMenuFontTable(TRIAL_KEYBOARD_KANJI_INDEX);
         }
     } else if (TrialMenuPressedInput & MENU_BUTTON_START) {
-        PlaySoundEffect(2, 127);
+        PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         TrimTrialMenuSpaces(TrialMenuName, TrialMenuNameLength);
         result = TRIAL_MENU_RETURN_PREVIOUS;
         TrialMenuNameAccepted = 1;
@@ -114,7 +114,7 @@ int UpdateTrialNameEntry(void)
         if (TrialMenuKeyboardSelection >= TrialMenuFontGlyphCount)
             TrialMenuKeyboardSelection = (short)(TrialMenuKeyboardSelection / TRIAL_KEYBOARD_ROWS) * TRIAL_KEYBOARD_ROWS;
     } else if (TrialMenuPressedInput & MENU_BUTTON_R1) {
-        PlaySoundEffect(5, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
         if (!TrialMenuName[TrialMenuTextCursor]) {
             TrialMenuName[TrialMenuTextCursor++] = 0x81;
             TrialMenuName[TrialMenuTextCursor++] = 0x40;
@@ -123,13 +123,13 @@ int UpdateTrialNameEntry(void)
         if (TrialMenuTextCursor >= TrialMenuNameLength)
             TrialMenuTextCursor = TrialMenuNameLength - 2;
     } else if (TrialMenuPressedInput & MENU_BUTTON_L1) {
-        PlaySoundEffect(5, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
         TrialMenuTextCursor -= 2;
         if (TrialMenuTextCursor < 0)
             TrialMenuTextCursor = 0;
     } else if (TrialMenuPressedInput & MENU_BUTTON_R2) {
         if (TrialMenuKeyboardCategory != TRIAL_KEYBOARD_KANJI) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuKeyboardCategory = (TrialMenuKeyboardCategory + 1)
                 % TRIAL_KEYBOARD_CATEGORY_COUNT;
             TrialMenuKeyboardSelection -= TrialMenuKeyboardFirst;
@@ -140,7 +140,7 @@ int UpdateTrialNameEntry(void)
         }
     } else if (TrialMenuPressedInput & MENU_BUTTON_L2) {
         if (TrialMenuKeyboardCategory != TRIAL_KEYBOARD_KANJI) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuKeyboardCategory = (TrialMenuKeyboardCategory + 4)
                 % TRIAL_KEYBOARD_CATEGORY_COUNT;
             TrialMenuKeyboardSelection -= TrialMenuKeyboardFirst;
@@ -153,7 +153,7 @@ int UpdateTrialNameEntry(void)
     if ((TrialMenuPressedInput & PAD_DIRECTIONS)
         && (TrialMenuKeyboardSelection != (short)previous_selection
             || TrialMenuKanjiIndexSelection != (short)previous_kanji_index))
-        PlaySoundEffect(5, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
 
     DrawBackground(TrialMenuPageBackground, 2047);
     DrawSprite(&TrialMenuNameSprite, 2);

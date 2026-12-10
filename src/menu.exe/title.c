@@ -86,19 +86,19 @@ short RunTitleMenu(void)
             if (buttons) {
                 GameTick = 0;
                 if (!state) {
-                    PlaySoundEffect(2, 127);
+                    PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                     state = -1;
                     buttons = -1;
                 }
             }
             if (buttons == PAD_UP && selection > MENU_TITLE_MISSIONS) {
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
                 selection--;
             } else if (buttons == PAD_DOWN && selection < MENU_TITLE_OPTIONS) {
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
                 selection++;
             } else if (buttons == MENU_BUTTON_CONFIRM) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 fade = -8;
             }
         }

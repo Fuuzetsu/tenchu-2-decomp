@@ -32,9 +32,9 @@ void RunSaveOptionsMenu(void)
                 else if (MenuInput == MENU_BUTTON_CANCEL) {
                     MenuFade = -8;
                     SaveState->save_enabled = save_enabled;
-                    PlaySoundEffect(2, 127);
+                    PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 } else if (MenuInput == MENU_BUTTON_CONFIRM) {
-                    PlaySoundEffect(2, 127);
+                    PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                     switch (MenuSelection) {
                     case MENU_SAVE_LOAD:
                         MenuCardPort = 0;
@@ -56,7 +56,7 @@ void RunSaveOptionsMenu(void)
                     }
                 }
                 if (previous != MenuSelection)
-                    PlaySoundEffect(4, 127);
+                    PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             }
             if (MenuFade > 0)
                 MenuFade -= 8;

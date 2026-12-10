@@ -16,23 +16,23 @@ int UpdateTrialCopyPortMenu(void)
 
     if (!TrialMenuCopyPortInputDisabled) {
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_COPY_PORT_CANCEL;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
             if (TrialMenuCopyPortSelection == 2)
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             else
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             switch (TrialMenuCopyPortSelection) {
             case 0: result = TRIAL_COPY_PORT_1; break;
             case 1: result = TRIAL_COPY_PORT_2; break;
             default: result = TRIAL_COPY_PORT_CANCEL; break;
             }
         } else if (TrialMenuPressedInput & PAD_UP) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuCopyPortSelection = (TrialMenuCopyPortSelection + 2) % 3;
         } else if (TrialMenuPressedInput & PAD_DOWN) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             TrialMenuCopyPortSelection = (TrialMenuCopyPortSelection + 1) % 3;
         }
         MenuFontSprite->r = 0;

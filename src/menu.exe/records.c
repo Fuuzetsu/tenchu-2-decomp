@@ -62,14 +62,14 @@ void RunRecordsMenu(void)
                 if (selected > first + (MENU_RECORD_VISIBLE_ROWS - 1))
                     first = selected - (MENU_RECORD_VISIBLE_ROWS - 1);
             } else if (MenuInput == MENU_BUTTON_CANCEL) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 MenuFade = -8;
             }
             if (row != character) {
                 RecordImageLayout[0].frame = character;
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             } else if (index != selected)
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         }
         if (MenuFade > 0)
             MenuFade -= 8;

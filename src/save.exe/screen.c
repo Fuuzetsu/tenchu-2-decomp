@@ -111,21 +111,21 @@ int UpdateSaveScreen(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             SaveScreenChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
             SaveScreenChoice = MENU_CARD_NO;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!SaveScreenChoice) {
                 SaveScreenState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 return 1;
             } else {
                 SaveScreenState = SAVE_SCREEN_INSERT_CARD;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 SaveScreenChoice = MENU_CARD_NO;
             }
         }
@@ -155,23 +155,23 @@ int UpdateSaveScreen(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             SaveScreenChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             SaveScreenChoice = MENU_CARD_NO;
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!SaveScreenChoice) {
                 SaveScreenState = MENU_CARD_SAVE_CREATE_FRAME1;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 MenuCardPort = 0;
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardFlags[0] |= MENU_CARD_ACCEPT_PENDING;
             } else {
                 SaveScreenState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 return 1;
             }
@@ -253,23 +253,23 @@ int UpdateSaveScreen(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             SaveScreenChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             SaveScreenChoice = MENU_CARD_NO;
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!SaveScreenChoice) {
                 SaveScreenState = MENU_CARD_SAVE_OVERWRITE;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 MenuCardPort = 0;
                 MenuCardOperation = MENU_CARD_OP_ACCEPT;
                 MenuCardFlags[0] |= MENU_CARD_ACCEPT_PENDING;
             } else {
                 SaveScreenState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 return 1;
             }
@@ -337,7 +337,7 @@ int UpdateSaveScreen(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             SaveScreenState = SAVE_SCREEN_CONFIRM_SKIP;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         }
         break;
     case MENU_CARD_SAVE_DONE:
@@ -345,7 +345,7 @@ int UpdateSaveScreen(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             return 1;
         }
         break;
@@ -374,20 +374,20 @@ int UpdateSaveScreen(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             SaveScreenChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             SaveScreenChoice = MENU_CARD_NO;
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (SaveScreenChoice) {
                 SaveScreenState = SAVE_SCREEN_CONFIRM_SKIP;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 SaveScreenChoice = MENU_CARD_NO;
             } else {
                 SaveScreenState = MENU_CARD_SAVE_FORMAT_FRAME1;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveScreenChoice = MENU_CARD_NO;
             }
         }
@@ -423,7 +423,7 @@ int UpdateSaveScreen(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             SaveScreenState = MENU_CARD_SAVE_CREATE_FRAME1;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             MenuCardFlags[0] |= MENU_CARD_CHECK_AGAIN;
             MenuCardPort = 0;
             MenuCardOperation = MENU_CARD_OP_ACCEPT;
@@ -435,7 +435,7 @@ int UpdateSaveScreen(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             SaveScreenState = SAVE_SCREEN_CONFIRM_SKIP;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         }
         break;
     case MENU_CARD_SAVE_FULL:
@@ -462,21 +462,21 @@ int UpdateSaveScreen(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             SaveScreenChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             SaveScreenChoice = MENU_CARD_NO;
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!SaveScreenChoice) {
                 SaveScreenState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 return 1;
             } else {
                 SaveScreenState = SAVE_SCREEN_INSERT_CARD;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 SaveScreenChoice = MENU_CARD_NO;
             }
         }
@@ -506,21 +506,21 @@ int UpdateSaveScreen(void)
         }
         if (~MenuPreviousInput & MenuInput & PAD_HORIZONTAL) {
             SaveScreenChoice ^= 1;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CANCEL) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             SaveScreenChoice = MENU_CARD_NO;
             return 1;
         } else if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             if (!SaveScreenChoice) {
                 SaveScreenState = MENU_CARD_SAVE_INIT;
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveScreenChoice = MENU_CARD_NO;
                 return 1;
             } else {
                 SaveScreenState = SAVE_SCREEN_INSERT_CARD;
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
                 SaveScreenChoice = MENU_CARD_NO;
             }
         }
@@ -535,7 +535,7 @@ int UpdateSaveScreen(void)
         DrawMenuButtonPrompts(MENU_PROMPT_CIRCLE_ACKNOWLEDGE, MENU_PROMPT_NONE, MENU_PROMPT_NONE);
         if (~MenuPreviousInput & MenuInput & MENU_BUTTON_CONFIRM) {
             SaveScreenState = MENU_CARD_SAVE_INIT;
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         }
         break;
     default:

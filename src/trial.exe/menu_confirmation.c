@@ -23,13 +23,13 @@ int UpdateTrialConfirmation(char *message, char *detail, short *choice)
     if (!TrialMenuConfirmationInputDisabled) {
         if ((TrialMenuPressedInput & MENU_BUTTON_CANCEL) ||
             ((TrialMenuPressedInput & MENU_BUTTON_CONFIRM) && *choice)) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_DIALOG_DECLINE;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             result = TRIAL_DIALOG_ACCEPT;
         } else if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
-            PlaySoundEffect(5, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR_ALT, 127);
             *choice ^= 1;
         }
     }

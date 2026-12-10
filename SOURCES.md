@@ -1,5 +1,32 @@
 # Provenance
 
+## Menu and editor feedback cues (2026-12-10)
+
+Starting at 0f1a344, six shared cue names replace 239 literal sound selections
+in 41 standalone menu/save and trial menu/editor sources. Their roles come from
+the matched callers: confirmation/acknowledgement uses two, cancellation or
+return feedback uses three, ordinary selection movement uses four, the alternate
+selection/settings cue uses five, rejected editor changes use six, and applied
+terrain/actor/patrol edits use seven. These are caller-role names, not recovered
+debug symbols or descriptions of the sound samples. The two cursor cues are
+kept distinct even where they accompany similar input.
+
+The original choices are preserved at every call, including confirm feedback on
+some cancel exits, the cancellation cue when finishing trial results, and cursor
+cues during the trial title slide. No input gate, repeat timing, state change,
+volume, playback order or sound-bank selection changes. Menu/save startup still
+loads its menu bank; trial callers retain their current bank lifecycle. The enum
+does not assign these meanings to equal indices in unrelated gameplay banks.
+
+The changed units own 74,176 text, 956 rodata and 21 sdata bytes. This is cue
+naming within already matched/reviewed controllers, not 41 new function reviews
+or additional source/storage coverage. Original numeric selectors, new names,
+source locations and manifest units are recorded under
+.build/menu-feedback-cues-20261210/. No sibling source or knowledge is imported.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run. The
+separate progress-save entry source-form debt remains unchanged.
+
 ## Terrain scratch layout and opaque-field review (2026-12-10)
 
 Starting at c323c5a, BuildTrialTerrainChunk now views its scratchpad as one

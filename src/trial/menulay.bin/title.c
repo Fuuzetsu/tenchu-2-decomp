@@ -31,12 +31,12 @@ int UpdateTrialTitleMenu(void)
         if (TrialMenuPressedInput & (PAD_UP | PAD_DOWN)) {
             TrialMenuTitleSelection ^= 1;
             TrialMenuTitleSlideTicks = 20;
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
         } else if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_MENU_EXIT;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             result = TRIAL_MENU_PLAY_LIST;
             if (TrialMenuTitleSelection)
                 result = TRIAL_MENU_EDIT_LIST;
@@ -56,7 +56,7 @@ int UpdateTrialTitleMenu(void)
         TrialMenuTitleLayout[1].x -= ticks * 10;
         TrialMenuTitleLayout[1].y -= ticks * 12;
         if (TrialMenuTitleSlideTicks == 10 || TrialMenuTitleSlideTicks == 1)
-            PlaySoundEffect(4, 127);
+            PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     }
     DrawBackground(TrialMenuPageBackground, 2047);
     DrawTrialMenuImageLayout(layout);

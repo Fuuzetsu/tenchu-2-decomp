@@ -135,14 +135,14 @@ void RunMissionMenu(void)
                 if (MissionMenuUnlockCharacterInput[i] != input_history[i])
                     break;
             if (i == 26) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 SaveState->game_flags |= GAME_FLAG_TATSUMARU_UNLOCKED;
             }
             for (i = 0; i < 18; i++)
                 if (MissionMenuUnlockMissionsInput[i] != input_history[i])
                     break;
             if (i == 18) {
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
                 for (stage = 0, i = 0; i < MENU_CHARACTER_COUNT;) {
                     if (SaveState->records[i][stage].time_tenths == 0)
                         SaveState->records[i][stage].time_tenths = MISSION_RECORD_UNCLEARED;
@@ -187,15 +187,15 @@ void RunMissionMenu(void)
                 fade = -8;
 
             if (i != character) {
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
                 UpdateMotion(&motions[character], character + 3);
                 models[character]->root.rotation.vy = 2048;
                 UpdateMotion(&motions[displayed_character], displayed_character + 3);
                 models[displayed_character]->root.rotation.vy = 0;
             } else if (stage != selected)
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             else if (fade)
-                PlaySoundEffect(2, 127);
+                PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
         }
         if (fade > 0)
             fade -= 8;

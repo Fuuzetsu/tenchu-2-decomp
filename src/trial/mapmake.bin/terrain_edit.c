@@ -17,7 +17,7 @@ void EditTrialTerrain(TrialMapCell *cell)
                     TrialEditorTerrainBrush.object_rotation = cell->object_rotation;
             }
             TrialEditorTerrainChanged = 1;
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         } else if (TrialEditorRawPressedInput == MENU_BUTTON_SQUARE) {
             if (cell->object == TRIAL_MAP_NO_OBJECT) {
                 cell->terrain_rotation = (cell->terrain_rotation - 1) & TRIAL_MAP_ROTATION_MASK;
@@ -29,11 +29,11 @@ void EditTrialTerrain(TrialMapCell *cell)
                     TrialEditorTerrainBrush.object_rotation = cell->object_rotation;
             }
             TrialEditorTerrainChanged = 1;
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_SQUARE) {
         if ((short)CycleTrialTerrainVariant(cell, 1))
-            PlaySoundEffect(6, 127);
+            PlaySoundEffect(MENU_SOUND_REJECT, 127);
         else {
             TrialEditorTerrainChanged = 1;
             if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group) {
@@ -41,11 +41,11 @@ void EditTrialTerrain(TrialMapCell *cell)
                 TrialEditorTerrainBrush.terrain = cell->terrain;
                 TrialEditorTerrainBrush.heights = cell->heights;
             }
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_TRIANGLE) {
         if ((short)CycleTrialTerrainVariant(cell, 0))
-            PlaySoundEffect(6, 127);
+            PlaySoundEffect(MENU_SOUND_REJECT, 127);
         else {
             TrialEditorTerrainChanged = 1;
             if (TrialEditorTerrainBrush.terrain_group == cell->terrain_group) {
@@ -53,7 +53,7 @@ void EditTrialTerrain(TrialMapCell *cell)
                 TrialEditorTerrainBrush.terrain = cell->terrain;
                 TrialEditorTerrainBrush.heights = cell->heights;
             }
-            PlaySoundEffect(7, 127);
+            PlaySoundEffect(MENU_SOUND_EDIT, 127);
         }
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_R2 ||
                ((TrialEditorHeldInput & TRIAL_EDITOR_PALETTE_BUTTONS) == MENU_BUTTON_R2 &&
@@ -85,7 +85,7 @@ void EditTrialTerrain(TrialMapCell *cell)
                     TrialTerrainDefinitions[TrialEditorTerrainBrush.terrain].action;
             }
         }
-        PlaySoundEffect(4, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_L2 ||
                ((TrialEditorHeldInput & TRIAL_EDITOR_PALETTE_BUTTONS) == MENU_BUTTON_L2 &&
                 TrialEditorChoiceRepeatTicks >= TRIAL_EDITOR_REPEAT_TICKS && !(GameTick & 1))) {
@@ -116,20 +116,20 @@ void EditTrialTerrain(TrialMapCell *cell)
                     TrialTerrainDefinitions[TrialEditorTerrainBrush.terrain].action;
             }
         }
-        PlaySoundEffect(4, 127);
+        PlaySoundEffect(MENU_SOUND_CURSOR, 127);
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_CONFIRM ||
                ((TrialEditorRawInput & TRIAL_EDITOR_FACE_BUTTONS) == MENU_BUTTON_CONFIRM &&
                    TrialEditorCursorMoved)) {
         if (TrialEditorCellEdited && !TrialEditorCursorMoved) {
             if ((short)CycleTrialTerrainVariant(cell, 0))
-                PlaySoundEffect(6, 127);
+                PlaySoundEffect(MENU_SOUND_REJECT, 127);
             else {
                 TrialEditorTerrainChanged = 1;
                 /* Variant cycling deliberately leaves the brush action intact. */
                 TrialEditorTerrainBrush.terrain_variant = cell->terrain_variant;
                 TrialEditorTerrainBrush.terrain = cell->terrain;
                 TrialEditorTerrainBrush.heights = cell->heights;
-                PlaySoundEffect(7, 127);
+                PlaySoundEffect(MENU_SOUND_EDIT, 127);
             }
         } else if (CanPlaceTrialTerrain(TrialEditorCursor[0], TrialEditorCursor[1],
                     TrialTerrainGroups[TrialEditorTerrainGroupIndex].kind)) {
@@ -139,9 +139,9 @@ void EditTrialTerrain(TrialMapCell *cell)
                     cell->object = TrialTerrainGroups[TrialEditorTerrainGroupIndex].tiles[0];
                     cell->object_rotation = TrialEditorTerrainBrush.object_rotation;
                     TrialLayoutObjectCount++;
-                    PlaySoundEffect(7, 127);
+                    PlaySoundEffect(MENU_SOUND_EDIT, 127);
                 } else
-                    PlaySoundEffect(6, 127);
+                    PlaySoundEffect(MENU_SOUND_REJECT, 127);
             } else {
                 cell->terrain_group = TrialEditorTerrainBrush.terrain_group;
                 cell->terrain_variant = TrialEditorTerrainBrush.terrain_variant;
@@ -163,10 +163,10 @@ void EditTrialTerrain(TrialMapCell *cell)
                 TrialEditorCellEdited = 1;
                 TrialEditorTerrainChanged = 1;
                 TrialEditorTerrainBrush = *cell;
-                PlaySoundEffect(7, 127);
+                PlaySoundEffect(MENU_SOUND_EDIT, 127);
             }
         } else
-            PlaySoundEffect(6, 127);
+            PlaySoundEffect(MENU_SOUND_REJECT, 127);
     } else if (TrialEditorRawPressedInput == MENU_BUTTON_CANCEL ||
                ((TrialEditorRawInput & TRIAL_EDITOR_FACE_BUTTONS) == MENU_BUTTON_CANCEL &&
                    TrialEditorCursorMoved)) {
@@ -174,10 +174,10 @@ void EditTrialTerrain(TrialMapCell *cell)
             /* Object edits retain both terrain-change and repeated-paint flags. */
             TrialLayoutObjectCount--;
             cell->object = TRIAL_MAP_NO_OBJECT;
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
         } else {
             if (cell->terrain_group != 0 || cell->terrain_variant != 0)
-                PlaySoundEffect(3, 127);
+                PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             cell->terrain_group = 0;
             cell->terrain_variant = 0;
             ApplyTrialTerrainVariant(cell, TrialTerrainGroups);

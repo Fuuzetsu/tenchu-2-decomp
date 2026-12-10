@@ -23,16 +23,16 @@ int UpdateTrialBriefingPage(int starting_mission)
      * The draw path below restores that character before playing its motion. */
     if (!TrialMenuBriefingInputDisabled) {
         if (TrialMenuPressedInput & MENU_BUTTON_CANCEL) {
-            PlaySoundEffect(3, 127);
+            PlaySoundEffect(MENU_SOUND_CANCEL, 127);
             result = TRIAL_MENU_PLAY_LIST;
         } else if (TrialMenuPressedInput & MENU_BUTTON_CONFIRM) {
-            PlaySoundEffect(2, 127);
+            PlaySoundEffect(MENU_SOUND_CONFIRM, 127);
             TrialMenuSelectedCharacter = TrialMenuBriefingCharacter;
             SaveState->selected_character = TrialMenuBriefingCharacter;
             result = TRIAL_MENU_START_MISSION;
         } else if (TrialMenuPressedInput & PAD_RIGHT) {
             if (!TrialMenuSelectedSettings->character_option)
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             if (SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) {
                 TrialMenuBriefingCharacter = (TrialMenuBriefingCharacter + 1) % 3;
                 if (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)
@@ -45,7 +45,7 @@ int UpdateTrialBriefingPage(int starting_mission)
             UpdateMotion(&TrialMenuPreviewMotions[TrialMenuBriefingCharacter], 0);
         } else if (TrialMenuPressedInput & PAD_LEFT) {
             if (!TrialMenuSelectedSettings->character_option)
-                PlaySoundEffect(4, 127);
+                PlaySoundEffect(MENU_SOUND_CURSOR, 127);
             if (SaveState->game_flags & GAME_FLAG_TATSUMARU_UNLOCKED) {
                 TrialMenuBriefingCharacter = (TrialMenuBriefingCharacter + 2) % 3;
                 if (TrialMenuBriefingCharacter == ACTOR_KIND_AYAME && !SaveState->records[ACTOR_KIND_AYAME][0].time_tenths)

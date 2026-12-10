@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Menu/editor feedback: six shared cue names replace 239 literal selections in
+  41 source units, covering confirmation, cancellation, two cursor cues and
+  rejected/applied edits. Each original cue and caller-selected bank remains;
+  names describe feedback roles, not sample identity. Units retain 74,176 text,
+  956 rodata and 21 sdata bytes. No additional complete function review, source
+  ownership or storage coverage is claimed.
+
 - Terrain scratchpad: one typed vertex/face view replaces the independent fixed
   addresses. BuildTrialTerrainChunk retains all 4,536 text and sixteen sdata
   bytes. Texture-animation/scroll, trial-cell and story-motion opaque fields
