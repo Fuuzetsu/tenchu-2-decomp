@@ -743,6 +743,7 @@ PROVIDE(CameraIdleModes = 0x80079b90);
 PROVIDE(CameraReadyModes = 0x80079ba4);
 PROVIDE(StealthCameraOrigins = 0x80079fa4);
 PROVIDE(StealthCameraPoses = 0x80079c24);
+PROVIDE(OrderingPages = 0x80089da0);
 PROVIDE(OrderingTags = 0x80089de0);
 PROVIDE(DrawPackets = 0x8008de20);
 PROVIDE(ModelVertexStorage = 0x800b5e20);

@@ -142,6 +142,7 @@ PROVIDE(GsInit3D = 0x80073320);
 PROVIDE(GsSetProjection = 0x800733a0);
 PROVIDE(FntLoad = 0x8006b800);
 PROVIDE(FntOpen = 0x8006b8a0);
+PROVIDE(OrderingPages = 0x80094628);
 PROVIDE(OrderingTags = 0x80094668);
 PROVIDE(SwitchDrawingBuffer = 0x800174c4);
 PROVIDE(MenuGlyphCursor = 0x8008e4de);

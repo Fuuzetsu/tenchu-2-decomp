@@ -144,6 +144,7 @@ PROVIDE(PadPorts = 0x8003aca0);
 PROVIDE(LoadedImage = 0x8003ad38);
 PROVIDE(OrderingTables = 0x8003ad58);
 PROVIDE(CameraReferenceView = 0x8003ad80);
+PROVIDE(OrderingPages = 0x8003ada0);
 PROVIDE(OrderingTags = 0x8003ade0);
 PROVIDE(DrawPackets = 0x8003ee20);
 PROVIDE(ClearBootScreen = 0x800160e4);

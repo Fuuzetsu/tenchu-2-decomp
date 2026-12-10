@@ -94,10 +94,15 @@ enum {
     DRAW_BUFFER_BYTES = 0x14000,
     ORDERING_TABLE_BITS = 11,
     ORDERING_ACTIVE_TAGS = 1 << ORDERING_TABLE_BITS,
-    /* Sixteen unused tags separate the two active lists. */
-    ORDERING_SECOND_PAGE_TAG = 2064,
-    ORDERING_STORAGE_TAGS = ORDERING_SECOND_PAGE_TAG + ORDERING_ACTIVE_TAGS
+    ORDERING_PREFIX_BYTES = 64
 };
+
+/* Both active lists have a preceding 64-byte interval. Its original type and
+ * purpose are unknown; only tags are passed to the ordering-table routines. */
+typedef struct OrderingPageStorage {
+    unsigned char unidentified[ORDERING_PREFIX_BYTES];
+    GsOT_TAG tags[ORDERING_ACTIVE_TAGS];
+} OrderingPageStorage;
 
 typedef struct GsRVIEW2 {
     long vpx, vpy, vpz;
@@ -288,7 +293,7 @@ extern short DeferImageSync;
 extern GsIMAGE LoadedImage;
 extern GsOT *CurrentOrderingTable;
 extern GsOT OrderingTables[DRAW_BUFFER_COUNT];
-extern GsOT_TAG OrderingTags[ORDERING_STORAGE_TAGS];
+extern OrderingPageStorage OrderingPages[DRAW_BUFFER_COUNT];
 extern unsigned char *CurrentDrawPackets;
 extern int DrawPacketBytes;
 /* Font allocation cursor, reset by PresentFrame before changing drawing pages. */

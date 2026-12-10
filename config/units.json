@@ -5381,9 +5381,9 @@
       "source": "src/game.exe/ordering_tags.c",
       "functions": [],
       "bss": {
-        "address": "0x80094668",
-        "size": 16448,
-        "symbol": "OrderingTags"
+        "address": "0x80094628",
+        "size": 16512,
+        "symbol": "OrderingPages"
       }
     },
     {
@@ -13012,9 +13012,9 @@
       "source": "src/game.exe/ordering_tags.c",
       "functions": [],
       "bss": {
-        "address": "0x80089de0",
-        "size": 16448,
-        "symbol": "OrderingTags"
+        "address": "0x80089da0",
+        "size": 16512,
+        "symbol": "OrderingPages"
       }
     },
     {
@@ -18069,9 +18069,9 @@
       "source": "src/game.exe/ordering_tags.c",
       "functions": [],
       "bss": {
-        "address": "0x8013efe8",
-        "size": 16448,
-        "symbol": "OrderingTags"
+        "address": "0x8013efa8",
+        "size": 16512,
+        "symbol": "OrderingPages"
       }
     },
     {
@@ -19540,9 +19540,9 @@
       "source": "src/game.exe/ordering_tags.c",
       "functions": [],
       "bss": {
-        "address": "0x801be378",
-        "size": 16448,
-        "symbol": "OrderingTags"
+        "address": "0x801be338",
+        "size": 16512,
+        "symbol": "OrderingPages"
       }
     },
     {
@@ -20499,9 +20499,9 @@
       "source": "src/game.exe/ordering_tags.c",
       "functions": [],
       "bss": {
-        "address": "0x8003ade0",
-        "size": 16448,
-        "symbol": "OrderingTags"
+        "address": "0x8003ada0",
+        "size": 16512,
+        "symbol": "OrderingPages"
       }
     },
     {

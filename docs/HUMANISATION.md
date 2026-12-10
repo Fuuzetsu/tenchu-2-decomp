@@ -20,6 +20,14 @@ from the remaining unexplained interobject storage.
 
 ## Reviewed increments
 
+- Ordering pages: each of the two active 2,048-tag lists has a preceding
+  64-byte interval. A shared page-storage record pairs the opaque prefix and
+  tags, replacing the flat array that began at the first active tag. The two
+  page origins remain 2,064 tags apart; no prefix clearing or access is added.
+  Five existing owners gain 320 external BSS bytes, with no new C files,
+  functions or file-byte credit. The original prefix types and purpose remain
+  unknown, and the paired representation is a layout inference.
+
 - Retained menu byte sequence: MENU, SAVE and TRIAL share one 42-byte source
   definition, adding 126 initialized bytes and one distinct C file. The neutral
   name records the repeated byte order without assigning a glyph/item role or
@@ -1273,6 +1281,7 @@ separate from this table.
 | `TrialTerrainLightSamples.unknownb` | Cleared with the cache; none of the eleven shade channels use it. |
 | `TrialEditorMission.unknown027f/unknown0a80/unknown1f50` | Full 8 KiB resets and copies include these spans; the sampled checksum skips them. All 32 presets have zero in the first two spans, but thirteen have nonzero final tails, including old resource paths. Keep all three spans. |
 | `ActorUnknownE848/ActorUnknownE84C` | Player input resets the pointer to zero and integer to `INT_MAX`; placement removal compares/clears the pointer. No recovered candidate update or interpretation of the integer. |
+| `OrderingPageStorage.unidentified` | Both drawing pages have a 64-byte prefix before their 2,048 active tags. Startup clears the complete allocation; initialization passes only the tag origins to the ordering descriptors. The prefixes' original types and purpose remain unknown. |
 
 The latest source hashes, static file statistics and comparisons are retained in
 `.build/opaque-field-review-20261210/`; earlier specific reviews above remain
@@ -1297,6 +1306,11 @@ or either source-form debt below.
   entry: 5,144 text bytes, twelve differing words, exact suffix from 0x800d1434
   and exact 236-byte switch data. It is rejected; see
   `.build/progress-save-consume-20261210/evidence.json`.
+  Reading the request into an ordinary local before the repeat reset also
+  produces exactly the previous rejected 5,144-byte ordinary entry, including
+  the twelve differing entry words and exact switch data. The reversed source
+  order normalizes to the same scheduled result; see
+  `.build/progress-entry-snapshot-20261211/evidence.json`.
 - `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
   `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
   The matching compiler removes its store after allocation. The original source

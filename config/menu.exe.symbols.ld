@@ -243,6 +243,7 @@ PROVIDE(XaDecodedSamples = 0x8013df40);
 PROVIDE(LoadedImage = 0x8013ef40);
 PROVIDE(OrderingTables = 0x8013ef60);
 PROVIDE(CameraReferenceView = 0x8013ef88);
+PROVIDE(OrderingPages = 0x8013efa8);
 PROVIDE(OrderingTags = 0x8013efe8);
 PROVIDE(DrawPackets = 0x80143028);
 PROVIDE(ModelVertexStorage = 0x8016b028);

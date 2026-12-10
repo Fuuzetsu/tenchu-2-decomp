@@ -56,8 +56,11 @@ Keep these distinctions visible rather than extending nearby declarations:
 - `game/event.bin:800d114d` contains three nonzero bytes after the portrait
   format's terminating NUL and before aligned code. They are not extra string
   content.
-- All five executables have a 64-byte zero interval between the reference view
-  and ordering tags. No recovered consumer establishes another object there.
+- All five executables now own that interval as the opaque prefix of the first
+  ordering page. The same 64-byte prefix precedes the second active list; each
+  page contains 2,048 active tags. This paired storage layout reproduces both
+  origins and the complete interval to the drawing packets. It does not prove
+  the prefixes' original types or purpose.
 - `trial/mapmake.bin:800d43f4..800d4558` is a 356-byte zero interval. Its original
   objects, if any, remain unidentified. Smaller zero intervals also remain
   between independently owned objects in the executables and modules.
@@ -70,4 +73,6 @@ the original declaration spelling.
 Static scan metadata and the current uncovered-span census are kept locally in
 `.build/remaining-boundaries-20261211/`; startup and table comparisons are in
 `.build/trial-startup-20261211/` and
-`.build/retained-menu-byte-table-20261211/`. No game runtime verification is used.
+`.build/retained-menu-byte-table-20261211/`. The later paired ordering-page
+ownership is recorded in `.build/ordering-page-storage-20261211/`.
+No game runtime verification is used.

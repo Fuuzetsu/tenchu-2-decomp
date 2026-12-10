@@ -2,6 +2,22 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The two active ordering lists each have a preceding 64-byte interval. Their
+paired representation now uses two page-storage records with opaque prefixes
+and 2,048 active tags, preserving the observed 2,064-tag origin stride. Five
+existing owners gain 320 external BSS bytes; function/file/source counts do not
+increase. Prefix meaning and original declaration spelling remain unknown.
+Evidence is .build/ordering-page-storage-20261211/.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
+The progress-save initialization snapshot is rejected: reading the flag into
+a local before resetting repeat input emits exactly the previous ordinary-entry
+candidate, with twelve differing words and exact switch data. Evidence is
+.build/progress-entry-snapshot-20261211/. The two source-form debts remain open;
+a user decision on retaining them as explicit exceptions is pending. Continue
+independent ownership work without treating silence as acceptance.
+
 The complete combat-step helper is also rejected: radar publication, weapon
 setup, the combat callback, attack filtering and lost-sight updates inline to
 6,312 bytes instead of 6,292. It repeats the weapon test, retains a common

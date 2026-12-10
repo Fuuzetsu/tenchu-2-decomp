@@ -1,5 +1,50 @@
 # Provenance
 
+## Paired ordering-page storage (2026-12-11)
+
+Starting at d197c10, the previously unowned 64 bytes after CameraReferenceView
+are the same length as the interval between the first 2,048 active ordering tags
+and the second active list. Both active lists can therefore be represented as
+page records with an opaque 64-byte prefix and 2,048 tags. This is an inferred
+physical layout, not a recovered original type or explanation of the prefixes.
+The records total 16,512 bytes and end at the already owned drawing-packet base.
+
+The starts are GAME 0x80094628, TRIAL 0x80089da0, MENU 0x8013efa8, SAVE
+0x801be338 and boot 0x8003ada0. InitGraphicsSystem now assigns each descriptor
+from OrderingPages[page].tags rather than indexing the flat first-list view.
+Existing OrderingTags aliases continue to denote the first active tag. The
+five original startup clears cover the complete external BSS intervals; no
+extra initialization, logical bounds or tag operations are added. Existing
+source owners grow by 320 BSS bytes in total, with no initialized-file-byte,
+function or distinct-source increment (1,322 game C sources remain).
+
+The fixed-address reference scan's apparent low-half matches resolve to
+StealthCameraPoses, EmberSprite and BubbleSprite in other address regions.
+It finds no aligned pointer into the five prefixes. This bounded scan does not
+exclude indirect or unchecked accesses. Read-only T1 comparison uses
+../tenchu-decomp/src/main.exe/3DCTRL.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8: its symbol-backed ZSortTable[2][2048]
+has no corresponding prefix. No T1 layout or implementation is imported.
+
+Ignored .build/unidentified-storage-20261211/ and
+.build/ordering-page-storage-20261211/ retain static reference contexts, the
+matching initializer comparison, linked owners, extents and required logs.
+No game runtime checks run.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
+## Progress-save entry snapshot (2026-12-11)
+
+An ordinary int local captures TrialMenuInitializePage before resetting
+TrialMenuRepeatTicks, reversing their source evaluation order without changing
+the page-state operations. The result is byte-identical to the previously
+rejected ordinary if/while entry: 5,144 code bytes, twelve differing words before
+0x800d1434, exact remaining code and exact 236-byte switch data. This rules out
+that straightforward snapshot spelling as a replacement for the local volatile
+views. Production source remains unchanged; no compiler profile or option is
+altered. Ignored .build/progress-entry-snapshot-20261211/evidence.json records
+the complete comparison and source hash. No game runtime checks run.
+
 ## Complete combat-step source-form candidate (2026-12-11)
 
 Starting at 5eb14ab, read-only ../tenchu-decomp/src/trial.exe/MOTION.C at

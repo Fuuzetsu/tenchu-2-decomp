@@ -144,6 +144,7 @@ PROVIDE(CleanupCallbacks = 0x801be290);
 PROVIDE(LoadedImage = 0x801be2d0);
 PROVIDE(OrderingTables = 0x801be2f0);
 PROVIDE(CameraReferenceView = 0x801be318);
+PROVIDE(OrderingPages = 0x801be338);
 PROVIDE(OrderingTags = 0x801be378);
 PROVIDE(DrawPackets = 0x801c23b8);
 PROVIDE(PadPorts = 0x801eaf90);
