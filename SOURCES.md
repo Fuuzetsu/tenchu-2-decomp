@@ -1,5 +1,31 @@
 # Provenance
 
+## Combat-preparation source-form candidate (2026-12-11)
+
+At cde9bf9, a reasoned TRIAL input candidate groups radar publication with weapon
+preparation. Its inline PrepareCurrentActorCombat receives the existing distance
+for local actors, zero for a player target, the alert sentinel for positive
+other-target distances, or the retained nonpositive value. Every path then
+performs the original draw-weapon test. The helper contains that real operation,
+rather than only renaming the unchanged-value store.
+
+The complete candidate is rejected: 6,308 text bytes instead of 6,292. It retains
+the discarded radar read but uses V0/A0 for its address/value rather than V1/V0;
+it also duplicates the weapon-drawn test between the local and other paths and
+keeps a shared publication for alerted/nonpositive distances. The original has
+one common weapon test and no store on the nonpositive path. These differences
+remain visible in the final listings; no compiler-pass timing is inferred.
+
+The method consults read-only ../tenchu-decomp/docs/matching-cookbook.md,
+"TRIAL follow-up: remove matching scaffolding through real value lifetimes",
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8. T1's complete inline-operation
+precedent motivates the candidate; no T1 implementation or behavior is imported.
+Ignored .build/trial-combat-prepare-20261210/ records its source/hash, object,
+listings and complete comparison. No production C, compiler configuration,
+coverage or storage changes. The cde9bf9 source remains verified by thirteen
+exact image comparisons, 57 build-tool tests and Ruff lint/format for 302 files.
+No game runtime checks are run; the radar and progress-save debts remain open.
+
 ## Shared camera vector views (2026-12-10)
 
 Starting at 3bdde68, CameraEyeVector/CameraLookVector move from the smoothing unit

@@ -1243,6 +1243,11 @@ or either source-form debt below.
   compiler retains an extra comparison/store, producing 6,320 bytes. See
   `.build/trial-radar-minimum-20261205/evidence.json`; this is not an explanation
   for the original discarded read.
+  Grouping radar publication with real weapon preparation also fails: 6,308
+  bytes, a duplicated weapon test and a shared alerted/nonpositive store. The
+  discarded read remains in different registers. See
+  `.build/trial-combat-prepare-20261210/evidence.json`; the matching source stays
+  unchanged, and this candidate does not close the debt.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order

@@ -1,5 +1,15 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Continuing source-form review (2026-12-11)
+
+The camera-view checkpoint is cde9bf9, with all 1,500 game C instances matching
+and all thirteen images exact. The subsequent complete combat-preparation inline
+candidate is rejected: it retains the discarded radar read but adds sixteen
+bytes through a duplicated weapon test and shared nonpositive-distance store.
+No production source is changed. Evidence is
+.build/trial-combat-prepare-20261210/. Continue the two source-form debts and
+remaining global storage bounds; SDK recovery stays excluded.
+
 ## Resumed humanisation (2026-12-10)
 
 The user resumed the full readable-source/data-ownership goal. All 1,500 game C
