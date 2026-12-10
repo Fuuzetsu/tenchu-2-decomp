@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Opaque fields: the table below records the remaining header members' actual
+  clearing, copying and interpreted readers. EVT/mission metadata supports
+  keeping unknown file fields explicit, including nonzero bytes in thirteen
+  shipped trial-file tails. Comments add no invented meaning or layout change;
+  function/source/storage counts are unchanged.
+
 - Natural record alignment: eleven dummy fields in eight actor/effect/save/menu/
   map types are removed while all 139 retained member offsets and sizes stay exact
   under the pinned compiler. The weapon table omits 153 explicit padding zeros;
@@ -1161,6 +1167,39 @@ The per-function notes and source hashes are recorded in
 `.build/map-visibility-helpers-20261206/function-review.json`; source
 and provenance remain tracked even though generated evidence is ignored.
 
+## Opaque field decisions
+
+These members have been reviewed against their recovered consumers. An opaque
+name records missing original meaning; it is not a request to invent a name or
+remove storage. Whole-object copies and checksum reads are distinguished from
+code that interprets a value. The natural-alignment fields removed above are
+separate from this table.
+
+| Retained storage | Observed handling |
+| --- | --- |
+| `VolumeHeader.unknown04` | The directory/file loader skips this four-byte word; it is zero in the shipped volume header. |
+| `TerrainMap.unknown00` | GAME leaves it unread; TRIAL publishes zero. Shipped MCD values vary. |
+| `StoryScriptHeader.unknown04` | No playback reader; 142 EVT headers contain 21 values, from 0 to 3,300. |
+| `StoryAnimation.unknown08` | Loading/spline updates do not consume or relocate it; all 1,017 inspected animation records contain zero. |
+| `StoryMotion.unknown1dc` | Actor loading clears it; recovered motion/drawing consumers leave it alone. |
+| `TextureAnimationEffect.unknown31` | Cleared with its effect slot; no animation-field consumer. |
+| `TextureScrollEffect.unknown14/unknown15` | Map setup explicitly writes zero; scrolling callbacks do not read them. |
+| `WeatherBlock.unknownD0[12]` | Rain/snow setup, reset and drawing do not access these bytes. Do not add a clear. |
+| `ProjectedQuadEffect.unknown10[68]` | Cleared by `AllocateEffect`; constructor/drawing leave this interval alone. |
+| `PadInput.unknown06` | Whole actor/pad resets clear it; input/history updates leave it alone. The equipment screen's local pad is not initially cleared. |
+| `GameSaveState.unknown10[4]/unknown16[2]` | Cleared/serialized with the save, and included in the first 24-byte checksum sample; no option consumer interprets them. |
+| `GameSaveState.unknown7d5[9]` | The 30-byte carried-inventory clear reaches these bytes; item accesses use only the preceding 21 slots. Serialized with the save. |
+| `TrialMenuImageLayout.unknown0e[2]` | Retained in the 16-byte stride; the renderer does not read them. Ordinary field alignment alone would not retain that stride. |
+| `TrialMapCell.unknown9` | Decode/preview setup clears it, and whole-cell copies carry it; no interpreted reader. |
+| `TrialTerrainLightSamples.unknownb` | Cleared with the cache; none of the eleven shade channels use it. |
+| `TrialEditorMission.unknown027f/unknown0a80/unknown1f50` | Full 8 KiB resets and copies include these spans; the sampled checksum skips them. All 32 presets have zero in the first two spans, but thirteen have nonzero final tails, including old resource paths. Keep all three spans. |
+| `ActorUnknownE848/ActorUnknownE84C` | Player input resets the pointer to zero and integer to `INT_MAX`; placement removal compares/clears the pointer. No recovered candidate update or interpretation of the integer. |
+
+The latest source hashes, static file statistics and comparisons are retained in
+`.build/opaque-field-review-20261210/`; earlier specific reviews above remain
+applicable. This classification does not resolve the global capacity questions
+or either source-form debt below.
+
 ## Known source-recovery debt
 
 - `src/trial/menulay.bin/progress_save.c`: review the local volatile views used
@@ -1179,12 +1218,6 @@ and provenance remain tracked even though generated evidence is ignored.
   entry: 5,144 text bytes, twelve differing words, exact suffix from 0x800d1434
   and exact 236-byte switch data. It is rejected; see
   `.build/progress-save-consume-20261210/evidence.json`.
-- Unnamed fields in shared headers need caller/data review. Keep genuinely
-  unaccessed or unidentified storage explicit; a plausible name alone is not
-  evidence. The texture-scroll fields at `0x14` / `0x15`, animation byte `0x31`,
-  trial-cell byte nine and story-motion word `0x1dc` now have explicit opaque-field
-  reviews above; their original purpose remains unknown. The mission-settings
-  version field is reviewed above.
 - `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
   `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
   The matching compiler removes its store after allocation. The original source

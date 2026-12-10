@@ -57,8 +57,10 @@ typedef struct GameSaveState {
     unsigned char control_type;
     unsigned char vibration_disabled;
     unsigned char save_enabled;
+    /* Retained bytes included in the checksum's first 24-byte sample. */
     unsigned char unknown10[4];
     unsigned short trial_preset_editing_enabled;
+    /* Also checksummed; no option reader interprets these two bytes. */
     unsigned char unknown16[2];
     unsigned char stock[CAMPAIGN_CHARACTER_COUNT][ITEM_STOCK_SLOTS];
     MissionRecord records[CAMPAIGN_CHARACTER_COUNT][CAMPAIGN_MISSION_SLOTS];
@@ -69,6 +71,7 @@ typedef struct GameSaveState {
     unsigned char equipment_flags;
     unsigned char carried_health;
     unsigned char carried_inventory[ITEM_INVENTORY_COUNT];
+    /* Cleared with the carried counts, but not used as additional item slots. */
     unsigned char unknown7d5[9];
     unsigned char carried_selected_item;
     /* Both game executables point MissionStats at this retained 16-byte record. */

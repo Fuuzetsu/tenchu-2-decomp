@@ -41,7 +41,7 @@ typedef struct TrialMenuMissionSettings {
 } TrialMenuMissionSettings;
 
 /* The editor's sixteen-byte layout extends the shared ten-byte menu layout.
- * The last two bytes are not read by the renderer. */
+ * The last two bytes are not read by the renderer, but belong to its stride. */
 typedef struct TrialMenuImageLayout {
     unsigned char flags, image;
     short x, y, priority;

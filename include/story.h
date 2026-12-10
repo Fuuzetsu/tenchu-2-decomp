@@ -34,7 +34,9 @@ enum StoryFaceAnimationFlags {
 
 /* EVT offsets are relative to the beginning of this header. */
 typedef struct StoryScriptHeader {
-    int actor_count, unknown04, duration, map;
+    int actor_count;
+    int unknown04; /* Varies in shipped EVT headers; playback does not read it. */
+    int duration, map;
     XaTrack audio;
     MapBounds bounds;
     union {
@@ -72,6 +74,7 @@ typedef struct StoryAnimation {
     short model;
     unsigned short flags;
     short part_count, texture_model;
+    /* Uninterpreted EVT word; loading and spline updates leave it untouched. */
     unsigned int unknown08;
     StoryMotionKey *position;
     StoryMotionKey *rotation[1];

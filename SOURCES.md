@@ -1,5 +1,38 @@
 # Provenance
 
+## Explicit opaque-field decisions (2026-12-10)
+
+Starting at b73d208, the remaining unknown members in public game headers now
+have an explicit read/write/copy classification in docs/HUMANISATION.md. Header
+comments distinguish source consumers from assumptions about original intent.
+No semantic name, field size, allocation, initializer or control flow changes.
+The natural-alignment cleanup remains separate from these retained spans.
+
+The source review follows pad/history/reset, rain/snow allocation and drawing,
+projected-quad allocation/drawing, the volume loader, both save checksum ranges,
+card copies, trial image-layout rendering and story loading/playback. The two
+actor input slots remain unexplained: player input clears the pointer and sets
+the integer to INT_MAX; placement removal compares/clears the pointer without
+establishing a candidate update or an interpretation for the integer.
+
+Static disc parsing covers all 142 already inventoried EVT resources and their
+1,017 animation blocks. The ignored header word has 21 values from zero to
+3,300; every animation word at +8 is zero. VOLUME.DAT's word at +4 is also zero.
+Those observations do not establish field meanings. All 32 preset missions
+have zero at 0x27f and throughout 0xa80..0x1280, but thirteen have nonzero bytes
+in the final 176-byte span, including old resource paths and coordinate-like
+words. Reset and full-record transfers preserve that extent; the trial checksum
+samples other ranges. The tail stays opaque rather than being called padding
+or cleared beyond the original reset behavior.
+
+The generated script/preset hashes, field statistics, source hashes and required
+logs are .build/opaque-field-review-20261210/. No game assets are added to source,
+no sibling code or knowledge is imported, and no game runtime checks are run.
+Function/source/storage counts remain unchanged. All thirteen complete images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. The two trial source-form debts and unresolved global storage bounds
+remain open.
+
 ## Natural alignment in game records (2026-12-10)
 
 Starting at fe343ca, eleven unaccessed placeholder fields in eight game record types
@@ -16,8 +49,8 @@ The weapon table drops its 153 explicit zero halfword initializers; its two
 An ignored compile-only probe records the sizes and every retained direct member
 offset in the eight types. All 139 values are identical before/after under the
 pinned compiler: sizes remain 16, 36, 360, 224, 2,088, 128, 8,192 and 112 bytes.
-Existing whole-object clears/copies and save checksums continue to cover the
-same storage, including its alignment bytes. TrialEditorMission.unknown027f
+Existing whole-object clears/copies continue to cover the same storage,
+including alignment bytes. The separate sampled checksum ranges are unchanged. TrialEditorMission.unknown027f
 stays explicit because its following packed-cell byte array does not impose
 alignment; the other unknown spans are not inferred to be padding.
 

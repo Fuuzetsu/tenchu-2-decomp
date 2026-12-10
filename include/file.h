@@ -50,6 +50,7 @@ typedef struct VolumeDirectory {
 
 typedef struct VolumeHeader {
     unsigned int magic;
+    /* On-disc word skipped by the directory/file lookup. */
     unsigned int unknown04;
     int file_count;
     int directory_count;

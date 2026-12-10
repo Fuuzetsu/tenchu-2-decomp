@@ -7,6 +7,14 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+The remaining opaque header fields now have a consumer/serialization table and
+focused comments. Static EVT/preset metadata confirms that the final trial-file
+span can contain nonzero old data, so it stays explicit. No field meanings,
+layouts or coverage are invented. Evidence is .build/opaque-field-review-20261210/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue the two source forms and unresolved global
+bounds.
+
 Eleven placeholder fields across eight actor/effect/save/menu/map record types
 now use natural C alignment. All 139 compiled retained-member offsets and sizes
 agree before/after, and the weapon table removes 153 dummy zero initializers.

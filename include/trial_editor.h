@@ -70,10 +70,13 @@ typedef struct TrialEditorMission {
     short format_version;
     unsigned int checksum;
     unsigned char record_code_seeds[3];
+    /* Reset clears these spans; record/card copies include them.
+     * The sampled checksum skips them. */
     unsigned char unknown027f;
     TrialPackedCell packed_map[TRIAL_MAP_ROWS][TRIAL_MAP_COLUMNS];
     unsigned char unknown0a80[0x800];
     TrialMapPlacement placements[TRIAL_MAP_PLACEMENT_COUNT];
+    /* Some shipped missions contain nonzero bytes here, including old paths. */
     unsigned char unknown1f50[0xb0];
 } TrialEditorMission;
 

@@ -218,6 +218,7 @@ typedef struct LineTrail {
 
 typedef struct ProjectedQuadEffect {
     VECTOR *points[4];
+    /* AllocateEffect clears this span; the projected-quad code leaves it alone. */
     unsigned char unknown10[68];
     POLY_GT4 quad;
     struct GsCOORDINATE2 *parent;

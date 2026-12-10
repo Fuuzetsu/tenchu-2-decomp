@@ -203,6 +203,7 @@ extern short ActorPlayerInput;
 extern int ActorNearestDistance;
 extern int ActorRadarValue, ActorPreviousRadarValue;
 extern Actor *PlayerSpotter;
+/* Player input resets this pair; no nonzero pointer assignment is known. */
 extern Actor *ActorUnknownE848;
 extern int ActorUnknownE84C;
 

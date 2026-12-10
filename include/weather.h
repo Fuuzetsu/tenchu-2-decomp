@@ -12,6 +12,7 @@ typedef struct WeatherBlock {
     EffectPosition position[WEATHER_PARTICLES_PER_BLOCK];
     EffectPosition velocity;
     unsigned char color[3], pad;
+    /* Rain/snow setup, reset and drawing do not access this span. */
     unsigned char unknownD0[12];
     short time[WEATHER_PARTICLES_PER_BLOCK];
 } WeatherBlock;

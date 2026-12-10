@@ -86,6 +86,7 @@ typedef struct PadInput {
     short buttons;
     short previous;
     short history_age;
+    /* Input/history updates leave this alone; actor reset clears the whole pad. */
     short unknown06;
     unsigned char axes[PAD_AXIS_COUNT];
     short history[PAD_COMMAND_INPUT_COUNT]; /* Newest changed nonzero input first. */
