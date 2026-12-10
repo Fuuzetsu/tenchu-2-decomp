@@ -9,7 +9,7 @@ short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
     short i = 0, used = 0, selected;
 
     for (; i < count; i++) {
-        if (targets[i].flags & 1)
+        if (targets[i].flags & TRIAL_TRAP_TARGET_SELECTED)
             used++;
     }
     i = 0;
@@ -24,7 +24,7 @@ short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
                 nearest = distance;
                 selected = i;
             }
-        } else if (!(targets[i].flags & 1)) {
+        } else if (!(targets[i].flags & TRIAL_TRAP_TARGET_SELECTED)) {
             if (distance < nearest) {
                 nearest = distance;
                 selected = i;
@@ -32,6 +32,6 @@ short FindTrialTrapTarget(int row, int column, TrialTrapTarget *targets,
         }
     }
     if (selected >= 0)
-        targets[selected].flags |= 1;
+        targets[selected].flags |= TRIAL_TRAP_TARGET_SELECTED;
     return selected;
 }

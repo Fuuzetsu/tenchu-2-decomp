@@ -2,6 +2,14 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The trap target's selected bit and two collision probes now use named flags,
+grid dimensions and stored-terrain units. Strict bounds, first-match/tie behavior,
+target reuse and ordered coordinate arithmetic stay intact. The three functions
+retain 852 text bytes; no function/source/storage coverage is added. Evidence is
+.build/trial-trap-units-20261211/. All thirteen images compare exactly; 61
+build-tool tests and Ruff lint/format for 302 Python files pass. Continue the
+mission item-unlock naming and final review reconciliation.
+
 The trial mission checksum now starts from the typed file_id member and names
 its seventeen-word metadata and eight-word placement samples. The first/last
 placement selection, unsigned wrapping and original loop order are unchanged;

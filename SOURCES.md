@@ -1,5 +1,29 @@
 # Provenance
 
+## Trial trap selection and collision units (2026-12-11)
+
+Starting at f708061, the three trap helpers receive names tied to their existing
+typed producers/consumers. InitTrialMapObjects initializes TrialTrapTarget.flags
+with a trap category; FindTrialTrapTarget separately sets/tests the low selected
+bit. TRIAL_TRAP_TARGET_SELECTED names that bit without changing the category mask.
+The two coordinate probes use the existing map dimensions, collision tile/half
+tile size and terrain height step instead of 32/16/200/100/50 literals.
+
+GetTrapCell retains its typed row/column stride calculation and ProbeCoordinate
+retains distance + (offset + center). Surface tagging keeps strict interior tests,
+exact height, the high material nibble and seven action-index bits. Coverage
+keeps its half-height probe, strict node-height comparison and first-hit return.
+Target choice retains signed-short indices, the 32767 distance cap, first ties,
+reuse conditions and negative no-candidate result. No safety checks are added.
+
+FindTrialTrapTarget (292 bytes), TagTrialActionSurface (236) and IsTrialTrapCovered
+(324) all match at their original TRIAL addresses, totaling 852 text bytes. No
+functions, source owners or storage are added, and no sibling code is imported.
+Ignored .build/trial-trap-units-20261211/ retains individual comparisons, source
+hashes, review notes and required logs. All thirteen images compare exactly;
+61 build-tool tests and Ruff lint/format for 302 Python files pass. No game
+runtime checks run.
+
 ## Trial mission checksum ranges (2026-12-11)
 
 Starting at 9e62cca, src/trial.exe/mission_checksum.c replaces the raw mission

@@ -20,6 +20,12 @@ from the remaining unexplained interobject storage.
 
 ## Reviewed increments
 
+- Trial trap helpers: the selected-target flag, grid dimensions and stored
+  collision units now have consistent names. The nearest-target routine keeps
+  its strict tie rule and reuse cases. Surface tagging and coverage preserve
+  ordered probe arithmetic, strict bounds, first-match returns and the seven-bit
+  action index. Three functions retain all 852 text bytes without new ownership.
+
 - Trial mission checksum: the typed file_id member replaces the raw 0x200
   offset. Named sample lengths expose the seventeen metadata words through
   password and eight words from each of the first/last placements. The seed,

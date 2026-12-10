@@ -1,6 +1,6 @@
 #include "trial_map.h"
 
-static inline TrialMapCell *GetTrapCell(TrialMapCell (*layout)[32], int row,
+static inline TrialMapCell *GetTrapCell(TrialMapCell (*layout)[TRIAL_MAP_COLUMNS], int row,
                                       int column)
 {
     return (TrialMapCell *)((char *)layout +
@@ -16,11 +16,14 @@ int IsTrialTrapCovered(TerrainNode *nodes, int count, int row, int column)
 {
     int i = 0;
     TrialMapCell *cell = GetTrapCell(TrialMapLayout, row, column);
-    int x = ProbeCoordinate(-((16 - column) * 200),
-                            TrialTrapProbeOffsets[cell->terrain_rotation][0], 100);
-    int z = ProbeCoordinate((16 - row) * 200,
-                            TrialTrapProbeOffsets[cell->terrain_rotation][1], -100);
-    int y = -((cell->heights >> 8) * 100) + 50;
+    int x = ProbeCoordinate(-((TRIAL_MAP_COLUMNS / 2 - column) * TRIAL_COLLISION_TILE_SIZE),
+                            TrialTrapProbeOffsets[cell->terrain_rotation][0],
+                            TRIAL_COLLISION_HALF_TILE_SIZE);
+    int z = ProbeCoordinate((TRIAL_MAP_ROWS / 2 - row) * TRIAL_COLLISION_TILE_SIZE,
+                            TrialTrapProbeOffsets[cell->terrain_rotation][1],
+                            -TRIAL_COLLISION_HALF_TILE_SIZE);
+    int y = -((cell->heights >> 8) * TRIAL_COLLISION_HEIGHT_STEP) +
+        TRIAL_COLLISION_HEIGHT_STEP / 2;
 
     for (; i < count; i++) {
         if (nodes[i].x1 < x && x < nodes[i].x2 &&

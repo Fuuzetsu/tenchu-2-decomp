@@ -286,8 +286,10 @@ typedef struct TrialObjectDefinition {
     } heights;
 } TrialObjectDefinition;
 
+enum { TRIAL_TRAP_TARGET_SELECTED = 1 };
+
 typedef struct TrialTrapTarget {
-    short flags; /* Low bit records an already selected target. */
+    short flags; /* Trap category plus TRIAL_TRAP_TARGET_SELECTED. */
     unsigned short cell; /* Row in the high byte, column in the low byte. */
 } TrialTrapTarget;
 
