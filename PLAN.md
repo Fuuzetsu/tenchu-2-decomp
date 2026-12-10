@@ -1,5 +1,23 @@
 # Tenchu 2 Japanese matching decompilation
 
+## Resumed humanisation (2026-12-10)
+
+The user resumed the full readable-source/data-ownership goal. All 1,500 game C
+instances remain matching, with twenty reviewed handwritten instances separate;
+SDK recovery remains excluded. Continue evidence-based source interpretation and
+storage boundaries, including the two explicit trial source-form debts below.
+
+Story resource loading now names fixed/remapped character texture modes,
+costume-archive uploads and object texture reuse. The selected-character switch
+uses established actor identities while retaining its default Tatsumaru route.
+Catalog declarations share their existing 106/188/13-entry extents. Three
+functions retain 5,148 text bytes; name tables retain 1,176 data and 2,377 literal
+bytes. Evidence is .build/story-texture-modes-20261210/. All thirteen images
+compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python files
+pass. No function/source/storage counts change. Next: remaining engine source
+review and the trial source-form debts; do not repeat the documented failed
+radar value helpers or ordinary progress-save/control-record candidates.
+
 ## Paused checkpoint (2026-12-06)
 
 Stopped after the story-map increment at the user's request. All 1,500 game C

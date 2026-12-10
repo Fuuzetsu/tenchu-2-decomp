@@ -2,7 +2,7 @@
 
 int sprintf(char *destination, const char *format, ...);
 
-ModelHeader *LoadStoryCharacter(short mode, char *name)
+ModelHeader *LoadStoryCharacter(short texture_mode, char *name)
 {
     char path[64];
     RECT rect;
@@ -15,15 +15,16 @@ ModelHeader *LoadStoryCharacter(short mode, char *name)
     short clut_x, clut_y, x, y;
     unsigned short page;
 
-    if (mode < 0) {
-        mode = mode < -1 ? 4 : 0;
+    if (texture_mode < STORY_CHARACTER_TEXTURE_FIXED) {
+        texture_mode = texture_mode < STORY_CHARACTER_TEXTURE_LOAD_FIXED ?
+            STORY_CHARACTER_TEXTURE_REMAP : STORY_CHARACTER_TEXTURE_FIXED;
         sprintf(path, StoryFaceArchiveFormat, StoryCharacterDirectory, name);
         data = LoadFile(path);
         bundle = RelocatePointerBundle(data);
         for (index = 0; index < (bundle->count & 0x7fffffff); index++) {
             data = bundle->entries[index];
             image = PrepareStoryPaletteImage(data);
-            if (!mode) {
+            if (texture_mode == STORY_CHARACTER_TEXTURE_FIXED) {
                 rect.x = image->px;
                 rect.y = image->py;
                 rect.w = image->pw;
@@ -59,7 +60,7 @@ ModelHeader *LoadStoryCharacter(short mode, char *name)
     data = LoadFile(path);
     model = CreateModelInstance(data);
     FreeModelInstance(model);
-    if (!mode)
+    if (texture_mode == STORY_CHARACTER_TEXTURE_FIXED)
         return data;
     /* Retail reads the freed temporary instance while patching its header. */
     face = model->header->faces;

@@ -112,7 +112,7 @@ char *StoryCharacterNames[STORY_CHARACTER_MODEL_COUNT] = {
 
 /* These indices are script model IDs minus STORY_CHARACTER_MODEL_COUNT.
  * Repeated names retain their original shared pointers. */
-char *StoryObjectNames[STORY_MODEL_COUNT - STORY_CHARACTER_MODEL_COUNT] = {
+char *StoryObjectNames[STORY_OBJECT_MODEL_COUNT] = {
     "AYAA", /* 0 */
     "AYAA", /* 1 */
     "AYAA_2", /* 2 */

@@ -18,7 +18,7 @@ void LoadStoryScript(int resource)
     WeaponDefinition *weapon;
     short *portrait;
     SVECTOR *dimensions;
-    short texture, previous_model;
+    short texture_mode, previous_model;
     unsigned int model;
     unsigned int caption_offset, portrait_offset, region_offset;
     unsigned int expression_offset, effect_offset;
@@ -104,7 +104,7 @@ void LoadStoryScript(int resource)
             ((char *)StoryScript + StoryScript->animation_offset[actor + 1]);
         StoryActorAnimations[actor] = block;
         model = (unsigned short)block->animation.model;
-        texture = 0;
+        texture_mode = STORY_CHARACTER_TEXTURE_FIXED;
         previous_model = -1;
         if (block->animation.model < STORY_CHARACTER_MODEL_COUNT)
         {
@@ -112,32 +112,33 @@ void LoadStoryScript(int resource)
             {
                 switch (SaveState->selected_character)
                 {
-                case 0:
+                case ACTOR_KIND_RIKIMARU:
                     if (block->animation.model == STORY_MODEL_RIKI2 ||
                         block->animation.model == STORY_MODEL_RIKIMARU ||
                         block->animation.model == STORY_MODEL_RIKI3)
                     {
-                        texture = -1;
+                        texture_mode = STORY_CHARACTER_TEXTURE_LOAD_FIXED;
                         if (block->animation.model == STORY_MODEL_RIKI3)
-                            texture = -2;
+                            texture_mode = STORY_CHARACTER_TEXTURE_LOAD_REMAP;
                         previous_model = block->animation.model;
                         block->animation.model = StoryCostumeModels[block->animation.model];
                     }
                     break;
-                case 1:
+                case ACTOR_KIND_AYAME:
                     if (block->animation.model == STORY_MODEL_AYAME)
                     {
                         previous_model = model;
-                        texture = -1;
+                        texture_mode = STORY_CHARACTER_TEXTURE_LOAD_FIXED;
                         block->animation.model = StoryCostumeModels[STORY_MODEL_AYAME];
                     }
                     break;
                 default:
+                    /* Tatsumaru's route is also the fallback for other values. */
                     if (model == STORY_MODEL_TATU2 || model == STORY_MODEL_TATU2_M ||
                         (short)model == STORY_MODEL_TATUMARU)
                     {
                         previous_model = model;
-                        texture = -1;
+                        texture_mode = STORY_CHARACTER_TEXTURE_LOAD_FIXED;
                         block->animation.model = StoryCostumeModels[(short)model];
                     }
                     break;
@@ -147,20 +148,21 @@ void LoadStoryScript(int resource)
             {
                 if (block->animation.model < STORY_MODEL_RIKI3)
                     StoryVisuals[block->animation.model] = CreateModelInstance(
-                        LoadStoryCharacter(texture, StoryCharacterNames[block->animation.model]));
+                        LoadStoryCharacter(texture_mode, StoryCharacterNames[block->animation.model]));
                 else if (block->animation.model < STORY_COSTUME_MODEL_COUNT)
                 {
-                    if (!texture)
-                        texture = 4;
+                    if (texture_mode == STORY_CHARACTER_TEXTURE_FIXED)
+                        texture_mode = STORY_CHARACTER_TEXTURE_REMAP;
                     StoryTextureModels[StoryCharacterTextureSlot] = block->animation.model;
                     StoryVisuals[block->animation.model] = CreateModelInstance(
-                        LoadStoryCharacter(texture, StoryCharacterNames[block->animation.model]));
+                        LoadStoryCharacter(texture_mode, StoryCharacterNames[block->animation.model]));
                 }
                 else
                 {
                     StoryTextureModels[StoryCharacterTextureSlot] = block->animation.model;
                     StoryVisuals[block->animation.model] = CreateModelInstance(
-                        LoadStoryCharacter(4, StoryCharacterNames[block->animation.model]));
+                        LoadStoryCharacter(STORY_CHARACTER_TEXTURE_REMAP,
+                                           StoryCharacterNames[block->animation.model]));
                 }
                 sprintf(path, StoryFaceArchiveFormat, StoryEventDirectory,
                         StoryCharacterNames[block->animation.model]);
@@ -197,7 +199,8 @@ void LoadStoryScript(int resource)
             if (!StoryVisuals[block->animation.model])
                 StoryVisuals[block->animation.model] = CreateModelInstance(
                     LoadStoryObject(StoryObjectNames[
-                        block->animation.model - STORY_CHARACTER_MODEL_COUNT], 1));
+                        block->animation.model - STORY_CHARACTER_MODEL_COUNT],
+                        STORY_OBJECT_LOAD_TEXTURE));
             StoryActorMotions[actor].visual.model = StoryVisuals[block->animation.model];
             StoryActorMotions[actor].shadow_size = 0;
             StoryActorMotions[actor].is_sprite = 0;

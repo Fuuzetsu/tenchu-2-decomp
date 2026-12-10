@@ -33,7 +33,23 @@ enum StoryModelId {
     STORY_MODEL_HOTARU_SPRITE = 287,
     STORY_MODEL_ISARIBI_SPRITE = 288,
     STORY_CLOTHING_MODEL_START = 290,
-    STORY_MODEL_COUNT = 294
+    STORY_MODEL_COUNT = 294,
+    STORY_OBJECT_MODEL_COUNT = STORY_MODEL_COUNT - STORY_CHARACTER_MODEL_COUNT
+};
+
+/* Negative modes load the costume texture archive before loading the model.
+ * The loader maps -1 to fixed placement and every smaller value to remapping;
+ * any nonzero nonnegative mode also remaps the model's texture coordinates. */
+enum StoryCharacterTextureMode {
+    STORY_CHARACTER_TEXTURE_LOAD_REMAP = -2,
+    STORY_CHARACTER_TEXTURE_LOAD_FIXED = -1,
+    STORY_CHARACTER_TEXTURE_FIXED = 0,
+    STORY_CHARACTER_TEXTURE_REMAP = 4
+};
+
+enum StoryObjectTextureMode {
+    STORY_OBJECT_REUSE_TEXTURE = 0,
+    STORY_OBJECT_LOAD_TEXTURE = 1
 };
 
 typedef struct StoryScreenEffect {
@@ -97,8 +113,10 @@ extern PointerBundle *StoryFaceArchives[STORY_FACE_ACTOR_COUNT];
 extern short StoryFaceOwners[STORY_MODEL_COUNT];
 extern void *StoryVisuals[STORY_MODEL_COUNT];
 extern short StoryPortraitSlot, StoryCharacterTextureSlot, StorySpriteSlot;
-extern short StoryTextureModels[STORY_CHARACTER_TEXTURE_SLOTS], StoryCostumeModels[];
-extern char *StoryCharacterNames[], *StoryObjectNames[];
+extern short StoryTextureModels[STORY_CHARACTER_TEXTURE_SLOTS];
+extern short StoryCostumeModels[STORY_COSTUME_MODEL_COUNT];
+extern char *StoryCharacterNames[STORY_CHARACTER_MODEL_COUNT];
+extern char *StoryObjectNames[STORY_OBJECT_MODEL_COUNT];
 extern void *StoryPictures[STORY_PICTURE_COUNT];
 
 void LoadStoryScript(int resource);
@@ -107,8 +125,8 @@ void FreeStoryScene(void);
 int LookupStoryMap(short resource);
 void LoadStoryTextureArchive(char *path);
 int UploadStoryTextureArchive(void *data);
-ModelHeader *LoadStoryCharacter(short mode, char *name);
-ModelHeader *LoadStoryObject(char *name, int mode);
+ModelHeader *LoadStoryCharacter(short texture_mode, char *name);
+ModelHeader *LoadStoryObject(char *name, int load_texture);
 GsSPRITE *LoadStorySprite(char *name, short scale);
 ModelHeader *LoadStoryClothing(char *name);
 ModelInstance *SetStoryClothingTexture(ModelInstance *model, int identity);

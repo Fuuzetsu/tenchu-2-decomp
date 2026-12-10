@@ -1,5 +1,42 @@
 # Provenance
 
+## Story character and object texture modes (2026-12-10)
+
+Starting at fed6d25, LoadStoryScript's signed short texture selector and the
+LoadStoryCharacter interface now name their four used modes. Zero keeps fixed
+texture coordinates; four remaps the loaded model into the current character
+texture slot. Negative values additionally load the character texture archive:
+-1 normalizes to fixed placement, while every value below -1 normalizes to four.
+All positive nonzero inputs still remap; the implementation does not constrain
+the accepted inputs to the four named values. The signed comparison, narrowing,
+image/palette upload order, model patching and slot decrement remain unchanged.
+
+The original saved character byte is copied to CurrentCharacter in main.c and
+uses the already established ActorKind values for the playable characters.
+The story costume switch now names Rikimaru/Ayame. Its default still handles
+Tatsumaru and every other byte value, rather than adding a restricted third case.
+The RIKI3 costume alone selects the negative remapped upload; cached old/new
+models and shared facial ownership retain their original order. Model basenames
+remain resource identities, without inferred costume appearance.
+
+LoadStoryObject's mode is a load_texture flag: every nonzero value uploads the
+event texture archive. Zero temporarily increments StorySpriteSlot to reuse the
+preceding allocation, then the ordinary final decrement restores the cursor.
+The sole current loader call names the upload request; the zero-input behavior
+is documented without adding a caller. Both character/object helpers retain
+their existing read of a freed temporary model instance during header patching.
+
+Public declarations now share the already owned catalog bounds: 106 character
+names, 188 object names derived from the model-domain endpoints, and thirteen
+costume substitutions. No arrays are extended or new storage claimed. Evidence
+comes from matched T2 callers/helpers/catalogs; no sibling implementation or
+knowledge is imported in this increment. The three changed function instances
+retain 5,148 text bytes, and the name-table unit retains 1,176 data plus 2,377
+literal bytes. Metadata and logs are .build/story-texture-modes-20261210/.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No runtime checks were run, and function,
+source and storage counts are unchanged.
+
 ## Story-map table and Sea Battle briefing identity (2026-12-06)
 
 Starting at 37d0293, all 142 map halfwords in StoryMapTable use the established

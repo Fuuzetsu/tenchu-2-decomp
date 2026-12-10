@@ -2,7 +2,7 @@
 
 int sprintf(char *destination, const char *format, ...);
 
-ModelHeader *LoadStoryObject(char *name, int mode)
+ModelHeader *LoadStoryObject(char *name, int load_texture)
 {
     char path[64];
     RECT rect;
@@ -14,7 +14,7 @@ ModelHeader *LoadStoryObject(char *name, int mode)
     short clut_x, clut_y, x, y;
     int index, vertex;
 
-    if (mode) {
+    if (load_texture) {
         sprintf(path, StoryFaceArchiveFormat, StoryEventDirectory, name);
         data = LoadFile(path);
         bundle = RelocatePointerBundle(data);
@@ -36,6 +36,7 @@ ModelHeader *LoadStoryObject(char *name, int mode)
         }
         FreePointerBundle(bundle);
     } else {
+        /* Reuse the previous allocation; the final decrement restores the cursor. */
         StorySpriteSlot++;
     }
     sprintf(path, StoryModelFormat, StoryEventDirectory, name);

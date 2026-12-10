@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Story texture modes: shared names connect fixed/remapped model coordinates,
+  negative costume-archive upload modes and object texture reuse. The saved
+  character cases name Rikimaru/Ayame while preserving the default Tatsumaru
+  route. Existing catalog extents now agree in public declarations. Three
+  functions retain 5,148 text bytes and the name tables retain 3,553 initialized
+  bytes; invalid modes, slot order and the freed temporary-instance reads remain.
+  No additional function/source/storage coverage is claimed.
+
 - Story-map identities: all 142 resource/map pairs use verified map names and
   shared halfword-field/stride/count constants. Original EVT headers agree with
   the table, and E52/E53 captions identify map 20's Sea Battle briefing role.
