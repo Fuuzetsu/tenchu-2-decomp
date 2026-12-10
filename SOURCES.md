@@ -1,5 +1,40 @@
 # Provenance
 
+## Trial radar selection policy (2026-12-11)
+
+Starting at 409b5d0, UpdateCurrentActorInput in trial/datamng.bin at
+0x800cc76c..0x800ce000 gains a complete scalar lvalue-output policy in place of
+its standalone self-assignment. Local-alert actors preserve the accumulated
+value; combat targeting the player selects zero; a nonpositive accumulator is
+preserved; remaining combat selects ACTOR_RADAR_DISTANCE_ALERTED. Unlike the
+previous partial-macro idea, every path defines the output, and the nonpositive
+fallback is included. The call uses the shared accumulator as that output.
+
+The prior positive-first complete policy merged the positive/nonpositive store
+and grew four bytes. Expressing preservation first and the alert as the default
+keeps the two redundant writebacks distinct. The pinned GCC 2.8.1 trace retains
+stores 2418 and 2454 through allocation, then marks both deleted in jump2. The
+local-category read keeps V1 as its address and V0 as its value. The complete
+6,292-byte function matches SHA-256
+10b1671af32b52255c8a1ba1ddb4841cefb28d24462cf51aaeadc79dce34bdd0;
+the frame remains 408 bytes. Ordinary return-value and output-pointer function
+forms produce 6,288 bytes; the conventional do/while macro wrapper produces
+6,296. None of those alternatives is adopted, and no compiler profile changes.
+
+Read-only ../tenchu-decomp/src/{main.exe,trial.exe}/THINK.C at revision
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplies a precedent for complete output
+statement macros (UPDATE_IDLE_LOOK_PAD and RESET_TRIAL_ALERT_DURATION). Its
+radar policy is different and no implementation is imported. The selected
+macro name/spelling is a readable reconstruction, not a claim of recovered T2
+symbols. No runtime checks, SDK work, added source owners or new functions are
+involved. Evidence, compiler traces, candidate hashes and full comparison logs
+are in .build/radar-policy-branches-20261211/. Progress-save ordering remains
+unfinished.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 61 build-tool tests and Ruff lint/format checks for
+302 Python files. No game runtime validation is added or run.
+
 ## Renewed source-form recovery (2026-12-11)
 
 At fa02aaf the user requested plausible, human-written C replacements for both

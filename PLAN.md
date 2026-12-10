@@ -9,19 +9,17 @@ Another 579 distinct C files own game data/storage, for 1,323 game C files total
 The existing 36 SDK C instances remain excluded. There is no unread-function
 queue or newly identified unmatched game body.
 
-Two matching source forms remain explicitly unfinished:
+One matching source form remains explicitly unfinished: UpdateTrialProgressSave
+uses local volatile views to preserve the input-reset and initialization-flag
+ordering. The trial actor-input radar form is now replaced by a complete
+distance-selection policy, matching all 6,292 text bytes.
 
-1. UpdateTrialProgressSave uses local volatile views to preserve the input-reset
-   and initialization-flag ordering.
-2. Trial UpdateCurrentActorInput uses a self-assignment to retain the discarded
-   radar read in the original registers.
-
-The user has requested plausible, human-written C replacements for both forms.
-They are active recovery work, not exceptions awaiting acceptance. Work through
-them one at a time using compiler intermediate output and meaningful source
-operations; do not repeat rejected candidates as new work or hide a workaround
-in a helper. The independent review/ownership pass is complete, but these two
-forms still prevent completion.
+The user has requested plausible, human-written C for the remaining progress-save
+form. It is active recovery work, not an exception awaiting acceptance. Continue
+using compiler intermediate output and meaningful source operations; do not
+repeat rejected candidates as new work or hide a workaround in a helper. The
+independent review/ownership pass is complete, but progress-save still prevents
+completion.
 Unknown original field meanings, unaccessed stack objects and unreferenced
 storage retain explicit, bounded descriptions; they do not create
 an SDK queue or justify invented names/types.
@@ -31,13 +29,26 @@ notes, 129 in explicitly scoped subsystem reviews and 63 in a fresh read-through
 These are disjoint review-record categories, not newly recovered functions.
 The read-through led to checksum, trap-unit and item-placement cleanup above the
 previous source baseline. Evidence is .build/final-review-census-20261211/;
-docs/HUMANISATION.md and docs/BOUNDARIES.md record the limits. The latest source
-checkpoint is 19330f2: thirteen exact images, 61 build-tool tests and successful
-Ruff lint/format for 302 Python files. No runtime checks or release work.
+docs/HUMANISATION.md and docs/BOUNDARIES.md record the limits. The radar-policy
+increment passes thirteen exact image comparisons, 61 build-tool tests and Ruff
+lint/format for 302 Python files. No runtime checks or release work.
 
-## Continuing source-form review (2026-12-11)
+## Trial radar source form resolved (2026-12-11)
 
-The renewed source-form pass has not replaced either exception. A complete
+The complete SELECT_COMBAT_RADAR_DISTANCE output macro replaces the standalone
+self-assignment. It preserves the accumulated value for local-alert actors,
+reports zero for combat against the player, preserves an existing nonpositive
+value, and otherwise selects the alerted sentinel. Every arm defines its output;
+there is no missing fallback or isolated preservation shim. The nonpositive
+case precedes the default alert, allowing GCC to delete both redundant
+writebacks independently after allocation. All 6,292 bytes and the 408-byte
+frame match. Ordinary return/output-pointer functions and a do/while macro were
+compared but do not match. Evidence is .build/radar-policy-branches-20261211/.
+The progress-save ordering form remains the next and only source-form task.
+
+## Earlier source-form review (2026-12-11)
+
+The earlier source-form pass did not replace either exception. A complete
 ordinary progress-save initialization helper still differs in the same twelve
 entry words. A diagnostic without the first scheduling pass reproduces that
 entry, but changes the rest of the function to 5,100 bytes and changes the switch

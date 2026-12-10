@@ -3,8 +3,9 @@
 All 1,501 currently inventoried game C instances have byte-matching source.
 The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. The source-review census now covers all those C instances,
-with the two explicit source-form debts below still open. Matching coverage and
-review coverage remain distinct from accepting those forms as finished.
+with the progress-save ordering form below still open. The trial radar form now
+has a complete matching selection policy. Matching coverage and review coverage
+remain distinct from finishing the remaining source form.
 
 TRIAL's authored main after CRT startup is now recovered and included through
 an explicit disjoint game range. All five executable startup transfers resolve
@@ -14,8 +15,8 @@ the boundary ledger records preserved libraries, assets and unexplained gaps.
 The manifest currently owns 1,323 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Of the C files, 744 contain owned functions and 579
-are data/storage-only. These counts describe the scope; the two source-form
-debts are not counted as finished humanisation.
+are data/storage-only. These counts describe the scope; the progress-save form
+is not counted as finished humanisation.
 
 The [boundary review](BOUNDARIES.md) separates preserved libraries and artwork
 from the remaining unexplained interobject storage.
@@ -32,9 +33,17 @@ initializer and retained empty/zero-return entries. Their complete empty bodies
 are intentional; no unsupported semantic names or parameters are invented.
 Current hashes and the per-unit index are in
 `.build/final-review-census-20261211/`. This reconciliation adds no functions or
-storage and does not close either source-form debt.
+storage. The later radar increment below closes one of the two source-form debts
+identified during that reconciliation.
 
 ## Reviewed increments
+
+- Trial combat radar: a complete output-selection macro replaces the standalone
+  self-assignment. Local-alert actors preserve the accumulated distance; combat
+  against the player reports zero; other combat preserves a nonpositive value
+  or selects the alerted sentinel. Every path defines the output, including the
+  nonpositive fallback. All 6,292 text bytes and the 408-byte frame match with
+  the existing compiler profile. No function or storage coverage is added.
 
 - Mission item unlock placement: separate names distinguish the absent record
   marker and packed coordinate bias. A scalar decoder exposes the 1,000-unit
@@ -1251,7 +1260,7 @@ storage and does not close either source-form debt.
 | Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
 | Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Visible roster, registry and error-buffer storage is owned; original registry/message declaration bounds and unused stack types remain unknown. Other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
 | Wall/ledge/body-drag control and grapple launch/status/flight/rope/aim trace | 26 C instances in 11 distinct sources; 22,756 matching text bytes | Other actor/item input and storage remain separate; unidentified terrain transitions and stack intervals stay explicit. Earlier grapple/ledge interface reviews overlap. |
-| Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source-form debt remains open. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
+| Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source form is resolved by the later complete selection policy. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
 | Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |
 | Actor item entry/playback, positional audio, rumble, flame sprites, shadows and thinking/input helpers | 35 C instances in 17 distinct sources; 15,292 matching text bytes | Shared engine/resource/input reviews and data ownership remain separate. The empty entries have no proven semantic names; other changed callers receive cue naming only. Prior actor/item/effect interfaces overlap. |
 | Shared allocator, file hash/pointer bundles, controller protocol, TIM/sprite/background and loading/debug helpers | 120 C instances in 17 distinct sources; 32,976 matching text bytes | Wider data ownership and two trial source forms remain. Sony calls stay external; earlier engine/storage/menu reviews overlap. |
@@ -1367,45 +1376,27 @@ or either source-form debt below.
   compiler profile. GCC's volatile-resource conflict checks explain the
   results-page delay-slot counterexample independently of source ordering.
   See `.build/progress-source-form-20261211/evidence.json`.
-- `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
-  `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
-  The matching compiler removes its store after allocation. The original source
-  spelling remains unknown; the earlier conditional-value candidate loses four
-  bytes and adds a second category test. Keep this explicit reconstruction under
-  review rather than treating the entire actor input dispatcher as humanised.
-  A complete conditional-value expression and an early-return value helper also
-  fail (6280/6288 bytes); both retain a common store instead of the original
-  branch-local stores. See .build/trial-radar-humanisation-20261205/.
-  Passing the prior accumulator into the policy also retains a common store
-  (6272 bytes); a conditional update with stores only in the changing arms loses
-  the discarded read (6276 bytes). See .build/trial-radar-policy-20261205/. Neither
-  closes this debt, and the older ignored-return update helpers are already
-  rejected rather than a fresh avenue to retry.
-  Taking the signed minimum with the no-distance sentinel also fails: the
-  compiler retains an extra comparison/store, producing 6,320 bytes. See
-  `.build/trial-radar-minimum-20261205/evidence.json`; this is not an explanation
-  for the original discarded read.
-  Grouping radar publication with real weapon preparation also fails: 6,308
-  bytes, a duplicated weapon test and a shared alerted/nonpositive store. The
-  discarded read remains in different registers. See
-  `.build/trial-combat-prepare-20261210/evidence.json`; the matching source stays
-  unchanged, and this candidate does not close the debt.
-  Extending that operation through the combat callback, attack filtering and
-  lost-sight updates also fails: 6,312 bytes, the same duplicated weapon test
-  and common radar store, plus a changed saved-register lifetime for input.
-  The original 408-byte frame remains, but the discarded read still uses the
-  wrong register pair. See `.build/trial-combat-step-20261211/evidence.json`;
-  this complete-operation extension should not be retried as a new hypothesis.
-  Further value-selection forms also fail: caching the raw category retains
-  6,292 bytes but changes sixteen words; a complete output-parameter getter
-  changes seventeen words at the same size. Separating selection/publication
-  retains a writeback, and an optional output result adds a stack slot. Shared
-  minimum-distance accumulation does not fold the no-distance limit under this
-  compiler. A complete output macro can reproduce the discarded-read branch,
-  but retains the nonpositive writeback and grows four bytes; dropping that
-  fallback would just hide the current reconstruction. These are rejected
-  diagnostic forms, not new humanisation coverage. See
-  `.build/radar-source-form-20261211/evidence.json`.
+
+## Resolved radar source form
+
+`src/trial/datamng.bin/actor_input.c` now computes its combat contribution through
+SELECT_COMBAT_RADAR_DISTANCE. The complete lvalue-output policy specifies all
+four outcomes, including preservation of an already nonpositive value before
+the default alerted value. Passing the shared accumulator as the output lets
+GCC remove the two redundant publications separately after register allocation.
+The category-10 load retains the original address/value registers; all 6,292
+text bytes and the 408-byte frame match. The macro does not omit a fallback or
+wrap only the old self-assignment. Its name and exact original spelling are
+reconstruction choices, not recovered T2 symbols.
+
+The earlier positive-first output policy merged the nonpositive writeback and
+grew four bytes. Inspecting that branch merge led to the explicit preservation
+case and default-alert form. Ordinary inline value/output-pointer alternatives
+remain four bytes short; a do/while wrapper grows four bytes. T1's complete
+output statement macros provide a style precedent only, not proof of T2 source.
+Source hashes, linked comparisons and identical-object RTL traces are retained
+in `.build/radar-policy-branches-20261211/`; the earlier rejected experiments
+remain documented in SOURCES.md and their individual evidence directories.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order
@@ -1413,8 +1404,8 @@ does not provide an alternative byte match.
 
 ## Remaining review
 
-The user has requested plausible, human-written C replacements for both source
-forms above. They remain active recovery work, not accepted exceptions. There
+The user has requested plausible, human-written C for the remaining progress-save
+ordering form. It remains active recovery work, not an accepted exception. There
 is no separate unread-function queue after the final reconciliation. Unknown
 original names/types and preserved interobject gaps remain documented limitations
 rather than invented recovery.

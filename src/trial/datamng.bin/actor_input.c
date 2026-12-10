@@ -7,6 +7,19 @@ int abs(int value);
 #define LOCAL_ALERT_ACTOR(actor) \
     (((actor)->kind & ACTOR_KIND_GROUP_MASK) == 0x10)
 
+/* Local-alert actors preserve the accumulated distance. Other combat takes
+ * priority when aimed at the player, then preserves any existing alert. */
+#define SELECT_COMBAT_RADAR_DISTANCE(actor, result) { \
+    if (LOCAL_ALERT_ACTOR(actor)) \
+        (result) = ActorNearestDistance; \
+    else if ((actor)->target == PlayerActor) \
+        (result) = 0; \
+    else if (ActorNearestDistance <= 0) \
+        (result) = ActorNearestDistance; \
+    else \
+        (result) = ACTOR_RADAR_DISTANCE_ALERTED; \
+}
+
 short UpdateCurrentActorInput(void)
 {
     short input = 0;
@@ -342,17 +355,7 @@ short UpdateCurrentActorInput(void)
         }
         break;
     case ACTOR_AWARENESS_COMBAT:
-        if (LOCAL_ALERT_ACTOR(CurrentActor))
-        {
-            /* This category leaves the radar distance unchanged. The matching
-             * compiler removes the store after register allocation, retaining
-             * the original read and its separate address register. */
-            ActorNearestDistance = ActorNearestDistance;
-        }
-        else if (CurrentActor->target == PlayerActor)
-            ActorNearestDistance = 0;
-        else if (ActorNearestDistance > 0)
-            ActorNearestDistance = ACTOR_RADAR_DISTANCE_ALERTED;
+        SELECT_COMBAT_RADAR_DISTANCE(CurrentActor, ActorNearestDistance);
         if (!(CurrentActor->flags & ACTOR_WEAPON_DRAWN) && CurrentActor->motion.action != ACTOR_ACTION_COMBAT_ALERT)
             ChangeCurrentActorAction(ACTOR_ACTION_DRAW_WEAPON, 1);
         if (CurrentActorThinking->behavior == ACTOR_BEHAVIOR_CONFUSED_HURT)
