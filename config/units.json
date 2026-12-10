@@ -15104,6 +15104,24 @@
         "size": 2048,
         "symbol": "TrialMenuCardSettings1"
       }
+    },
+    {
+      "source": "src/trial.exe/editor_auxiliary_vector0.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcc30",
+        "size": 16,
+        "symbol": "TrialEditorAuxiliaryVector0"
+      }
+    },
+    {
+      "source": "src/trial.exe/editor_auxiliary_vector1.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcc40",
+        "size": 16,
+        "symbol": "TrialEditorAuxiliaryVector1"
+      }
     }
   ],
   "trial/datamng.bin": [

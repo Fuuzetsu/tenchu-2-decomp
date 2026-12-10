@@ -2,6 +2,15 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The editor's two auxiliary vectors now have resident owners at their original
+addresses, adding 32 external BSS bytes and two C files (1,321 distinct game C
+files). Fresh entry still writes XYZ only; no reader, extra clearing, use of
+the pad words or inferred semantic role is added. Their bindings move from
+the overlay to the resident symbol map. Evidence is
+.build/editor-auxiliary-storage-20261211/. Continue the remaining-span inventory
+and two trial source-form debts. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass.
+
 The two card-settings caches now own their complete 2 KiB intervals. Each source
 uses sixteen record-sized slots while the public extern stays unsized; actual
 directory scans and compaction still use fifteen entries. No role is invented

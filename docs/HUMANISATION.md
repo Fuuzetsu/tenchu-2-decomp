@@ -5,12 +5,18 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,319 distinct game C files and six distinct assembly
+The manifest currently owns 1,321 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Editor auxiliary vectors: the two sixteen-byte resident intervals gain
+  neutral VECTOR owners. Fresh-entry XYZ writes and untouched pad words remain;
+  no recovered reader establishes another role. Symbol bindings now live with
+  the resident owners. Two C files add 32 external BSS bytes without function
+  or initialized-file-byte credit.
 
 - Card-settings cache storage: both 2 KiB intervals gain typed owners. Sixteen
   record-sized slots represent each physical extent; only fifteen directory

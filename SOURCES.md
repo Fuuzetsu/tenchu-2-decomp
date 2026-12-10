@@ -1,5 +1,24 @@
 # Provenance
 
+## Resident editor auxiliary vectors (2026-12-11)
+
+Starting at 2416386, TrialEditorAuxiliaryVector0 and TrialEditorAuxiliaryVector1
+gain resident VECTOR owners at 0x800bcc30 and 0x800bcc40. The intervals follow
+TrialEditorTarget and end at TrialMapObjectModels at 0x800bcc50. InitTrialEditor
+writes only their XYZ words on fresh entry; no other recovered source consumer
+reads them. The existing neutral names and VECTOR layout are retained without
+assigning a camera/rotation meaning or adding reads, clears or pad-word stores.
+
+Their linker fallback bindings move from trial_mapmake.bin.symbols.ld to
+trial.exe.symbols.ld, alongside the resident eye/target vectors. Overlay lookup
+inherits those bindings as before, and the definitions remain resident across
+module reloads. Two C files (1,321 distinct game C sources) own 32 external BSS
+bytes; no functions or initialized file bytes are added. Ignored
+.build/editor-auxiliary-storage-20261211/ records source hashes, linked addresses
+and extents, and required checks. No sibling knowledge is imported and no game
+runtime checks are run. All thirteen complete images compare exactly; 57
+build-tool tests and Ruff lint/format for 302 Python files pass.
+
 ## Trial card-settings cache storage (2026-12-11)
 
 Starting at c90d29d, TrialMenuCardSettings0 and TrialMenuCardSettings1 gain C
