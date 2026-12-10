@@ -7,6 +7,16 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+The terrain chunk builder now uses a typed vertex/face scratchpad view and
+individually retains all 4,536 text and sixteen sdata bytes. Four opaque-field
+cases now document observed writes/copies and the lack of interpreted readers.
+No semantic names or capacities are inferred from those absent reads. Evidence
+is .build/terrain-scratch-and-opaque-fields-20261210/. A refreshed storage
+inventory is .build/storage-review-20261210/unowned-spans.json; no new owners
+are claimed. All thirteen images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. Continue the remaining trial source forms
+and storage boundaries.
+
 Trial chunk geometry now names its local center/corner bounds, world root
 placement and object-lighting neighbor transforms. Four functions retain 6,212
 text bytes and their units retain 56 initialized bytes. The authored lighting

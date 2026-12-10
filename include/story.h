@@ -97,7 +97,7 @@ typedef struct StoryMotion {
     } visual;
     ModelInstance *attachments[STORY_ATTACHMENT_COUNT];
     StoryAnimation *animation;
-    unsigned int unknown1dc;
+    unsigned int unknown1dc; /* Actor load clears it; motion/drawing do not read it. */
     int model_id;
     short shadow_size, is_sprite;
 } StoryMotion;

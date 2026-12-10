@@ -1,5 +1,41 @@
 # Provenance
 
+## Terrain scratch layout and opaque-field review (2026-12-10)
+
+Starting at c323c5a, BuildTrialTerrainChunk now views its scratchpad as one
+TrialTerrainChunkScratch containing an eight-byte SVECTOR followed by ModelFace.
+The existing vertex and face pointers select those members at 0x1f800000 and
+0x1f800008. No scratch storage, ownership, lifetime or data-flow change is made.
+The complete function individually matches all 4,536 text and sixteen sdata
+bytes with the original GP-relative merge flag. The unexplained sixteen-byte
+stack interval remains explicit and is unrelated to this scratchpad layout.
+
+A focused member/caller review distinguishes four opaque-field cases from
+unfinished semantic naming. TextureAnimationEffect.unknown31 is cleared by the
+whole-effect allocator and has no interpreted animation consumer. The scrolling
+fields unknown14/unknown15 are explicitly zeroed by GAME map configuration and
+TRIAL mission setup; neither scroll callback reads them. Effect dispatch passes
+the slot to the known animation/scroll handlers; GPU calls receive constructed
+rectangles/packets, not the opaque tail. No asynchronous or hardware role is
+inferred for these bytes.
+
+TrialMapCell.unknown9 is cleared in decoding and editor preview setup, and whole
+cell copies carry it into the editor brush. The packed rotation reads in terrain
+construction consume only the first word, not byte nine. No recovered terrain,
+placement or editor consumer interprets it. StoryMotion.unknown1dc is explicitly
+zeroed during actor loading; motion, actor/sprite drawing, faces, flames and
+effect commands consume other members. These observations are now documented
+at the declarations while the unknown names, widths and explicit stores remain.
+They do not establish the developers' intended names or justify deleting fields.
+
+Evidence and source hashes are .build/terrain-scratch-and-opaque-fields-20261210/.
+This increment adds no functions, source ownership or storage coverage. It uses
+matched T2 callers and implementations; no sibling source or knowledge is
+imported. All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run. The two
+trial source-form debts and other unidentified fields remain separate. A refreshed read-only span inventory at c323c5a is stored in
+.build/storage-review-20261210/unowned-spans.json; it promotes no capacities.
+
 ## Trial chunk coordinates and lighting neighbors (2026-12-10)
 
 Starting at 4ec6820, the matched eight-by-eight chunk builder places tile

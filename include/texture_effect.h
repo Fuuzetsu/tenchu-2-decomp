@@ -19,15 +19,19 @@ typedef struct TextureAnimationEffect {
     short source_y[TEXTURE_ANIMATION_FRAME_CAPACITY];
     short width, height, target_x, target_y;
     unsigned char delay[TEXTURE_ANIMATION_FRAME_CAPACITY];
-    unsigned char frame_count, unknown31, ticks_left, next_frame;
+    unsigned char frame_count;
+    unsigned char unknown31; /* Pool-cleared; no recovered animation consumer. */
+    unsigned char ticks_left, next_frame;
 } TextureAnimationEffect;
 
 typedef struct TextureScrollEffect {
     RECT rectangle; /* Current source window; buffer is its wrap origin. */
     short target_x, target_y, buffer_x, buffer_y;
     short step_x, step_y;
+    /* Both are explicitly zeroed by map setup; scrolling never reads them. */
+    unsigned char unknown14, unknown15;
     /* timer first counts startup phases, then counts down between moves. */
-    unsigned char unknown14, unknown15, delay, timer;
+    unsigned char delay, timer;
 } TextureScrollEffect;
 
 void DrawEmptyEffect(Effect *effect);

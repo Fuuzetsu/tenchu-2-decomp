@@ -153,7 +153,10 @@ typedef struct TrialMapCell {
     unsigned char terrain, terrain_rotation, object, object_rotation;
     unsigned short heights; /* The high byte is the placed object's height. */
     short action;
-    unsigned char terrain_variant, unknown9;
+    unsigned char terrain_variant;
+    /* Cleared by decoding/preview setup and carried by whole-cell copies;
+     * no recovered consumer interprets this byte. */
+    unsigned char unknown9;
     unsigned char terrain_group, placement; /* Group index, not a source-model ID. */
 } TrialMapCell;
 

@@ -8,6 +8,11 @@ typedef struct TrialTerrainVertex {
     struct TrialTerrainVertex *shared;
 } TrialTerrainVertex;
 
+typedef struct TrialTerrainChunkScratch {
+    SVECTOR vertex;
+    ModelFace face;
+} TrialTerrainChunkScratch;
+
 /* Before compaction, unshared vertices carry these decisions in position.pad.
  * Kept vertices replace the marker with their packed output index. */
 enum { TERRAIN_VERTEX_DROP = 1, TERRAIN_VERTEX_KEEP = 2 };
@@ -18,8 +23,9 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
     TrialTerrainVertex *tiles[TRIAL_TERRAIN_CHUNK_SIZE * TRIAL_TERRAIN_CHUNK_SIZE];
     TrialTerrainVertex *vertex, *other;
     TrialMapCell *cell, *neighbor;
-    SVECTOR *scratch_vertex = (SVECTOR *)0x1f800000;
-    ModelFace *scratch_face = (ModelFace *)0x1f800008;
+    TrialTerrainChunkScratch *scratch = (TrialTerrainChunkScratch *)0x1f800000;
+    SVECTOR *scratch_vertex = &scratch->vertex;
+    ModelFace *scratch_face = &scratch->face;
     /* Unaccessed retail storage at SP+0x5e8..0x5f7, between tiles and
      * bounds. Its original type and purpose are unknown. */
     unsigned char unused_stack[16];

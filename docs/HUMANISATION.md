@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Terrain scratchpad: one typed vertex/face view replaces the independent fixed
+  addresses. BuildTrialTerrainChunk retains all 4,536 text and sixteen sdata
+  bytes. Texture-animation/scroll, trial-cell and story-motion opaque fields
+  now describe their observed clearing/copying and lack of interpreted readers;
+  no semantic name or original intent is invented. Counts/storage are unchanged.
+
 - Trial chunk coordinates: shared dimensions connect local tile centers/corners,
   chunk bounds, world placement and object-lighting neighbors. Vertical terrain
   levels retain a separate unit, and signed coordinate arithmetic plus the
@@ -1147,8 +1153,10 @@ and provenance remain tracked even though generated evidence is ignored.
   `.build/progress-save-consume-20261210/evidence.json`.
 - Unnamed fields in shared headers need caller/data review. Keep genuinely
   unaccessed or unidentified storage explicit; a plausible name alone is not
-  evidence. The texture-scroll fields at `0x14` / `0x15` remain unidentified;
-  the mission-settings version field is reviewed above.
+  evidence. The texture-scroll fields at `0x14` / `0x15`, animation byte `0x31`,
+  trial-cell byte nine and story-motion word `0x1dc` now have explicit opaque-field
+  reviews above; their original purpose remains unknown. The mission-settings
+  version field is reviewed above.
 - `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
   `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
   The matching compiler removes its store after allocation. The original source
