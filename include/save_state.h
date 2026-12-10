@@ -61,7 +61,6 @@ typedef struct GameSaveState {
     unsigned short trial_preset_editing_enabled;
     unsigned char unknown16[2];
     unsigned char stock[CAMPAIGN_CHARACTER_COUNT][ITEM_STOCK_SLOTS];
-    unsigned short unknown72;
     MissionRecord records[CAMPAIGN_CHARACTER_COUNT][CAMPAIGN_MISSION_SLOTS];
     TrialEditorMissionRecord trial_records[32][3];
     unsigned char trial_record_code_seeds[32];
@@ -72,7 +71,6 @@ typedef struct GameSaveState {
     unsigned char carried_inventory[ITEM_INVENTORY_COUNT];
     unsigned char unknown7d5[9];
     unsigned char carried_selected_item;
-    unsigned char unknown7df;
     /* Both game executables point MissionStats at this retained 16-byte record. */
     MissionStatistics mission_statistics;
     /* Campaign map: fifteen rows of three bytes; the last three bytes are unused

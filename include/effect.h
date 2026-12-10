@@ -160,7 +160,7 @@ typedef struct SpriteEffect {
     union { short durations[8], dust_sizes[8]; } parameters;
     short clocks[8], frame[8];
     SVECTOR offsets[8];
-    short age[8], lifetime, gravity, spin, unknownD2;
+    short age[8], lifetime, gravity, spin;
     int depth_offset;
     struct GsCOORDINATE2 *parent;
     void (*motion)(void *payload);

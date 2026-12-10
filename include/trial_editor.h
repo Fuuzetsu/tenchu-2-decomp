@@ -68,7 +68,6 @@ typedef struct TrialEditorMission {
     char title[32], author[16], password[8];
     TrialEditorMissionRecord records[3];
     short format_version;
-    unsigned char unknown0276[2];
     unsigned int checksum;
     unsigned char record_code_seeds[3];
     unsigned char unknown027f;

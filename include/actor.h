@@ -555,7 +555,7 @@ enum ActorSoundCue {
 typedef struct AttackDefinition {
     short clip_id; /* MotionData.id; -1 terminates the attack table. */
     unsigned char power, steering_end, combo_frame, contact_start, contact_end;
-    unsigned char trail_start, trail_end, unknown09[3];
+    unsigned char trail_start, trail_end;
     unsigned int part_mask;
 } AttackDefinition;
 
@@ -568,7 +568,7 @@ typedef struct ActorDefinition {
 } ActorDefinition;
 
 typedef struct WeaponDefinition {
-    short kind, unknown02;
+    short kind;
     char *model_name;
     short trail_start[3], part;
     short trail_end[3], slot; /* ActorWeaponModelSlot for named model entries. */
@@ -659,13 +659,11 @@ struct Actor {
     MotionManager motion;
     ActorThinking thinking;
     PadInput pad;
-    short unknown10a;
     TerrainProbe terrain;
     WeaponDefinition *weapon;
     VECTOR foot_points[2]; /* pad stores the floor height for each foot */
     WeaponTrail *weapon_trails[4];
     unsigned char inventory[ITEM_INVENTORY_COUNT];
-    unsigned char unknown165[3];
 };
 
 enum { ACTOR_COLLISION_CAPACITY = 64, ACTOR_COLLISION_NONE = 0xff };

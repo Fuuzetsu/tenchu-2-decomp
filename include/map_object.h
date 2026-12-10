@@ -95,7 +95,7 @@ enum MapActionState {
 typedef struct MapObjectAction {
     ModelPart part;
     VECTOR position; /* pad retains the layout's signed angle */
-    short kind, target, state, unknown6e;
+    short kind, target, state;
 } MapObjectAction;
 
 typedef struct MapObjectBounds {

@@ -1,5 +1,36 @@
 # Provenance
 
+## Natural alignment in game records (2026-12-10)
+
+Starting at fe343ca, eleven unaccessed placeholder fields in eight game record types
+are represented by ordinary C alignment instead. These are AttackDefinition's
+three bytes before part_mask; WeaponDefinition's halfword before model_name;
+Actor's halfword before terrain and three-byte tail; SpriteEffect's halfword
+before depth_offset; GameSaveState's gaps before records and mission_statistics;
+TrialMenuMissionSettings' checksum gap and one-byte tail; TrialEditorMission's
+checksum gap; and MapObjectAction's two-byte tail. No recovered consumer accesses
+these fields independently.
+The weapon table drops its 153 explicit zero halfword initializers; its two
+5,508-byte GAME/TRIAL definitions retain their real fields and order.
+
+An ignored compile-only probe records the sizes and every retained direct member
+offset in the eight types. All 139 values are identical before/after under the
+pinned compiler: sizes remain 16, 36, 360, 224, 2,088, 128, 8,192 and 112 bytes.
+Existing whole-object clears/copies and save checksums continue to cover the
+same storage, including its alignment bytes. TrialEditorMission.unknown027f
+stays explicit because its following packed-cell byte array does not impose
+alignment; the other unknown spans are not inferred to be padding.
+
+This follows the natural-alignment cleanup described in read-only
+../tenchu-decomp/PLAN.md and docs/matching-cookbook.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8. No T1 layout or code is imported.
+The T2 declarations, source consumers, compiled layouts and original complete
+images establish this change; it does not identify the original declarations.
+Evidence and required logs are .build/structure-alignment-20261210/. Counts and
+source/storage ownership are unchanged. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Retained TRIAL marker colors (2026-12-10)
 
 Starting at 9e75f2c, TRIAL retains the exact six CVECTOR marker colors found in

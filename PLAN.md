@@ -7,6 +7,14 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Eleven placeholder fields across eight actor/effect/save/menu/map record types
+now use natural C alignment. All 139 compiled retained-member offsets and sizes
+agree before/after, and the weapon table removes 153 dummy zero initializers.
+The packed trial map's separate reserved byte remains explicit. Evidence is
+.build/structure-alignment-20261210/. No source/storage coverage is added. All
+thirteen images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. Continue the opaque-field and source-form review.
+
 TRIAL's retained six-marker color table is now source-owned, using the same
 initializer as GAME. The exact 24-byte copy follows its position pointers and
 adds 24 file bytes to the existing unit; function and distinct-source counts

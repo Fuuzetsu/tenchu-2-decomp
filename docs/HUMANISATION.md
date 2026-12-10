@@ -12,6 +12,14 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Natural record alignment: eleven dummy fields in eight actor/effect/save/menu/
+  map types are removed while all 139 retained member offsets and sizes stay exact
+  under the pinned compiler. The weapon table omits 153 explicit padding zeros;
+  both 5,508-byte definitions keep their data. Whole-object copies/checksums
+  retain the same extents. The byte before the packed trial map stays explicit
+  because its following byte array does not provide alignment. No coverage or
+  storage is added.
+
 - Retained TRIAL marker colors: the six RGB/code records agree exactly with
   GAME and follow the same six position pointers. One shared initializer keeps
   GAME's 440-byte data unit and extends TRIAL's owner from 24 to 48 bytes. This
