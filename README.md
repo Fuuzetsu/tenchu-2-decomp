@@ -44,7 +44,8 @@ matching SDK instances are tracked separately and excluded from these counts.
 TRIAL's main after CRT startup is now recovered and included in the inventory.
 Two explicit source-form debts remain: progress-save entry ordering and the
 trial radar's discarded read. Wider source and storage review continues; see
-[the humanisation review](docs/HUMANISATION.md).
+[the humanisation review](docs/HUMANISATION.md) and
+[code/data boundaries](docs/BOUNDARIES.md).
 
 These are reviewed, provisional code inventories. Complete data ownership,
 boundary auditing and humanisation remain unfinished, even where all currently

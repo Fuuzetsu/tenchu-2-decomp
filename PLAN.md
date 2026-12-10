@@ -2,6 +2,18 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The repeated MENU/SAVE/TRIAL 42-byte ordered sequence now has one shared,
+neutrally named source definition. It adds 126 initialized bytes and one C file
+(1,322 distinct game C sources), with no functions or BSS. Its role and original
+declaration extent remain unknown, and the following zero bytes stay separate.
+The static library-to-game transfer review finds only the five expected startup
+transfers; docs/BOUNDARIES.md records the scope and remaining asset/library/
+interobject distinctions. Evidence is .build/remaining-boundaries-20261211/ and
+.build/retained-menu-byte-table-20261211/. Continue the two explicit source-form
+debts and unresolved storage meanings; no SDK implementation is added.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
 TRIAL's authored main at 0x8005967c now matches all 244 code bytes, its 20-byte
 menu path and its eight-byte VRAM rectangle. This corrects an inventory omission:
 the body follows CRT startup, outside the previous contiguous game-code range.

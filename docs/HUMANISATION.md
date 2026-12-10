@@ -10,12 +10,21 @@ an explicit disjoint game range. All five executable startup transfers resolve
 to matching game main functions. This closes that specific inventory omission;
 remaining code/data boundaries still need evidence-based review.
 
-The manifest currently owns 1,321 distinct game C files and six distinct assembly
+The manifest currently owns 1,322 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
+The [boundary review](BOUNDARIES.md) separates preserved libraries and artwork
+from the remaining unexplained interobject storage.
+
 ## Reviewed increments
+
+- Retained menu byte sequence: MENU, SAVE and TRIAL share one 42-byte source
+  definition, adding 126 initialized bytes and one distinct C file. The neutral
+  name records the repeated byte order without assigning a glyph/item role or
+  claiming the original declaration's extent. No new consumer is added, and
+  the following zero bytes stay separate. Its purpose remains unknown.
 
 - TRIAL startup: the authored main initializes the game subsystems, clears the
   left 960 columns of VRAM, runs the trial session and hands off to MENU.EXE.

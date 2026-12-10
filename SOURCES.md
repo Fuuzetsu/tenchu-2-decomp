@@ -1,5 +1,40 @@
 # Provenance
 
+## Retained byte sequence and remaining-boundary review (2026-12-11)
+
+Starting at ee307f2, the repeated ordered sequence at MENU 0x80130790, SAVE
+0x801b1a30 and TRIAL 0x8007a620 receives a shared neutral source owner:
+src/menu.exe/retained_byte_sequence.c. Each 42-byte copy has SHA-256
+c4fe5915a09a6e8ebc6a7db08d73cab7c797bd687b3aef32913dcd4c571ce8f9.
+It contains 0..29 followed by 91,92,93,94,95,124,125,126,127,30,31,123.
+Its purpose and original declaration's extent remain unknown. The following
+two zero bytes stay separate; no character/glyph/item mapping is inferred.
+This adds 126 initialized bytes and one distinct game C source (1,322 total),
+without functions or BSS. No bitmap or icon data is included.
+
+A static scan of owned instructions finds no direct low-half address or GP
+reference to the sequence starts; an aligned pointer scan finds no words
+addressing their interiors. This is bounded reference evidence, not a proof
+that no indirect or unchecked access could reach them. Read-only comparison
+of ../tenchu-decomp/disks/tenchu/{main,menu,ending,trial,run}.exe finds no exact
+copy. The sibling revision is 78c1d9725eb5bd7da87b974ab87a3395f36619d8;
+no T1 source or semantic name is imported.
+
+The remaining-boundary review scans direct J/JAL transfers from the preserved
+library/startup tails to reviewed game entries. Only the five known executable
+startup-to-main transfers appear; no such transfers appear in the three movie
+library tails. The scan does not certify unreferenced or indirect code. A fresh
+uncovered-span census also distinguishes known glyph/icon assets, library spans,
+the two alert-initializer tail bytes, three portrait-format tail bytes and
+unexplained zero intervals. docs/BOUNDARIES.md records those distinctions without
+reclassifying them as recovered source.
+
+Ignored .build/remaining-boundaries-20261211/ and
+.build/retained-menu-byte-table-20261211/ retain the static metadata, matching
+sections, linked definitions and required checks. No game runtime checks run.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass.
+
 ## TRIAL main and disjoint game-code inventory (2026-12-11)
 
 Starting at 35cb4ba, static inspection of TRIAL's startup jump at 0x8005966c

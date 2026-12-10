@@ -15138,6 +15138,13 @@
         "start": "0x72994",
         "size": 8
       }
+    },
+    {
+      "source": "src/menu.exe/retained_byte_sequence.c",
+      "data": {
+        "start": "0x68e20",
+        "size": 42
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -18598,6 +18605,13 @@
         "start": "0x39c18",
         "size": 53
       }
+    },
+    {
+      "source": "src/menu.exe/retained_byte_sequence.c",
+      "data": {
+        "start": "0x30f90",
+        "size": 42
+      }
     }
   ],
   "save.exe": [
@@ -19869,6 +19883,13 @@
       "sdata": {
         "start": "0x2c158",
         "size": 53
+      }
+    },
+    {
+      "source": "src/menu.exe/retained_byte_sequence.c",
+      "data": {
+        "start": "0x24230",
+        "size": 42
       }
     }
   ],
