@@ -7,6 +7,14 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+TRIAL's retained six-marker color table is now source-owned, using the same
+initializer as GAME. The exact 24-byte copy follows its position pointers and
+adds 24 file bytes to the existing unit; function and distinct-source counts
+are unchanged. Evidence is .build/trial-retained-marker-colors-20261210/.
+Nearby unidentified rectangle/byte-sequence spans remain unclaimed. All thirteen
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. Continue the two trial source forms and remaining storage review.
+
 Campaign map loaders, caching, streaming and visibility now share named layout
 units and cell dimensions, including Gohda Castle's shorter Y layers. A typed
 translation-vector helper matches; direct matrix indexing loses eight bytes

@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Retained TRIAL marker colors: the six RGB/code records agree exactly with
+  GAME and follow the same six position pointers. One shared initializer keeps
+  GAME's 440-byte data unit and extends TRIAL's owner from 24 to 48 bytes. This
+  recovers 24 file bytes without adding a renderer, functions or distinct C files.
+  The nearby unidentified rectangle/byte sequence remains separate.
+
 - Campaign map coordinates: named 1,000-unit layout coordinates, ordinary
   sixteen-unit cells and Gohda Castle's six-unit Y layers connect loaders, cache,
   streaming and visibility. Signed/unsigned shifts and narrowing remain distinct.

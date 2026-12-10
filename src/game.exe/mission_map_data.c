@@ -1,16 +1,6 @@
 #include "item.h"
 
-/* Five colored-rice markers followed by the player's position. */
-VECTOR *ItemMarkerPositions[ITEM_MARKER_COUNT] = {0, 0, 0, 0, 0, 0};
-
-CVECTOR ItemMarkerColors[ITEM_MARKER_COUNT] = {
-    {255, 0, 0, 0},
-    {0, 0, 255, 0},
-    {255, 255, 0, 0},
-    {127, 0, 127, 0},
-    {64, 64, 64, 0},
-    {0, 128, 0, 0}
-};
+#include "../shared/item_marker_data.inc"
 
 /* Applied after dividing world coordinates by ten, with a signed >> 16. */
 short MapExplorationScales[GAME_MAP_COUNT] = {

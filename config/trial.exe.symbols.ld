@@ -576,6 +576,7 @@ PROVIDE(RectangleBurstWeights = 0x80079454);
 PROVIDE(RectangleBurstShifts = 0x80079514);
 PROVIDE(IdentityMatrix = 0x80079544);
 PROVIDE(ItemMarkerPositions = 0x80079564);
+PROVIDE(ItemMarkerColors = 0x8007957c);
 PROVIDE(TrialCarrierItemKinds = 0x80079594);
 PROVIDE(ItemHandlers = 0x8007959c);
 PROVIDE(SDKMatrixStack = 0x8007e280);

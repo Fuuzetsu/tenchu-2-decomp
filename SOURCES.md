@@ -1,5 +1,34 @@
 # Provenance
 
+## Retained TRIAL marker colors (2026-12-10)
+
+Starting at 9e75f2c, TRIAL retains the exact six CVECTOR marker colors found in
+GAME at 0x80083d5c. Its copy occupies 0x8007957c..0x80079594, immediately after
+the six ItemMarkerPositions pointers and before TrialCarrierItemKinds. Both
+24-byte color spans have SHA-256
+9e20eb10a39fc19d20925083632193edaa2b19070be1bd9fabd43ab004968658.
+The campaign DrawMissionMap consumer establishes the four-byte RGB/code record
+layout and six-entry order; TRIAL retains the data without that map renderer.
+No new reader or behavior is introduced.
+
+A shared item_marker_data.inc now defines the position pointers and colors for
+both existing C units. GAME retains its complete 440-byte mission-map data unit;
+TRIAL grows its declared data span from 24 to 48 bytes. ItemMarkerColors gains a
+TRIAL link symbol at the original address. This adds 24 source-owned file bytes,
+no functions, no distinct C source files and no SDK recovery. Static comparisons,
+metadata and required logs are .build/trial-retained-marker-colors-20261210/.
+No sibling source or knowledge is imported. The linked TRIAL map confirms the
+color definition in the C object at 0x8007957c rather than a linker fallback.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks were run.
+
+The nearby TRIAL interval at 0x80084194 contains the halfwords 0,0,960,512,
+consistent with a rectangle, but no recovered consumer establishes its role.
+The separate 42-byte sequence at 0x8007a620 also remains unresolved. Neither is
+promoted by this color-table match. The three nonzero bytes between the final
+EVT-module portrait-format terminator at 0x800d114c and aligned code at
+0x800d1150 remain preserved interobject bytes, not an invented extra string.
+
 ## Campaign map coordinate units and translation view (2026-12-10)
 
 Starting at b416266, campaign map layout origins now explicitly use 1,000 world
