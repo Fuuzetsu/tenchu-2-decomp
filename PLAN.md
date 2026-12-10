@@ -2,6 +2,14 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The trial mission checksum now starts from the typed file_id member and names
+its seventeen-word metadata and eight-word placement samples. The first/last
+placement selection, unsigned wrapping and original loop order are unchanged;
+all 96 code bytes match. Evidence is .build/mission-checksum-humanisation-20261211/.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass. Final review reconciliation has also identified small
+remaining naming work in trap collision units and mission item-unlock placement.
+
 The editor's 356-byte zero interval now has an opaque byte-storage owner at
 0x800d43f4. No recovered consumer supports a typed layout, object count or
 purpose, so those remain explicitly unknown. This adds 356 initialized bytes

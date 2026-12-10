@@ -1,5 +1,23 @@
 # Provenance
 
+## Trial mission checksum ranges (2026-12-11)
+
+Starting at 9e62cca, src/trial.exe/mission_checksum.c replaces the raw mission
+offset 0x200 with &mission->header.file_id. The existing typed mission layout
+places file_id at 0x200 and the three records at 0x244: the seventeen-word sample
+covers the remaining header fields, title, author and password. The other two
+samples retain eight words each at placements[0] and placements[19]; the latter
+now uses TRIAL_MAP_PLACEMENT_COUNT - 1. No sample is widened to an entire object.
+
+The seed remains 64, addition remains unsigned and the decrement-before-read
+loop spelling is unchanged. CalculateTrialMissionChecksum retains all 96 original
+bytes at TRIAL 0x80057ae4. The earlier original-range/caller evidence is recorded
+under the mission filename/title/checksum recovery; no sibling code is imported.
+Ignored .build/mission-checksum-humanisation-20261211/ retains the comparison,
+current source hash, review note and required logs. All thirteen images compare
+exactly; 61 build-tool tests and Ruff lint/format for 302 Python files pass.
+No function/source/storage coverage is added and no game runtime checks run.
+
 ## Unidentified editor storage (2026-12-11)
 
 Starting at 60de2f2, the zero-filled interval after TrialEditorTerrainLabels and

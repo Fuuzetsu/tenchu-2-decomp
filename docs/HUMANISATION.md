@@ -20,6 +20,12 @@ from the remaining unexplained interobject storage.
 
 ## Reviewed increments
 
+- Trial mission checksum: the typed file_id member replaces the raw 0x200
+  offset. Named sample lengths expose the seventeen metadata words through
+  password and eight words from each of the first/last placements. The seed,
+  unsigned wrapping, loop order and omitted record/terrain/patrol regions stay
+  unchanged. All 96 text bytes match; no functions or storage are added.
+
 - Unidentified editor storage: the 356-byte zero interval between the resource
   handles and model archives has an opaque byte-array owner. No recovered
   consumer supports original types, object boundaries or a semantic name.
