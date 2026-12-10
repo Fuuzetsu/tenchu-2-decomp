@@ -16,8 +16,10 @@ void BuildTrialTerrainModels(void)
         for (column = 0; column < columns; column++) {
             model = BuildTrialTerrainChunk(column * TRIAL_TERRAIN_CHUNK_SIZE, row * TRIAL_TERRAIN_CHUNK_SIZE);
             TrialTerrainChunks[row * columns + column] = model;
-            model->root.coord.coord.t[0] += (column * TRIAL_TERRAIN_CHUNK_SIZE - 12) * 2000;
-            model->root.coord.coord.t[2] += (12 - row * TRIAL_TERRAIN_CHUNK_SIZE) * 2000;
+            model->root.coord.coord.t[0] += (column * TRIAL_TERRAIN_CHUNK_SIZE -
+                (TRIAL_MAP_COLUMNS - TRIAL_TERRAIN_CHUNK_SIZE) / 2) * TRIAL_MAP_CELL_SIZE;
+            model->root.coord.coord.t[2] += ((TRIAL_MAP_ROWS - TRIAL_TERRAIN_CHUNK_SIZE) / 2 -
+                row * TRIAL_TERRAIN_CHUNK_SIZE) * TRIAL_MAP_CELL_SIZE;
             UpdateModelPart(&model->root);
             TrialTerrainChunkCount++;
         }

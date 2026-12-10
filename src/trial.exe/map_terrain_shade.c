@@ -12,7 +12,7 @@ void ShadeTrialTerrainModel(int row, int column, int x, int y, int z,
     ModelFace *faces, *face;
     SVECTOR *vertices, *vertex;
 
-    model = TrialTerrainChunks[row * 4 + column];
+    model = TrialTerrainChunks[row * TRIAL_TERRAIN_CHUNK_COLUMNS + column];
     faces = model->header->faces;
     vertices = model->header->parts[0].vertices;
 

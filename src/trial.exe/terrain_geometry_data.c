@@ -2,7 +2,8 @@
 
 /* The chunk builder retains vertices on these outer X/Z edges. */
 const TrialTerrainBounds TrialTerrainChunkBounds = {
-    -8000, 8000, -8000, 8000
+    -TRIAL_TERRAIN_CHUNK_WORLD_HALF_SIZE, TRIAL_TERRAIN_CHUNK_WORLD_HALF_SIZE,
+    -TRIAL_TERRAIN_CHUNK_WORLD_HALF_SIZE, TRIAL_TERRAIN_CHUNK_WORLD_HALF_SIZE
 };
 
 /* X/Y screen limits by distance band. The visibility controller's current

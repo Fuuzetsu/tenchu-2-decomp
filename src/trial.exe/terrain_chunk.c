@@ -47,8 +47,14 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                  i++) {
                 *scratch_vertex = TrialTerrainSourceModels[cell->terrain]->header->parts[0].vertices[i];
                 {
-                    short corner_x[4] = {-1000, 1000, 1000, -1000};
-                    short corner_z[4] = {1000, 1000, -1000, -1000};
+                    short corner_x[4] = {
+                        -TRIAL_MAP_CELL_HALF_SIZE, TRIAL_MAP_CELL_HALF_SIZE,
+                        TRIAL_MAP_CELL_HALF_SIZE, -TRIAL_MAP_CELL_HALF_SIZE
+                    };
+                    short corner_z[4] = {
+                        TRIAL_MAP_CELL_HALF_SIZE, TRIAL_MAP_CELL_HALF_SIZE,
+                        -TRIAL_MAP_CELL_HALF_SIZE, -TRIAL_MAP_CELL_HALF_SIZE
+                    };
                     if (scratch_vertex->vx < 0) {
                         if (scratch_vertex->vz > 0)
                             corner = 0;
@@ -63,8 +69,8 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                     /* Rotation is bits 8..15 of the cell's first packed word. */
                     scratch_vertex->vx = corner_x[(corner + ((*(unsigned int *)cell >> 8) & 255)) & 3];
                     scratch_vertex->vz = corner_z[(corner + ((*(unsigned int *)cell >> 8) & 255)) & 3];
-                    scratch_vertex->vx += x * 2000 - 7000;
-                    scratch_vertex->vz += 7000 - z * 2000;
+                    scratch_vertex->vx += x * TRIAL_MAP_CELL_SIZE - TRIAL_TERRAIN_CHUNK_CENTER_OFFSET;
+                    scratch_vertex->vz += TRIAL_TERRAIN_CHUNK_CENTER_OFFSET - z * TRIAL_MAP_CELL_SIZE;
                 }
                 vertex->position = *scratch_vertex;
                 vertex++;
@@ -91,20 +97,20 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                  * Keep geometry rejection separate from the two slope cases. */
                 for (i = 0; i < (int)TrialTerrainSourceModels[cell->terrain]->header->parts[0].vertex_count;
                      i++) {
-                    if (!(((vertex->position.vy == 1000 && (cell->heights & 255) != 1) ||
-                         (vertex->position.vy == 3000 && (cell->heights & 255) != 3) ||
-                         (vertex->position.vy == -1000 && (cell->heights >> 8) != 1) ||
-                         (vertex->position.vy == -3000 && (cell->heights >> 8) != 3)) &&
+                    if (!(((vertex->position.vy == TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights & 255) != 1) ||
+                         (vertex->position.vy == 3 * TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights & 255) != 3) ||
+                         (vertex->position.vy == -TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights >> 8) != 1) ||
+                         (vertex->position.vy == -3 * TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights >> 8) != 3)) &&
                         vertex->position.vx != bounds.min_x &&
                         vertex->position.vz != bounds.max_z))
                         vertex->position.pad = TERRAIN_VERTEX_KEEP;
                     else if (cell->action == TRIAL_TERRAIN_SLOPE_ONE_LEVEL &&
-                             (((cell->heights >> 8) == 2 && vertex->position.vy == -1000) ||
-                              ((cell->heights >> 8) == 4 && vertex->position.vy == -3000)))
+                             (((cell->heights >> 8) == 2 && vertex->position.vy == -TRIAL_TERRAIN_LEVEL_HEIGHT) ||
+                              ((cell->heights >> 8) == 4 && vertex->position.vy == -3 * TRIAL_TERRAIN_LEVEL_HEIGHT)))
                         vertex->position.pad = TERRAIN_VERTEX_KEEP;
                     else if (!(cell->action == TRIAL_TERRAIN_SLOPE_TWO_LEVELS &&
                                (cell->heights >> 8) == 3 &&
-                               vertex->position.vy == -1000))
+                               vertex->position.vy == -TRIAL_TERRAIN_LEVEL_HEIGHT))
                         vertex->position.pad = TERRAIN_VERTEX_DROP;
                     else
                         vertex->position.pad = TERRAIN_VERTEX_KEEP;
@@ -156,22 +162,22 @@ ModelInstance *BuildTrialTerrainChunk(short column, short row)
                         }
                     }
                     if (!found) {
-                        if (!(((vertex->position.vy == 1000 && (cell->heights & 255) != 1) ||
-                             (vertex->position.vy == 3000 && (cell->heights & 255) != 3) ||
-                             (vertex->position.vy == -1000 && (cell->heights >> 8) != 1) ||
-                             (vertex->position.vy == -3000 && (cell->heights >> 8) != 3)) &&
+                        if (!(((vertex->position.vy == TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights & 255) != 1) ||
+                             (vertex->position.vy == 3 * TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights & 255) != 3) ||
+                             (vertex->position.vy == -TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights >> 8) != 1) ||
+                             (vertex->position.vy == -3 * TRIAL_TERRAIN_LEVEL_HEIGHT && (cell->heights >> 8) != 3)) &&
                             !(x == 0 && vertex->position.vx == bounds.min_x) &&
                             !(x == TRIAL_TERRAIN_CHUNK_SIZE - 1 && vertex->position.vx == bounds.max_x) &&
                             !(z == 0 && vertex->position.vz == bounds.max_z) &&
                             !(z == TRIAL_TERRAIN_CHUNK_SIZE - 1 && vertex->position.vz == bounds.min_z)))
                             vertex->position.pad = TERRAIN_VERTEX_KEEP;
                         else if (cell->action == TRIAL_TERRAIN_SLOPE_ONE_LEVEL &&
-                                 (((cell->heights >> 8) == 2 && vertex->position.vy == -1000) ||
-                                  ((cell->heights >> 8) == 4 && vertex->position.vy == -3000)))
+                                 (((cell->heights >> 8) == 2 && vertex->position.vy == -TRIAL_TERRAIN_LEVEL_HEIGHT) ||
+                                  ((cell->heights >> 8) == 4 && vertex->position.vy == -3 * TRIAL_TERRAIN_LEVEL_HEIGHT)))
                             vertex->position.pad = TERRAIN_VERTEX_KEEP;
                         else if (!(cell->action == TRIAL_TERRAIN_SLOPE_TWO_LEVELS &&
                                    (cell->heights >> 8) == 3 &&
-                                   vertex->position.vy == -1000))
+                                   vertex->position.vy == -TRIAL_TERRAIN_LEVEL_HEIGHT))
                             vertex->position.pad = TERRAIN_VERTEX_DROP;
                         else
                             vertex->position.pad = TERRAIN_VERTEX_KEEP;

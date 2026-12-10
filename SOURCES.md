@@ -1,5 +1,48 @@
 # Provenance
 
+## Trial chunk coordinates and lighting neighbors (2026-12-10)
+
+Starting at 4ec6820, the matched eight-by-eight chunk builder places tile
+centers at +/-7,000 world units, with 1,000-unit half-tile corners and outer
+bounds at +/-8,000. Shared constants derive these from the existing 2,000-unit
+tile size. Vertical vertex rejection separately uses the 1,000-unit terrain
+level height; equal horizontal/vertical literals are not conflated. The original
+packed rotation reads, short vertex arithmetic, sharing order, edge retention
+and one-/two-level slope exceptions remain intact.
+
+BuildTrialTerrainModels places the four-by-four chunk roots at +/-24,000 and
++/-8,000 world units. Its twelve-cell offset is now expressed as half the
+difference between the map and chunk widths/depths, with the original operation
+order. ShadeTrialObjectTerrain converts the object into its containing chunk
+coordinates and shifts by 16,000 for each of three neighboring chunks. Signed
+remainder/division and the asymmetric authored boundary at row/column 27 are
+unchanged. The callee names the existing four-column chunk stride.
+
+This interpretation comes from the matching T2 geometry/lighting functions and
+their existing bounds table; no sibling source or knowledge is imported. Four
+functions retain 6,212 text bytes. Their units also own sixteen corner-table
+sdata bytes, sixteen bounds rodata bytes and an unchanged 24-byte screen-limits
+table. No function/source/storage coverage is added. Evidence and gate logs are
+.build/trial-chunk-coordinates-20261210/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
+## Progress-save flag-consumption loop candidate (2026-12-10)
+
+Starting at 4ec6820, an ordinary loop that clears TrialMenuInitializePage and
+sets the initial progress phase was evaluated as an alternative to the local
+volatile views. The preceding repeat reset remains an ordinary short store.
+The pinned compiler emits the same entry as the prior ordinary-if candidate:
+the initialization load precedes the repeat reset. Text remains 5,144 bytes,
+with twelve differing entry words and an exact suffix from 0x800d1434; the
+236-byte switch data matches. The candidate is rejected and the source-form
+debt stays open. No original-source claim is made from the loop spelling.
+
+Candidate source, disassembly and comparison metadata are ignored under
+.build/progress-save-consume-20261210/. No canonical source was changed by this
+experiment and no runtime checks were run. This candidate uses the existing T2
+entry and state policy; no sibling source or knowledge is imported.
+
 ## Terrain coordinate units and trial collision cells (2026-12-10)
 
 Starting at b7faa0a, GetTerrainHeight establishes the shared coordinate scale by

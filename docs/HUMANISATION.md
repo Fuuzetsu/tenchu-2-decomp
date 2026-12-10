@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial chunk coordinates: shared dimensions connect local tile centers/corners,
+  chunk bounds, world placement and object-lighting neighbors. Vertical terrain
+  levels retain a separate unit, and signed coordinate arithmetic plus the
+  asymmetric lighting boundary at 27 remain unchanged. Four functions retain
+  6,212 text bytes; related units retain 56 initialized bytes. No new function,
+  source or storage coverage is claimed.
+
 - Terrain coordinate units: the shared query/ray code and trial collision builder
   name the ten-world-unit storage scale. Tile, height and chunk-cell dimensions
   remain distinct, including publication's intermediate half-tile coordinates.
@@ -1134,6 +1141,10 @@ and provenance remain tracked even though generated evidence is ignored.
   constant-offset fields do not force a scheduler dependency. See
   `.build/progress-control-record-20261205/evidence.json`; no shared record or
   volatile qualifier is thereby established as original source.
+  An ordinary initialization-flag consumption loop also emits the ordinary-if
+  entry: 5,144 text bytes, twelve differing words, exact suffix from 0x800d1434
+  and exact 236-byte switch data. It is rejected; see
+  `.build/progress-save-consume-20261210/evidence.json`.
 - Unnamed fields in shared headers need caller/data review. Keep genuinely
   unaccessed or unidentified storage explicit; a plausible name alone is not
   evidence. The texture-scroll fields at `0x14` / `0x15` remain unidentified;

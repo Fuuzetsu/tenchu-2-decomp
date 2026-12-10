@@ -7,6 +7,19 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Trial chunk geometry now names its local center/corner bounds, world root
+placement and object-lighting neighbor transforms. Four functions retain 6,212
+text bytes and their units retain 56 initialized bytes. The authored lighting
+edge split at 27 and signed coordinate arithmetic remain unchanged. Evidence
+is .build/trial-chunk-coordinates-20261210/. All thirteen images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. No coverage
+or storage is added. Continue the remaining source-form and storage review.
+
+The progress-save initialization-flag consumption loop is rejected: it emits
+the same twelve differing entry words as the ordinary-if candidate, with exact
+remaining text and switch data. The local volatile source-form debt stays open;
+see .build/progress-save-consume-20261210/evidence.json.
+
 Terrain queries/traversal and trial collision construction now share the
 ten-world-units coordinate scale. Trial tile, height, map extent and chunk-cell
 dimensions distinguish 200-unit tiles from 1,600-unit collision cells; publication
