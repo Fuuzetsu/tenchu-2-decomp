@@ -7,6 +7,14 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Camera vector views now live in the shared interface and replace eight casts
+in actor/camera consumers. Their four-word overlap is explicit. Four direct
+look-pointer sites remain because the generic helper changes original address
+formation. Eleven affected units retain 17,612 text and 32 sdata bytes; no
+coverage/storage is added. Evidence is .build/shared-camera-views-20261210/.
+All thirteen images compare exactly; 57 build-tool tests and Ruff lint/format
+for 302 Python files pass. Continue the trial radar source-form review.
+
 The remaining opaque header fields now have a consumer/serialization table and
 focused comments. Static EVT/preset metadata confirms that the final trial-file
 span can contain nonzero old data, so it stays explicit. No field meanings,

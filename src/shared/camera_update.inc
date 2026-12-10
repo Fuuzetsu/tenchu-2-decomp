@@ -165,11 +165,12 @@ void UpdateCamera(void)
                     CameraReferenceView.vrz);
                 hit = TraverseTerrainRay(&origin, &rotation, 0);
                 if (hit) {
-                    setVector((VECTOR *)&CameraReferenceView, hit->vx, hit->vy, hit->vz);
+                    setVector(CameraEyeVector(&CameraReferenceView),
+                              hit->vx, hit->vy, hit->vz);
                 } else {
                     eye_x = CameraActor->position->vx;
                     eye_y = CameraReferenceView.vpy;
-                    setVector((VECTOR *)&CameraReferenceView,
+                    setVector(CameraEyeVector(&CameraReferenceView),
                         eye_x - CameraReferenceView.vpx + eye_x,
                         eye_y,
                         CameraActor->position->vz - CameraReferenceView.vpz + CameraActor->position->vz);

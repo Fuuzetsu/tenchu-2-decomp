@@ -30,17 +30,6 @@ void SmoothCameraVector(VECTOR *source, VECTOR *target, VECTOR *difference,
     setVector(&info->previous_delta, delta.vx, delta.vy, delta.vz);
 }
 
-/* The two view triples are twelve bytes apart; vector helpers touch XYZ only. */
-static inline VECTOR *CameraEyeVector(GsRVIEW2 *view)
-{
-    return (VECTOR *)view;
-}
-
-static inline VECTOR *CameraLookVector(GsRVIEW2 *view)
-{
-    return (VECTOR *)&view->vrx;
-}
-
 void MakeCameraDifference(GsRVIEW2 *source, GsRVIEW2 *target, GsRVIEW2 *difference)
 {
     if (CameraSnap == CAMERA_SNAP) {

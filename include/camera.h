@@ -95,6 +95,18 @@ typedef struct CameraSmoothing {
     SVECTOR previous_delta;
 } CameraSmoothing;
 
+/* The eye/look triples are twelve bytes apart. XYZ operations stay within
+ * each triple; a whole VECTOR copy also includes the following vrx/rz word. */
+static inline VECTOR *CameraEyeVector(GsRVIEW2 *view)
+{
+    return (VECTOR *)view;
+}
+
+static inline VECTOR *CameraLookVector(GsRVIEW2 *view)
+{
+    return (VECTOR *)&view->vrx;
+}
+
 extern enum CameraView CameraMode;
 /* Saved while entering item aim, then restored by actor/item control. */
 extern enum CameraView PreviousCameraMode;

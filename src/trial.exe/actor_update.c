@@ -61,7 +61,7 @@ void UpdateActor(Actor *actor)
     PlayMotion(CurrentActorMotion, result == 0);
     if ((actor->kind & 0xf0) <= 0x10 &&
         GetHorizontalDistance(CurrentActor->position,
-                              (VECTOR *)&CameraReferenceView) > ModelDepthLimit * 16)
+                              CameraEyeVector(&CameraReferenceView)) > ModelDepthLimit * 16)
         result = 0;
     if (result != 1)
     {

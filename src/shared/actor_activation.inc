@@ -36,7 +36,7 @@ void UpdateActorActivation(void)
     /* Campaign uses the packet budget; trial can request four replacements. */
     int policy = ACTIVATE_BY_BUDGET;
 
-    eye = *(VECTOR *)&CameraReferenceView;
+    eye = *CameraEyeVector(&CameraReferenceView);
     if (GameTick % UPDATE_PERIOD != 0)
         return;
     i = (PACKET_TARGET - DrawPacketBytes) / ACTOR_PACKET_BYTES - 1;

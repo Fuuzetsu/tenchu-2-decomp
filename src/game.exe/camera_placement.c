@@ -20,13 +20,14 @@ int SolveCameraPlacement(SVECTOR *rotation, SVECTOR *pose, GsRVIEW2 *difference)
         target.vry = points[CAMERA_LOOK_FAR].vy;
         target.vrz = points[CAMERA_LOOK_FAR].vz;
     } else {
-        fraction = ClipCameraRay(&points[CAMERA_EYE_NEAR], &points[CAMERA_EYE_FAR], (VECTOR *)&target);
+        fraction = ClipCameraRay(&points[CAMERA_EYE_NEAR], &points[CAMERA_EYE_FAR],
+                                 CameraEyeVector(&target));
         target.vrx = ((points[CAMERA_LOOK_FAR].vx - points[CAMERA_LOOK_NEAR].vx) * fraction >> 12) + points[CAMERA_LOOK_NEAR].vx;
         target.vry = ((points[CAMERA_LOOK_FAR].vy - points[CAMERA_LOOK_NEAR].vy) * fraction >> 12) + points[CAMERA_LOOK_NEAR].vy;
         target.vrz = ((points[CAMERA_LOOK_FAR].vz - points[CAMERA_LOOK_NEAR].vz) * fraction >> 12) + points[CAMERA_LOOK_NEAR].vz;
     }
     if (fraction > 1023)
-        PushCameraFromWalls((VECTOR *)&target, 500);
+        PushCameraFromWalls(CameraEyeVector(&target), 500);
     TerrainCurrentNode = 0;
     height = GetTerrainHeight(target.vpx, target.vpy, target.vpz,
         TERRAIN_HEIGHT_UNCACHED);

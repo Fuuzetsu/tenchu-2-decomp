@@ -1,5 +1,33 @@
 # Provenance
 
+## Shared camera vector views (2026-12-10)
+
+Starting at 3bdde68, CameraEyeVector/CameraLookVector move from the smoothing unit
+to the public camera interface. Eight raw casts in actor activation, trial actor
+visibility, camera initialization/update and placement now use those views.
+The header documents their actual layout: eye/look triples are twelve bytes
+apart, and a whole sixteen-byte VECTOR copy includes the following vrx/rz word.
+The overlapping initialization stores and the activation eye snapshot retain
+all four words in their original order; XYZ-only helpers still touch only XYZ.
+
+The generic look helper is not substituted where it changes the original
+address formation. GAME/TRIAL activation each differ in five words with that
+candidate; campaign map visibility grows from 1,924 to 1,928 bytes; standalone
+mission selection and trial preview initialization each differ in six words.
+Their direct casts remain ordinary explicit field views. Rejected source and
+listings are retained under .build/shared-camera-views-20261210/rejected/;
+no artificial wrapper or instruction constraint is added to force that spelling.
+
+All fourteen individually compared units match after retaining those four
+source sites. Eleven affected units retain 17,612 text and 32 sdata bytes; the
+three reverted units add no change/review credit. Existing smoothing/controller
+reviews overlap this interface cleanup, with no additional function, source or
+storage coverage. Evidence and required logs are
+.build/shared-camera-views-20261210/. No sibling knowledge is imported and no
+game runtime checks are run. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass. The two
+trial source-form debts remain unchanged.
+
 ## Explicit opaque-field decisions (2026-12-10)
 
 Starting at b73d208, the remaining unknown members in public game headers now

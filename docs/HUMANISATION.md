@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Shared camera views: eight actor/camera casts use the existing typed view
+  helpers through the public interface. Twelve-byte triples and the neighboring
+  fourth word of full VECTOR copies are explicit; overlapping initialization
+  stores retain their order. Four direct look casts remain after measured code
+  differences. Eleven affected units retain 17,612 text and 32 sdata bytes, with
+  no new function/source/storage coverage.
+
 - Opaque fields: the table below records the remaining header members' actual
   clearing, copying and interpreted readers. EVT/mission metadata supports
   keeping unknown file fields explicit, including nonzero bytes in thirteen

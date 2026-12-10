@@ -13,8 +13,8 @@ void InitCamera(Actor *actor)
         CameraMode = CAMERA_NORMAL;
         CameraSnap = CAMERA_SNAP;
         /* The four-word stores overlap vrx and rz; keep their original order. */
-        *(VECTOR *)&CameraReferenceView.vpx =
-            *(VECTOR *)&CameraReferenceView.vrx = *actor->position;
+        *CameraEyeVector(&CameraReferenceView) =
+            *CameraLookVector(&CameraReferenceView) = *actor->position;
         CameraReferenceView.rz = 0;
         UpdateCamera();
     }
