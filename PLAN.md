@@ -2,6 +2,17 @@
 
 ## Continuing source-form review (2026-12-11)
 
+Three trial resource-path workspaces now have 64-byte source owners. Their
+repeated intervals end at independently addressed objects, and the same extent
+appears in T2 local resource loaders and T1's corresponding theme/mission loaders.
+This is a layout inference, not proof of the original declarations or a checked
+formatting bound. The change adds 128 external BSS bytes, 64 initialized module
+bytes and three distinct C sources (1,311 total), without new functions.
+Evidence is .build/trial-resource-workspaces-20261211/. Other array/error-buffer
+bounds and the two trial source-form debts remain open. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass.
+
 The camera-view checkpoint is cde9bf9, with all 1,500 game C instances matching
 and all thirteen images exact. The subsequent complete combat-preparation inline
 candidate is rejected: it retains the discarded radar read but adds sixteen

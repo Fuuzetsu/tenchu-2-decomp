@@ -15014,6 +15014,24 @@
         "size": 4096,
         "symbol": "XaDecodedSamples"
       }
+    },
+    {
+      "source": "src/trial.exe/mission_pack_path_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcb90",
+        "size": 64,
+        "symbol": "TrialMissionPackPath"
+      }
+    },
+    {
+      "source": "src/trial.exe/map_resource_path_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bcbd0",
+        "size": 64,
+        "symbol": "TrialMapResourcePath"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -16262,6 +16280,14 @@
       "data": {
         "start": "0x7f98",
         "size": 16
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/resource_path_storage.c",
+      "functions": [],
+      "data": {
+        "start": "0x7ea8",
+        "size": 64
       }
     }
   ],

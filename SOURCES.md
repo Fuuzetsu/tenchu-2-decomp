@@ -1,5 +1,35 @@
 # Provenance
 
+## Trial resource-path workspace ownership (2026-12-11)
+
+Starting at 037187c, three formatting destinations gain 64-byte char-array owners:
+TrialMissionPackPath at 0x800bcb90, TrialMapResourcePath at 0x800bcbd0 and
+TrialEditorResourcePath at 0x800d4170. Their complete intervals end at the next
+path workspace, TrialEditorEye and TrialEditorRawInput respectively. The first
+two are resident external BSS; the editor module's interval is 64 initialized
+zero bytes at file offset 0x7ea8, with SHA-256
+f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b.
+The linked C definitions retain the original addresses and extents.
+
+The equal intervals and independently addressed neighbors are the primary
+layout evidence. T2's actor creation, story loading and trial preview loading
+also use local char path[64] arrays. Read-only comparison consulted
+../tenchu-decomp/src/trial.exe/LoadTrialEditorTheme.c and SetupTrialMission.c
+at 78c1d9725eb5bd7da87b974ab87a3395f36619d8; both have local char filename[64]
+resource workspaces. No T1 implementation or behavior is imported. This is a
+source-layout inference, not an original debug declaration or proof of capacity
+from sprintf calls. It supersedes the earlier unsized editor-path decision;
+the same argument does not establish the unrelated actor/terrain/face arrays.
+
+Formatting, unchecked lengths, load calls and lifetimes remain unchanged. Three
+new C files add 128 external BSS bytes and 64 initialized file bytes, bringing
+the distinct game C-source count to 1,311; function counts do not change.
+Ignored .build/trial-resource-workspaces-20261211/ records manifest spans,
+source hashes, linked definitions and required check logs. No assets or generated
+outputs are committed, and no game runtime checks are run. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass.
+
 ## Combat-preparation source-form candidate (2026-12-11)
 
 At cde9bf9, a reasoned TRIAL input candidate groups radar publication with weapon

@@ -135,8 +135,8 @@ extern ModelInstance *TrialEditorPlacementModels[TRIAL_EDITOR_PLACEMENT_MODEL_CO
 extern PointerBundle *TrialEditorRouteModelArchive, *TrialEditorPlacementModelArchive;
 extern char *TrialEditorTerrainLabels;
 extern void *TrialEditorFogImageData;
-/* Formatting consumers do not establish the complete allocation bound. */
-extern char TrialEditorResourcePath[];
+/* The extent follows the module layout; formatting remains unchecked. */
+extern char TrialEditorResourcePath[TRIAL_RESOURCE_PATH_BYTES];
 extern short TrialEditorResume, TrialEditorCommandSelection;
 /* Only element zero is updated by the command menu; the tail is retained.
  * The direction table's unchecked final-row index 15 also reaches element zero

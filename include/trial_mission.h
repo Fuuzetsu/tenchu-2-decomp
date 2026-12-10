@@ -66,7 +66,7 @@ extern char TrialMissionDataModulePath[], TrialMissionMusicPath[];
 extern char TrialNarrationPath[];
 extern XaTrack TrialNarrationTracks[84];
 extern char TrialMissionPackFormat[], TrialMissionPackDirectory[];
-extern char TrialMissionPackPath[];
+extern char TrialMissionPackPath[TRIAL_RESOURCE_PATH_BYTES];
 extern unsigned char TrialMissionPackPrefixes[];
 extern char TrialPauseImagePath[], TrialQuitImagePath[];
 extern VECTOR TrialActorSpawnOrigin;

@@ -5,12 +5,20 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,308 distinct game C files and six distinct assembly
+The manifest currently owns 1,311 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Trial resource-path workspaces: three repeated 64-byte intervals now have
+  char-array owners, ending at independently addressed objects. T2 local path
+  buffers and T1 theme/mission loaders corroborate this inferred source extent;
+  formatting calls alone do not prove it. Unchecked formatting is unchanged.
+  Three C files add 128 external BSS bytes and 64 initialized module bytes,
+  without additional functions. This supersedes the earlier unsized-path
+  decision, while actor, terrain, face and card-settings bounds remain separate.
 
 - Shared camera views: eight actor/camera casts use the existing typed view
   helpers through the public interface. Twelve-byte triples and the neighboring
@@ -1114,7 +1122,7 @@ the review scope, not completed humanisation.
 
 | Scope | Reviewed functions | Remaining work in this scope |
 | --- | --- | --- |
-| `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Resource-path/face-array bounds, unidentified fields and unexplained zero storage; preview/cursor owners are reviewed above |
+| `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Face-array bounds, unidentified fields and unexplained zero storage; resource-path/preview/cursor owners are reviewed above |
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Progress-save source form; tiny zero intervals. The edit-list form is resolved above. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
 | Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Card-settings capacity and remaining constants/state; path/wide-text storage is reviewed above. Shared drawing helpers and other TRIAL functions are separate scopes. |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array and image/font storage is reviewed above; remaining state, card/save/boot controllers and other executable functions are separate scopes. |
@@ -1137,7 +1145,7 @@ the review scope, not completed humanisation.
 | Combat dispatch, approach/home/flank tactics, combat item choice, blade/unarmed/heavy/ranged/dog callbacks | 20 GAME/TRIAL C instances in 12 sources; 25,844 text bytes | Two trial source-form debts and wider ownership remain separate; earlier combat-interface review overlaps. Catalog edits are identity naming only. |
 | Campaign entry/dispatch, introduction/movie/event handoff, mission preparation/gameplay, results/failure and number drawing | 10 GAME C instances in 10 sources; 14,972 matching text bytes | Earlier lifecycle/movie/utility reviews overlap. Wider storage, two trial source forms and other gameplay controllers remain separate; event-module changes are interface names only. |
 | Mission equipment/description, training and scenario/arrow spawning | All seven game/datamng.bin C functions; 8,968 matching text bytes | Existing T1-style outline-row promotion is retained; unknown saved tail fields, module padding and wider ownership remain. Actor catalogs/motion data are separate existing recovery. |
-| Resident TRIAL mission/actor helpers, HUD, timer/notices/failure prompt and pause image | 15 C functions in 11 sources; 13,236 matching text bytes | Earlier actor/HUD/interface reviews overlap. Mission path capacity and wider storage remain; session/pickup changes are interface naming only. |
+| Resident TRIAL mission/actor helpers, HUD, timer/notices/failure prompt and pause image | 15 C functions in 11 sources; 13,236 matching text bytes | Earlier actor/HUD/interface reviews overlap. Mission path storage is reviewed above; wider storage remains. Session/pickup changes are interface naming only. |
 | File-pack loading, game primitive submission and world-line projection | 21 C instances in three sources; 6,008 matching text bytes | The pack loader's unaccessed stack interval remains unidentified. Earlier file/effect interface reviews overlap; rain/campaign changes name interface arguments only. |
 | Map drawing, nearby marking, distance, visibility and screen tests | Six C instances in five sources; 8,960 matching text bytes | Earlier map-interface and screen-helper reviews overlap. Map loader/cache/storage caller edits name sentinels only; broader ownership remains separate. |
 

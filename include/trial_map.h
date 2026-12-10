@@ -22,6 +22,9 @@ enum TrialMapTheme {
     TRIAL_MAP_COUNT = 12
 };
 
+/* Shared extent of the three resource-path workspaces, inferred from layout. */
+enum { TRIAL_RESOURCE_PATH_BYTES = 64 };
+
 enum {
     TRIAL_MAP_COLUMNS = 32,
     TRIAL_MAP_ROWS = 32,
@@ -339,7 +342,7 @@ extern short TrialTerrainSlopeSampleOffsets[2][4][3];
 extern short TrialTerrainFaceSampleOffsets
     [TRIAL_TERRAIN_FACE_BANK_COUNT][TRIAL_TERRAIN_FACE_KIND_COUNT][4];
 extern short TrialTerrainShadeChannels[TRIAL_TERRAIN_FACE_BANK_COUNT][TRIAL_TERRAIN_FACE_LEVEL_COUNT];
-extern char TrialMapResourcePath[];
+extern char TrialMapResourcePath[TRIAL_RESOURCE_PATH_BYTES];
 extern const char TrialMapPackFormat[], TrialMapPackDirectory[];
 extern const char TrialMapListFormat[], TrialMapStageDirectory[];
 extern const char TrialTerrainDefinitionFormat[], TrialObjectDefinitionFormat[];
