@@ -9,33 +9,33 @@ void MarkNearbyMapModels(VECTOR *position)
     short y, cell;
 
     /* Snap around the nearest cell center using truncating signed division. */
-    x = position->vx / 16000 * 16000;
-    z = position->vz / 16000 * 16000;
+    x = position->vx / MAP_CELL_WORLD_SIZE * MAP_CELL_WORLD_SIZE;
+    z = position->vz / MAP_CELL_WORLD_SIZE * MAP_CELL_WORLD_SIZE;
     remainder_x = position->vx - x;
-    if (abs(remainder_x) > 8000) {
+    if (abs(remainder_x) > MAP_CELL_WORLD_HALF_SIZE) {
         if (remainder_x > 0)
-            x += 16000;
+            x += MAP_CELL_WORLD_SIZE;
         else
-            x -= 16000;
+            x -= MAP_CELL_WORLD_SIZE;
     }
     remainder_z = position->vz - z;
-    if (abs(remainder_z) > 8000) {
-        nearest_z = z + 16000;
+    if (abs(remainder_z) > MAP_CELL_WORLD_HALF_SIZE) {
+        nearest_z = z + MAP_CELL_WORLD_SIZE;
         if (remainder_z <= 0)
-            nearest_z = z - 16000;
+            nearest_z = z - MAP_CELL_WORLD_SIZE;
     } else {
         nearest_z = z;
     }
     z = nearest_z;
     if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
-        y = (MapOriginY - position->vy / 1000) / 6;
+        y = (MapOriginY - position->vy / MAP_COORDINATE_SCALE) / MAP_CASTLE_CELL_HEIGHT_UNITS;
     else
-        y = (unsigned int)(MapOriginY - position->vy / 1000) >> 4;
+        y = (unsigned int)(MapOriginY - position->vy / MAP_COORDINATE_SCALE) >> MAP_CELL_SHIFT;
     if (y >= 0 && y < MapCellsY) {
-        high_x = (((x + 8000) / 1000 - MapOriginX) >> 4) * MapPlaneSize;
-        high_z = (((z + 8000) / 1000 - MapOriginZ) >> 4) * MapCellsY;
-        low_z = (((z - 8000) / 1000 - MapOriginZ) >> 4) * MapCellsY;
-        low_x = (((x - 8000) / 1000 - MapOriginX) >> 4) * MapPlaneSize;
+        high_x = (((x + MAP_CELL_WORLD_HALF_SIZE) / MAP_COORDINATE_SCALE - MapOriginX) >> MAP_CELL_SHIFT) * MapPlaneSize;
+        high_z = (((z + MAP_CELL_WORLD_HALF_SIZE) / MAP_COORDINATE_SCALE - MapOriginZ) >> MAP_CELL_SHIFT) * MapCellsY;
+        low_z = (((z - MAP_CELL_WORLD_HALF_SIZE) / MAP_COORDINATE_SCALE - MapOriginZ) >> MAP_CELL_SHIFT) * MapCellsY;
+        low_x = (((x - MAP_CELL_WORLD_HALF_SIZE) / MAP_COORDINATE_SCALE - MapOriginX) >> MAP_CELL_SHIFT) * MapPlaneSize;
         for (i = 0; i < 4; i++) {
             if (i == 0)
                 cell = y + (high_x + high_z);

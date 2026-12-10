@@ -7,6 +7,14 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Campaign map loaders, caching, streaming and visibility now share named layout
+units and cell dimensions, including Gohda Castle's shorter Y layers. A typed
+translation-vector helper matches; direct matrix indexing loses eight bytes
+and is rejected. Seven GAME instances retain 18,796 text bytes without new
+coverage/storage. Evidence is .build/campaign-map-coordinates-20261210/. All
+thirteen images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass. Continue the trial source-form and remaining storage review.
+
 Menu/editor feedback now names six cue roles at 239 call sites in 41 source
 units. Original cue choices, playback timing and selected banks remain unchanged;
 the units retain 74,176 text, 956 rodata and 21 sdata bytes. Evidence is

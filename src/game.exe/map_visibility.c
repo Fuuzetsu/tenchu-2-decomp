@@ -32,19 +32,19 @@ void UpdateMapVisibility(void)
     i = ((ratan2(CameraReferenceView.vrx - camera_x,
                          CameraReferenceView.vrz - camera_z) + 0x700) & 0xfff) >> 9;
     if (MapAlternateLayout == 0) {
-        max_x = (CameraActor->position->vx / 1000 - MapOriginX) >> 4;
-        max_z = (CameraActor->position->vz / 1000 - MapOriginZ) >> 4;
+        max_x = (CameraActor->position->vx / MAP_COORDINATE_SCALE - MapOriginX) >> MAP_CELL_SHIFT;
+        max_z = (CameraActor->position->vz / MAP_COORDINATE_SCALE - MapOriginZ) >> MAP_CELL_SHIFT;
         if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
-            max_y = (MapOriginY - CameraActor->position->vy / 1000) / 6;
+            max_y = (MapOriginY - CameraActor->position->vy / MAP_COORDINATE_SCALE) / MAP_CASTLE_CELL_HEIGHT_UNITS;
         else
-            max_y = (MapOriginY - CameraActor->position->vy / 1000) >> 4;
+            max_y = (MapOriginY - CameraActor->position->vy / MAP_COORDINATE_SCALE) >> MAP_CELL_SHIFT;
     } else {
-        max_x = (CameraReferenceView.vrx / 1000 - MapOriginX) >> 4;
-        max_z = (CameraReferenceView.vrz / 1000 - MapOriginZ) >> 4;
+        max_x = (CameraReferenceView.vrx / MAP_COORDINATE_SCALE - MapOriginX) >> MAP_CELL_SHIFT;
+        max_z = (CameraReferenceView.vrz / MAP_COORDINATE_SCALE - MapOriginZ) >> MAP_CELL_SHIFT;
         if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
-            max_y = (MapOriginY - CameraReferenceView.vry / 1000) / 6;
+            max_y = (MapOriginY - CameraReferenceView.vry / MAP_COORDINATE_SCALE) / MAP_CASTLE_CELL_HEIGHT_UNITS;
         else
-            max_y = (MapOriginY - CameraReferenceView.vry / 1000) >> 4;
+            max_y = (MapOriginY - CameraReferenceView.vry / MAP_COORDINATE_SCALE) >> MAP_CELL_SHIFT;
     }
     min_x = max_x + MapViewWindows[i & 7].min_x;
     min_z = max_z + MapViewWindows[i & 7].min_z;

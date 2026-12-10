@@ -1,5 +1,37 @@
 # Provenance
 
+## Campaign map coordinate units and translation view (2026-12-10)
+
+Starting at b416266, campaign map layout origins now explicitly use 1,000 world
+units per stored coordinate. Ordinary cells span sixteen stored units on each
+axis; Gohda Castle uses six on Y. Shared constants connect map loading, story
+bounds, streaming centers, cached model placement, nearby marking and visibility
+without combining their arithmetic. World half/quarter extents name the existing
+visibility samples, including the castle's 3,000/1,500-unit vertical samples.
+
+Each source retains its original truncating division, short narrowing and
+signed/unsigned shift order. Nearby marking still rounds around the origin
+using signed division and checks only the flattened index. Story upper/lower
+bounds retain their differing signedness and margins. Streaming retains the
+5-by-5 window and Gohda Castle layer exceptions; depth-limit scaling and its
+independent numeric thresholds are untouched. These coordinates belong to the
+campaign map format, separate from trial tiles and terrain-node storage.
+
+CacheMapModel now uses a typed translation-vector view whose consumers access
+only XYZ. A direct matrix-array spelling was rejected: it removes one address
+adjustment in each allocation path and shrinks 1,824 bytes to 1,816. The inline
+vector view retains the original access type and matches all 1,824 bytes. No
+extra vector pad is read or written. Both allocator paths, failed-page behavior,
+compaction and model publication order remain.
+
+Seven GAME function instances retain 18,796 text bytes with no data, coverage
+or storage change. Evidence is .build/campaign-map-coordinates-20261210/,
+including both candidate listings and the current manifest scopes. This work
+uses the matching T2 loader/cache/visibility implementations and layout header;
+no sibling source or knowledge is imported. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks were run.
+
 ## Menu and editor feedback cues (2026-12-10)
 
 Starting at 0f1a344, six shared cue names replace 239 literal sound selections

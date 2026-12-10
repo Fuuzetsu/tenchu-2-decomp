@@ -3,6 +3,12 @@
 void *memcpy(void *destination, const void *source, unsigned int size);
 void *memmove(void *destination, const void *source, unsigned int size);
 
+/* Matrix translations contain three words; this view accesses XYZ only. */
+static inline VECTOR *MapModelTranslation(MapModelSlot *slot)
+{
+    return (VECTOR *)slot->model.root.coord.coord.t;
+}
+
 int CacheMapModel(int bytes, short x, short y, short z)
 {
     short slot, page, end, moved;
@@ -36,17 +42,16 @@ int CacheMapModel(int bytes, short x, short y, short z)
             MapModelPageOwners[end] = slot;
         InitMapModel(&MapModelSlots[slot].model,
                      (ModelHeader *)(MapModelData + page * MAP_MODEL_PAGE_SIZE));
-        /* This vector view accesses only the three translation words. */
-        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vx =
-            (MapOriginX + (x << 4) + 8) * 1000;
-        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz =
-            (MapOriginZ + (z << 4) + 8) * 1000;
+        MapModelTranslation(&MapModelSlots[slot])->vx =
+            (MapOriginX + (x << MAP_CELL_SHIFT) + MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
+        MapModelTranslation(&MapModelSlots[slot])->vz =
+            (MapOriginZ + (z << MAP_CELL_SHIFT) + MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
         if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
-            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
-                (MapOriginY - y * 6 - 3) * 1000;
+            MapModelTranslation(&MapModelSlots[slot])->vy =
+                (MapOriginY - y * MAP_CASTLE_CELL_HEIGHT_UNITS - MAP_CASTLE_CELL_HEIGHT_UNITS / 2) * MAP_COORDINATE_SCALE;
         else
-            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
-                (MapOriginY - (y << 4) - 8) * 1000;
+            MapModelTranslation(&MapModelSlots[slot])->vy =
+                (MapOriginY - (y << MAP_CELL_SHIFT) - MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
         MapModelSlots[slot].first_page = page;
         MapModelSlots[slot].page_count = pages;
         MapModelSlots[slot].model.header->signature = 0;
@@ -65,16 +70,16 @@ int CacheMapModel(int bytes, short x, short y, short z)
                             MapModelPageOwners[end] = slot;
                         InitMapModel(&MapModelSlots[slot].model,
                                      (ModelHeader *)(MapModelData + page * MAP_MODEL_PAGE_SIZE));
-                        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vx =
-                            (MapOriginX + (x << 4) + 8) * 1000;
-                        ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vz =
-                            (MapOriginZ + (z << 4) + 8) * 1000;
+                        MapModelTranslation(&MapModelSlots[slot])->vx =
+                            (MapOriginX + (x << MAP_CELL_SHIFT) + MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
+                        MapModelTranslation(&MapModelSlots[slot])->vz =
+                            (MapOriginZ + (z << MAP_CELL_SHIFT) + MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
                         if (ResidentMap == GAME_MAP_GOHDA_CASTLE)
-                            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
-                                (MapOriginY - y * 6 - 3) * 1000;
+                            MapModelTranslation(&MapModelSlots[slot])->vy =
+                                (MapOriginY - y * MAP_CASTLE_CELL_HEIGHT_UNITS - MAP_CASTLE_CELL_HEIGHT_UNITS / 2) * MAP_COORDINATE_SCALE;
                         else
-                            ((VECTOR *)MapModelSlots[slot].model.root.coord.coord.t)->vy =
-                                (MapOriginY - (y << 4) - 8) * 1000;
+                            MapModelTranslation(&MapModelSlots[slot])->vy =
+                                (MapOriginY - (y << MAP_CELL_SHIFT) - MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
                         MapModelSlots[slot].first_page = page;
                         MapModelSlots[slot].page_count = pages;
                         MapModelSlots[slot].model.header->signature = 0;

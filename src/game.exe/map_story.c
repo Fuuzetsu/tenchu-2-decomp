@@ -148,16 +148,16 @@ void LoadStoryMap(short map)
             break;
         }
     }
-    start_x = (unsigned int)((short)(StoryScript->bounds.min_x / 1000) - MapOriginX) >> 4;
-    start_z = (unsigned int)((short)(StoryScript->bounds.min_z / 1000) - MapOriginZ) >> 4;
-    end_x = (((short)(StoryScript->bounds.max_x / 1000) - MapOriginX) >> 4) + 1;
-    end_z = (((short)(StoryScript->bounds.max_z / 1000) - MapOriginZ) >> 4) + 1;
+    start_x = (unsigned int)((short)(StoryScript->bounds.min_x / MAP_COORDINATE_SCALE) - MapOriginX) >> MAP_CELL_SHIFT;
+    start_z = (unsigned int)((short)(StoryScript->bounds.min_z / MAP_COORDINATE_SCALE) - MapOriginZ) >> MAP_CELL_SHIFT;
+    end_x = (((short)(StoryScript->bounds.max_x / MAP_COORDINATE_SCALE) - MapOriginX) >> MAP_CELL_SHIFT) + 1;
+    end_z = (((short)(StoryScript->bounds.max_z / MAP_COORDINATE_SCALE) - MapOriginZ) >> MAP_CELL_SHIFT) + 1;
     if (map == GAME_MAP_GOHDA_CASTLE) {
-        start_y = (MapOriginY - (short)(StoryScript->bounds.max_y / 1000)) / 6 - 1;
-        end_y = (MapOriginY - (short)(StoryScript->bounds.min_y / 1000)) / 6 + 2;
+        start_y = (MapOriginY - (short)(StoryScript->bounds.max_y / MAP_COORDINATE_SCALE)) / MAP_CASTLE_CELL_HEIGHT_UNITS - 1;
+        end_y = (MapOriginY - (short)(StoryScript->bounds.min_y / MAP_COORDINATE_SCALE)) / MAP_CASTLE_CELL_HEIGHT_UNITS + 2;
     } else {
-        start_y = ((MapOriginY - (short)(StoryScript->bounds.max_y / 1000)) >> 4) - 1;
-        end_y = ((MapOriginY - (short)(StoryScript->bounds.min_y / 1000)) >> 4) + 2;
+        start_y = ((MapOriginY - (short)(StoryScript->bounds.max_y / MAP_COORDINATE_SCALE)) >> MAP_CELL_SHIFT) - 1;
+        end_y = ((MapOriginY - (short)(StoryScript->bounds.min_y / MAP_COORDINATE_SCALE)) >> MAP_CELL_SHIFT) + 2;
     }
     if (CurrentSequence == 38)
         end_z++;
@@ -215,16 +215,16 @@ void LoadStoryMap(short map)
         while (1) {
             if (!region->min_x && !region->max_x)
                 goto map_cells_loaded;
-            start_x = (unsigned int)((short)(region->min_x / 1000) - MapOriginX) >> 4;
-            start_z = (unsigned int)((short)(region->min_z / 1000) - MapOriginZ) >> 4;
-            end_x = (unsigned int)((short)(region->max_x / 1000) - MapOriginX) >> 4;
-            end_z = (unsigned int)((short)(region->max_z / 1000) - MapOriginZ) >> 4;
+            start_x = (unsigned int)((short)(region->min_x / MAP_COORDINATE_SCALE) - MapOriginX) >> MAP_CELL_SHIFT;
+            start_z = (unsigned int)((short)(region->min_z / MAP_COORDINATE_SCALE) - MapOriginZ) >> MAP_CELL_SHIFT;
+            end_x = (unsigned int)((short)(region->max_x / MAP_COORDINATE_SCALE) - MapOriginX) >> MAP_CELL_SHIFT;
+            end_z = (unsigned int)((short)(region->max_z / MAP_COORDINATE_SCALE) - MapOriginZ) >> MAP_CELL_SHIFT;
             if (map == GAME_MAP_GOHDA_CASTLE) {
-                start_y = (MapOriginY - (short)(region->max_y / 1000)) / 6 - 1;
-                end_y = (MapOriginY - (short)(region->min_y / 1000)) / 6 + 2;
+                start_y = (MapOriginY - (short)(region->max_y / MAP_COORDINATE_SCALE)) / MAP_CASTLE_CELL_HEIGHT_UNITS - 1;
+                end_y = (MapOriginY - (short)(region->min_y / MAP_COORDINATE_SCALE)) / MAP_CASTLE_CELL_HEIGHT_UNITS + 2;
             } else {
-                start_y = ((MapOriginY - (short)(region->max_y / 1000)) >> 4) - 1;
-                end_y = ((MapOriginY - (short)(region->min_y / 1000)) >> 4) + 2;
+                start_y = ((MapOriginY - (short)(region->max_y / MAP_COORDINATE_SCALE)) >> MAP_CELL_SHIFT) - 1;
+                end_y = ((MapOriginY - (short)(region->min_y / MAP_COORDINATE_SCALE)) >> MAP_CELL_SHIFT) + 2;
             }
             if (start_x < 0)
                 start_x = 0;

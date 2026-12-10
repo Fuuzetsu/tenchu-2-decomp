@@ -102,12 +102,12 @@ void LoadMissionMap(short map)
         }
         vfree(layout);
     }
-    end_x = (unsigned int)((short)(PlayerActor->position->vx / 1000) - MapOriginX) >> 4;
-    end_z = (unsigned int)((short)(PlayerActor->position->vz / 1000) - MapOriginZ) >> 4;
+    end_x = (unsigned int)((short)(PlayerActor->position->vx / MAP_COORDINATE_SCALE) - MapOriginX) >> MAP_CELL_SHIFT;
+    end_z = (unsigned int)((short)(PlayerActor->position->vz / MAP_COORDINATE_SCALE) - MapOriginZ) >> MAP_CELL_SHIFT;
     if (map == GAME_MAP_GOHDA_CASTLE)
-        end_y = (MapOriginY - (short)(PlayerActor->position->vy / 1000)) / 6;
+        end_y = (MapOriginY - (short)(PlayerActor->position->vy / MAP_COORDINATE_SCALE)) / MAP_CASTLE_CELL_HEIGHT_UNITS;
     else
-        end_y = (unsigned int)(MapOriginY - (short)(PlayerActor->position->vy / 1000)) >> 4;
+        end_y = (unsigned int)(MapOriginY - (short)(PlayerActor->position->vy / MAP_COORDINATE_SCALE)) >> MAP_CELL_SHIFT;
     start_x = end_x >= 2 ? end_x - 2 : 0;
     start_y = end_y >= 2 ? end_y - 2 : 0;
     start_z = end_z >= 2 ? end_z - 2 : 0;

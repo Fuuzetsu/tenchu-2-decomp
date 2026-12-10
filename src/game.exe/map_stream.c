@@ -47,8 +47,8 @@ void UpdateMapStreaming(short reset)
         MapStreamingBusy = 0;
         return;
     }
-    x = ((short)(PlayerActor->position->vx / 1000) - MapOriginX) >> 4;
-    z = ((short)(PlayerActor->position->vz / 1000) - MapOriginZ) >> 4;
+    x = ((short)(PlayerActor->position->vx / MAP_COORDINATE_SCALE) - MapOriginX) >> MAP_CELL_SHIFT;
+    z = ((short)(PlayerActor->position->vz / MAP_COORDINATE_SCALE) - MapOriginZ) >> MAP_CELL_SHIFT;
     if (x == 0)
         x = 2;
     if (z == 0)
@@ -57,11 +57,11 @@ void UpdateMapStreaming(short reset)
         x = MapCellsX - 3;
     if (z >= MapCellsZ - 3 && MapCellsZ - 3 >= 0)
         z = MapCellsZ - 3;
-    center_x = (MapOriginX + (MapCacheCenterX << 4) + 8) * 1000;
-    center_z = (MapOriginZ + (MapCacheCenterZ << 4) + 8) * 1000;
+    center_x = (MapOriginX + (MapCacheCenterX << MAP_CELL_SHIFT) + MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
+    center_z = (MapOriginZ + (MapCacheCenterZ << MAP_CELL_SHIFT) + MAP_CELL_HALF_UNITS) * MAP_COORDINATE_SCALE;
     if (!(MapSettings[ResidentMap].flags & MAP_KEEP_CELLS) &&
-        (abs(PlayerActor->position->vx - center_x) >= 16000 ||
-         abs(PlayerActor->position->vz - center_z) >= 16000 ||
+        (abs(PlayerActor->position->vx - center_x) >= MAP_CELL_WORLD_SIZE ||
+         abs(PlayerActor->position->vz - center_z) >= MAP_CELL_WORLD_SIZE ||
          (ResidentMap == GAME_MAP_GOHDA_CASTLE && MapCachedViewMinY != MapViewMinY))) {
         MapCacheCenterX = x;
         MapCacheCenterZ = z;

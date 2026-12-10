@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Campaign map coordinates: named 1,000-unit layout coordinates, ordinary
+  sixteen-unit cells and Gohda Castle's six-unit Y layers connect loaders, cache,
+  streaming and visibility. Signed/unsigned shifts and narrowing remain distinct.
+  A typed translation-vector helper matches; direct matrix indexing loses eight
+  bytes and is rejected. Seven functions retain 18,796 text bytes, with no new
+  function/source/storage coverage.
+
 - Menu/editor feedback: six shared cue names replace 239 literal selections in
   41 source units, covering confirmation, cancellation, two cursor cues and
   rejected/applied edits. Each original cue and caller-selected bank remains;

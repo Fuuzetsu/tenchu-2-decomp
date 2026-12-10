@@ -12,6 +12,20 @@
 #define MAP_MODEL_PAGE_SHIFT 8
 #define MAP_MODEL_PAGE_SIZE (1 << MAP_MODEL_PAGE_SHIFT)
 
+/* Layout origins use one unit per 1,000 world units. Ordinary cells are
+ * sixteen units on every axis; Gohda Castle alone uses six-unit Y layers.
+ * Callers retain their original signed/unsigned shifts and short narrowing. */
+enum {
+    MAP_COORDINATE_SCALE = 1000,
+    MAP_CELL_SHIFT = 4,
+    MAP_CELL_UNITS = 1 << MAP_CELL_SHIFT,
+    MAP_CELL_HALF_UNITS = MAP_CELL_UNITS / 2,
+    MAP_CASTLE_CELL_HEIGHT_UNITS = 6,
+    MAP_CELL_WORLD_SIZE = MAP_CELL_UNITS * MAP_COORDINATE_SCALE,
+    MAP_CELL_WORLD_HALF_SIZE = MAP_CELL_WORLD_SIZE / 2,
+    MAP_CASTLE_CELL_WORLD_HEIGHT = MAP_CASTLE_CELL_HEIGHT_UNITS * MAP_COORDINATE_SCALE
+};
+
 typedef struct MapModelSlot {
     ModelInstance model;
     short first_page, page_count;
@@ -85,7 +99,7 @@ typedef struct MapTextureAnimation {
 } MapTextureAnimation;
 
 typedef struct MapLayoutHeader {
-    short origin_x, origin_y, origin_z;
+    short origin_x, origin_y, origin_z; /* In MAP_COORDINATE_SCALE world units. */
     short cells_x, cells_y, cells_z;
 } MapLayoutHeader;
 
