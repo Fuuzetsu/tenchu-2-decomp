@@ -12,6 +12,12 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Terrain coordinate units: the shared query/ray code and trial collision builder
+  name the ten-world-unit storage scale. Tile, height and chunk-cell dimensions
+  remain distinct, including publication's intermediate half-tile coordinates.
+  Signed division/narrowing, short iteration and boundary comparisons are
+  unchanged. Six instances retain 7,512 text bytes without new coverage/storage.
+
 - Trial world-grid coordinates: named cell size, outer center offsets and height
   steps connect mission placement/patrol generation with editor scene, route and
   cursor positions. Half-scale editor shifts/model scale stay distinct from full

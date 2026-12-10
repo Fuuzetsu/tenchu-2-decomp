@@ -56,13 +56,17 @@ VECTOR *TraverseTerrainRay(VECTOR *position, SVECTOR *direction, short count)
             {
                 x_steps = z_steps = 32767;
                 if (step.vx > 0)
-                    x_steps = (TerrainCurrentNode->x2 * 10 - TerrainTraversalPosition.vx) / step.vx;
+                    x_steps = (TerrainCurrentNode->x2 * TERRAIN_COORDINATE_SCALE -
+                               TerrainTraversalPosition.vx) / step.vx;
                 else if (step.vx < 0)
-                    x_steps = (TerrainCurrentNode->x1 * 10 - TerrainTraversalPosition.vx) / step.vx;
+                    x_steps = (TerrainCurrentNode->x1 * TERRAIN_COORDINATE_SCALE -
+                               TerrainTraversalPosition.vx) / step.vx;
                 if (step.vz > 0)
-                    z_steps = (TerrainCurrentNode->z2 * 10 - TerrainTraversalPosition.vz) / step.vz;
+                    z_steps = (TerrainCurrentNode->z2 * TERRAIN_COORDINATE_SCALE -
+                               TerrainTraversalPosition.vz) / step.vz;
                 else if (step.vz < 0)
-                    z_steps = (TerrainCurrentNode->z1 * 10 - TerrainTraversalPosition.vz) / step.vz;
+                    z_steps = (TerrainCurrentNode->z1 * TERRAIN_COORDINATE_SCALE -
+                               TerrainTraversalPosition.vz) / step.vz;
                 steps = x_steps;
                 if (z_steps < steps)
                     steps = z_steps;

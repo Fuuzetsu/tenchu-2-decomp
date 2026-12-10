@@ -1,5 +1,39 @@
 # Provenance
 
+## Terrain coordinate units and trial collision cells (2026-12-10)
+
+Starting at b7faa0a, GetTerrainHeight establishes the shared coordinate scale by
+dividing input X/Y/Z by ten and multiplying the accepted height by ten on return.
+TraverseTerrainRay converts stored node bounds back to world units using the
+same factor. TERRAIN_COORDINATE_SCALE names those operations while preserving
+signed division, query-Y narrowing, boundary inclusivity, relative-height order,
+cached-node behavior and ray step arithmetic. No rounding replacement is used.
+
+BuildTrialTerrainNodes converts the trial grid's 2,000-unit tiles and 1,000-unit
+height levels into 200/100 stored units. The world half-extents of 32,000 become
+3,200 stored units. The original Z expression still divides after subtraction,
+whereas X multiplies the already converted tile size; these are not combined
+into a new coordinate helper. Short chunk origins/X iteration, row-major layer
+emission, object-definition reads before the empty-object test, independent
+object-height units and the asymmetric 600/-599 thresholds all remain intact.
+
+Each collision cell covers one eight-by-eight terrain chunk, giving a four-by-
+four collision map with a 1,600-unit cell size. PublishTrialCollisionMap's X/Z
+loop variables count half-tiles: a span of +/-32 and a step of sixteen convert
+through a 100-unit half-tile size. Names distinguish those loop coordinates
+from stored node coordinates and from full world positions. Its ordered prefix
+scan, exact inequalities, original local types, inverted Z row mapping, and
+nodes/count updates remain unchanged. BuildTrialCollisionMap still publishes
+the allocated node count, including zero-filled spare nodes.
+
+The source of these relationships is the matched T2 query/build/publish code
+and existing 32-by-32/eight-by-eight layout. No sibling implementation or
+knowledge is imported. Six changed function instances retain 7,512 text bytes;
+no source, function or storage coverage is added. Metadata and logs are
+.build/terrain-coordinate-units-20261210/. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+No runtime checks were run.
+
 ## Trial world-grid and editor coordinate scales (2026-12-10)
 
 Starting at 652e188, the original matching mission placement and patrol builders

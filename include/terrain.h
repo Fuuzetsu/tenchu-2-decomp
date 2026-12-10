@@ -3,6 +3,9 @@
 
 #include "geometry.h"
 
+/* Stored terrain positions/heights use one unit per ten world units. */
+enum { TERRAIN_COORDINATE_SCALE = 10 };
+
 /* The middle nibble is a class, not independent flags: SUBMERGED combines
  * the BLOCKER/WATER bits. Keep partial-bit tests distinct from class equality. */
 enum TerrainClass {
@@ -49,8 +52,8 @@ typedef struct TerrainProbe {
 } TerrainProbe;
 
 typedef struct TerrainNode {
-    /* Coordinates are world coordinates divided by ten; X/Z upper bounds
-     * are exclusive. */
+    /* Coordinates are world coordinates divided by TERRAIN_COORDINATE_SCALE.
+     * X/Z upper bounds are exclusive. */
     short y, dy;
     short x1, z1, x2, z2;
     short material;

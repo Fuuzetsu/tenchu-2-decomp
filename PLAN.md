@@ -7,6 +7,15 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Terrain queries/traversal and trial collision construction now share the
+ten-world-units coordinate scale. Trial tile, height, map extent and chunk-cell
+dimensions distinguish 200-unit tiles from 1,600-unit collision cells; publication
+explains its intermediate half-tile coordinates. Six instances retain 7,512
+text bytes. Evidence is .build/terrain-coordinate-units-20261210/. All thirteen
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No coverage or storage is added. Continue remaining source/data
+boundaries and the two trial source-form debts.
+
 Trial mission actors, patrols and editor rendering now share named world-grid
 dimensions: 2,000-unit cells, 31,000-unit outer center offsets and 1,000-unit
 height steps. Editor positions retain their signed half-scale shift and ordinary

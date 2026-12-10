@@ -12,9 +12,9 @@ int GetTerrainHeight(int x, int level, int z, short mode)
     int subcell_x, subcell_z;
 
     TerrainMaterial = 0;
-    x /= 10;
-    z /= 10;
-    query_y = level / 10;
+    x /= TERRAIN_COORDINATE_SCALE;
+    z /= TERRAIN_COORDINATE_SCALE;
+    query_y = level / TERRAIN_COORDINATE_SCALE;
     level = TERRAIN_MISSING;
     if (TerrainCurrentNode != 0 && mode != TERRAIN_HEIGHT_UNCACHED)
     {
@@ -103,5 +103,5 @@ int GetTerrainHeight(int x, int level, int z, short mode)
     }
     if (mode == TERRAIN_HEIGHT_RELATIVE)
         level -= query_y;
-    return level * 10;
+    return level * TERRAIN_COORDINATE_SCALE;
 }
