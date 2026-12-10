@@ -318,6 +318,8 @@ extern short TrialTrapProbeOffsets[4][2], TrialTrapActionOffsets[4][2];
 extern unsigned short TrialFootprintNeighborTests[], TrialFootprintNeighborMasks[];
 extern short TrialRectangularFootprints[];
 extern ModelInstance *TrialTerrainChunks[TRIAL_TERRAIN_CHUNK_COUNT];
+/* Owners retain the complete intervals between independently addressed objects.
+ * Their inferred storage extents are not the live theme/archive counts. */
 extern ModelInstance *TrialTerrainSourceModels[];
 extern TrialTerrainGroup TrialTerrainGroups[];
 extern TrialTerrainDefinition TrialTerrainDefinitions[];

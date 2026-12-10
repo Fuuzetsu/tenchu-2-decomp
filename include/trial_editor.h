@@ -152,6 +152,7 @@ extern short TrialEditorCursorSlopeHeights[3][4];
 extern VECTOR TrialEditorPlacementScale, TrialEditorDocumentScale;
 extern ModelInstance TrialEditorDrawModel;
 extern ModelHeader TrialEditorTerrainHeader;
+/* Owner retains the interval for 44 faces; copies use the source model count. */
 extern ModelFace TrialEditorTerrainFaces[];
 extern short TrialEditorPaletteRotation;
 extern VECTOR TrialEditorPreviewScale, TrialEditorTerrainPaletteScale;

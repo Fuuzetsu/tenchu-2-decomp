@@ -1,5 +1,42 @@
 # Provenance
 
+## Trial terrain storage intervals (2026-12-11)
+
+Starting at 95e28f8, four source owners cover known terrain workspaces. The
+resident intervals are TrialTerrainGroups 0x800bfcb0..0x800bff80 (720 bytes,
+36 twenty-byte records), TrialTerrainDefinitions 0x800bff80..0x800c0080 (256
+bytes, 64 four-byte records), and TrialTerrainSourceModels
+0x800c00e0..0x800c01e0 (256 bytes, 64 pointers). Their next independent objects
+are the definitions, TrialTerrainHeaderTemplate and TrialMenuWideTextBuffer.
+The editor's TrialEditorTerrainFaces occupies 0x800d4560..0x800d4a30, ending
+at TrialEditorDrawModel: 1,232 zero-initialized file bytes at offset 0x8298,
+represented as 44 twenty-eight-byte ModelFace records.
+
+These extents represent complete physical intervals, not proven original
+declarations or checked limits. The existing twelve-theme metadata reaches
+35 groups and 63 terrain models, and the terrain-model review reaches 39 faces.
+It therefore does not distinguish the inferred definitions from shorter
+arrays plus unused trailing storage. The packed six-bit terrain index and
+the chunk builder's separate face array are not used as capacity proofs.
+Public declarations remain unsized, so consumers retain their original
+theme, archive and model counts. In particular, loading source models uses the
+archive count while freeing them uses TrialTerrainModelCount from the theme
+list; those two domains are not silently unified.
+
+FindTrialTerrainVariant still scans TrialTerrainModelCount rather than
+TrialTerrainGroupCount. Its first read beyond the 36-record storage interval
+falls into TrialTerrainDefinitions at exactly the original address. No loop
+limit, failure behavior, clear or clamp is changed. Editor copies still use
+model->header->face_count, and face preparation keeps its existing arguments.
+
+Four distinct C files (1,317 total) add 1,232 external BSS bytes and 1,232
+initialized file bytes, with no new functions. Ignored
+.build/trial-terrain-storage-intervals-20261211/ records source hashes, metadata
+references, original zero-span hash and linked addresses/extents. No sibling
+knowledge or implementation is imported and no game runtime checks are run.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass.
+
 ## Actor registry and layout-error storage intervals (2026-12-11)
 
 Starting at 6b1438d, Actors gains one shared C owner for GAME's

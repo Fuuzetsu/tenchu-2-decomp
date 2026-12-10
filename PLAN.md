@@ -2,6 +2,19 @@
 
 ## Continuing source-form review (2026-12-11)
 
+Trial terrain groups, definitions, source-model pointers and editor face copies
+now have source owners for their complete independently bounded intervals.
+The inferred extents are 36, 64, 64 and 44 records; public externs stay unsized
+and original theme/archive/model counts govern every consumer. The group lookup
+still scans by model count, including its access into adjacent definitions.
+Four C files add 1,232 external BSS bytes and 1,232 initialized module bytes
+(1,317 distinct game C files), without new functions. Evidence is
+.build/trial-terrain-storage-intervals-20261211/. Card-settings storage and the
+two trial source-form debts remain open; original declaration bounds remain
+explicitly uncertain rather than being presented as new logical limits. All
+thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass.
+
 Actor registry storage now owns the two repeated 144-byte intervals, with a
 36-pointer source representation corroborated by the activation groups. The
 layout-export message owner retains its separate 256-byte interval. Public

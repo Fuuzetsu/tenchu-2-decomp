@@ -15059,6 +15059,33 @@
         "size": 144,
         "symbol": "Actors"
       }
+    },
+    {
+      "source": "src/trial.exe/terrain_group_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bfcb0",
+        "size": 720,
+        "symbol": "TrialTerrainGroups"
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_definition_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800bff80",
+        "size": 256,
+        "symbol": "TrialTerrainDefinitions"
+      }
+    },
+    {
+      "source": "src/trial.exe/terrain_source_model_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c00e0",
+        "size": 256,
+        "symbol": "TrialTerrainSourceModels"
+      }
     }
   ],
   "trial/datamng.bin": [
@@ -16315,6 +16342,14 @@
       "data": {
         "start": "0x7ea8",
         "size": 64
+      }
+    },
+    {
+      "source": "src/trial/mapmake.bin/terrain_face_storage.c",
+      "functions": [],
+      "data": {
+        "start": "0x8298",
+        "size": 1232
       }
     }
   ],
