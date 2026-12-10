@@ -16,10 +16,12 @@ Two matching source forms remain explicitly unfinished:
 2. Trial UpdateCurrentActorInput uses a self-assignment to retain the discarded
    radar read in the original registers.
 
-The user's decision on accepting these two documented exceptions is pending.
-Do not infer acceptance from silence, mark the goal complete or repeat previously
-rejected candidates as new work. The independent review/ownership pass is now
-complete; accepting the two forms as finished depends on that decision.
+The user has requested plausible, human-written C replacements for both forms.
+They are active recovery work, not exceptions awaiting acceptance. Work through
+them one at a time using compiler intermediate output and meaningful source
+operations; do not repeat rejected candidates as new work or hide a workaround
+in a helper. The independent review/ownership pass is complete, but these two
+forms still prevent completion.
 Unknown original field meanings, unaccessed stack objects and unreferenced
 storage retain explicit, bounded descriptions; they do not create
 an SDK queue or justify invented names/types.
@@ -34,6 +36,25 @@ checkpoint is 19330f2: thirteen exact images, 61 build-tool tests and successful
 Ruff lint/format for 302 Python files. No runtime checks or release work.
 
 ## Continuing source-form review (2026-12-11)
+
+The renewed source-form pass has not replaced either exception. A complete
+ordinary progress-save initialization helper still differs in the same twelve
+entry words. A diagnostic without the first scheduling pass reproduces that
+entry, but changes the rest of the function to 5,100 bytes and changes the switch
+addresses; it does not establish an original compiler profile. Compiler delay
+slot resource checks also explain the results-page counterexample to shared
+volatile declarations. Evidence is .build/progress-source-form-20261211/.
+
+For trial radar, cached-category selection and a complete output-parameter
+getter both retain 6,292 bytes, but differ in sixteen and seventeen instruction
+words respectively. Separating selection/publication, an optional result API,
+neutral-distance accumulation and complete output macros also fail. The block
+macro recovers the discarded-read branch but adds a nonpositive writeback;
+omitting its fallback would merely conceal the current reconstruction. Evidence
+is .build/radar-source-form-20261211/. No production implementation or compiler
+profile changed. Continue source recovery from the ordering/alias and
+branch-local publication constraints, not from an acceptance request or a
+repeat of these value-selection forms.
 
 The module-wide volatile-declaration hypothesis is rejected independently of
 the earlier resident-loop counterexample. All five menu-module functions with

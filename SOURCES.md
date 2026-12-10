@@ -1,5 +1,61 @@
 # Provenance
 
+## Renewed source-form recovery (2026-12-11)
+
+At fa02aaf the user requested plausible, human-written C replacements for both
+remaining forms. Acceptance is no longer a pending decision: both remain active
+recovery work, and the production implementation is unchanged by this pass.
+
+For progress-save, a complete inline page-initialization operation with an early
+return produces the same twelve differing entry words as ordinary assignments.
+Its remaining text and 236 switch bytes match. The diagnostic RTL confirms that
+the helper boundary does not keep the reset ahead of the flag read. A separate
+diagnostic disables only pre-allocation scheduling: the first 56 bytes now match,
+but the full function is 5,100 instead of 5,144 bytes and its switch addresses
+differ. This isolates an optimization mechanism; it does not identify a complete
+original object or justify a production compiler-profile change.
+
+The cached GCC 2.8.1 source archive at
+.build/trial-input-reasoning-20261202/gcc-2.8.1.tar.gz also supplies reorg.c and
+toplev.c for this review. In reorg.c, resource_conflicts_p treats either volatile
+resource as a conflict; fill_simple_delay_slots applies those checks before
+moving a candidate from before a jump. This explains why a consistently volatile
+initialization flag cannot retain the results page's original store in the jump
+delay slot. Reordering ordinary statements in that consumer would not remove
+the volatile-resource restriction. Archive/member hashes, compiler RTL, linked
+comparisons and candidates are in .build/progress-source-form-20261211/.
+
+For the radar branch, caching a Boolean emits an extra Boolean calculation;
+caching the raw category avoids it but retains the repeated category test.
+The latter stays at 6,292 bytes with sixteen different words. Selecting a local
+value before publication removes that repeated test but retains a writeback and
+changes block order. A complete output-parameter getter retains the discarded
+read but shares its destination address across arms and retains the nonpositive
+writeback: seventeen different words at 6,292 bytes. An optional-result API
+spills its output, increases the frame from 408 to 416 bytes and grows to 6,320.
+
+A common minimum-distance accumulator was applied to the existing hurt/idle
+updates and the local-combat no-distance contribution. Both inline and macro
+forms retain the limit comparison and change other publications, reaching 6,328
+bytes. A minimal compiler comparison confirms that enum and integer-literal
+signed-maximum limits both retain the comparison; changing the constant kind
+does not explain the read. A complete lvalue-output macro grows four bytes. Its
+block form reproduces the discarded-read branch, but leaves the nonpositive
+writeback; its do/while form additionally rotates the blocks. Removing the
+fallback merely to recover the current expansion would conceal the existing
+exception, so it is not adopted. All candidates, linked output, selected RTL
+traces and per-candidate hashes/results are in
+.build/radar-source-form-20261211/.
+
+Read-only T1 references were src/trial.exe/UpdateTrialRecordSave.c,
+src/trial.exe/UpdateTrialCardSave.c and src/trial.exe/THINK.C at
+../tenchu-decomp revision 78c1d9725eb5bd7da87b974ab87a3395f36619d8.
+No sibling implementation is imported. This documentation-only checkpoint
+claims no additional matching or humanised functions. The previous production
+gates at 19330f2 remain applicable: thirteen exact images, 61 build-tool tests
+and Ruff lint/format for 302 Python files. All new checks are static compiler
+and byte comparisons; no game runtime checks or release work run.
+
 ## Menu-module declaration boundary experiment (2026-12-11)
 
 Starting at 3b1dbc6, the earlier global-qualifier rejection was revisited at the

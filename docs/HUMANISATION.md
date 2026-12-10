@@ -1360,6 +1360,13 @@ or either source-form debt below.
   from the resident loop; see
   `.build/progress-overlay-declarations-20261211/evidence.json`. No qualifiers
   are moved into a shared header, and the local source-form debt stays open.
+  A complete ordinary page-initialization helper also reduces to the same
+  twelve-word entry mismatch. Disabling the first scheduling pass reproduces
+  the entry diagnostically, but changes the body to 5,100 bytes and changes the
+  switch addresses. This identifies the relevant pass, not an original-object
+  compiler profile. GCC's volatile-resource conflict checks explain the
+  results-page delay-slot counterexample independently of source ordering.
+  See `.build/progress-source-form-20261211/evidence.json`.
 - `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
   `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
   The matching compiler removes its store after allocation. The original source
@@ -1389,6 +1396,16 @@ or either source-form debt below.
   The original 408-byte frame remains, but the discarded read still uses the
   wrong register pair. See `.build/trial-combat-step-20261211/evidence.json`;
   this complete-operation extension should not be retried as a new hypothesis.
+  Further value-selection forms also fail: caching the raw category retains
+  6,292 bytes but changes sixteen words; a complete output-parameter getter
+  changes seventeen words at the same size. Separating selection/publication
+  retains a writeback, and an optional output result adds a stack slot. Shared
+  minimum-distance accumulation does not fold the no-distance limit under this
+  compiler. A complete output macro can reproduce the discarded-read branch,
+  but retains the nonpositive writeback and grows four bytes; dropping that
+  fallback would just hide the current reconstruction. These are rejected
+  diagnostic forms, not new humanisation coverage. See
+  `.build/radar-source-form-20261211/evidence.json`.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order
@@ -1396,10 +1413,11 @@ does not provide an alternative byte match.
 
 ## Remaining review
 
-The two source forms above remain open pending the user's decision on retaining
-them as documented exceptions. There is no separate unread-function queue after
-the final reconciliation. Unknown original names/types and preserved interobject
-gaps remain documented limitations rather than invented recovery.
+The user has requested plausible, human-written C replacements for both source
+forms above. They remain active recovery work, not accepted exceptions. There
+is no separate unread-function queue after the final reconciliation. Unknown
+original names/types and preserved interobject gaps remain documented limitations
+rather than invented recovery.
 
 Review names, types, constants, arithmetic and control flow against the original
 instructions, callers and data. The existing attack-setup one-shot block has
