@@ -192,6 +192,7 @@ extern ActorPlacement ActorPlacements[];
 extern ActorRoute ActorRoutes[];
 extern VECTOR ActorPlacementOrigin;
 extern char ActorLayoutFormat[], ActorLayoutDirectory[];
+/* The owner retains the 256-byte interval before ActorNoticePosition. */
 extern char ActorLayoutErrorBuffer[], ActorLayoutSizeErrorFormat[];
 extern ActorThinkingFunction ActorCombatPrograms[];
 extern short ActorCombatPhase, ActorItemOdds[3];

@@ -729,6 +729,8 @@ extern short ActorCount, ActiveActorLimit;
 /* Trial allocates texture slots downwards. GAME retains the same initial/reset
  * value but its resource loader uses a separate, ascending local slot index. */
 extern short ActorTextureSlot;
+/* Storage spans 36 pointers in both images; the original logical limit is
+ * unknown. Counted users and the unchecked constructor keep their own rules. */
 extern Actor *Actors[], *TrackedActor;
 extern ActorCollision ActorCollisions[];
 extern short ActorCollisionCount;

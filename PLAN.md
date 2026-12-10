@@ -2,6 +2,17 @@
 
 ## Continuing source-form review (2026-12-11)
 
+Actor registry storage now owns the two repeated 144-byte intervals, with a
+36-pointer source representation corroborated by the activation groups. The
+layout-export message owner retains its separate 256-byte interval. Public
+declarations stay unsized: neither these extents nor the shipped placement
+counts prove original logical capacities. No limits, clears or formatting
+changes are added. Two C files add 544 external BSS bytes (1,313 distinct game
+C files), without function/file-byte credit. Evidence is
+.build/actor-storage-intervals-20261211/; remaining terrain/card/editor bounds
+and the two trial source forms stay open. All thirteen complete images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+
 Three trial resource-path workspaces now have 64-byte source owners. Their
 repeated intervals end at independently addressed objects, and the same extent
 appears in T2 local resource loaders and T1's corresponding theme/mission loaders.

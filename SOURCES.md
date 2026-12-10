@@ -1,5 +1,40 @@
 # Provenance
 
+## Actor registry and layout-error storage intervals (2026-12-11)
+
+Starting at 6b1438d, Actors gains one shared C owner for GAME's
+0x800c2f58..0x800c2fe8 and TRIAL's 0x800b86c0..0x800b8750. Both 144-byte
+intervals end at the separately addressed ActorWallProbe. The source represents
+each complete interval as 36 Actor pointers. UpdateActorActivation's two local
+36-pointer groups independently corroborate that extent; they are not renamed
+as a global capacity or used to introduce a constructor limit.
+
+The prior static LAY review still matters: all 56 available layouts contain at
+most 31 placed actors, or 32 including the player before cast filtering. Those
+files do not prove a 36-entry original declaration. Public Actors remains
+unsized, and the source owner explicitly distinguishes the retained physical
+interval from the unknown original logical bound. The earlier alternative of
+32 pointers followed by sixteen unidentified bytes is not disproved. Recovery
+of this allocation interval does not claim a new bound check or additional
+reachable slots. Counted traversal, unchecked append and removal compaction
+keep their existing instructions.
+
+ActorLayoutErrorBuffer separately gains a 256-byte char-array owner from
+0x800c3c58 to ActorNoticePosition at 0x800c3d58. ExportActorLayout still formats
+its size error with unchecked sprintf and passes the same buffer to SystemOut.
+The exact original declaration is unknown here too; the public extern remains
+unsized. No new initialization or string-bound behavior is introduced.
+
+Read-only ../tenchu-decomp/src/main.exe/main.exe.h at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 uses MAX_HUMANS 40 for its own registry.
+That differing T1 capacity is not imported. The T2 addresses, consumers and
+activation layout establish this source representation. Two new distinct C
+files (1,313 total) add 544 external BSS bytes and no matching functions or
+initialized file bytes. Ignored .build/actor-storage-intervals-20261211/ records
+source hashes, exact linked addresses/extents and required verification logs.
+All thirteen complete images compare exactly; 57 build-tool tests and Ruff
+lint/format for 302 Python files pass. No game runtime checks are run.
+
 ## Trial resource-path workspace ownership (2026-12-11)
 
 Starting at 037187c, three formatting destinations gain 64-byte char-array owners:

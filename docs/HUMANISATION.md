@@ -5,12 +5,21 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,311 distinct game C files and six distinct assembly
+The manifest currently owns 1,313 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Actor registry and layout-error storage: two repeated 144-byte registry
+  intervals use 36-pointer owners, while the message buffer owns its separate
+  256-byte interval. These are storage-layout inferences, not recovered original
+  logical limits; public declarations remain unsized. Activation's 36-entry
+  groups corroborate the registry extent, but shipped layouts only establish
+  usage through 32 actors before cast filtering. Unchecked append/formatting
+  and counted traversal remain unchanged. Two C files add 544 external BSS
+  bytes without function or initialized-file-byte credit.
 
 - Trial resource-path workspaces: three repeated 64-byte intervals now have
   char-array owners, ending at independently addressed objects. T2 local path
@@ -1135,7 +1144,7 @@ the review scope, not completed humanisation.
 | Shared presentation, graphics setup, cleanup/handoff, file lookup/loading, input history and vector difference | 91 C instances in 14 distinct sources; 25,656 matching text bytes | Directory/cleanup storage is now owned with the layout-inferred capacities above. Other input/resource helpers and broader ownership remain; earlier interface/vector reviews overlap. |
 | Actor update/drawing, movement, physics, water/swimming and action transitions | 46 C instances in 28 distinct sources; 59,760 matching text bytes | Other actor controllers/resources and storage capacities remain separate; unknown cleared bit 23 and stack intervals stay explicit. Constructor/HUD/damage caller edits are interface naming only. |
 | Actor hit/status damage, hurt/death, stealth/attacks, equipment/contacts and defeat | 28 C instances in 19 distinct sources; 46,488 matching text bytes | Remaining lifecycle/resources, ledge/wall code and wider storage stay separate. Unidentified hit kinds, actor IDs and stack storage remain explicit; prior interface reviews overlap. |
-| Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | The visible roster is now owned; the main actor-array/error-buffer capacities and unused stack intervals remain explicit; other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
+| Actor creation/resources, lookup, placement/patrol lifecycle and mission actor setup | 34 C instances in 29 distinct sources; 15,420 matching text bytes | Visible roster, registry and error-buffer storage is owned; original registry/message declaration bounds and unused stack types remain unknown. Other actor/engine controllers and storage are separate. Earlier activation/perception/mission reviews overlap. |
 | Wall/ledge/body-drag control and grapple launch/status/flight/rope/aim trace | 26 C instances in 11 distinct sources; 22,756 matching text bytes | Other actor/item input and storage remain separate; unidentified terrain transitions and stack intervals stay explicit. Earlier grapple/ledge interface reviews overlap. |
 | Actor input dispatch, command/item/chase/patrol input and idle/awareness callbacks | 26 C instances in 17 distinct sources; 23,412 matching text bytes | Trial radar source-form debt remains open. Search/bait/corpse behavior and broader engine/storage work are separate; prior AI/perception interfaces overlap. |
 | Actor search/wait, corpse response/notice, bait, fleeing/confusion and perception/input helpers | 29 C instances in 19 distinct sources; 19,864 matching text bytes | Actor item-use/feedback helpers, broader engine review and data ownership remain separate. Earlier AI/perception interfaces overlap; the two input-dispatcher cue renames do not add full reviews. |

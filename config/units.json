@@ -6753,6 +6753,24 @@
         "size": 4096,
         "symbol": "XaDecodedSamples"
       }
+    },
+    {
+      "source": "src/game.exe/actor_registry_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c2f58",
+        "size": 144,
+        "symbol": "Actors"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_layout_error_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c3c58",
+        "size": 256,
+        "symbol": "ActorLayoutErrorBuffer"
+      }
     }
   ],
   "game/event.bin": [
@@ -15031,6 +15049,15 @@
         "address": "0x800bcbd0",
         "size": 64,
         "symbol": "TrialMapResourcePath"
+      }
+    },
+    {
+      "source": "src/game.exe/actor_registry_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800b86c0",
+        "size": 144,
+        "symbol": "Actors"
       }
     }
   ],
