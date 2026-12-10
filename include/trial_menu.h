@@ -244,6 +244,9 @@ enum TrialMissionListStatus {
 /* The working entry aliases WorkingSettings; the card entries have fixed
  * caches, while the preview loader allocates the unlocked preset list. */
 extern TrialMenuMissionSettings *TrialMenuMissionLists[TRIAL_LIST_COUNT];
+/* Each backing interval is 2 KiB; the scan/compaction limit remains fifteen
+ * directory entries. The original array declarations are not known. */
+extern TrialMenuMissionSettings TrialMenuCardSettings0[], TrialMenuCardSettings1[];
 extern short TrialMenuMissionCounts[TRIAL_LIST_COUNT];
 extern char TrialMenuCardFileNames[MENU_CARD_PORT_COUNT]
                                  [MENU_CARD_DIRECTORY_ENTRIES]

@@ -15086,6 +15086,24 @@
         "size": 256,
         "symbol": "TrialTerrainSourceModels"
       }
+    },
+    {
+      "source": "src/trial.exe/menu_card_settings0_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c05c0",
+        "size": 2048,
+        "symbol": "TrialMenuCardSettings0"
+      }
+    },
+    {
+      "source": "src/trial.exe/menu_card_settings1_storage.c",
+      "functions": [],
+      "bss": {
+        "address": "0x800c0dc0",
+        "size": 2048,
+        "symbol": "TrialMenuCardSettings1"
+      }
     }
   ],
   "trial/datamng.bin": [

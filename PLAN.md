@@ -2,6 +2,17 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The two card-settings caches now own their complete 2 KiB intervals. Each source
+uses sixteen record-sized slots while the public extern stays unsized; actual
+directory scans and compaction still use fifteen entries. No role is invented
+for either final 128-byte span, and transfers/count publication are unchanged.
+Two C files add 4,096 external BSS bytes (1,319 distinct game C files), without
+new functions or initialized file bytes. Evidence is
+.build/trial-card-cache-storage-20261211/. Continue remaining small storage
+boundaries and the two explicit trial source-form debts. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass.
+
 Trial terrain groups, definitions, source-model pointers and editor face copies
 now have source owners for their complete independently bounded intervals.
 The inferred extents are 36, 64, 64 and 44 records; public externs stay unsized

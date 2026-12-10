@@ -1,5 +1,32 @@
 # Provenance
 
+## Trial card-settings cache storage (2026-12-11)
+
+Starting at c90d29d, TrialMenuCardSettings0 and TrialMenuCardSettings1 gain C
+owners for 0x800c05c0..0x800c0dc0 and 0x800c0dc0..0x800c15c0 respectively.
+The second cache and TrialMenuNameSprite independently establish the following
+boundaries. Each 2 KiB interval is represented as sixteen 128-byte mission
+settings records. This is a storage-layout inference, not proof of the original
+declaration; the public arrays remain unsized. No meaning, sentinel policy or
+live access is assigned to the last record-sized 128-byte span of either cache.
+
+The fifteen-entry directory limit remains distinct. UpdateTrialFileTransfer
+uses the directory count to select each 128-byte read, publishes cache/list
+counts before completion, and leaves its failure behavior unchanged.
+UpdateTrialMissionCache compacts indices below fourteen by copying the following
+entry, so it does not read a sixteenth slot. Its decrement/publication behavior
+is unchanged. TrialMenuMissionLists keeps the same sixteen initialized bytes
+and its fixed backing pointers; preset/working-list lifetimes remain separate.
+
+This supersedes the prior decision to leave the physical cache intervals
+unowned, without claiming that live fifteen-entry use proves a sixteen-entry
+original declaration. Two new C files (1,319 distinct game C sources) own 4,096
+external BSS bytes; no functions or initialized file bytes are added. Ignored
+.build/trial-card-cache-storage-20261211/ records source hashes, linked symbols
+and extents, and required checks. No sibling code or knowledge is imported and
+no game runtime checks are run. All thirteen complete images compare exactly;
+57 build-tool tests and Ruff lint/format for 302 Python files pass.
+
 ## Trial terrain storage intervals (2026-12-11)
 
 Starting at 95e28f8, four source owners cover known terrain workspaces. The

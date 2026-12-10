@@ -5,12 +5,19 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,317 distinct game C files and six distinct assembly
+The manifest currently owns 1,319 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Card-settings cache storage: both 2 KiB intervals gain typed owners. Sixteen
+  record-sized slots represent each physical extent; only fifteen directory
+  entries have recovered scan/compaction use. The final 128 bytes keep their
+  unknown role, and public externs remain unsized. Transfer offsets, publication
+  timing and every existing list limit remain unchanged. Two C files add 4,096
+  external BSS bytes without function or initialized-file-byte credit.
 
 - Trial terrain storage: groups, definitions, source-model pointers and editor
   face copies own their complete intervals with inferred extents of 36/64/64/44
@@ -1141,7 +1148,7 @@ the review scope, not completed humanisation.
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Unidentified fields and unexplained zero storage; face/resource-path/preview/cursor owners are reviewed above, with original declaration bounds distinguished from inferred storage |
 | `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Progress-save source form; tiny zero intervals. The edit-list form is resolved above. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
-| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Card-settings capacity and remaining constants/state; path/wide-text storage is reviewed above. Shared drawing helpers and other TRIAL functions are separate scopes. |
+| Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Card-settings/path/wide-text storage is reviewed above; the cache tails' role and original declarations remain unknown. Shared drawing helpers and other TRIAL functions are separate scopes. |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array and image/font storage is reviewed above; remaining state, card/save/boot controllers and other executable functions are separate scopes. |
 | Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename storage is reviewed above; other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
 | Effects/resources, texture and map effects, weather and generic particle drawing | 94 GAME/TRIAL C instances in 37 distinct sources; 32,052 matching text bytes | Other actor/item controllers, unidentified texture/weather fields and wider storage remain separate. Specialized handlers are reviewed below; pool/interface reviews overlap earlier increments. |
