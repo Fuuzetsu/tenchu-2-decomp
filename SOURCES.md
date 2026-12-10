@@ -1,5 +1,30 @@
 # Provenance
 
+## Retained standalone controller mappings (2026-12-11)
+
+Starting at 8db0968, static comparison identifies the complete four-map data
+object in all five executables: GAME 0x80081454, TRIAL 0x80077180, MENU
+0x8012f548, SAVE 0x801b1d34 and boot 0x8002e830. Each 240-byte span has SHA-256
+eba0b6d7b89266778ac808dfdc96719ba94377b0d1b4d40bca424e7e71558fdc.
+The existing GamePadButtonMapping/1/2/3 definitions establish four fifteen-entry
+PadButtonMap arrays, including their zero sentinels. GAME/TRIAL mission setup
+selects the alternates; the three standalone hosts' recovered input paths use
+only the default. No new selector, pointer write or input behavior is added.
+
+MENU, SAVE and boot replace their sixty-byte default-only source unit with the
+existing src/game.exe/pad_button_data.c owner. Their symbol maps identify the
+three following arrays at sixty-byte intervals. The unused
+src/menu.exe/pad_button_data.c wrapper is removed; the shared default initializer
+and all mapping values remain unchanged. This recovers 540 initialized file
+bytes without new functions or BSS and reduces distinct game C sources by one
+to 1,320. The unused alternates are retained authored tables, not SDK recovery.
+
+Ignored .build/retained-controller-maps-20261211/ records original hashes,
+manifest spans, linked array addresses and required verification. No sibling
+knowledge is imported and no game runtime checks are run. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass.
+
 ## Resident editor auxiliary vectors (2026-12-11)
 
 Starting at 2416386, TrialEditorAuxiliaryVector0 and TrialEditorAuxiliaryVector1

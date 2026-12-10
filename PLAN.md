@@ -2,6 +2,16 @@
 
 ## Continuing source-form review (2026-12-11)
 
+MENU, SAVE and boot now use the complete shared four-table controller mapping
+owner. All five 240-byte original tables are identical; previously those three
+images owned only the default sixty bytes. This recovers 540 initialized bytes,
+removes the redundant default-only wrapper and leaves 1,320 distinct game C
+sources. The three hosts' input paths still select only the default mapping.
+Evidence is .build/retained-controller-maps-20261211/. Continue remaining
+standalone literals/storage and the two trial source-form debts. All thirteen
+complete images compare exactly; 57 build-tool tests and Ruff lint/format for
+302 Python files pass.
+
 The editor's two auxiliary vectors now have resident owners at their original
 addresses, adding 32 external BSS bytes and two C files (1,321 distinct game C
 files). Fresh entry still writes XYZ only; no reader, extra clearing, use of

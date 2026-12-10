@@ -5,12 +5,19 @@ The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. A matching count does not certify readability or complete
 ownership of the original images.
 
-The manifest currently owns 1,321 distinct game C files and six distinct assembly
+The manifest currently owns 1,320 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
 
 ## Reviewed increments
+
+- Retained controller mappings: MENU, SAVE and boot share GAME/TRIAL's complete
+  four-table definition. All five original 240-byte tables agree exactly; three
+  previously unowned alternate mappings per host add 540 initialized bytes.
+  Their existing input paths still select the default map. Removing the
+  redundant default-only wrapper reduces the distinct C-source count by one;
+  no functions or input behavior are added.
 
 - Editor auxiliary vectors: the two sixteen-byte resident intervals gain
   neutral VECTOR owners. Fresh-entry XYZ writes and untouched pad words remain;

@@ -508,3 +508,6 @@ PROVIDE(OverlayLoadAddress = 0x80178870);
 
 /* Default game button mapping referenced by the pad state initializer. */
 PROVIDE(GamePadButtonMapping = 0x8012f548);
+PROVIDE(GamePadButtonMapping1 = 0x8012f584);
+PROVIDE(GamePadButtonMapping2 = 0x8012f5c0);
+PROVIDE(GamePadButtonMapping3 = 0x8012f5fc);

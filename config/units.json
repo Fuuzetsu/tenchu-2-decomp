@@ -17890,11 +17890,11 @@
       }
     },
     {
-      "source": "src/menu.exe/pad_button_data.c",
+      "source": "src/game.exe/pad_button_data.c",
       "functions": [],
       "data": {
         "start": "0x2fd48",
-        "size": 60
+        "size": 240
       }
     },
     {
@@ -19354,11 +19354,11 @@
       }
     },
     {
-      "source": "src/menu.exe/pad_button_data.c",
+      "source": "src/game.exe/pad_button_data.c",
       "functions": [],
       "data": {
         "start": "0x24534",
-        "size": 60
+        "size": 240
       }
     },
     {
@@ -20264,11 +20264,11 @@
       }
     },
     {
-      "source": "src/menu.exe/pad_button_data.c",
+      "source": "src/game.exe/pad_button_data.c",
       "functions": [],
       "data": {
         "start": "0x1d030",
-        "size": 60
+        "size": 240
       }
     },
     {

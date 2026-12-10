@@ -1,5 +1,7 @@
 #include "pad.h"
 
+/* All five executables retain all four mappings, including menu/save/boot
+ * copies whose recovered input paths select only the default mapping. */
 #include "../shared/pad_button_default.inc"
 
 PadButtonMap GamePadButtonMapping1[15] = {
