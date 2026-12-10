@@ -1353,6 +1353,13 @@ or either source-form debt below.
   the twelve differing entry words and exact switch data. The reversed source
   order normalizes to the same scheduled result; see
   `.build/progress-entry-snapshot-20261211/evidence.json`.
+  Limiting volatile declarations to the loadable menu module also fails as a
+  general interface explanation. Four direct consumers match, including this
+  function, but UpdateTrialResults grows from 864 to 868 bytes because its flag
+  store leaves the original jump delay slot. This is a separate counterexample
+  from the resident loop; see
+  `.build/progress-overlay-declarations-20261211/evidence.json`. No qualifiers
+  are moved into a shared header, and the local source-form debt stays open.
 - `src/trial/datamng.bin/actor_input.c`: the category-10 combat branch uses
   `ActorNearestDistance = ActorNearestDistance` to reproduce a discarded read.
   The matching compiler removes its store after allocation. The original source

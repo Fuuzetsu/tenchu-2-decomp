@@ -1,5 +1,34 @@
 # Provenance
 
+## Menu-module declaration boundary experiment (2026-12-11)
+
+Starting at 3b1dbc6, the earlier global-qualifier rejection was revisited at the
+actual executable/module boundary. Its counterexample was the resident menu
+loop, so it did not independently rule out different declarations in the
+loadable menulay module. Five module functions directly access the repeat
+counter or initialization flag. Ignored candidates give all five the same
+volatile extern declarations; progress-save uses ordinary named assignments
+instead of its two local pointer views. The declaration-renaming macros exist
+only in these diagnostic candidates, not in production headers or source.
+
+UpdateTrialMissionPlayList (3,544 bytes), UpdateTrialMissionEditList (5,072),
+UpdateTrialDeleteMenu (1,180) and UpdateTrialProgressSave (5,144 plus 236 switch
+bytes) remain exact. UpdateTrialResults grows from 864 to 868 bytes. Its original
+flag store at 0x800cf6e0 occupies the unconditional jump's delay slot; with the
+qualified declaration it moves before the jump and next-block address setup
+fills that slot. The module-wide declaration hypothesis is therefore rejected
+on its own callers, without using the resident-loop result or adding exceptions
+for individual functions. This does not prove the original declarations of
+separate unknown translation units.
+
+Ignored .build/progress-overlay-declarations-20261211/ retains all five candidate
+sources, complete compiler/linker output, original/compiled listings, comparison
+logs and summary. No sibling implementation is imported. Production code,
+ownership and compiler profiles are unchanged; both source-form debts remain
+open. This documentation-only increment uses the preceding 19330f2 implementation
+gates (thirteen exact images, 61 build-tool tests and Ruff lint/format for 302
+files); no game runtime checks run.
+
 ## Final source-review and boundary reconciliation (2026-12-11)
 
 Starting at 19330f2, the current manifest contains 1,501 game C function instances

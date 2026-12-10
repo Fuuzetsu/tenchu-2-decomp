@@ -35,6 +35,15 @@ Ruff lint/format for 302 Python files. No runtime checks or release work.
 
 ## Continuing source-form review (2026-12-11)
 
+The module-wide volatile-declaration hypothesis is rejected independently of
+the earlier resident-loop counterexample. All five menu-module functions with
+direct accesses to repeat_ticks/initialize_page were compared: play-list,
+edit-list, delete and progress-save remain exact, but the results page grows
+from 864 to 868 bytes when its flag store cannot occupy the original jump delay
+slot. The qualifiers therefore cannot simply move into a common module interface.
+Evidence is .build/progress-overlay-declarations-20261211/. Production source
+and compiler profiles stay unchanged; both source-form debts remain open.
+
 Mission item unlocks now distinguish the absent-placement marker from the
 coordinate bias, use a scalar coordinate decoder and name the unavailable-stock
 gate and separate Tatsumaru/Secret Harbor bonus record. All 440 text bytes match;
