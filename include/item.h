@@ -168,8 +168,15 @@ typedef struct MapExplorationLayer {
     unsigned short origin;
 } MapExplorationLayer;
 
+enum MissionItemPlacementEncoding {
+    MISSION_ITEM_NO_PLACEMENT = 127,
+    MISSION_ITEM_COORDINATE_BIAS = 127,
+    MISSION_ITEM_CELL_SIZE = 1000,
+    MISSION_ITEM_CELL_CENTER = MISSION_ITEM_CELL_SIZE / 2
+};
+
 typedef struct MissionItemPlacement {
-    /* Unsigned cell coordinates, biased by 127; item is the stock index. */
+    /* Biased unsigned cell coordinates; item is the stock index. */
     unsigned char x, y, z, item;
 } MissionItemPlacement;
 

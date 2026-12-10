@@ -2,6 +2,14 @@
 
 ## Continuing source-form review (2026-12-11)
 
+Mission item unlocks now distinguish the absent-placement marker from the
+coordinate bias, use a scalar coordinate decoder and name the unavailable-stock
+gate and separate Tatsumaru/Secret Harbor bonus record. All 440 text bytes match;
+the broad index comparison, live post-callback map check and unwritten VECTOR
+word remain unchanged. Evidence is .build/mission-item-placement-20261211/.
+All thirteen images compare exactly; 61 build-tool tests and Ruff lint/format
+for 302 Python files pass. No function/source/storage coverage is added.
+
 The trap target's selected bit and two collision probes now use named flags,
 grid dimensions and stored-terrain units. Strict bounds, first-match/tie behavior,
 target reuse and ordered coordinate arithmetic stay intact. The three functions

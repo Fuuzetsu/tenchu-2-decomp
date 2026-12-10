@@ -20,6 +20,13 @@ from the remaining unexplained interobject storage.
 
 ## Reviewed increments
 
+- Mission item unlock placement: separate names distinguish the absent record
+  marker and packed coordinate bias. A scalar decoder exposes the 1,000-unit
+  cell centers; the unavailable-stock gate and independent Tatsumaru/Secret
+  Harbor bonus record are explicit. The unchecked index comparison, callback
+  order, live map read and unwritten vector word remain. All 440 text bytes
+  match, without adding functions, source owners or storage.
+
 - Trial trap helpers: the selected-target flag, grid dimensions and stored
   collision units now have consistent names. The nearest-target routine keeps
   its strict tie rule and reuse cases. Surface tagging and coverage preserve

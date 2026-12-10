@@ -1,5 +1,28 @@
 # Provenance
 
+## Mission item-unlock placement encoding (2026-12-11)
+
+Starting at f7325c9, src/game.exe/item_mission_unlock.c uses named constants for
+the missing-placement marker, unsigned coordinate bias, 1,000-unit cell size and
+500-unit center. The scalar DecodeMissionItemCoordinate helper replaces six
+repeated formulas and fully inlines. ITEM_STOCK_UNAVAILABLE names the existing
+255 gate. The separate Secret Harbor placement remains record 5 in Tatsumaru's
+stock row, independently checked after the primary placement's callbacks.
+
+The already recovered MissionItemIndices and MissionItemPlacements tables in
+src/game.exe/mission_item_data.c establish the map/character order and bonus
+record. Current T2 instructions and consumers establish the encoding; no sibling
+implementation is imported. The index comparison remains <127, not a check
+against the 24 physical placement records. CurrentMap is still read after the
+primary callbacks, the character is still cached, and only XYZ is initialized
+before the factory's whole-VECTOR copy. No table data or behavior is changed.
+
+PlaceMissionItemUnlocks retains all 440 bytes at GAME 0x80051dac. Ignored
+.build/mission-item-placement-20261211/ retains the comparison, source hashes,
+review note and required logs. All thirteen images compare exactly; 61 build-tool
+tests and Ruff lint/format for 302 Python files pass. No function/source/storage
+coverage is added and no game runtime checks run.
+
 ## Trial trap selection and collision units (2026-12-11)
 
 Starting at f708061, the three trap helpers receive names tied to their existing
