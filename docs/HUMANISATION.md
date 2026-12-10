@@ -10,7 +10,7 @@ an explicit disjoint game range. All five executable startup transfers resolve
 to matching game main functions. This closes that specific inventory omission;
 remaining code/data boundaries still need evidence-based review.
 
-The manifest currently owns 1,322 distinct game C files and six distinct assembly
+The manifest currently owns 1,323 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Data-only C files are included. These counts describe
 the review scope, not completed humanisation.
@@ -19,6 +19,13 @@ The [boundary review](BOUNDARIES.md) separates preserved libraries and artwork
 from the remaining unexplained interobject storage.
 
 ## Reviewed increments
+
+- Unidentified editor storage: the 356-byte zero interval between the resource
+  handles and model archives has an opaque byte-array owner. No recovered
+  consumer supports original types, object boundaries or a semantic name.
+  This records the physical extent without presenting a guessed structure as
+  recovered meaning. One new C file owns 356 initialized bytes, with no new
+  functions or BSS.
 
 - Ordering pages: each of the two active 2,048-tag lists has a preceding
   64-byte interval. A shared page-storage record pairs the opaque prefix and

@@ -1,5 +1,25 @@
 # Provenance
 
+## Unidentified editor storage (2026-12-11)
+
+Starting at 60de2f2, the zero-filled interval after TrialEditorTerrainLabels and
+before TrialEditorRouteModelArchive receives an opaque byte-storage owner:
+src/trial/mapmake.bin/unidentified_storage.c. The independently addressed
+neighbors delimit 0x800d43f4..0x800d4558, or 356 bytes at file offset 0x812c.
+No recovered reader establishes the original objects, types or purpose. The
+apparent low-half instruction reference is an immediate 0x4400 constant in
+camera control, not an address into this interval; the bounded aligned-pointer
+scan also finds no reference. No typed structure or semantic use is inferred.
+
+The new initialized-data owner matches all 356 original zero bytes and links
+at 0x800d43f4. It adds one distinct game C file (1,323 total), no functions and
+no external BSS. No sibling implementation or game asset is imported.
+Ignored .build/editor-unidentified-storage-20261211/ retains the individual
+comparison, linked section evidence and required logs; static reference context
+is in .build/unidentified-storage-20261211/. All thirteen images compare
+exactly; 61 build-tool tests and Ruff lint/format for 302 Python files pass.
+No game runtime checks run.
+
 ## Paired ordering-page storage (2026-12-11)
 
 Starting at d197c10, the previously unowned 64 bytes after CameraReferenceView

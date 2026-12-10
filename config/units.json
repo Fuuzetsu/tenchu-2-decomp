@@ -16410,6 +16410,13 @@
         "start": "0x8298",
         "size": 1232
       }
+    },
+    {
+      "source": "src/trial/mapmake.bin/unidentified_storage.c",
+      "data": {
+        "start": "0x812c",
+        "size": 356
+      }
     }
   ],
   "menu.exe": [

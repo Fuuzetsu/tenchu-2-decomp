@@ -2,6 +2,15 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The editor's 356-byte zero interval now has an opaque byte-storage owner at
+0x800d43f4. No recovered consumer supports a typed layout, object count or
+purpose, so those remain explicitly unknown. This adds 356 initialized bytes
+and one distinct game C file (1,323 total), without functions or BSS. Evidence
+is .build/editor-unidentified-storage-20261211/. All thirteen images compare
+exactly; 61 build-tool tests and Ruff lint/format for 302 Python files pass.
+Continue the final review census and the two source-form debts; the user
+decision on those exceptions remains pending.
+
 The two active ordering lists each have a preceding 64-byte interval. Their
 paired representation now uses two page-storage records with opaque prefixes
 and 2,048 active tags, preserving the observed 2,064-tag origin stride. Five
