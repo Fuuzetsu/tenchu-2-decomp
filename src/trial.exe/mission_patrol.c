@@ -40,8 +40,8 @@ TrialActorWaypoint *CreateTrialActorPatrol(Actor *actor, short placement_index)
             point->direction = (command & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT;
             point->wait = (placement->route[i] & TRIAL_PATROL_WAIT_MASK) >> TRIAL_PATROL_WAIT_SHIFT;
         }
-        point->x = column * 2000 - 31000;
-        point->z = 31000 - row * 2000;
+        point->x = column * TRIAL_MAP_CELL_SIZE - TRIAL_MAP_CENTER_OFFSET_X;
+        point->z = TRIAL_MAP_CENTER_OFFSET_Z - row * TRIAL_MAP_CELL_SIZE;
         points[i] = *point;
     }
     /* Only the sentinel's wait field is written. */

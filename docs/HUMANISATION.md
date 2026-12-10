@@ -12,6 +12,13 @@ the review scope, not completed humanisation.
 
 ## Reviewed increments
 
+- Trial world-grid coordinates: named cell size, outer center offsets and height
+  steps connect mission placement/patrol generation with editor scene, route and
+  cursor positions. Half-scale editor shifts/model scale stay distinct from full
+  mission coordinates; underground signs, short narrowing and icon-offset order
+  remain. Five functions retain 6,180 text bytes and the scale unit retains 32
+  data bytes, without additional function/source/storage coverage.
+
 - Story texture modes: shared names connect fixed/remapped model coordinates,
   negative costume-archive upload modes and object texture reuse. The saved
   character cases name Rikimaru/Ayame while preserving the default Tatsumaru

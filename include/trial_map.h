@@ -35,6 +35,16 @@ enum {
     TRIAL_TERRAIN_FACE_CAPACITY = 44
 };
 
+/* Cell centers use X = column * size - offset_x and
+ * Z = offset_z - row * size. These offsets locate centers, not map edges.
+ * Raised surfaces use negative world Y; underground depths use positive Y. */
+enum {
+    TRIAL_MAP_CELL_SIZE = 2000,
+    TRIAL_MAP_CENTER_OFFSET_X = (TRIAL_MAP_COLUMNS - 1) * TRIAL_MAP_CELL_SIZE / 2,
+    TRIAL_MAP_CENTER_OFFSET_Z = (TRIAL_MAP_ROWS - 1) * TRIAL_MAP_CELL_SIZE / 2,
+    TRIAL_TERRAIN_LEVEL_HEIGHT = 1000
+};
+
 enum {
     TRIAL_MAP_NO_OBJECT = 63,
     TRIAL_MAP_OBJECT_LIMIT = 63,
@@ -69,8 +79,8 @@ enum TrialTerrainAction {
     TRIAL_TERRAIN_OBJECT_BRUSH = 0x800
 };
 
-/* One height level is 1000 world-coordinate units. Callers retain both exact
- * action comparisons and partial bit tests; other terrain actions are separate. */
+/* One height level is TRIAL_TERRAIN_LEVEL_HEIGHT world units. Callers retain
+ * exact action comparisons and partial bit tests; other actions are separate. */
 enum TrialTerrainSlope {
     TRIAL_TERRAIN_SLOPE_ONE_LEVEL = 2,
     TRIAL_TERRAIN_SLOPE_TWO_LEVELS = 4,

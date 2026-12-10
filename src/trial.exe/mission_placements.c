@@ -15,17 +15,20 @@ void SetupTrialMissionActors(void)
     VECTOR position;
     TrialMapPlacement *placement = TrialEditorMissionData.placements;
     TrialMapCell *cell;
-    TrialMapCell (*map)[32];
+    TrialMapCell (*map)[TRIAL_MAP_COLUMNS];
     Actor *actor;
     short objective;
     int i, height, cell_offset;
     short role, thinking;
 
     TrialRemainingEnemies = 0;
-    PlayerActor->position->vx = placement->column * 2000 - 31000;
-    PlayerActor->position->vz = 31000 - placement->row * 2000;
+    PlayerActor->position->vx =
+        placement->column * TRIAL_MAP_CELL_SIZE - TRIAL_MAP_CENTER_OFFSET_X;
+    PlayerActor->position->vz =
+        TRIAL_MAP_CENTER_OFFSET_Z - placement->row * TRIAL_MAP_CELL_SIZE;
     PlayerActor->position->vy =
-        -((TrialMapLayout[placement->row][placement->column].heights >> 8) * 1000);
+        -((TrialMapLayout[placement->row][placement->column].heights >> 8) *
+          TRIAL_TERRAIN_LEVEL_HEIGHT);
     PlayerActor->position->pad = ((placement->route[0] & TRIAL_PATROL_FACING_MASK) << 8) + 2048;
     PlayerActor->rotation->vy = PlayerActor->position->pad;
     PlayerActor->home = *PlayerActor->position;
@@ -44,18 +47,18 @@ void SetupTrialMissionActors(void)
             height = (unsigned char)cell->heights;
         else
             height = -(cell->heights >> 8);
-        height *= 1000;
+        height *= TRIAL_TERRAIN_LEVEL_HEIGHT;
         if ((unsigned char)(placement->kind + 0x70) < 4) {
-            position.vx = placement->column * 2000 - 31000;
-            position.vz = 31000 - placement->row * 2000;
+            position.vx = placement->column * TRIAL_MAP_CELL_SIZE - TRIAL_MAP_CENTER_OFFSET_X;
+            position.vz = TRIAL_MAP_CENTER_OFFSET_Z - placement->row * TRIAL_MAP_CELL_SIZE;
             position.vy = height;
             /* Retail retains the fourth vector word from the caller's stack. */
             PlaceItemPickup(&position, TrialPlacementItems[placement->kind & 15]);
             continue;
         }
         actor = CreateActor(placement->kind, &TrialActorSpawnOrigin);
-        actor->position->vx = placement->column * 2000 - 31000;
-        actor->position->vz = 31000 - placement->row * 2000;
+        actor->position->vx = placement->column * TRIAL_MAP_CELL_SIZE - TRIAL_MAP_CENTER_OFFSET_X;
+        actor->position->vz = TRIAL_MAP_CENTER_OFFSET_Z - placement->row * TRIAL_MAP_CELL_SIZE;
         actor->position->vy = height;
         actor->position->pad = ((placement->route[0] & TRIAL_PATROL_FACING_MASK) << 8) + 2048;
         actor->rotation->vy = actor->position->pad;

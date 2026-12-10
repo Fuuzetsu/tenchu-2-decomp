@@ -1,5 +1,39 @@
 # Provenance
 
+## Trial world-grid and editor coordinate scales (2026-12-10)
+
+Starting at 652e188, the original matching mission placement and patrol builders
+establish cell centers X = column * 2000 - 31000 and Z = 31000 - row * 2000.
+The existing 32-by-32 grid therefore places its outermost centers at +/-31,000;
+these are center offsets rather than the +/-32,000 map edges. Shared constants
+name the cell size, independently derived X/Z center offsets and 1,000-unit
+height step. SetupTrialMissionActors retains its separate column/row byte-offset
+construction and now names the row extent through TRIAL_MAP_COLUMNS.
+
+DrawTrialEditorScene and DrawTrialEditorPatrol use those same horizontal
+expressions followed by the original signed right shift by one. Their vertical
+height step is 500 and their ordinary model scale vector is 2048/4096. The editor
+interface names those scale relationships without replacing shifts by division,
+combining arithmetic or changing model transforms. GetTrialEditorCursorPosition
+continues to return full mission coordinates and writes only X/Z. The separate
+document model scale remains 6144/4096.
+
+Player/actor/item placement still distinguishes raised-surface negative Y from
+underground positive Y. Full coordinate arithmetic precedes short waypoint
+narrowing. The patrol builder still writes only the final sentinel's wait field,
+and wait-icon offsets are still added before the editor's signed shift. Neither
+route bounds nor invalid-command behavior changes. Cursor lift, preview icon
+spacing and non-grid dimensions retain their own domains.
+
+This interpretation comes from matched T2 consumers and their scale initializer;
+no sibling implementation or knowledge is imported. Five function instances
+retain 6,180 text bytes. The existing two-vector scale unit retains 32 data
+bytes, of which the sixteen-byte ordinary scale receives the named initializer.
+Metadata and logs are .build/trial-world-grid-20261210/. All thirteen complete
+images compare exactly; 57 build-tool tests and Ruff lint/format for 302 Python
+files pass. No runtime checks were run. Function/source/storage counts do not
+change; prior mission/editor reviews overlap this coordinate clarification.
+
 ## Story character and object texture modes (2026-12-10)
 
 Starting at fed6d25, LoadStoryScript's signed short texture selector and the

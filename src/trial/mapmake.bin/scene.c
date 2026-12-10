@@ -43,9 +43,11 @@ void DrawTrialEditorScene(void)
                 model->header->face_count, TrialEditorTerrainView);
             model->header->faces = TrialEditorTerrainFaces;
             model->parts[0].coord.coord.t[0] =
-                ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
+                ((column + TrialEditorVisibleOrigin[0]) * TRIAL_MAP_CELL_SIZE -
+                 TRIAL_MAP_CENTER_OFFSET_X) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
             model->parts[0].coord.coord.t[2] =
-                (31000 - (row + TrialEditorVisibleOrigin[1]) * 2000) >> 1;
+                (TRIAL_MAP_CENTER_OFFSET_Z -
+                 (row + TrialEditorVisibleOrigin[1]) * TRIAL_MAP_CELL_SIZE) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
             model->parts[0].rotation.vy = cell->terrain_rotation << 10;
             model->root.coord.flg = 0;
             UpdateModelPart(&model->parts[0]);
@@ -67,11 +69,13 @@ void DrawTrialEditorScene(void)
             if (cell->object != TRIAL_MAP_NO_OBJECT) {
                 *model = *TrialMapObjectModels[cell->object];
                 model->parts[0].coord.coord.t[0] =
-                    ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
+                    ((column + TrialEditorVisibleOrigin[0]) * TRIAL_MAP_CELL_SIZE -
+                     TRIAL_MAP_CENTER_OFFSET_X) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
                 model->parts[0].coord.coord.t[2] =
-                    (31000 - (row + TrialEditorVisibleOrigin[1]) * 2000) >> 1;
+                    (TRIAL_MAP_CENTER_OFFSET_Z -
+                     (row + TrialEditorVisibleOrigin[1]) * TRIAL_MAP_CELL_SIZE) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
                 ModelDrawMode = MODEL_DRAW_FADED;
-                model->parts[0].coord.coord.t[1] = -((cell->heights >> 8) * 500);
+                model->parts[0].coord.coord.t[1] = -((cell->heights >> 8) * TRIAL_EDITOR_HEIGHT_STEP);
                 model->parts[0].rotation.vy = cell->object_rotation << 10;
                 model->root.coord.flg = 0;
                 UpdateModelPart(&model->parts[0]);
@@ -91,17 +95,19 @@ void DrawTrialEditorScene(void)
                 /* The last placement model is the spinning cursor marker. */
                 *model = *TrialEditorPlacementModels[TRIAL_EDITOR_CURSOR_MODEL];
                 model->parts[0].coord.coord.t[0] =
-                    ((column + TrialEditorVisibleOrigin[0]) * 2000 - 31000) >> 1;
+                    ((column + TrialEditorVisibleOrigin[0]) * TRIAL_MAP_CELL_SIZE -
+                     TRIAL_MAP_CENTER_OFFSET_X) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
                 {
                     int cosine, cursor_lift, base_y;
 
                     cosine = rcos(GameTick << 6);
-                    base_y = -(height * 500);
+                    base_y = -(height * TRIAL_EDITOR_HEIGHT_STEP);
                     cursor_lift = ((cosine * 110) >> 12) + 1500;
                     model->parts[0].coord.coord.t[1] = base_y - cursor_lift;
                 }
                 model->parts[0].coord.coord.t[2] =
-                    (31000 - (row + TrialEditorVisibleOrigin[1]) * 2000) >> 1;
+                    (TRIAL_MAP_CENTER_OFFSET_Z -
+                     (row + TrialEditorVisibleOrigin[1]) * TRIAL_MAP_CELL_SIZE) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
                 model->parts[0].rotation.vy = (GameTick << 7) & 4095;
                 model->root.coord.flg = 0;
                 UpdateModelPart(&model->parts[0]);

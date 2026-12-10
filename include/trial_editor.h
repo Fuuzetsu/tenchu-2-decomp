@@ -49,6 +49,14 @@ enum {
     TRIAL_EDITOR_FACE_BUTTONS = 0xf000
 };
 
+/* The scene and patrol preview halve world positions and ordinary model scale.
+ * GetTrialEditorCursorPosition still returns full mission-world coordinates. */
+enum {
+    TRIAL_EDITOR_WORLD_SCALE_SHIFT = 1,
+    TRIAL_EDITOR_HEIGHT_STEP = TRIAL_TERRAIN_LEVEL_HEIGHT >> TRIAL_EDITOR_WORLD_SCALE_SHIFT,
+    TRIAL_EDITOR_MODEL_SCALE = 4096 >> TRIAL_EDITOR_WORLD_SCALE_SHIFT
+};
+
 /* New and shipped missions use version 3. Loading an older signed value resets
  * actor placements; that compatibility path does not rewrite the version. */
 enum { TRIAL_MISSION_FORMAT_VERSION = 3 };

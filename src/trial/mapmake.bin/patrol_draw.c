@@ -33,13 +33,13 @@ void DrawTrialEditorPatrol(short editing)
     row = placement->row;
     cell = &TrialMapLayout[row][column];
     if (cell->action & TRIAL_TERRAIN_UNDERGROUND)
-        height = (cell->heights & 255) * 500;
+        height = (cell->heights & 255) * TRIAL_EDITOR_HEIGHT_STEP;
     else
-        height = -((cell->heights >> 8) * 500);
+        height = -((cell->heights >> 8) * TRIAL_EDITOR_HEIGHT_STEP);
     TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[0] =
-        (column * 2000 - 31000) >> 1;
+        (column * TRIAL_MAP_CELL_SIZE - TRIAL_MAP_CENTER_OFFSET_X) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
     TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[2] =
-        (31000 - row * 2000) >> 1;
+        (TRIAL_MAP_CENTER_OFFSET_Z - row * TRIAL_MAP_CELL_SIZE) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
     TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[1] = height - 80;
     TrialEditorPatrolMarkerModel->parts[0].rotation.vy =
         (placement->route[0] & TRIAL_PATROL_FACING_MASK) << 8;
@@ -76,13 +76,13 @@ void DrawTrialEditorPatrol(short editing)
             DrawTrialPlacementDot(0, column - 150, row - 98);
         cell = &TrialMapLayout[row][column];
         if (cell->action & TRIAL_TERRAIN_UNDERGROUND)
-            height = (cell->heights & 255) * 500;
+            height = (cell->heights & 255) * TRIAL_EDITOR_HEIGHT_STEP;
         else
-            height = -((cell->heights >> 8) * 500);
+            height = -((cell->heights >> 8) * TRIAL_EDITOR_HEIGHT_STEP);
         TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[0] =
-            (column * 2000 - 31000) >> 1;
+            (column * TRIAL_MAP_CELL_SIZE - TRIAL_MAP_CENTER_OFFSET_X) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
         TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[2] =
-            (31000 - row * 2000) >> 1;
+            (TRIAL_MAP_CENTER_OFFSET_Z - row * TRIAL_MAP_CELL_SIZE) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
         TrialEditorPatrolMarkerModel->parts[0].coord.coord.t[1] = height - 80;
         if (step == placement->route_count - 1) {
             if (editing)
@@ -113,12 +113,12 @@ void DrawTrialEditorPatrol(short editing)
                     int offset_z;
                     icon_direction = (placement->route[step] & TRIAL_PATROL_FACING_MASK) >> TRIAL_PATROL_FACING_SHIFT;
                     icon = PatrolWaitModelSlot(facing, TrialEditorRouteModels);
-                    offset_x = TrialEditorRouteIconOffsets[icon_direction][0] - 31000;
+                    offset_x = TrialEditorRouteIconOffsets[icon_direction][0] - TRIAL_MAP_CENTER_OFFSET_X;
                     (*icon)->parts[0].coord.coord.t[0] =
-                        (column * 2000 + offset_x) >> 1;
-                    offset_z = TrialEditorRouteIconOffsets[icon_direction][1] + 31000;
+                        (column * TRIAL_MAP_CELL_SIZE + offset_x) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
+                    offset_z = TrialEditorRouteIconOffsets[icon_direction][1] + TRIAL_MAP_CENTER_OFFSET_Z;
                     (*icon)->parts[0].coord.coord.t[2] =
-                        (offset_z - row * 2000) >> 1;
+                        (offset_z - row * TRIAL_MAP_CELL_SIZE) >> TRIAL_EDITOR_WORLD_SCALE_SHIFT;
                     icon_lift = stacked * 40 + 160;
                     (*icon)->parts[0].coord.coord.t[1] = height - icon_lift;
                     (*icon)->parts[0].rotation.vy = icon_direction << 10;

@@ -7,6 +7,16 @@ instances remain matching, with twenty reviewed handwritten instances separate;
 SDK recovery remains excluded. Continue evidence-based source interpretation and
 storage boundaries, including the two explicit trial source-form debts below.
 
+Trial mission actors, patrols and editor rendering now share named world-grid
+dimensions: 2,000-unit cells, 31,000-unit outer center offsets and 1,000-unit
+height steps. Editor positions retain their signed half-scale shift and ordinary
+models retain 2048/4096 scaling; cursor queries remain in full world coordinates.
+Five functions retain 6,180 text bytes and the scale unit retains 32 data bytes.
+Evidence is .build/trial-world-grid-20261210/. All thirteen images compare
+exactly; 57 build-tool tests and Ruff lint/format for 302 Python files pass.
+Counts and storage are unchanged. Continue the terrain/collision coordinate
+consumers and resolve unaccessed-field review separately from active source debts.
+
 Story resource loading now names fixed/remapped character texture modes,
 costume-archive uploads and object texture reuse. The selected-character switch
 uses established actor identities while retaining its default Tatsumaru route.
