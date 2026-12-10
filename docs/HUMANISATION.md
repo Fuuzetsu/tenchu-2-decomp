@@ -1320,6 +1320,12 @@ or either source-form debt below.
   discarded read remains in different registers. See
   `.build/trial-combat-prepare-20261210/evidence.json`; the matching source stays
   unchanged, and this candidate does not close the debt.
+  Extending that operation through the combat callback, attack filtering and
+  lost-sight updates also fails: 6,312 bytes, the same duplicated weapon test
+  and common radar store, plus a changed saved-register lifetime for input.
+  The original 408-byte frame remains, but the discarded read still uses the
+  wrong register pair. See `.build/trial-combat-step-20261211/evidence.json`;
+  this complete-operation extension should not be retried as a new hypothesis.
 
 The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order

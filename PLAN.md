@@ -2,6 +2,16 @@
 
 ## Continuing source-form review (2026-12-11)
 
+The complete combat-step helper is also rejected: radar publication, weapon
+setup, the combat callback, attack filtering and lost-sight updates inline to
+6,312 bytes instead of 6,292. It repeats the weapon test, retains a common
+positive/nonpositive radar store and moves the helper's input result between
+saved registers. The discarded read still uses the wrong register pair.
+Evidence is .build/trial-combat-step-20261211/. Production source stays exact and
+unchanged; do not repeat this extension of the earlier preparation-only helper.
+Continue from the two explicitly documented source-form debts and boundary
+ledger, not from a new unmatched-function queue.
+
 The repeated MENU/SAVE/TRIAL 42-byte ordered sequence now has one shared,
 neutrally named source definition. It adds 126 initialized bytes and one C file
 (1,322 distinct game C sources), with no functions or BSS. Its role and original

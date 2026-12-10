@@ -1,5 +1,31 @@
 # Provenance
 
+## Complete combat-step source-form candidate (2026-12-11)
+
+Starting at 5eb14ab, read-only ../tenchu-decomp/src/trial.exe/MOTION.C at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 provides a concrete complete-operation
+precedent: RestoreNormalMotion publishes its actor argument and performs the
+normal-motion transition, shared with the public NowReturnNormal entry. This
+replaces TRIAL ActATTACK's formerly discarded actor-pointer read without an
+otherwise empty wrapper. The precedent is a method, not proof of T2's source.
+
+The T2 candidate extends the previously rejected weapon-preparation helper to
+the complete radar publication, weapon setup, combat callback, attack filtering
+and lost-sight update, returning input before the caller's movement corrections.
+All four policy paths call that operation. It does inline with the original
+408-byte frame, but produces 6,312 text bytes instead of 6,292. The weapon flag
+test remains duplicated; alerted and nonpositive values share a store; the
+discarded local-category read still uses A0/V0 instead of V0/V1. The helper's
+input uses S0 instead of S1 and needs a subsequent transfer. The candidate is
+rejected, with no production source or compiler-option changes.
+
+Ignored .build/trial-combat-step-20261211/ preserves the candidate, exact
+compiler output, original/compiled listings, hashes and comparison result.
+No T1 implementation is imported and no game runtime checks run. The last
+implementation checkpoint remains 5eb14ab: thirteen exact images, 61 build-tool
+tests and successful Ruff checks. This documentation-only increment does not
+change matching or humanisation coverage.
+
 ## Retained byte sequence and remaining-boundary review (2026-12-11)
 
 Starting at ee307f2, the repeated ordered sequence at MENU 0x80130790, SAVE
