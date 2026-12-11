@@ -1,6 +1,6 @@
 # Tenchu 2 Japanese matching decompilation
 
-## Current remaining work (2026-12-11)
+## Game-code matching and humanisation complete (2026-12-11)
 
 All 1,501 inventoried game C instances match, across all thirteen images.
 The reconciled source review covers all 1,135 function-bearing image units
@@ -9,17 +9,14 @@ Another 579 distinct C files own game data/storage, for 1,323 game C files total
 The existing 36 SDK C instances remain excluded. There is no unread-function
 queue or newly identified unmatched game body.
 
-One matching source form remains explicitly unfinished: UpdateTrialProgressSave
-uses local volatile views to preserve the input-reset and initialization-flag
-ordering. The trial actor-input radar form is now replaced by a complete
-distance-selection policy, matching all 6,292 text bytes.
-
-The user has requested plausible, human-written C for the remaining progress-save
-form. It is active recovery work, not an exception awaiting acceptance. Continue
-using compiler intermediate output and meaningful source operations; do not
-repeat rejected candidates as new work or hide a workaround in a helper. The
-independent review/ownership pass is complete, but progress-save still prevents
-completion.
+The last matching source-form exception is resolved. UpdateTrialProgressSave
+now declares its ordinary pending page result and returns it at the end; the
+completed-save path retains its early RETURN_CALLER return. Its entry uses
+ordinary global assignments and reads, with both local volatile views removed.
+All 5,144 text bytes, 236 switch-table bytes and the 104-byte frame match. The
+trial actor-input radar form already has a complete matching selection policy.
+There are no remaining known unmatched game functions, unread source units or
+humanisation exceptions in the reviewed scope.
 Unknown original field meanings, unaccessed stack objects and unreferenced
 storage retain explicit, bounded descriptions; they do not create
 an SDK queue or justify invented names/types.
@@ -29,9 +26,32 @@ notes, 129 in explicitly scoped subsystem reviews and 63 in a fresh read-through
 These are disjoint review-record categories, not newly recovered functions.
 The read-through led to checksum, trap-unit and item-placement cleanup above the
 previous source baseline. Evidence is .build/final-review-census-20261211/;
-docs/HUMANISATION.md and docs/BOUNDARIES.md record the limits. The radar-policy
-increment passes thirteen exact image comparisons, 61 build-tool tests and Ruff
-lint/format for 302 Python files. No runtime checks or release work.
+docs/HUMANISATION.md and docs/BOUNDARIES.md record the limits. The two later
+source-form increments close the exceptions identified by that reconciliation.
+Completion evidence is .build/progress-cursor-order-20261211/. SDK/CRT recovery,
+runtime checks and releases remain outside this task.
+The final increment passes all thirteen exact image comparisons, 61 build-tool
+tests and Ruff lint/format checks for 302 Python files.
+
+## Progress-save default result resolves entry ordering (2026-12-11)
+
+An ordinary local, `int page = TRIAL_MENU_SAVE_LIST`, is the pending return
+value. Its initializer survives into the first scheduler and occupies the
+flag-load delay position there, so the repeat reset stays ahead of the read.
+Local allocation then substitutes the constant at the final return and removes
+the initializer. No extra instruction, volatile access, barrier or compiler
+profile is needed. The complete function and its switch data match exactly.
+
+This corrects the earlier selective-memory-dependency hypothesis: a live value
+initializer can determine the early schedule and disappear in a later pass.
+The buffer-pointer diagnostic first exposed that mechanism, but retained an
+extra instruction; the meaningful default return value resolves it. Full
+compiler traces, the identical diagnostic object and rejected pointer/helper
+forms are retained in .build/progress-cursor-order-20261211/.
+
+The sections below are the development journal. Earlier open-work statements
+describe their individual checkpoints; the completion status above supersedes
+them.
 
 ## Trial radar source form resolved (2026-12-11)
 
@@ -50,9 +70,10 @@ The progress-save ordering form remains the next and only source-form task.
 
 A shared repeat-suppression statement macro is ruled out: its do/while boundary
 preserves reset-before-read order, but also prevents the original prologue
-movement and grows the body to 5,148 bytes. The original requires a selective
-dependency between the two global accesses, not a barrier across every
-instruction. A two-element initialization/refresh view, a two-byte builtin copy
+movement and grows the body to 5,148 bytes. This excludes a barrier across every
+instruction. A selective memory dependency was the working hypothesis here;
+the later default-result resolution above demonstrates another mechanism.
+A two-element initialization/refresh view, a two-byte builtin copy
 reset and a diagnostic mutable address all reduce to the same twelve-word
 ordinary-entry mismatch. A control-pointer record passed by value instead adds
 stack copies and grows to 5,196 bytes.
@@ -62,9 +83,8 @@ as 2.8.1. Disabling the first scheduler also changes the adjacent 676-byte save
 header helper, including the icon setup/palette-copy ordering, so that diagnostic
 does not establish a shared original-object compiler profile. Both production
 functions retain the normal toolchain and existing exact source. Evidence is
-.build/trial-repeat-policy-20261211/. Continue recovering the selective entry
-dependency; do not repeat these macro, declaration, copy or compiler candidates.
-The goal remains active, with the radar form resolved and progress-save open.
+.build/trial-repeat-policy-20261211/. These macro, declaration, copy and compiler
+candidates were rejected before the later default-result resolution.
 
 ## Earlier source-form review (2026-12-11)
 

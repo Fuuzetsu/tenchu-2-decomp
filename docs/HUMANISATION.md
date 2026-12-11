@@ -3,9 +3,9 @@
 All 1,501 currently inventoried game C instances have byte-matching source.
 The 20 reviewed handwritten instances remain separate; SDK/CRT recovery is
 outside this review. The source-review census now covers all those C instances,
-with the progress-save ordering form below still open. The trial radar form now
-has a complete matching selection policy. Matching coverage and review coverage
-remain distinct from finishing the remaining source form.
+and both remaining source-form exceptions are resolved: progress-save uses an
+ordinary default page result, and trial radar has a complete matching selection
+policy. Matching and humanisation are complete for this reviewed game-code scope.
 
 TRIAL's authored main after CRT startup is now recovered and included through
 an explicit disjoint game range. All five executable startup transfers resolve
@@ -15,8 +15,8 @@ the boundary ledger records preserved libraries, assets and unexplained gaps.
 The manifest currently owns 1,323 distinct game C files and six distinct assembly
 files. Shared `.inc` implementations and public headers belong to the review
 alongside their C callers. Of the C files, 744 contain owned functions and 579
-are data/storage-only. These counts describe the scope; the progress-save form
-is not counted as finished humanisation.
+are data/storage-only. These counts describe source ownership independently of
+the function and humanisation counts.
 
 The [boundary review](BOUNDARIES.md) separates preserved libraries and artwork
 from the remaining unexplained interobject storage.
@@ -33,10 +33,17 @@ initializer and retained empty/zero-return entries. Their complete empty bodies
 are intentional; no unsupported semantic names or parameters are invented.
 Current hashes and the per-unit index are in
 `.build/final-review-census-20261211/`. This reconciliation adds no functions or
-storage. The later radar increment below closes one of the two source-form debts
-identified during that reconciliation.
+storage. The later radar and progress-save increments below close both
+source-form debts identified during that reconciliation.
 
 ## Reviewed increments
+
+- Progress-save default result: the ordinary pending page local replaces the
+  two local volatile views. The initialization request and repeat reset use
+  their ordinary named globals; the completed-save path keeps its early return.
+  GCC schedules the default result initializer, then substitutes its constant
+  at the final return during local allocation. All 5,144 text bytes, 236 switch
+  bytes and the 104-byte frame match. No compiler profile or ownership changes.
 
 - Trial combat radar: a complete output-selection macro replaces the standalone
   self-assignment. Local-alert actors preserve the accumulated distance; combat
@@ -888,8 +895,8 @@ identified during that reconciliation.
   publication, unchecked accesses and original card handoffs remain intact.
   Nineteen owners add 42 file bytes and 428 BSS bytes for results input, resident
   selection/card state, three preview resources and both retained settings
-  records. This read-through left two source-form debts; the edit-list is now
-  resolved above, while progress-save remains open. Resident
+  records. This read-through left two source-form debts; edit-list and
+  progress-save are resolved by the later increments above. Resident
   paths/card caches and other menu storage remain outside this increment.
 
 - Resident trial menus: fifty menu, session and mission-file functions have
@@ -1058,8 +1065,8 @@ identified during that reconciliation.
   and suspicion/lost-target cues have names. Early-return flag behavior, TRIAL's
   copied-actor target probe, GAME tick versus TRIAL animation-loop waits, byte
   counter wrapping, forced-input narrowing and RNG ordering remain intact.
-  No storage is added. The trial radar self-assignment is still explicitly
-  unresolved; this read-through does not certify that source form as humanised.
+  No storage is added. This read-through left the trial radar self-assignment
+  unresolved; the later complete selection policy above closes that exception.
 
 - Actor search and perception: 29 C instances in nineteen sources cover
   pursuit/wait, corpse response/notice, bait setup/control/restoration, fleeing,
@@ -1243,10 +1250,14 @@ identified during that reconciliation.
 
 ## Function review coverage
 
-| Scope | Reviewed functions | Remaining work in this scope |
+These entries describe the boundaries of individual review increments, including
+work left to other increments at that time. The final census above reconciles
+their coverage; the notes are not a remaining-work queue.
+
+| Scope | Reviewed functions | Scope boundaries and limitations |
 | --- | --- | --- |
 | `trial/mapmake.bin` | All 42 owned C functions; 31,868 matching text bytes | Unidentified fields and unexplained zero storage; face/resource-path/preview/cursor owners are reviewed above, with original declaration bounds distinguished from inferred storage |
-| `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Progress-save source form; tiny zero intervals. The edit-list form is resolved above. The 416-byte card icon remains an excluded asset. Resident menu storage is tracked separately. |
+| `trial/menulay.bin` | All 27 owned C functions; 30,664 matching text bytes | Progress-save and edit-list source forms are resolved above. Tiny zero intervals remain interobject gaps; the 416-byte card icon is an excluded asset. Resident menu storage is tracked separately. |
 | Resident trial menu/session/mission-file code | 50 C functions in 29 source units; 23,700 matching text bytes | Card-settings/path/wide-text storage is reviewed above; the cache tails' role and original declarations remain unknown. Shared drawing helpers and other TRIAL functions are separate scopes. |
 | Standalone menu flow and shared drawing/fonts | 33 MENU functions in 32 sources, plus 18 SAVE and 12 TRIAL instances; 28,792 matching text bytes | Stage-array and image/font storage is reviewed above; remaining state, card/save/boot controllers and other executable functions are separate scopes. |
 | Card service/dialogs, standalone SAVE/boot flows, save initialization/checksum | 38 C instances in 20 distinct sources; 22,960 matching text bytes | Card filename storage is reviewed above; other executable functions remain separate. The trial checksum instance overlaps the earlier menulay review. |
@@ -1337,55 +1348,38 @@ separate from this table.
 The latest source hashes, static file statistics and comparisons are retained in
 `.build/opaque-field-review-20261210/`; earlier specific reviews above remain
 applicable. This classification does not resolve the global capacity questions
-or either source-form debt below.
+or establish original types and names. The two source forms are resolved below.
 
-## Known source-recovery debt
+## Resolved progress-save source form
 
-- `src/trial/menulay.bin/progress_save.c`: review the local volatile views used
-  to order the input-repeat reset and page-initialization handoff. Their ordering
-  is established; whether the qualifiers represent the source remains open.
-  Ordinary 2.7.2 compilation does not explain the entry: it still hoists the flag
-  load, changes switch data and grows the function to 5,508 bytes. The pinned
-  2.8.1 ordinary form retains only twelve differing entry words. Neither replaces
-  the matching source or justifies a compiler-profile exception.
-  A common control-record view covering repeat and initialization also fails:
-  it retains load-before-reset ordering and adds four text bytes. Disjoint
-  constant-offset fields do not force a scheduler dependency. See
-  `.build/progress-control-record-20261205/evidence.json`; no shared record or
-  volatile qualifier is thereby established as original source.
-  An ordinary initialization-flag consumption loop also emits the ordinary-if
-  entry: 5,144 text bytes, twelve differing words, exact suffix from 0x800d1434
-  and exact 236-byte switch data. It is rejected; see
-  `.build/progress-save-consume-20261210/evidence.json`.
-  Reading the request into an ordinary local before the repeat reset also
-  produces exactly the previous rejected 5,144-byte ordinary entry, including
-  the twelve differing entry words and exact switch data. The reversed source
-  order normalizes to the same scheduled result; see
-  `.build/progress-entry-snapshot-20261211/evidence.json`.
-  Limiting volatile declarations to the loadable menu module also fails as a
-  general interface explanation. Four direct consumers match, including this
-  function, but UpdateTrialResults grows from 864 to 868 bytes because its flag
-  store leaves the original jump delay slot. This is a separate counterexample
-  from the resident loop; see
-  `.build/progress-overlay-declarations-20261211/evidence.json`. No qualifiers
-  are moved into a shared header, and the local source-form debt stays open.
-  A complete ordinary page-initialization helper also reduces to the same
-  twelve-word entry mismatch. Disabling the first scheduling pass reproduces
-  the entry diagnostically, but changes the body to 5,100 bytes and changes the
-  switch addresses. This identifies the relevant pass, not an original-object
-  compiler profile. GCC's volatile-resource conflict checks explain the
-  results-page delay-slot counterexample independently of source ordering.
-  See `.build/progress-source-form-20261211/evidence.json`.
-  A conventional do/while macro for the shared repeat-suppression operation also
-  fails: the loop notes block prologue movement as well as global-access
-  reordering, growing the body to 5,148 bytes. An adjacent initialization/refresh
-  array view, a two-byte builtin copy reset and a diagnostic mutable address all
-  normalize to the same twelve differing entry words. A by-value pair of control
-  pointers retains stack copies and grows to 5,196 bytes. T1's pinned GCC 2.8.0
-  emits the same complete ordinary candidate as 2.8.1; disabling the first
-  scheduler changes the adjacent save-header helper too. No shared declaration,
-  macro or compiler profile is adopted. See
-  `.build/trial-repeat-policy-20261211/evidence.json`.
+`src/trial/menulay.bin/progress_save.c` now declares
+`int page = TRIAL_MENU_SAVE_LIST` and returns that default page at the end. The
+completed-save path retains its early `TRIAL_MENU_RETURN_CALLER` return. Both
+local volatile views are removed; repeat suppression and request consumption
+use ordinary named global accesses. This is a default-result idiom already used
+by other trial page handlers.
+
+The default initializer survives into GCC 2.8.1's first scheduling pass as
+instruction 9. Scheduling it after the initialization-flag load leaves the
+repeat reset ahead of the read. In local allocation, `update_equiv_regs`
+substitutes the constant at the single final use and deletes the initializer.
+The final 5,144 text bytes, 236 switch-table bytes and 104-byte frame all match.
+No qualifier, instruction, helper or compiler-profile exception is added.
+
+The buffer-pointer diagnostic exposed the scheduling mechanism but retained an
+extra instruction. A phase-pointer helper also changed the entry order, while
+keeping its address live across a drawing call. Neither is adopted. The ordinary
+default result is meaningful source whose initializer disappears naturally.
+This supersedes the earlier hypothesis that the original required a selective
+memory dependency. Exact original variable names and spelling remain unknown.
+
+Earlier ordinary-entry, request-loop, snapshot, shared-control-record and copy
+forms did not match. Shared volatile declarations conflicted with other callers;
+statement-loop barriers pinned the prologue; compiler-version and scheduling
+diagnostics did not establish another original-object profile. Those rejected
+experiments remain recorded in SOURCES.md and their individual evidence paths.
+The complete matching result, compiler trace and candidate comparisons are in
+`.build/progress-cursor-order-20261211/`.
 
 ## Resolved radar source form
 
@@ -1412,19 +1406,19 @@ The ordinary-list-exit edit-list draft remains in Git history at d8f757d. Its
 data operations agree by corresponding block, but its different block order
 does not provide an alternative byte match.
 
-## Remaining review
+## Completion and limitations
 
-The user has requested plausible, human-written C for the remaining progress-save
-ordering form. It remains active recovery work, not an accepted exception. There
-is no separate unread-function queue after the final reconciliation. Unknown
-original names/types and preserved interobject gaps remain documented limitations
-rather than invented recovery.
+The final source-review reconciliation and both subsequent source-form fixes
+complete the reviewed game-code humanisation scope. There are no remaining known
+unmatched game functions, unread function units or source-form exceptions.
+Unknown original names/types and preserved interobject gaps remain documented
+limitations rather than invented recovery. SDK/CRT implementations remain
+excluded.
 
-Review names, types, constants, arithmetic and control flow against the original
-instructions, callers and data. The existing attack-setup one-shot block has
-meaningful rejection exits; hardware GTE assembly and the movie poll timeout
-also require semantic review, not automatic removal because a scanner finds
-them. Document original unused stack intervals without inventing their types.
+The reviewed attack-setup one-shot block has meaningful rejection exits;
+hardware GTE assembly and the movie poll timeout retain their original behavior.
+Original unused stack intervals retain explicit descriptions without invented
+types. These are bounded source/layout facts, not outstanding cleanup work.
 
 Verify source changes by byte comparison with the pinned compiler. Required
 `check-all` and build-tool `test` checks remain the commit gates. No runtime

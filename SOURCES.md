@@ -1,5 +1,59 @@
 # Provenance
 
+## Progress-save default result and humanisation completion (2026-12-11)
+
+Starting at 6ff2f0e, UpdateTrialProgressSave at trial/menulay.bin 0x800d13fc
+replaces its two local volatile views with ordinary named global accesses. An
+ordinary `int page = TRIAL_MENU_SAVE_LIST` supplies the pending return value;
+the finished-save branch still returns TRIAL_MENU_RETURN_CALLER immediately.
+This default-result idiom also appears in the existing trial results/results-save
+handlers. No new side effect, output, ordering primitive or compiler profile is
+introduced, and the exact original variable spelling is not claimed.
+
+All 5,144 text bytes match SHA-256
+3cf89ae6a9aeebd07d6c894781db616a6cfae1c0e3a95c1ea31c12dbf85c19a5;
+all 236 switch-table bytes and the 104-byte frame match too. The diagnostic
+compiler trace produces an object identical to the normal comparison object,
+SHA-256 44c5e91a0605d2eaad579d82a68b19954b635fe86c774f64660511f88018384b.
+In sched1, instruction 9 initializes pseudo 81 to the default page (7). Its
+placement after the flag load allows the repeat reset to remain before that
+load. In local allocation, update_equiv_regs substitutes the constant into the
+single final return and deletes instruction 9. The original entry therefore
+does not require volatile accesses or a selective memory dependency.
+
+The preceding buffer-pointer candidate first exposed this mechanism: it keeps
+the first five original instructions but retains a saved-register pointer setup,
+growing to 5,148 bytes. A single-use buffer pointer and an inline page helper
+retain that extra setup too. A port-label initializer and phase-output helper
+retain addresses across calls; a complete request-consumption helper retains
+extra branches. An adjacent-field cursor preserves access order but retains
+address arithmetic and blocks prologue movement. None is adopted. The default
+result candidate resolves the actual initializer lifetime instead of retaining
+a diagnostic pointer or alias.
+
+Read-only ../tenchu-decomp/docs/{compiler-facts,matching-cookbook}.md at
+78c1d9725eb5bd7da87b974ab87a3395f36619d8 supplied the late-equivalence and
+scheduler/allocation precedents. Its src/trial.exe/UpdateTrialRecordSave.c was
+also consulted; no T1 implementation is imported. Cached GCC 2.8.1 sched.c,
+local-alloc.c, global.c and toplev.c explain the pass order and single-use
+constant substitution. Their sources, compared candidates, linked listings,
+hashes and identical-object traces are retained in the ignored
+.build/progress-cursor-order-20261211/ directory. No sibling repository changes.
+
+Together with the complete radar policy at 3289909, this closes both source-form
+exceptions from the final reconciliation. Coverage remains 1,501 matching game
+C instances, 1,135 function-bearing image units, 744 function-bearing C files
+and 579 data/storage C files (1,323 distinct game C files), across thirteen
+images. Twenty reviewed handwritten instances remain separate; the 36 existing
+SDK C instances remain excluded. No game runtime checks or release work are
+involved. Unknown original types/names and the preserved library/asset/interobject
+boundaries remain explicit in docs/HUMANISATION.md and docs/BOUNDARIES.md.
+
+Required ./dev.sh ./Build check-all passes all thirteen exact image comparisons.
+./dev.sh ./Build test passes 61 build-tool tests and Ruff lint/format checks for
+302 Python files. Logs and the final completion record are retained with the
+comparison evidence above. No game runtime validation is added or run.
+
 ## Progress-save selective ordering investigation (2026-12-11)
 
 Starting at 3289909, the one remaining source-form debt is the ordinary entry of
@@ -9,8 +63,10 @@ progress-save dialogs all suppress held-button repeats. In progress-save its
 do/while boundary keeps the reset before the initialization read, but also pins
 both below the prologue and adds a load-delay nop: 5,148 bytes rather than 5,144.
 That first comparison rejects the proposed shared form before changing callers.
-The original entry requires a selective memory dependency; a total scheduling
-barrier is inconsistent with its stack-save placement.
+A total scheduling barrier is inconsistent with the original stack-save
+placement. A selective memory dependency was the working hypothesis at this
+checkpoint; the later default-result initializer above resolves the ordering
+without such a dependency.
 
 A two-element view of the adjacent initialize/refresh words, a typed two-byte
 builtin copy from a zero local, and a diagnostic reuse of the mutable copy

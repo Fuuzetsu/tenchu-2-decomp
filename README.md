@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/Fuuzetsu/tenchu-2-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/Fuuzetsu/tenchu-2-decomp/actions/workflows/ci.yml)
 
-A work-in-progress matching decompilation of **Rittai Ninja Katsugeki: Tenchu 2**
-for PlayStation, Japanese release **SLPS-03040**. The aim is readable source that
+A matching decompilation of **Rittai Ninja Katsugeki: Tenchu 2**
+for PlayStation, Japanese release **SLPS-03040**. Reconstructed readable source
 compiles to the original code and data bytes, following
 [Tenchu 1's decompilation](https://github.com/Fuuzetsu/tenchu-decomp).
 
@@ -12,11 +12,11 @@ boot and loadable modules. Sony PsyQ/SDK/CRT implementations are preserved
 dependencies, excluded from the completion target. There are no known T2 debug
 symbols: similarities to T1 inform recovery but require verification against T2.
 
-**This is not finished.** All currently inventoried game C functions match and
-have source-review coverage; two explicit humanisation exceptions remain. Original
-behavior, arithmetic order, ABI and gameplay glitches are preserved. Completion
-is readable matching source; runtime playthroughs and
-emulator checks are not an additional requirement.
+**Game-code matching and humanisation are complete for the reviewed scope.** All
+1,501 inventoried game C instances match and have source-review coverage; the
+last two source-form exceptions are resolved. Original behavior, arithmetic
+order, ABI and gameplay glitches are preserved. Unknown original names, types
+and interobject storage remain documented below.
 
 ## Progress
 
@@ -41,10 +41,11 @@ matching SDK instances are tracked separately and excluded from these counts.
 | menu/movie.bin | 11 | 0 |
 | open/movie.bin | 11 | 0 |
 
-TRIAL's main after CRT startup is now recovered and included in the inventory.
-Two explicit source-form debts remain: progress-save entry ordering and the
-trial radar's discarded read. The final review census covers all 1,501 C
-instances, with those two forms still open; see
+TRIAL's main after CRT startup is recovered and included in the inventory.
+Progress-save now uses an ordinary default page result and unqualified global
+accesses; trial radar uses a complete distance-selection policy. Both match
+without their former source-form exceptions. The final review census covers
+all 1,501 C instances; see
 [the humanisation review](docs/HUMANISATION.md) and
 [code/data boundaries](docs/BOUNDARIES.md).
 

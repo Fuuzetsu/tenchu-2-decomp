@@ -48,16 +48,14 @@ int UpdateTrialProgressSave(void)
 {
     char message[64];
     int file_index;
+    int page = TRIAL_MENU_SAVE_LIST;
     char *destination;
     const char *data;
     unsigned int alignment;
-    volatile short *repeat_ticks = &TrialMenuRepeatTicks;
-    volatile int *initialize_page = &TrialMenuInitializePage;
 
-    /* Keep the input reset before the page-initialization handoff. */
-    *repeat_ticks = 0;
-    if (*initialize_page) {
-        *initialize_page = 0;
+    TrialMenuRepeatTicks = 0;
+    if (TrialMenuInitializePage) {
+        TrialMenuInitializePage = 0;
         TrialProgressSavePhase = TRIAL_PROGRESS_INIT;
     }
     DrawBackground(TrialMenuPageBackground, 2047);
@@ -465,5 +463,5 @@ int UpdateTrialProgressSave(void)
     case TRIAL_PROGRESS_FINISHED:
         break;
     }
-    return TRIAL_MENU_SAVE_LIST;
+    return page;
 }
