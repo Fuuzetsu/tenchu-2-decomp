@@ -1376,6 +1376,16 @@ or either source-form debt below.
   compiler profile. GCC's volatile-resource conflict checks explain the
   results-page delay-slot counterexample independently of source ordering.
   See `.build/progress-source-form-20261211/evidence.json`.
+  A conventional do/while macro for the shared repeat-suppression operation also
+  fails: the loop notes block prologue movement as well as global-access
+  reordering, growing the body to 5,148 bytes. An adjacent initialization/refresh
+  array view, a two-byte builtin copy reset and a diagnostic mutable address all
+  normalize to the same twelve differing entry words. A by-value pair of control
+  pointers retains stack copies and grows to 5,196 bytes. T1's pinned GCC 2.8.0
+  emits the same complete ordinary candidate as 2.8.1; disabling the first
+  scheduler changes the adjacent save-header helper too. No shared declaration,
+  macro or compiler profile is adopted. See
+  `.build/trial-repeat-policy-20261211/evidence.json`.
 
 ## Resolved radar source form
 

@@ -1,5 +1,45 @@
 # Provenance
 
+## Progress-save selective ordering investigation (2026-12-11)
+
+Starting at 3289909, the one remaining source-form debt is the ordinary entry of
+UpdateTrialProgressSave at trial/menulay.bin 0x800d13fc. A complete repeat-reset
+statement macro was considered because delete, confirmation, format and
+progress-save dialogs all suppress held-button repeats. In progress-save its
+do/while boundary keeps the reset before the initialization read, but also pins
+both below the prologue and adds a load-delay nop: 5,148 bytes rather than 5,144.
+That first comparison rejects the proposed shared form before changing callers.
+The original entry requires a selective memory dependency; a total scheduling
+barrier is inconsistent with its stack-save placement.
+
+A two-element view of the adjacent initialize/refresh words, a typed two-byte
+builtin copy from a zero local, and a diagnostic reuse of the mutable copy
+cursor each produce the same ordinary 5,144-byte candidate, with twelve entry
+words differing and exact 236-byte switch data. Passing the two control pointers
+as a by-value record retains stack copies, changes the frame from 104 to 128
+bytes and grows to 5,196. No record, array declaration or cursor reuse is adopted.
+
+The existing Nix-store GCC 2.8.0 executable pinned by T1 emits the same ordinary
+5,144-byte result as GCC 2.8.1. Its pinned archive SHA-256 is
+1a3c956fe8aea5ebdb251749d95de2c84f023530584d7bd663744b5ec24050b7.
+The first-scheduler diagnostic was also applied to the adjacent
+InitTrialProgressSaveHeader at 0x800d2814. Its 676-byte size remains, but icon
+alignment setup moves after the palette copy and the copy registers differ.
+The normal build still matches all 676 bytes. No original-object compiler
+profile is established by these experiments.
+
+Read-only T1 references at 78c1d9725eb5bd7da87b974ab87a3395f36619d8 were
+docs/compiler-facts.md, docs/matching-cookbook.md, docs/toolchain.md, flake.nix,
+and src/trial.exe/{UpdateTrialRecordSave.c,UpdateTrialCardSave.c}. They supplied
+the scheduling-boundary explanation and the existing compiler pin; no sibling
+implementation is imported or modified. The cached GCC 2.8.1 sched.c, expr.c
+and toplev.c were consulted for alias canonicalization and optimization order.
+Ignored .build/trial-repeat-policy-20261211/ retains all candidate sources,
+linked comparisons, hashes and results. Production source stays at the verified
+3289909 checkpoint (thirteen exact images, 61 build-tool tests and Ruff checks).
+No game runtime checks or new source/ownership coverage are involved. The goal
+remains active; the radar form is resolved and progress-save remains open.
+
 ## Trial radar selection policy (2026-12-11)
 
 Starting at 409b5d0, UpdateCurrentActorInput in trial/datamng.bin at

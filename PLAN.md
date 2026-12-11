@@ -46,6 +46,26 @@ frame match. Ordinary return/output-pointer functions and a do/while macro were
 compared but do not match. Evidence is .build/radar-policy-branches-20261211/.
 The progress-save ordering form remains the next and only source-form task.
 
+## Progress-save entry constraints (2026-12-11)
+
+A shared repeat-suppression statement macro is ruled out: its do/while boundary
+preserves reset-before-read order, but also prevents the original prologue
+movement and grows the body to 5,148 bytes. The original requires a selective
+dependency between the two global accesses, not a barrier across every
+instruction. A two-element initialization/refresh view, a two-byte builtin copy
+reset and a diagnostic mutable address all reduce to the same twelve-word
+ordinary-entry mismatch. A control-pointer record passed by value instead adds
+stack copies and grows to 5,196 bytes.
+
+T1's Nix-pinned GCC 2.8.0 produces exactly the same ordinary 5,144-byte candidate
+as 2.8.1. Disabling the first scheduler also changes the adjacent 676-byte save
+header helper, including the icon setup/palette-copy ordering, so that diagnostic
+does not establish a shared original-object compiler profile. Both production
+functions retain the normal toolchain and existing exact source. Evidence is
+.build/trial-repeat-policy-20261211/. Continue recovering the selective entry
+dependency; do not repeat these macro, declaration, copy or compiler candidates.
+The goal remains active, with the radar form resolved and progress-save open.
+
 ## Earlier source-form review (2026-12-11)
 
 The earlier source-form pass did not replace either exception. A complete
