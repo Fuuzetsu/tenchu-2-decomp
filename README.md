@@ -13,10 +13,9 @@ dependencies, excluded from the completion target. There are no known T2 debug
 symbols: similarities to T1 inform recovery but require verification against T2.
 
 **Game-code matching and humanisation are complete for the reviewed scope.** All
-1,501 inventoried game C instances match and have source-review coverage; the
-last two source-form exceptions are resolved. Original behavior, arithmetic
-order, ABI and gameplay glitches are preserved. Unknown original names, types
-and interobject storage remain documented below.
+1,501 inventoried game C instances match and have source-review coverage.
+Original behavior, arithmetic order, ABI and gameplay glitches are preserved.
+Unknown original names, types and interobject storage remain documented below.
 
 ## Progress
 
@@ -41,13 +40,9 @@ matching SDK instances are tracked separately and excluded from these counts.
 | menu/movie.bin | 11 | 0 |
 | open/movie.bin | 11 | 0 |
 
-TRIAL's main after CRT startup is recovered and included in the inventory.
-Progress-save now uses an ordinary default page result and unqualified global
-accesses; trial radar uses a complete distance-selection policy. Both match
-without their former source-form exceptions. The final review census covers
-all 1,501 C instances; see
-[the humanisation review](docs/HUMANISATION.md) and
-[code/data boundaries](docs/BOUNDARIES.md).
+TRIAL's main after CRT startup is recovered and included in the inventory. See
+[humanisation coverage and source constraints](docs/HUMANISATION.md) and
+[code/data boundaries](docs/BOUNDARIES.md) for the review scope and limitations.
 
 These are reconstructed code inventories, without T2 debug symbols. Unknown
 original types and storage purposes remain explicit, and the boundary ledger
@@ -107,14 +102,14 @@ source with the pinned toolchain. Exact retail comparison remains the local
 ## Repository layout
 
 - `src/`, `include/`: matching source, shared implementations and declarations.
-- `nonmatching/`: complete drafts still needing instruction-level matches.
+- `nonmatching/sdk/`: retained SDK drafts, outside the game-code completion scope.
 - `config/`: source ownership, image hashes, symbols and provisional code regions.
 - `reference/`: reviewed function names, extents and evidence.
 - `tools/`: importer, build, matching, reporting and research utilities.
-- [PLAN.md](PLAN.md): current status, remaining work and development journal.
+- [PLAN.md](PLAN.md): completion status and maintenance workflow.
 - [SOURCES.md](SOURCES.md): provenance, consulted revisions and evidence.
-- [Historical progress notes](docs/PROGRESS_HISTORY.md): detailed earlier results;
-  old runtime/fixture commands there are historical records, not the current workflow.
+- [Humanisation](docs/HUMANISATION.md): source-review coverage and layout constraints.
+- [Boundaries](docs/BOUNDARIES.md): preserved library, asset and interobject spans.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before making
 changes. Keep original files, generated outputs and private research out of Git.

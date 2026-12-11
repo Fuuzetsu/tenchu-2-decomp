@@ -1,15 +1,17 @@
 # Contributing
 
-Read [AGENTS.md](AGENTS.md) and the current status at the top of [PLAN.md](PLAN.md).
-The priority is matching the remaining game code, then humanising matching code.
-Sony PsyQ/SDK recovery is outside the completion target.
+Read [AGENTS.md](AGENTS.md) and the current status in [PLAN.md](PLAN.md).
+The reviewed game-code scope is matching and humanised. Maintain readable source,
+exact bytes and explicit ownership when making changes. Sony PsyQ/SDK recovery
+is outside the completion target.
 
 Use the pinned environment through `./dev.sh`. Before an implementation commit,
 run `./dev.sh ./Build check-all` using your own JP disc and `./dev.sh ./Build test`.
-Record source provenance, exact spans and unresolved differences. A preserved
-original span or a partially matching draft does not count as recovered C.
-Game runtime tests, emulator playthroughs and capture/replay are not required or
-part of the matching workflow.
+Record new source provenance, exact spans and unresolved differences. Keep useful
+identity and layout evidence in the maintained documentation; completed task
+logs and rejected experiments can remain in Git history. A preserved original
+span or a partially matching draft does not count as recovered C. Do not add or
+run game runtime tests, emulator playthroughs or capture/replay validation.
 
 Keep disc images, extracted executables, assets, BIOS, captured RAM, emulator
 states, compiler outputs and disassembly in ignored local directories. Do not

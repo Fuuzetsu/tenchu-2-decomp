@@ -1,5 +1,5 @@
 # address	size	name	identity evidence
-# Reviewed boundaries; other automatic splits remain provisional.
+# Reviewed game-code boundaries; source ownership is recorded in config/units.json.
 800cc3bc	96	PackTrialMap	JP callers 800cd4a8/800cd66c/800cd6b8/800cd6fc; packs 1024 working cells without field masks; exact C
 800cc41c	128	FindTrialEditorActorKind	JP callers 800cc52c/800cc564/800cc5a8/800d00dc; per-map sentinel search, zero gate and one-based byte result; exact C and resident twelve-map kind lists/pointers
 800cc49c	580	BuildTrialEditorActorChoices	JP callers 800cc88c/800cd4cc; required placements, separate objective branches, map-specific extra choice and one-based thumbnails; exact complete 580-byte C

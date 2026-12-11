@@ -1,5 +1,5 @@
 # address\tsize\tname\tidentity evidence
-# Bounded game-text census; source status is explicit, data/whole-image audit remains open.
+# Reviewed menu game-code inventory; source ownership is recorded in config/units.json.
 801027f0	148	RegisterCleanupCallback	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 80102884	308	ShowLoadingScreen	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 801029b8	288	LaunchExecutable	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
@@ -148,7 +148,7 @@
 801025f0	104	vsize	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 80102658	408	vmemoryGC	Exact shared src/shared/memory.inc; complete body comparison identifies heap constants, private symbols and opaque memcpy calls
 
-# Complete shared engine drafts; all changed original words are address relocations.
+# Matching shared engine helpers; all changed original words are address relocations.
 80102c38	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
 801032a4	240	LoadFilePack	Exact C in src/game.exe/file_pack_load.c; Original unused 80-byte local interval documented; complete text matches in GAME/TRIAL/MENU/SAVE/boot. Original unused-local types/purposes remain unknown.
 80103708	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.

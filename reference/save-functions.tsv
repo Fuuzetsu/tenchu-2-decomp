@@ -1,5 +1,5 @@
 # address\tsize\tname\tidentity evidence
-# Partial shared game-engine inventory; no SDK completion denominator.
+# Reviewed save game-code inventory; SDK code is excluded from completion.
 80193f1c	164	DrawCenteredMenuText	Complete body matches MENU after only three external calls and one internal jump relocate; font callee also agrees across all 324 bytes after jump/call relocations; exact shared C
 8019561c	68	CalculateSaveChecksum	Complete body is byte-identical to MENU and trial menu-layout; caller 80194248 passes 80010000 and stores result at 80010824; exact shared C
 8018faec	64	InitFileSystem	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
@@ -86,7 +86,7 @@
 
 801908fc	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
 
-# Reviewed shared drafts; no matching C credit.
+# Matching shared engine helpers and save-screen controller.
 8018fd64	240	LoadFilePack	Exact C in src/game.exe/file_pack_load.c; Original unused 80-byte local interval documented; complete text matches in GAME/TRIAL/MENU/SAVE/boot. Original unused-local types/purposes remain unknown.
 801901c8	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.
 80191bf8	268	SelectMenuFont	Exact C in src/menu.exe/font_select.c; Original unused 80-byte interval before upload locals documented; complete text and 32-byte palette match in TRIAL/MENU/SAVE. Original unused-local types/purposes remain unknown.

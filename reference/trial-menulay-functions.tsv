@@ -1,11 +1,11 @@
 # address	size	name	identity evidence
-# Provisional code census: 27 bodies / 30664 bytes at 800cc550..800d3d18.
-# Twenty-seven matching C functions; humanisation remains a separate review.
+# Reviewed code census: 27 bodies / 30664 bytes at 800cc550..800d3d18.
+# Twenty-seven matching C functions with completed source review; see docs/HUMANISATION.md.
 800cc550	1452	InitTrialMenuPreviews	Exact C and 169 rodata bytes; all three preview models/motions, original view reset, saved/default/record-based preset unlocks and available-list rebuild; live view Y and inclusive motion-key termination preserved
 800ccafc	184	FreeTrialMenuPreviews	Exact C; frees preset buffers, three preview models and their motion managers, clears model tables, releases demo motion library; verified main resource/session callers
 800ccbb4	612	UpdateTrialTitleMenu	Exact C; main page-zero dispatch, two play/edit choices, twenty-tick sliding cursor, cancel page ten; exact 116-byte state/layout data
 800cce18	3544	UpdateTrialMissionPlayList	Exact complete C and original 128-byte frame; repeated port assignment and path-before-port publication preserve card flag read/write ordering; original count snapshot, input clamps, preset loading, list metadata and notices; exact 232-byte state/layout and 42-byte preset paths
-800cdbf0	5072	UpdateTrialMissionEditList	Exact complete C and 128-byte frame; late common-tail merging restores the first font lifetime, both count promotions, spills and retail block order; redundant selection-color split remains explicit humanisation debt, not a proven original predicate; exact 248-byte state/layout
+800cdbf0	5072	UpdateTrialMissionEditList	Exact src/trial/menulay.bin/edit_list.c and 128-byte frame; shared row preparation uses record completion to draw ordinary preset markers while highlighted titles omit them; original count snapshot, live title lookup and card-transfer ordering preserved; exact 248-byte state/layout
 800cefc0	1708	UpdateTrialBriefingPage	Exact src/trial/menulay.bin/briefing_page.c; signed title-width and panel-coordinate narrowing, character selection/forced-character preview and record display; exact 196-byte state/layout
 800cf66c	864	UpdateTrialResults	Exact C; signed effort, record highlighting, portraits, preset code display and save/replay transitions; exact 272-byte layout
 800cf9cc	988	UpdateTrialRecordName	Exact C; default/submitted names, three-record copies, per-record and saved code seeds, paired-preset unlock and list rebuild

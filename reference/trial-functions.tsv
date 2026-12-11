@@ -1,5 +1,5 @@
 # address\tsize\tname\tidentity evidence
-# Partial reviewed engine set, not a complete TRIAL function inventory.
+# Reviewed TRIAL game-code inventory; SDK entries are identified separately.
 800146c0	284	valloc	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
 800147dc	528	vrealloc	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
 800149ec	192	vfree	Main allocator algorithm; verified trial arena/capacity, GP, calls and exact target rebuild
@@ -456,7 +456,7 @@
 800589bc	68	GetTrialMenuBackground	Exact trial C; page/initialization callers, single retained background cache and unchecked image indexing verified
 80058c8c	8	TrialMenuEntryHook	Exact empty trial C; dispatcher entry/exit and mapmake 800cdbc4 callers; original jr-ra/nop deliberately leaves state unchanged
 80058d18	84	SetTrialMenuFontRegions	Exact trial C; loader caller 80052c2c, two-RECT copy including unaligned/overlapping twelve-then-four-byte ordering verified
-# Reviewed SDK entries; the trial game/SDK boundary census remains incomplete.
+# Reviewed SDK entries, excluded from game-code coverage.
 80061ec0	60	rsin	Exact shared GEO_00 C with sin_1 under pinned GCC 2.7.2; verified trial helper call and complete body, public signed phase reduction
 80061efc	144	sin_1	Exact shared GEO_00 helper; trial quarter table 8007d744 and every normalized instruction verified; four following alignment bytes excluded
 80061f90	160	rcos	Exact shared GEO_01 C under pinned GCC 2.7.2; verified trial quarter-table addresses, all branches, signed wrapping and original callers
@@ -604,7 +604,7 @@
 80040650	8	ControlResurrection	Exact src/trial.exe/actor_resurrect.c; ItemHandlers[21] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
 80040660	8	ControlItemUnlock	Exact src/trial.exe/item_unlock.c; ItemHandlers[27] is an original empty return, leaving the item slot untouched; exact shared 29-pointer table
 8002ec28	36	ClampInt	Exact shared src/game.exe/clamp_int.c; complete 36-byte body, lower-first signed tests of wrapped 32-bit differences; identical in all five executables
-# Existing shared draft omitted from earlier trial reference counts.
+# Matching shared disc lookup.
 80015bc4	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.
 
 # Authored initialization after CRT startup; separate from the primary game range.

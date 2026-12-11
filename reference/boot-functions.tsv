@@ -1,5 +1,5 @@
 # address\tsize\tname\tidentity evidence
-# Partial shared game-engine inventory; no SDK completion denominator.
+# Reviewed boot game-code inventory; SDK code is excluded from completion.
 80012e60	284	valloc	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 80012f7c	528	vrealloc	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
 8001318c	192	vfree	GAME.EXE source reused after complete relocation-only instruction comparison; target calls/globals and exact full-image rebuild verify bindings
@@ -49,7 +49,7 @@
 80016140	280	RunBootMovie	Exact C; first-frame decode suppression, exact fresh-button skip comparisons, frame limit minus three, volume/graphics restoration and original first input-register use
 80016258	356	ShowBootLogo	Exact C; acquired background, eight-step fades, signed-byte fade-in threshold, ninety-tick hold, input skip and disposal; no reachability claim
 
-# Remaining boot engine helpers; library callees remain opaque.
+# Boot engine helpers; library callees remain opaque.
 800136c4	240	LoadFilePack	Exact C in src/game.exe/file_pack_load.c; Original unused 80-byte local interval documented; complete text matches in GAME/TRIAL/MENU/SAVE/boot. Original unused-local types/purposes remain unknown.
 80013b28	1380	FindDiscFile	Exact C in src/game.exe/file_disc.c; Original unused eight-byte interval after FileKey documented; complete text and original 64-byte frame match in all five executable copies. Original unused-local types/purposes remain unknown.
 800144d4	1012	DebugMenu	Exact shared C in src/game.exe/debug_menu.c; indexed row-loop compiler evidence and complete relocated comparisons in SOURCES.md
